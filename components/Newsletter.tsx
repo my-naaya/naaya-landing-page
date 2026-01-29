@@ -19,7 +19,7 @@ const Newsletter: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!firstName.trim()) {
       setStatus('error');
       setErrorMessage('Veuillez entrer votre prénom.');
@@ -37,7 +37,7 @@ const Newsletter: React.FC = () => {
 
     try {
       // Check if email already exists in Firebase
-      const q = query(collection(db, "pre-inscriptions"), where("email", "==", email.trim()));
+      const q = query(collection(db, "registrations"), where("email", "==", email.trim()));
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
@@ -47,7 +47,7 @@ const Newsletter: React.FC = () => {
       }
 
       // Add to Firebase
-      await addDoc(collection(db, "pre-inscriptions"), {
+      await addDoc(collection(db, "registrations"), {
         firstName: firstName.trim(),
         email: email.trim(),
         createdAt: serverTimestamp()
@@ -55,7 +55,7 @@ const Newsletter: React.FC = () => {
 
       // Brevo Integration
       const BREVO_API_KEY = import.meta.env.VITE_BREVO_API_KEY;
-      const BREVO_LIST_ID = 7; 
+      const BREVO_LIST_ID = 7;
 
       const brevoResponse = await fetch('https://api.brevo.com/v3/contacts', {
         method: 'POST',
@@ -94,7 +94,7 @@ const Newsletter: React.FC = () => {
     <section id="newsletter" className="scroll-mt-24 py-16 md:py-24 bg-naaya-dark text-naaya-cream text-left md:text-center px-4 md:px-6 relative overflow-hidden">
       <div className="max-w-2xl mx-auto relative z-10">
         <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 animate-bounce" />
-        
+
         <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6">Ne manquez pas le lancement !</h2>
         <p className="text-lg md:text-xl text-naaya-cream/70 mb-8">
           Inscrivez-vous pour être alerté du lancement de la campagne de financement participatif et bénéficiez de <span className="text-white font-bold">-20% sur les premières boîtes ("Early Birds").</span>
@@ -110,11 +110,11 @@ const Newsletter: React.FC = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col text-left">
                 <label htmlFor="firstName" className="sr-only">Votre prénom</label>
-                <input 
+                <input
                   id="firstName"
-                  type="text" 
+                  type="text"
                   required
-                  placeholder="Votre prénom" 
+                  placeholder="Votre prénom"
                   className="w-full px-5 py-3 md:px-6 md:py-4 rounded-xl text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -124,19 +124,19 @@ const Newsletter: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1 flex flex-col text-left">
                   <label htmlFor="email" className="sr-only">Votre email</label>
-                  <input 
+                  <input
                     id="email"
-                    type="email" 
+                    type="email"
                     required
-                    placeholder="Votre email de parent génial" 
+                    placeholder="Votre email de parent génial"
                     className="w-full px-5 py-3 md:px-6 md:py-4 rounded-xl text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={status === 'loading'}
                   />
                 </div>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={status === 'loading'}
                   className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-[#c96646] disabled:bg-gray-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg"
                 >
@@ -156,7 +156,7 @@ const Newsletter: React.FC = () => {
             )}
           </div>
         )}
-        
+
         <p className="mt-6 md:mt-8 text-xs md:text-sm text-naaya-cream/50">
           Nous respectons vos données. Zéro spam, promis.
         </p>

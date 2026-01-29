@@ -1,37 +1,86 @@
 import React from 'react';
-import { IconFacebook, IconInstagram, IconLinkedIn } from './Icons';
 
 const Footer: React.FC = () => {
-  return (
-    <footer className="bg-naaya-cream py-12 border-t border-naaya-dark/10">
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-        <div className="text-2xl font-bold text-naaya-dark tracking-tight">naaya</div>
-        
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-8 text-naaya-dark/70 font-medium">
-          <div className="flex gap-8">
-             <a href="#" className="hover:text-naaya-terracotta transition-colors">Manifeste</a>
-             <a href="mailto:contact@my-naaya.com" className="hover:text-naaya-terracotta transition-colors">Contact</a>
-          </div>
-          
-          {/* Separator for desktop */}
-          <div className="hidden md:block w-px h-6 bg-naaya-dark/20"></div>
+  const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
-          <div className="flex items-center gap-5">
-            <a href="#" aria-label="Facebook" className="hover:text-naaya-terracotta transition-colors transform hover:scale-110">
-              <IconFacebook className="w-6 h-6" />
-            </a>
-            <a href="#" aria-label="Instagram" className="hover:text-naaya-terracotta transition-colors transform hover:scale-110">
-              <IconInstagram className="w-6 h-6" />
-            </a>
-            <a href="#" aria-label="LinkedIn" className="hover:text-naaya-terracotta transition-colors transform hover:scale-110">
-              <IconLinkedIn className="w-6 h-6" />
+  return (
+    <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16">
+          {/* Colonne 1 : Logo & Description */}
+          <div className="col-span-1 flex flex-col items-start gap-4">
+            <div className="flex flex-col select-none">
+              <span className="font-marketing text-4xl font-bold text-naaya-dark leading-none">naaya</span>
+              <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 ml-0.5">des histoires qui te ressemblent</span>
+            </div>
+            <p className="text-sm leading-relaxed text-naaya-dark/80 mt-2 max-w-xs font-medium">
+              Des histoires du monde sans écran pour vos enfants. Reconnectez-les à leurs racines culturelles.
+            </p>
+          </div>
+
+          {/* Colonne 2 : À propos */}
+          <div className="col-span-1 pt-1">
+            <h3 className="font-bold text-lg text-naaya-dark mb-6">À propos</h3>
+            <ul className="space-y-3">
+              <li>
+                <a
+                  href="#newsletter"
+                  onClick={(e) => handleScroll(e, 'newsletter')}
+                  className="text-naaya-terracotta hover:text-[#d6410d] transition-colors font-medium inline-block hover:translate-x-1 duration-200"
+                >
+                  S'inscrire sur la liste d'attente
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Colonne 3 : Liens Légaux */}
+          <div className="col-span-1 pt-1">
+            {/* Espacement pour aligner visuellement avec le contenu si nécessaire, 
+                 ici on démarre au même niveau que "À propos" visuellement avec le premier lien */}
+            {/* Pour être plus fidèle à la capture ou "Conditions..." est aligné en haut, je vais retirer le spacer si c'est le cas.
+                 Sur la capture, "Conditions d'utilisation" est aligné avec "À propos".
+             */}
+            <ul className="space-y-3">
+              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</a></li>
+              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</a></li>
+              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</a></li>
+              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Cookies</a></li>
+            </ul>
+          </div>
+
+          {/* Colonne 4 : Contact & Newsletter */}
+          <div className="col-span-1 pt-1">
+            <ul className="space-y-3 mb-8">
+              <li>
+                <a href="mailto:contact@my-naaya.com" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium block">
+                  contact@my-naaya.com
+                </a>
+              </li>
+              <li className="text-naaya-dark font-medium">Amiens, FRANCE</li>
+            </ul>
+            <a
+              href="#newsletter"
+              onClick={(e) => handleScroll(e, 'newsletter')}
+              className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-[#d6410d] transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm"
+            >
+              Newsletter - 10%
             </a>
           </div>
         </div>
 
-        <p className="text-sm text-naaya-dark/50 font-medium">
-          © {new Date().getFullYear()} naaya. Tous droits réservés.
-        </p>
+        {/* Bottom Bar */}
+        <div className="pt-8 border-t border-naaya-dark/10 text-center">
+          <p className="text-sm text-naaya-dark/60 font-medium">
+            © 2025 my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -1,32 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- SEO : Title & Description Optimisés -->
-    <title>naaya - Boîte à histoires sans écran & Conteuse audio personnalisée</title>
-    <meta name="description" content="Découvrez naaya, la conteuse audio éco-conçue qui célèbre la diversité culturelle. Histoires personnalisées, sans ondes et sans écran pour les 3-8 ans.">
-    <link rel="canonical" href="https://naaya.fr/" />
-    <meta name="robots" content="index, follow" />
-    
-    <!-- Open Graph (Social Media) -->
-    <meta property="og:site_name" content="naaya" />
-    <meta property="og:title" content="naaya - La boîte à histoires qui fait voyager les enfants">
-    <meta property="og:description" content="Une alternative saine aux écrans. Pré-commandez la conteuse qui renforce l'identité culturelle et stimule l'imaginaire.">
-    <meta property="og:type" content="product" />
-    <meta property="og:url" content="https://naaya.fr/" />
-    <meta property="og:image" content="https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=1200&auto=format&fit=crop">
-    <meta property="og:locale" content="fr_FR" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="naaya - Conteuse audio sans écran">
-    <meta name="twitter:description" content="Histoires personnalisées et diversité culturelle pour les 3-8 ans.">
-    <meta name="twitter:image" content="https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=1200&auto=format&fit=crop">
-    
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Tag Manager -->
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-5MPD84SJ');</script>
+  <!-- End Google Tag Manager -->
+
+  <!-- SEO : Title & Description Optimisés -->
+  <title>naaya - Boîte à histoires sans écran & Conteuse audio personnalisée</title>
+  <meta name="description"
+    content="Découvrez naaya, la conteuse audio éco-conçue qui célèbre la diversité culturelle. Histoires personnalisées, sans ondes et sans écran pour les 3-8 ans.">
+  <meta name="google-site-verification" content="fb7zcyrc4534ktYzJq_j-4pPTzT73YzDyMyj_QhE3NE" />
+  <link rel="canonical" href="https://naaya.fr/" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph (Social Media) -->
+  <meta property="og:site_name" content="naaya" />
+  <meta property="og:title" content="naaya - La boîte à histoires qui fait voyager les enfants">
+  <meta property="og:description"
+    content="Une alternative saine aux écrans. Pré-commandez la conteuse qui renforce l'identité culturelle et stimule l'imaginaire.">
+  <meta property="og:type" content="product" />
+  <meta property="og:url" content="https://naaya.fr/" />
+  <meta property="og:image"
+    content="https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=1200&auto=format&fit=crop">
+  <meta property="og:locale" content="fr_FR" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="naaya - Conteuse audio sans écran">
+  <meta name="twitter:description" content="Histoires personnalisées et diversité culturelle pour les 3-8 ans.">
+  <meta name="twitter:image"
+    content="https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=1200&auto=format&fit=crop">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
@@ -67,63 +84,65 @@
     }
     </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Quicksand', 'sans-serif'],
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            naaya: {
+              cream: '#fffce8',
+              terracotta: '#e94e16',
+              green: '#1a281f',
+              dark: '#1a281f',
+              sage: '#f6deae',
+              sand: '#f6deae',
+              clay: '#dcb8a3'
+            }
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 6s ease-in-out 3s infinite',
+            'wiggle': 'wiggle 3s ease-in-out infinite',
+            'fade-in': 'fadeIn 0.5s ease-out forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-15px)' },
             },
-            colors: {
-              naaya: {
-                cream: '#fffce8',      
-                terracotta: '#e94e16', 
-                green: '#1a281f',      
-                dark: '#1a281f',       
-                sage: '#f6deae',       
-                sand: '#f6deae',
-                clay: '#dcb8a3'
-              }
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-2deg)' },
+              '50%': { transform: 'rotate(2deg)' },
             },
-            animation: {
-              'float': 'float 6s ease-in-out infinite',
-              'float-delayed': 'float 6s ease-in-out 3s infinite',
-              'wiggle': 'wiggle 3s ease-in-out infinite',
-              'fade-in': 'fadeIn 0.5s ease-out forwards',
-            },
-            keyframes: {
-              float: {
-                '0%, 100%': { transform: 'translateY(0)' },
-                '50%': { transform: 'translateY(-15px)' },
-              },
-              wiggle: {
-                '0%, 100%': { transform: 'rotate(-2deg)' },
-                '50%': { transform: 'rotate(2deg)' },
-              },
-              fadeIn: {
-                '0%': { opacity: '0', transform: 'translateY(10px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              }
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
             }
           }
         }
       }
-    </script>
-    <style>
-      body {
-        background-color: #fffce8;
-        color: #1a281f;
-        /* Texture papier subtile */
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
-      }
-      .blob-shape {
-        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
-      }
-    </style>
+    }
+  </script>
+  <style>
+    body {
+      background-color: #fffce8;
+      color: #1a281f;
+      /* Texture papier subtile */
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+
+    .blob-shape {
+      border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    }
+  </style>
   <script type="importmap">
 {
   "imports": {
@@ -135,8 +154,14 @@
 }
 </script>
 </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5MPD84SJ" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
 </html>

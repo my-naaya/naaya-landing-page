@@ -14,7 +14,7 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
 export const exportPreregistrationsToCsv = async () => {
-  const preregistrationsCol = collection(db, "preregistrations");
+  const preregistrationsCol = collection(db, "registrations");
   const preregistrationsSnapshot = await getDocs(preregistrationsCol);
   const preregistrationsList = preregistrationsSnapshot.docs.map(doc => doc.data());
 
