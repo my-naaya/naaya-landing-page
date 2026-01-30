@@ -1,4 +1,5 @@
 import React from 'react';
+import headerImg from '../assets/header-child.webp';
 import { IconSparkles, IconCheck } from './Icons';
 
 const Hero: React.FC = () => {
@@ -22,7 +23,7 @@ const Hero: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
 
         {/* Text Content - Order 1 on mobile for SEO/Conversion */}
-        <div className="order-1 flex flex-col items-center md:items-start text-center md:text-left">
+        <div className="order-1 flex flex-col items-start text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-sm text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in-up backdrop-blur-sm">
             <IconSparkles className="w-3 h-3 md:w-4 md:h-4 text-naaya-terracotta" />
             <span>Bientôt sur Ulule</span>
@@ -81,7 +82,7 @@ const Hero: React.FC = () => {
           <div className="relative w-full max-w-[280px] md:max-w-md animate-float">
             <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border-4 md:border-8 border-white shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500 ease-out">
               <img
-                src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=800&auto=format&fit=crop"
+                src={headerImg}
                 alt="Enfant écoutant une histoire sur une conteuse audio sans écran naaya"
                 className="w-full h-full object-cover"
                 width="800"

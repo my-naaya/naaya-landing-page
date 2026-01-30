@@ -1,5 +1,6 @@
 import React from 'react';
 import Hero from './components/Hero';
+import Partners from './components/Partners';
 import WhyNaaya from './components/WhyNaaya';
 import HowItWorks from './components/HowItWorks';
 import StoryDemo from './components/StoryDemo';
@@ -41,6 +42,7 @@ const App: React.FC = () => {
       </nav>
 
       <Hero />
+      <Partners />
       <WhyNaaya />
       <StoryDemo />
       <HowItWorks />

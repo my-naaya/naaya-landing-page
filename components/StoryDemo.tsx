@@ -23,7 +23,7 @@ const StoryDemo: React.FC = () => {
       <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-naaya-terracotta/20 rounded-full blur-[100px]"></div>
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-naaya-sage/10 rounded-full blur-[100px]"></div>
-      
+
       <div className="max-w-5xl mx-auto px-4 md:px-6 relative z-10">
         <div className="text-left md:text-center mb-10 md:mb-16">
           <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-naaya-cream/10 border border-naaya-cream/20 text-naaya-sage text-xs md:text-sm font-bold uppercase tracking-widest mb-4 md:mb-6 backdrop-blur-md">
@@ -43,8 +43,8 @@ const StoryDemo: React.FC = () => {
             <div className="space-y-2 md:space-y-3">
               <label className="text-xs md:text-sm font-bold text-naaya-sage uppercase tracking-wider ml-1">Destination</label>
               <div className="relative">
-                <select 
-                  value={culture} 
+                <select
+                  value={culture}
                   onChange={(e) => setCulture(e.target.value as CultureOption)}
                   className="w-full appearance-none bg-naaya-dark/50 border-2 border-naaya-cream/20 hover:border-naaya-terracotta/50 text-naaya-cream text-base md:text-lg rounded-2xl p-4 md:p-5 focus:outline-none focus:ring-4 focus:ring-naaya-terracotta/20 transition-all cursor-pointer"
                 >
@@ -60,8 +60,8 @@ const StoryDemo: React.FC = () => {
             <div className="space-y-2 md:space-y-3">
               <label className="text-xs md:text-sm font-bold text-naaya-sage uppercase tracking-wider ml-1">Thème de l'histoire</label>
               <div className="relative">
-                <select 
-                  value={theme} 
+                <select
+                  value={theme}
                   onChange={(e) => setTheme(e.target.value as ThemeOption)}
                   className="w-full appearance-none bg-naaya-dark/50 border-2 border-naaya-cream/20 hover:border-naaya-terracotta/50 text-naaya-cream text-base md:text-lg rounded-2xl p-4 md:p-5 focus:outline-none focus:ring-4 focus:ring-naaya-terracotta/20 transition-all cursor-pointer"
                 >
@@ -77,31 +77,31 @@ const StoryDemo: React.FC = () => {
           </div>
 
           <div className="text-left md:text-center">
-             <button 
-                onClick={handleGenerate} 
-                disabled={loading}
-                className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-[#ff5e23] text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all ${loading ? 'opacity-80 cursor-wait' : 'hover:-translate-y-1 transform'}`}
-             >
-                {loading ? (
-                   <>
-                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                     <span>Nos conteurs écrivent...</span>
-                   </>
-                ) : (
-                   <>
-                     <IconSparkles className="w-5 h-5 animate-pulse" />
-                     <span>Générer un extrait magique</span>
-                   </>
-                )}
-             </button>
+            <button
+              onClick={handleGenerate}
+              disabled={loading}
+              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-[#ff5e23] text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all ${loading ? 'opacity-80 cursor-wait' : 'hover:-translate-y-1 transform'}`}
+            >
+              {loading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <span>Nos conteurs écrivent...</span>
+                </>
+              ) : (
+                <>
+                  <IconSparkles className="w-5 h-5 animate-pulse" />
+                  <span>Générer un extrait magique</span>
+                </>
+              )}
+            </button>
           </div>
 
           {story && (
             <div className="mt-8 md:mt-10 p-6 md:p-8 bg-naaya-cream/95 rounded-3xl text-naaya-dark shadow-lg animate-fade-in relative overflow-hidden text-left">
               <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-naaya-terracotta to-naaya-sage"></div>
-              <div className="flex flex-col md:flex-row items-center md:items-start gap-4 md:gap-6 text-center md:text-left">
+              <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6 text-left">
                 <div className="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-terracotta flex items-center justify-center text-white shadow-lg ring-4 ring-naaya-terracotta/20">
-                   <IconPlay className="w-6 h-6 md:w-8 md:h-8 ml-1" />
+                  <IconPlay className="w-6 h-6 md:w-8 md:h-8 ml-1" />
                 </div>
                 <div>
                   <h4 className="font-bold text-base md:text-lg mb-2 md:mb-3 text-naaya-terracotta uppercase tracking-wide">Votre histoire commence ici</h4>

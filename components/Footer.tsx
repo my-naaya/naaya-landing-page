@@ -48,10 +48,10 @@ const Footer: React.FC = () => {
                  Sur la capture, "Conditions d'utilisation" est aligné avec "À propos".
              */}
             <ul className="space-y-3">
-              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</a></li>
-              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</a></li>
-              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</a></li>
-              <li><a href="#" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Cookies</a></li>
+              <li><a href="https://blog.my-naaya.com/conditions-generales-utilisation/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Conditions d’utilisation</a></li>
+              <li><a href="https://blog.my-naaya.com/politique-confidentialite/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a></li>
+              <li><a href="https://blog.my-naaya.com/les-mentions-legales/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Mentions légales</a></li>
+              <li><a href="https://blog.my-naaya.com/gestion-des-cookies/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Cookies</a></li>
             </ul>
           </div>
 
@@ -76,7 +76,7 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-naaya-dark/10 text-center">
+        <div className="pt-8 border-t border-naaya-dark/10 text-left md:text-center">
           <p className="text-sm text-naaya-dark/60 font-medium">
             © 2025 my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
           </p>

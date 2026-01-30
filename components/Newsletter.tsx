@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { IconHeart } from './Icons';
-import { db } from '../services/firebase';
-import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 
 const Newsletter: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -36,53 +34,26 @@ const Newsletter: React.FC = () => {
     setErrorMessage('');
 
     try {
-      // Check if email already exists in Firebase
-      const q = query(collection(db, "registrations"), where("email", "==", email.trim()));
-      const querySnapshot = await getDocs(q);
-
-      if (!querySnapshot.empty) {
-        setStatus('error');
-        setErrorMessage('Cette adresse e-mail est déjà inscrite. Merci !');
-        return;
-      }
-
-      // Add to Firebase
-      await addDoc(collection(db, "registrations"), {
-        firstName: firstName.trim(),
-        email: email.trim(),
-        createdAt: serverTimestamp()
-      });
-
-      // Brevo Integration
-      const BREVO_API_KEY = import.meta.env.VITE_BREVO_API_KEY;
-      const BREVO_LIST_ID = 7;
-
-      const brevoResponse = await fetch('https://api.brevo.com/v3/contacts', {
+      // Appel à l'endpoint PHP sur Hostinger (chemin relatif)
+      const response = await fetch('api/subscribe.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'api-key': BREVO_API_KEY,
-          'Accept': 'application/json'
         },
         body: JSON.stringify({
           email: email.trim(),
-          attributes: {
-            EMAIL: email.trim(),
-            // You can map other fields here if Brevo has corresponding attributes, e.g., 'PRENOM': firstName.trim()
-          },
-          listIds: [BREVO_LIST_ID],
-          updateEnabled: true // This will update the contact if it already exists in Brevo
+          firstName: firstName.trim()
         }),
       });
 
-      if (!brevoResponse.ok) {
-        const errorData = await brevoResponse.json();
-        console.error('Erreur lors de la synchronisation Brevo :', errorData);
-        // We still set status to 'success' for the user as Firebase registration was successful,
-        // but log the Brevo error for debugging.
-      }
+      const result = await response.json();
 
-      setStatus('success');
+      if (response.ok && result.success) {
+        setStatus('success');
+      } else {
+        setStatus('error');
+        setErrorMessage(result.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
+      }
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setStatus('error');

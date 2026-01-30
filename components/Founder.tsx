@@ -1,18 +1,18 @@
-import React from 'react';
+import founderImg from '@/assets/christopher-nsiangani.webp';
 
 const Founder: React.FC = () => {
   return (
     <section className="py-16 md:py-24 bg-naaya-cream">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16 bg-white rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-16 shadow-lg border border-naaya-dark/5">
-          
+
           <div className="w-full md:w-5/12 flex-shrink-0 flex justify-center md:justify-start">
             <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full p-2 border-2 border-dashed border-naaya-terracotta/30">
               <div className="w-full h-full rounded-full overflow-hidden border-4 border-naaya-cream shadow-xl relative z-10">
-                <img 
-                  src="/christopher.jpg" 
-                  alt="Christopher Nsiangani, fondateur de naaya, la boîte à histoires multiculturelle" 
-                  className="w-full h-full object-cover" 
+                <img
+                  src={founderImg}
+                  alt="Christopher Nsiangani, fondateur de naaya, la boîte à histoires multiculturelle"
+                  className="w-full h-full object-cover"
                   width="320"
                   height="320"
                   loading="lazy"
@@ -29,16 +29,16 @@ const Founder: React.FC = () => {
           </div>
 
           <div className="w-full md:w-7/12">
-            <div className="flex flex-col h-full justify-center text-center md:text-left">
+            <div className="flex flex-col h-full justify-center text-left">
               <div className="mb-4 md:mb-6">
-                 <h3 className="text-xl md:text-2xl font-bold text-naaya-dark">Christopher Nsiangani</h3>
-                 <p className="text-naaya-terracotta font-bold text-xs md:text-sm uppercase tracking-wider">Fondateur, naaya</p>
+                <h3 className="text-xl md:text-2xl font-bold text-naaya-dark">Christopher Nsiangani</h3>
+                <p className="text-naaya-terracotta font-bold text-xs md:text-sm uppercase tracking-wider">Fondateur, naaya</p>
               </div>
-              
+
               <blockquote className="text-2xl md:text-4xl font-extrabold text-naaya-dark mb-4 md:mb-6 leading-tight">
                 "Je voulais laisser un héritage à mes enfants."
               </blockquote>
-              
+
               <div className="text-naaya-dark/80 mb-6 md:mb-8 leading-relaxed text-base md:text-lg space-y-4">
                 <p>
                   Suite à mes problèmes de santé, j’ai voulu laisser un héritage à mes enfants. Je savais que cela passerait par l’entrepreneuriat mais je ne savais pas dans quel domaine.
