@@ -15,6 +15,21 @@ const StoryDemo: React.FC = () => {
     const result = await generateStoryPreview({ culture, theme });
     setStory(result);
     setLoading(false);
+
+    if (result && !result.startsWith("Oups") && !result.startsWith("La clé")) {
+      speakStory(result);
+    }
+  };
+
+  const speakStory = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel(); // Stop any previous speech
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'fr-FR';
+      utterance.rate = 0.9; // Slightly slower for storytelling
+      utterance.pitch = 1.1; // Slightly higher for a "magical" tone
+      window.speechSynthesis.speak(utterance);
+    }
   };
 
   return (

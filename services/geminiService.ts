@@ -2,9 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { StoryParams } from "../types";
 
 const getClient = () => {
-  const apiKey = process.env.API_KEY;
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
-    console.warn("API Key not found in process.env.API_KEY");
+    console.warn("API Key not found in import.meta.env.VITE_GEMINI_API_KEY");
     return null;
   }
   return new GoogleGenAI({ apiKey });
@@ -12,7 +12,7 @@ const getClient = () => {
 
 export const generateStoryPreview = async (params: StoryParams): Promise<string> => {
   const client = getClient();
-  
+
   if (!client) {
     return "La clé API n'est pas configurée. Impossible de générer l'histoire pour le moment.";
   }
@@ -34,7 +34,7 @@ export const generateStoryPreview = async (params: StoryParams): Promise<string>
         thinkingConfig: { thinkingBudget: 0 } // Low latency
       }
     });
-    
+
     return response.text || "Une erreur magique s'est produite...";
   } catch (error) {
     console.error("Error generating story:", error);
