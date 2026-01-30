@@ -121,25 +121,12 @@ const StoryDemo: React.FC = () => {
           <div className="text-left md:text-center">
             <button
               onClick={handleGenerate}
-              disabled={loading || hasGenerated}
-              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] transition-all ${loading || hasGenerated ? 'opacity-80 cursor-not-allowed' : 'hover:bg-[#ff5e23] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] hover:-translate-y-1 transform'}`}
+              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-[#ff5e23] text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all hover:-translate-y-1 transform`}
             >
-              {loading ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  <span>Nos conteurs écrivent...</span>
-                </>
-              ) : hasGenerated ? (
-                <>
-                  <IconSparkles className="w-5 h-5 text-naaya-cream/50" />
-                  <span>Un essai magique par personne ✨</span>
-                </>
-              ) : (
-                <>
-                  <IconSparkles className="w-5 h-5 animate-pulse" />
-                  <span>Générer un extrait magique</span>
-                </>
-              )}
+              <>
+                <IconSparkles className="w-5 h-5 animate-pulse" />
+                <span>Générer un extrait magique</span>
+              </>
             </button>
           </div>
 
