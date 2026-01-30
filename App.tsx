@@ -7,7 +7,6 @@ import StoryDemo from './components/StoryDemo';
 import Founder from './components/Founder';
 import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
-import CookieConsent from './components/CookieConsent';
 import { IconEcoLeaf, IconWifiOff, IconMontessori } from './components/Icons';
 
 const App: React.FC = () => {
@@ -92,7 +91,6 @@ const App: React.FC = () => {
 
       <Newsletter />
       <Footer />
-      <CookieConsent />
     </main>
   );
 };

@@ -14,12 +14,28 @@ const CookieConsent: React.FC = () => {
         }
     }, []);
 
+    const enableGA4 = () => {
+        const script1 = document.createElement('script');
+        script1.async = true;
+        script1.src = 'https://www.googletagmanager.com/gtag/js?id=G-6YMJGQ3SW8';
+        document.head.appendChild(script1);
+
+        const script2 = document.createElement('script');
+        script2.innerHTML = `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-6YMJGQ3SW8');
+        `;
+        document.head.appendChild(script2);
+    };
+
     const enableGTM = () => {
-        // Si vous utilisez le consentement côté GTM (Consent Mode), vous pouvez envoyer l'événement ici
         (window as any).dataLayer = (window as any).dataLayer || [];
         (window as any).dataLayer.push({
             event: 'cookie_consent_accepted'
         });
+        enableGA4();
     };
 
     const handleAccept = () => {
