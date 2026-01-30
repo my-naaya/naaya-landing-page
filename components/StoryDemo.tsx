@@ -9,7 +9,18 @@ const StoryDemo: React.FC = () => {
   const [story, setStory] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [hasGenerated, setHasGenerated] = useState(false);
+
+  React.useEffect(() => {
+    const generated = localStorage.getItem('naaya_story_generated');
+    if (generated) {
+      setHasGenerated(true);
+    }
+  }, []);
+
   const handleGenerate = async () => {
+    if (hasGenerated) return;
+
     setLoading(true);
     setStory(null);
     const result = await generateStoryPreview({ culture, theme });
@@ -18,16 +29,32 @@ const StoryDemo: React.FC = () => {
 
     if (result && !result.startsWith("Oups") && !result.startsWith("La clé")) {
       speakStory(result);
+      localStorage.setItem('naaya_story_generated', 'true');
+      setHasGenerated(true);
     }
   };
 
   const speakStory = (text: string) => {
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel(); // Stop any previous speech
+      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'fr-FR';
-      utterance.rate = 0.9; // Slightly slower for storytelling
-      utterance.pitch = 1.1; // Slightly higher for a "magical" tone
+
+      // Try to find a better female voice
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice = voices.find(v =>
+        (v.name.includes('Google') && v.name.includes('français')) ||
+        v.name.includes('Flo') ||
+        v.name.includes('Amélie') ||
+        (v.lang === 'fr-FR' && v.name.includes('Female'))
+      );
+
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+      }
+
+      utterance.rate = 0.9;
+      utterance.pitch = 1.1;
       window.speechSynthesis.speak(utterance);
     }
   };
@@ -94,13 +121,18 @@ const StoryDemo: React.FC = () => {
           <div className="text-left md:text-center">
             <button
               onClick={handleGenerate}
-              disabled={loading}
-              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-[#ff5e23] text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all ${loading ? 'opacity-80 cursor-wait' : 'hover:-translate-y-1 transform'}`}
+              disabled={loading || hasGenerated}
+              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] transition-all ${loading || hasGenerated ? 'opacity-80 cursor-not-allowed' : 'hover:bg-[#ff5e23] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] hover:-translate-y-1 transform'}`}
             >
               {loading ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   <span>Nos conteurs écrivent...</span>
+                </>
+              ) : hasGenerated ? (
+                <>
+                  <IconSparkles className="w-5 h-5 text-naaya-cream/50" />
+                  <span>Un essai magique par personne ✨</span>
                 </>
               ) : (
                 <>
