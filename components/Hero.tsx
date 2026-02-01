@@ -87,6 +87,7 @@ const Hero: React.FC = () => {
                 className="w-full h-full object-cover"
                 width="800"
                 height="1067"
+                fetchPriority="high"
               />
             </div>
 

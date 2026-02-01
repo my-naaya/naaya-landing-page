@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import Hero from './components/Hero';
-import Partners from './components/Partners';
-import WhyNaaya from './components/WhyNaaya';
-import HowItWorks from './components/HowItWorks';
-import StoryDemo from './components/StoryDemo';
-import Founder from './components/Founder';
-import Newsletter from './components/Newsletter';
-import Footer from './components/Footer';
-import { IconEcoLeaf, IconWifiOff, IconMontessori } from './components/Icons';
+
+// Lazy loaded components for performance
+const Partners = lazy(() => import('./components/Partners'));
+const WhyNaaya = lazy(() => import('./components/WhyNaaya'));
+const StoryDemo = lazy(() => import('./components/StoryDemo'));
+const HowItWorks = lazy(() => import('./components/HowItWorks'));
+const Founder = lazy(() => import('./components/Founder'));
+const Reassurance = lazy(() => import('./components/Reassurance'));
+const Newsletter = lazy(() => import('./components/Newsletter'));
+const Footer = lazy(() => import('./components/Footer'));
 
 const App: React.FC = () => {
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -41,56 +43,38 @@ const App: React.FC = () => {
       </nav>
 
       <Hero />
-      <Partners />
-      <WhyNaaya />
-      <StoryDemo />
-      <HowItWorks />
-      <Founder />
 
-      {/* Section Réassurance Mise en Avant */}
-      <section className="py-12 md:py-20 bg-naaya-cream border-t border-naaya-dark/5">
-        <div className="max-w-6xl mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+      <Suspense fallback={<div className="h-40 bg-white" />}>
+        <Partners />
+      </Suspense>
 
-            {/* Eco-conçu */}
-            <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-green/10 flex items-center justify-center mb-4 md:mb-6 text-naaya-green">
-                <IconEcoLeaf className="w-6 h-6 md:w-8 md:h-8" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Eco-conçu</h3>
-              <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
-                Bois issu de forêts gérées durablement et plastiques recyclés. Une démarche responsable de A à Z.
-              </p>
-            </div>
+      <Suspense fallback={<div className="h-96 bg-naaya-cream" />}>
+        <WhyNaaya />
+      </Suspense>
 
-            {/* Sans ondes */}
-            <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-terracotta/10 flex items-center justify-center mb-4 md:mb-6 text-naaya-terracotta">
-                <IconWifiOff className="w-6 h-6 md:w-8 md:h-8" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Sans ondes</h3>
-              <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
-                Pas de Wi-Fi, pas de Bluetooth. Juste le son pur et la sécurité pour le cerveau de vos enfants.
-              </p>
-            </div>
+      <Suspense fallback={<div className="h-96 bg-naaya-green" />}>
+        <StoryDemo />
+      </Suspense>
 
-            {/* Montessori */}
-            <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-sage/30 flex items-center justify-center mb-4 md:mb-6 text-naaya-dark">
-                <IconMontessori className="w-6 h-6 md:w-8 md:h-8" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Montessori Friendly</h3>
-              <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
-                Une interface intuitive conçue pour favoriser l'autonomie et la manipulation par les tout-petits.
-              </p>
-            </div>
+      <Suspense fallback={<div className="h-96 bg-naaya-cream" />}>
+        <HowItWorks />
+      </Suspense>
 
-          </div>
-        </div>
-      </section>
+      <Suspense fallback={<div className="h-96 bg-white" />}>
+        <Founder />
+      </Suspense>
 
-      <Newsletter />
-      <Footer />
+      <Suspense fallback={<div className="h-60 bg-naaya-cream" />}>
+        <Reassurance />
+      </Suspense>
+
+      <Suspense fallback={<div className="h-60 bg-naaya-dark" />}>
+        <Newsletter />
+      </Suspense>
+
+      <Suspense fallback={<div className="h-20 bg-naaya-green" />}>
+        <Footer />
+      </Suspense>
     </main>
   );
 };
