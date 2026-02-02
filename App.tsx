@@ -35,12 +35,15 @@ const App: React.FC = () => {
           </Link>
 
           <div className="flex items-center gap-4">
-            <Link
-              to="/boutique"
-              className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
-            >
-              Boutique
-            </Link>
+            {/* 
+              TODO: Uncomment when shop is ready for public launch
+              <Link 
+                to="/boutique" 
+                className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
+              >
+                Boutique
+              </Link>
+            */}
 
             {/* Bouton visible sur mobile mais plus compact */}
             <a
