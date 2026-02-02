@@ -96,8 +96,8 @@ const ProductPage: React.FC = () => {
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
                                         className={`aspect-square rounded-xl overflow-hidden transition-all ${idx === selectedImage
-                                                ? 'ring-3 ring-naaya-terracotta shadow-lg'
-                                                : 'opacity-60 hover:opacity-100 ring-2 ring-transparent'
+                                            ? 'ring-3 ring-naaya-terracotta shadow-lg'
+                                            : 'opacity-60 hover:opacity-100 ring-2 ring-transparent'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
@@ -117,7 +117,7 @@ const ProductPage: React.FC = () => {
                         </div>
 
                         {/* Titre émotionnel */}
-                        <h1 className="text-3xl md:text-5xl font-bold text-naaya-dark font-serif mb-4 leading-tight">
+                        <h1 className="text-3xl md:text-5xl font-bold text-naaya-dark font-sans mb-4 leading-tight">
                             {product.name}
                         </h1>
 
@@ -163,18 +163,18 @@ const ProductPage: React.FC = () => {
                         </button>
 
                         {/* Micro-copy réassurance immédiate */}
-                        <div className="grid grid-cols-3 gap-3 text-center text-sm">
+                        <div className="grid grid-cols-3 gap-3 text-left md:text-center text-sm">
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
                                 <IconCheck className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium">Satisfait ou remboursé</span>
+                                <span className="font-medium text-center">Satisfait ou remboursé</span>
                             </div>
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
                                 <IconShield className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium">Paiement sécurisé</span>
+                                <span className="font-medium text-center">Paiement sécurisé</span>
                             </div>
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
                                 <IconHeart className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium">Support 7j/7</span>
+                                <span className="font-medium text-center">Support 7j/7</span>
                             </div>
                         </div>
                     </div>
@@ -187,20 +187,20 @@ const ProductPage: React.FC = () => {
       ======================================== */}
             <section className="bg-white py-6 border-y border-naaya-dark/5">
                 <div className="max-w-7xl mx-auto px-4 md:px-6">
-                    <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-center">
+                    <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-left md:text-center">
                         <div className="flex items-center gap-2 text-naaya-dark/70">
                             <IconHeart className="w-5 h-5 text-naaya-terracotta" />
                             <span className="font-medium">Déjà 12 847 familles nous font confiance</span>
                         </div>
                         <div className="hidden md:block w-px h-8 bg-naaya-dark/10"></div>
-                        <div className="flex flex-wrap items-center justify-center gap-4">
-                            <span className="text-xs font-semibold px-3 py-1.5 bg-naaya-green/10 text-naaya-green rounded-full">
+                        <div className="flex items-center justify-center gap-2">
+                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-green/10 text-naaya-green rounded-full whitespace-nowrap">
                                 🌱 Fabrication responsable
                             </span>
-                            <span className="text-xs font-semibold px-3 py-1.5 bg-naaya-sage/10 text-naaya-dark rounded-full">
+                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-sage/10 text-naaya-dark rounded-full whitespace-nowrap">
                                 🚫 Sans écran certifié
                             </span>
-                            <span className="text-xs font-semibold px-3 py-1.5 bg-naaya-terracotta/10 text-naaya-terracotta rounded-full">
+                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-terracotta/10 text-naaya-terracotta rounded-full whitespace-nowrap">
                                 🛡️ Garantie 2 ans
                             </span>
                         </div>
@@ -212,8 +212,8 @@ const ProductPage: React.FC = () => {
           SECTION 3: STORYTELLING ÉMOTIONNEL
           Biais: Narration, Projection identitaire
       ======================================== */}
-            <section className="max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-serif mb-6">
+            <section className="max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24 text-left md:text-center">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-sans mb-6">
                     Offrez à votre enfant un monde d'histoires… sans écran
                 </h2>
                 <div className="prose prose-lg mx-auto text-naaya-dark/70 leading-relaxed">
@@ -234,7 +234,7 @@ const ProductPage: React.FC = () => {
       ======================================== */}
             <section className="bg-gradient-to-b from-white to-naaya-cream/30 py-16 md:py-20">
                 <div className="max-w-6xl mx-auto px-4 md:px-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-center font-serif mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
                         Pourquoi les parents adorent naaya
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -291,12 +291,13 @@ const ProductPage: React.FC = () => {
           Biais: Preuve sociale massive, Similarité
       ======================================== */}
             <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-center font-serif mb-4">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-4">
                     Ce que disent les parents
                 </h2>
-                <p className="text-center text-naaya-dark/60 mb-12">Rejoignez des milliers de familles conquises</p>
+                <p className="text-left md:text-center text-naaya-dark/60 mb-12">Rejoignez des milliers de familles conquises</p>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Version Desktop: Grille statique */}
+                <div className="hidden md:grid grid-cols-3 gap-6">
                     {mockReviews.map((review, idx) => (
                         <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-naaya-cream/20">
                             <div className="flex items-center gap-1 mb-3">
@@ -320,6 +321,38 @@ const ProductPage: React.FC = () => {
                         </div>
                     ))}
                 </div>
+
+                {/* Version Mobile: Carrousel auto-défilant */}
+                <div className="md:hidden relative -mx-4 overflow-hidden">
+                    {/* Gradients de fondu sur les côtés */}
+                    <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-naaya-cream to-transparent z-10 pointer-events-none"></div>
+                    <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-naaya-cream to-transparent z-10 pointer-events-none"></div>
+
+                    <div className="flex gap-4 animate-scroll-left px-4 py-2 hover:pause-animation">
+                        {[...mockReviews, ...mockReviews].map((review, idx) => (
+                            <div key={idx} className="flex-shrink-0 w-[280px] bg-white p-6 rounded-2xl shadow-sm border border-naaya-cream/20">
+                                <div className="flex items-center gap-1 mb-3">
+                                    {[...Array(review.rating)].map((_, i) => (
+                                        <IconStar key={i} className="w-4 h-4 text-yellow-500 fill-current" />
+                                    ))}
+                                </div>
+                                <p className="text-naaya-dark/80 mb-4 italic text-sm">"{review.comment}"</p>
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 bg-naaya-sage/20 rounded-full flex items-center justify-center text-naaya-dark font-bold text-xs">
+                                        {review.name.charAt(0)}
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-naaya-dark text-xs">{review.name}</p>
+                                        <p className="text-[10px] text-naaya-dark/50">{review.role}</p>
+                                    </div>
+                                    {review.verified && (
+                                        <IconCheck className="w-3 h-3 text-naaya-green ml-auto" />
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </section>
 
             {/* ========================================
@@ -328,7 +361,7 @@ const ProductPage: React.FC = () => {
       ======================================== */}
             <section className="bg-white py-16 md:py-20">
                 <div className="max-w-4xl mx-auto px-4 md:px-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-center font-serif mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
                         Questions fréquentes
                     </h2>
                     <div className="space-y-4">
@@ -367,25 +400,25 @@ const ProductPage: React.FC = () => {
           Biais: Aversion à la perte inversée, Réciprocité
       ======================================== */}
             <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-center font-serif mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
                     Essayez naaya sans risque
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="text-center p-8 bg-white rounded-2xl shadow-sm">
+                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
                         <div className="w-16 h-16 bg-naaya-green/10 rounded-full flex items-center justify-center mx-auto mb-4">
                             <IconCheck className="w-8 h-8 text-naaya-green" />
                         </div>
                         <h3 className="text-xl font-bold text-naaya-dark mb-3">Satisfait ou Remboursé</h3>
                         <p className="text-naaya-dark/70">30 jours pour changer d'avis. Retour gratuit sans justification.</p>
                     </div>
-                    <div className="text-center p-8 bg-white rounded-2xl shadow-sm">
+                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
                         <div className="w-16 h-16 bg-naaya-terracotta/10 rounded-full flex items-center justify-center mx-auto mb-4">
                             <IconTruck className="w-8 h-8 text-naaya-terracotta" />
                         </div>
                         <h3 className="text-xl font-bold text-naaya-dark mb-3">Livraison Offerte</h3>
                         <p className="text-naaya-dark/70">Dès 50€ d'achat. Expédition sous 48h en France métropolitaine.</p>
                     </div>
-                    <div className="text-center p-8 bg-white rounded-2xl shadow-sm">
+                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
                         <div className="w-16 h-16 bg-naaya-sage/10 rounded-full flex items-center justify-center mx-auto mb-4">
                             <IconShield className="w-8 h-8 text-naaya-sage" />
                         </div>
@@ -400,13 +433,13 @@ const ProductPage: React.FC = () => {
           Biais: Urgence (optionnel), Répétition CTA
       ======================================== */}
             <section className="bg-gradient-to-br from-naaya-terracotta/10 to-naaya-sage/10 py-16">
-                <div className="max-w-3xl mx-auto px-4 md:px-6 text-center">
+                <div className="max-w-3xl mx-auto px-4 md:px-6 text-left md:text-center">
                     {/* Urgence si stock limité (à activer selon les données réelles) */}
                     {/* <div className="inline-block bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-2 rounded-full mb-6 text-sm font-semibold">
             ⚠️ Plus que 3 exemplaires en stock
           </div> */}
 
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-serif mb-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-sans mb-6">
                         Prêt à offrir le cadeau de l'imaginaire ?
                     </h2>
                     <p className="text-lg text-naaya-dark/70 mb-8">
@@ -427,6 +460,30 @@ const ProductPage: React.FC = () => {
                 </div>
             </section>
 
+
+            {/* Styles CSS pour l'animation du carousel (avis et bibliothèque) */}
+            <style>{`
+                @keyframes scroll-left {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-50%); }
+                }
+
+                .animate-scroll-left {
+                    animation: scroll-left 40s linear infinite;
+                }
+
+                .animate-scroll-left:hover,
+                .animate-scroll-left:active {
+                    animation-play-state: paused;
+                }
+
+                /* Pause sur touch pour mobile */
+                @media (hover: none) and (pointer: coarse) {
+                    .animate-scroll-left:active {
+                        animation-play-state: paused;
+                    }
+                }
+            `}</style>
         </div>
     );
 };
