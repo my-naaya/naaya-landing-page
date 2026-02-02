@@ -4,14 +4,12 @@ export default {
     "./index.html",
     "./*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
-    "./pages/**/*.{js,ts,jsx,tsx}",
     "./services/**/*.{js,ts,jsx,tsx}"
   ],
   theme: {
     extend: {
       fontFamily: {
         sans: ['Quicksand', 'sans-serif'],
-        body: ['Open Sans', 'sans-serif'],
       },
       colors: {
         naaya: {
