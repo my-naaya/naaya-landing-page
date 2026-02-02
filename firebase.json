@@ -15,48 +15,6 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "redirects": [
-      {
-        "source": "/legal/mentions",
-        "destination": "/mentions-legales",
-        "type": 301
-      },
-      {
-        "source": "/mentions",
-        "destination": "/mentions-legales",
-        "type": 301
-      },
-      {
-        "source": "/legal/cgv",
-        "destination": "/cgv",
-        "type": 301
-      },
-      {
-        "source": "/conditions-generales-de-vente",
-        "destination": "/cgv",
-        "type": 301
-      },
-      {
-        "source": "/legal/cgu",
-        "destination": "/cgu",
-        "type": 301
-      },
-      {
-        "source": "/conditions-generales-utilisation",
-        "destination": "/cgu",
-        "type": 301
-      },
-      {
-        "source": "/legal/privacy",
-        "destination": "/politique-de-confidentialite",
-        "type": 301
-      },
-      {
-        "source": "/privacy",
-        "destination": "/politique-de-confidentialite",
-        "type": 301
-      }
-    ],
     "rewrites": [
       {
         "source": "**",
