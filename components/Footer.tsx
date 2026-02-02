@@ -59,10 +59,10 @@ const Footer: React.FC = () => {
           {/* Colonne 3 : Liens Légaux */}
           <div className="col-span-1 pt-1">
             <ul className="space-y-3">
-              <li><Link to="/conditions-generales-utilisation" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
-              <li><Link to="/politique-de-confidentialite" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
-              <li><Link to="/mentions-legales" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</Link></li>
-              <li><Link to="/gestion-des-cookies" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Cookies</Link></li>
+              <li><Link to="/conditions-generales-utilisation" aria-label="Consulter les conditions générales d'utilisation" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
+              <li><Link to="/politique-de-confidentialite" aria-label="Consulter la politique de confidentialité" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
+              <li><Link to="/mentions-legales" aria-label="Consulter les mentions légales" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</Link></li>
+              <li><Link to="/gestion-des-cookies" aria-label="Gérer les cookies" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Cookies</Link></li>
             </ul>
           </div>
 
