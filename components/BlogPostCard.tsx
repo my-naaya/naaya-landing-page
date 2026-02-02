@@ -1,5 +1,5 @@
 import React from 'react';
-import { WPPost, getFeaturedImage } from '../../lib/wpApi';
+import { WPPost, getFeaturedImage } from '../lib/wpApi';
 import { Link } from 'react-router-dom';
 
 interface BlogPostCardProps {
