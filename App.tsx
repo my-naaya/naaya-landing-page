@@ -9,6 +9,16 @@ const Footer = lazy(() => import('./components/Footer'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 
+// --- BLOG PAGES ---
+const BlogListPage = lazy(() => import('./pages/blog/BlogListPage'));
+const BlogPostPage = lazy(() => import('./pages/blog/BlogPostPage'));
+
+// --- LEGAL PAGES (Static) ---
+const TermsOfServicePage = lazy(() => import('./pages/legal/TermsOfServicePage'));
+const CookiesPage = lazy(() => import('./pages/legal/CookiesPage'));
+const LegalMentionsPage = lazy(() => import('./pages/legal/LegalMentionsPage'));
+const PrivacyPage = lazy(() => import('./pages/legal/PrivacyPage'));
+
 // --- DRAFT / ACCOUNT PAGES (Not publicly linked) ---
 const OffersPage = lazy(() => import('./pages/OffersPage'));
 const NaayaUniversePage = lazy(() => import('./pages/NaayaUniversePage'));
@@ -48,10 +58,22 @@ const App: React.FC = () => {
 
           <div className="flex items-center gap-4">
             <Link
+              to="/univers-naaya"
+              className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
+            >
+              L'Univers
+            </Link>
+            <Link
               to="/boutique"
               className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
             >
               Boutique
+            </Link>
+            <Link
+              to="/blog"
+              className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
+            >
+              Blog
             </Link>
 
             {/* 
@@ -82,6 +104,21 @@ const App: React.FC = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/boutique" element={<ShopPage />} />
             <Route path="/produit/:slug" element={<ProductPage />} />
+
+            {/* --- BLOG ROUTES --- */}
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+
+            {/* --- LEGAL PAGES ROUTES (Static) --- */}
+            <Route path="/conditions-generales-utilisation" element={<TermsOfServicePage />} />
+            <Route path="/cgu" element={<TermsOfServicePage />} /> {/* Alias court */}
+
+            <Route path="/gestion-des-cookies" element={<CookiesPage />} />
+            <Route path="/cookies" element={<CookiesPage />} /> {/* Alias court */}
+
+            <Route path="/mentions-legales" element={<LegalMentionsPage />} />
+
+            <Route path="/politique-de-confidentialite" element={<PrivacyPage />} />
 
             {/* --- ROUTES AUTHENTIFICATION (Draft) --- */}
             <Route path="/connexion" element={<LoginPage />} />

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const Footer: React.FC = () => {
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -29,6 +30,21 @@ const Footer: React.FC = () => {
             <h3 className="font-bold text-lg text-naaya-dark mb-6">À propos</h3>
             <ul className="space-y-3">
               <li>
+                <Link to="/univers-naaya" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
+                  L'Univers naaya
+                </Link>
+              </li>
+              <li>
+                <Link to="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
+                  La Boutique
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
+                  Le Blog
+                </Link>
+              </li>
+              <li>
                 <a
                   href="#newsletter"
                   onClick={(e) => handleScroll(e, 'newsletter')}
@@ -42,16 +58,11 @@ const Footer: React.FC = () => {
 
           {/* Colonne 3 : Liens Légaux */}
           <div className="col-span-1 pt-1">
-            {/* Espacement pour aligner visuellement avec le contenu si nécessaire, 
-                 ici on démarre au même niveau que "À propos" visuellement avec le premier lien */}
-            {/* Pour être plus fidèle à la capture ou "Conditions..." est aligné en haut, je vais retirer le spacer si c'est le cas.
-                 Sur la capture, "Conditions d'utilisation" est aligné avec "À propos".
-             */}
             <ul className="space-y-3">
-              <li><a href="https://blog.my-naaya.com/conditions-generales-utilisation/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Conditions d’utilisation</a></li>
-              <li><a href="https://blog.my-naaya.com/politique-confidentialite/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a></li>
-              <li><a href="https://blog.my-naaya.com/les-mentions-legales/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Mentions légales</a></li>
-              <li><a href="https://blog.my-naaya.com/gestion-des-cookies/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium" target="_blank" rel="noopener noreferrer">Cookies</a></li>
+              <li><Link to="/conditions-generales-utilisation" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
+              <li><Link to="/politique-de-confidentialite" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
+              <li><Link to="/mentions-legales" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</Link></li>
+              <li><Link to="/gestion-des-cookies" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Cookies</Link></li>
             </ul>
           </div>
 

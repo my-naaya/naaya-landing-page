@@ -11,6 +11,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Quicksand', 'sans-serif'],
+        body: ['Open Sans', 'sans-serif'],
       },
       colors: {
         naaya: {
