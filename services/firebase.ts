@@ -1,42 +1,27 @@
-import { initializeApp } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
+import { initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
+// Configuration Firebase (remplacer par les vôtres depuis la console Firebase)
+// Pour l'instant, c'est une config placeholder qui devra être remplie
 const firebaseConfig = {
-  apiKey: process.env.VITE_FIREBASE_API_KEY,
-  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.VITE_FIREBASE_APP_ID
+  apiKey: "API_KEY_A_REMPLACER",
+  authDomain: "naaya-landing-page.firebaseapp.com",
+  projectId: "naaya-landing-page",
+  storageBucket: "naaya-landing-page.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
 };
 
+// Initialisation de l'app si elle n'existe pas déjà
 const app = initializeApp(firebaseConfig);
+
+// Services
+export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const googleProvider = new GoogleAuthProvider();
 
-export const exportPreregistrationsToCsv = async () => {
-  const preregistrationsCol = collection(db, "registrations");
-  const preregistrationsSnapshot = await getDocs(preregistrationsCol);
-  const preregistrationsList = preregistrationsSnapshot.docs.map(doc => doc.data());
-
-  if (preregistrationsList.length === 0) {
-    return "";
-  }
-
-  // Get headers from the first object
-  const headers = Object.keys(preregistrationsList[0]);
-  const csvRows = [];
-
-  // Add headers
-  csvRows.push(headers.join(","));
-
-  // Add data rows
-  for (const preregistration of preregistrationsList) {
-    const values = headers.map(header => {
-      const escaped = ('' + preregistration[header]).replace(/"/g, '""');
-      return `"${escaped}"`;
-    });
-    csvRows.push(values.join(","));
-  }
-
-  return csvRows.join("\n");
-};
+// Configurer la persistance (rester connecté même après refresh)
+setPersistence(auth, browserLocalPersistence).catch((error) => {
+  console.error("Erreur persistance auth:", error);
+});
