@@ -1,4 +1,37 @@
 import React, { Suspense, lazy } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
+import Footer from './components/Footer';
+
+// Lazy load pages
+// Pages principales
+const HomePage = lazy(() => import('./pages/HomePage'));
+const NaayaUniversePage = lazy(() => import('./pages/NaayaUniversePage'));
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const OffersPage = lazy(() => import('./pages/OffersPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const PurchaseSuccessPage = lazy(() => import('./pages/PurchaseSuccessPage'));
+
+// Blog
+const BlogListPage = lazy(() => import('./pages/blog/BlogListPage'));
+const BlogPostPage = lazy(() => import('./pages/blog/BlogPostPage'));
+
+// Auth
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+
+// Compte
+const AccountLayout = lazy(() => import('./pages/account/layout/AccountLayout'));
+const ProfileTab = lazy(() => import('./pages/account/ProfileTab'));
+const OrdersTab = lazy(() => import('./pages/account/OrdersTab'));
+const LibraryTab = lazy(() => import('./pages/account/LibraryTab'));
+const HistoryTab = lazy(() => import('./pages/account/HistoryTab'));
+
+// Pages légales
+const LegalMentionsPage = lazy(() => import('./pages/legal/LegalMentionsPage'));
+const TermsOfServicePage = lazy(() => import('./pages/legal/TermsOfServicePage'));
+const PrivacyPage = lazy(() => import('./pages/legal/PrivacyPage'));
+const CookiesPage = lazy(() => import('./pages/legal/CookiesPage'));
+
 
 const App: React.FC = () => {
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -63,6 +96,51 @@ const App: React.FC = () => {
           </div>
         </div>
       </nav>
+
+      {/* Contenu de la page avec chargement Lazy */}
+      <div className="pt-16 md:pt-20 flex-grow">
+        <Suspense fallback={
+          <div className="h-[50vh] flex items-center justify-center bg-naaya-cream">
+            <div className="animate-pulse text-naaya-terracotta font-bold text-xl">...</div>
+          </div>
+        }>
+          <Routes>
+            {/* Pages Principales */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/univers-naaya" element={<NaayaUniversePage />} />
+            <Route path="/boutique" element={<ShopPage />} />
+            <Route path="/offres" element={<OffersPage />} />
+            <Route path="/produit/:slug" element={<ProductPage />} />
+            <Route path="/commande-reussie" element={<PurchaseSuccessPage />} />
+
+            {/* Blog */}
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+
+            {/* Auth */}
+            <Route path="/connexion" element={<LoginPage />} />
+            <Route path="/inscription" element={<RegisterPage />} />
+
+            {/* Espace Compte (Protégé en théorie, ici mocké) */}
+            <Route path="/compte" element={<AccountLayout />}>
+              <Route index element={<ProfileTab />} />
+              <Route path="commandes" element={<OrdersTab />} />
+              <Route path="bibliotheque" element={<LibraryTab />} />
+              <Route path="historique" element={<HistoryTab />} />
+            </Route>
+
+            {/* Pages Légales (RGPD) */}
+            <Route path="/mentions-legales" element={<LegalMentionsPage />} />
+            <Route path="/conditions-generales-utilisation" element={<TermsOfServicePage />} />
+            <Route path="/politique-de-confidentialite" element={<PrivacyPage />} />
+            <Route path="/gestion-des-cookies" element={<CookiesPage />} />
+
+            {/* Fallback 404 (Redirection accueil pour l'instant) */}
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
+      </div>
+
       <Suspense fallback={<div className="h-20 bg-naaya-green" />}>
         <Footer />
       </Suspense>
