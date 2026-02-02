@@ -5,9 +5,19 @@ import HomePage from './pages/HomePage';
 // Lazy load Footer globally
 const Footer = lazy(() => import('./components/Footer'));
 
-// Placeholder pages (created next)
+// Public pages
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
+
+// --- DRAFT / ACCOUNT PAGES (Not publicly linked) ---
+const OffersPage = lazy(() => import('./pages/OffersPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const AccountLayout = lazy(() => import('./pages/account/layout/AccountLayout'));
+const ProfileTab = lazy(() => import('./pages/account/ProfileTab'));
+const OrdersTab = lazy(() => import('./pages/account/OrdersTab'));
+const LibraryTab = lazy(() => import('./pages/account/LibraryTab'));
+const HistoryTab = lazy(() => import('./pages/account/HistoryTab'));
 
 const App: React.FC = () => {
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -35,15 +45,19 @@ const App: React.FC = () => {
           </Link>
 
           <div className="flex items-center gap-4">
+            <Link
+              to="/boutique"
+              className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
+            >
+              Boutique
+            </Link>
+
             {/* 
-              TODO: Uncomment when shop is ready for public launch
-              <Link 
-                to="/boutique" 
-                className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
-              >
-                Boutique
-              </Link>
-            */}
+                TODO: BOUTON MON COMPTE - À activer plus tard
+                <Link to="/connexion" className="text-naaya-dark hover:text-naaya-terracotta hidden md:block">
+                  👤 Mon Compte
+                </Link>
+               */}
 
             {/* Bouton visible sur mobile mais plus compact */}
             <a
@@ -66,6 +80,22 @@ const App: React.FC = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/boutique" element={<ShopPage />} />
             <Route path="/produit/:slug" element={<ProductPage />} />
+
+            {/* --- ROUTES AUTHENTIFICATION (Draft) --- */}
+            <Route path="/connexion" element={<LoginPage />} />
+            <Route path="/inscription" element={<RegisterPage />} />
+
+            {/* --- ROUTES OFFRES (Draft) --- */}
+            <Route path="/offres" element={<OffersPage />} />
+
+            {/* --- ROUTES COMPTE CLIENT (Private/Draft) --- */}
+            <Route path="/compte" element={<AccountLayout />}>
+              <Route index element={<ProfileTab />} />
+              <Route path="commandes" element={<OrdersTab />} />
+              <Route path="bibliotheque" element={<LibraryTab />} />
+              <Route path="historique" element={<HistoryTab />} />
+            </Route>
+
           </Routes>
         </Suspense>
       </div>
