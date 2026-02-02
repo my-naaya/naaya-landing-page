@@ -1,3 +1,4 @@
+import React from 'react';
 import founderImg from '@/assets/christopher-nsiangani.webp';
 
 const Founder: React.FC = () => {

@@ -11,6 +11,7 @@ const ProductPage = lazy(() => import('./pages/ProductPage'));
 
 // --- DRAFT / ACCOUNT PAGES (Not publicly linked) ---
 const OffersPage = lazy(() => import('./pages/OffersPage'));
+const NaayaUniversePage = lazy(() => import('./pages/NaayaUniversePage'));
 const PurchaseSuccessPage = lazy(() => import('./pages/PurchaseSuccessPage'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -91,6 +92,9 @@ const App: React.FC = () => {
 
             {/* --- ROUTE SUCCÈS ACHAT (Post-Checkout) --- */}
             <Route path="/commande-succes" element={<PurchaseSuccessPage />} />
+
+            {/* --- ROUTE UNIVERS (Draft) --- */}
+            <Route path="/univers-naaya" element={<NaayaUniversePage />} />
 
             {/* --- ROUTES COMPTE CLIENT (Private/Draft) --- */}
             <Route path="/compte" element={<AccountLayout />}>
