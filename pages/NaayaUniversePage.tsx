@@ -120,7 +120,7 @@ const NaayaUniversePage: React.FC = () => {
                     <div className="w-full lg:w-1/2 relative">
                         <div className="relative aspect-square md:aspect-[4/3] rounded-[2rem] overflow-hidden bg-naaya-cream/20 border-8 border-white shadow-2xl transform lg:rotate-1 hover:scale-[1.01] transition-transform duration-500">
                             {/* Abstract visual since we might not have a photo yet */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-naaya-terracotta/20 to-naaya-cream flex items-center justify-center">
+                            <div className="absolute inset-0 bg-gradient-to-br from-naaya-terracotta/40 to-naaya-cream flex items-center justify-center">
                                 <span className="text-[10rem] opacity-20">🌍</span>
                             </div>
                             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20"></div>
@@ -262,7 +262,7 @@ const NaayaUniversePage: React.FC = () => {
                             role="Co-fondateur & CMO"
                             description="Originaire de Madagascar, Swen est passionné par le marketing et la croissance. Marqué par les contes de son enfance, il voit en naaya un pont essentiel entre les générations. Il s'assure que chaque famille découvre la magie de ces récits oubliés."
                             email="swen.ravelontsalama@my-naaya.com"
-                            image="https://blog.my-naaya.com/wp-content/uploads/2025/10/Swen-Ravelontsalama.webp"
+                            // Image temporairement retirée car lien cassé. Le fallback s'affichera.
                             reversed={true}
                         />
                     </div>
