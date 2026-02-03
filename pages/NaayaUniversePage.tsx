@@ -44,7 +44,7 @@ const FounderCard: React.FC<{
     image?: string;
     reversed?: boolean; // Option pour alterner image gauche/droite
 }> = ({ name, role, description, email, image, reversed = false }) => (
-    <div className={`bg-white rounded-[2.5rem] overflow-hidden shadow-lg border border-naaya-cream/50 flex flex-col md:flex-row ${reversed ? 'md:flex-row-reverse' : ''} items-stretch max-w-5xl mx-auto transition-transform hover:scale-[1.01] duration-500`}>
+    <div className={`bg-white rounded-[2rem] overflow-hidden shadow-lg border border-naaya-cream/50 flex flex-col md:flex-row ${reversed ? 'md:flex-row-reverse' : ''} items-stretch max-w-5xl mx-auto transition-transform hover:scale-[1.01] duration-500`}>
         <div className="md:w-5/12 bg-naaya-cream/20 relative min-h-[300px] md:min-h-[400px]">
             {/* Image container with sophisticated masking */}
             <div className="absolute inset-4 md:inset-6 rounded-[2rem] overflow-hidden shadow-inner bg-white">
@@ -118,7 +118,7 @@ const NaayaUniversePage: React.FC = () => {
 
                     {/* Image / Visuel à gauche */}
                     <div className="w-full lg:w-1/2 relative">
-                        <div className="relative aspect-square md:aspect-[4/3] rounded-[3rem] overflow-hidden bg-naaya-cream/20 border-8 border-white shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <div className="relative aspect-square md:aspect-[4/3] rounded-[2rem] overflow-hidden bg-naaya-cream/20 border-8 border-white shadow-2xl transform lg:rotate-1 hover:scale-[1.01] transition-transform duration-500">
                             {/* Abstract visual since we might not have a photo yet */}
                             <div className="absolute inset-0 bg-gradient-to-br from-naaya-terracotta/20 to-naaya-cream flex items-center justify-center">
                                 <span className="text-[10rem] opacity-20">🌍</span>
