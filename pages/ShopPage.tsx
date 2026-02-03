@@ -88,7 +88,7 @@ const ShopPage: React.FC = () => {
                             </div>
 
                             {/* Titre */}
-                            <h1 className="text-4xl md:text-5xl font-bold text-naaya-dark font-sans mb-4 leading-tight">
+                            <h1 className="text-4xl md:text-5xl font-bold text-naaya-dark font-heading mb-4 leading-tight">
                                 La Boîte à Histoires naaya
                             </h1>
 
@@ -139,7 +139,7 @@ const ShopPage: React.FC = () => {
                             {naayaBox && (
                                 <Link
                                     to={`/produit/${naayaBox.slug}`}
-                                    className="inline-flex items-center gap-3 bg-naaya-terracotta text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-[#ff5e23] hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 mb-6"
+                                    className="inline-flex items-center gap-3 bg-naaya-terracotta text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 mb-6 font-heading"
                                 >
                                     <IconSparkles className="w-6 h-6" />
                                     <span>Découvrir la boîte Naaya</span>
@@ -178,7 +178,7 @@ const ShopPage: React.FC = () => {
 
                     {/* Header Section */}
                     <div className="text-left md:text-center mb-12">
-                        <h2 className="text-3xl md:text-5xl font-bold text-naaya-dark font-sans mb-4">
+                        <h2 className="text-3xl md:text-5xl font-bold text-naaya-dark font-heading mb-4">
                             Explorez notre bibliothèque d'histoires
                         </h2>
                         <p className="text-lg md:text-xl text-naaya-dark/60 mb-4">
@@ -312,7 +312,7 @@ const ShopPage: React.FC = () => {
                         /* État Aucun Résultat */
                         <div className="text-center py-16">
                             <div className="text-6xl mb-4">🔍</div>
-                            <h3 className="text-2xl font-bold text-naaya-dark mb-3">
+                            <h3 className="text-2xl font-bold text-naaya-dark mb-3 font-heading">
                                 Aucune histoire ne correspond à ces critères
                             </h3>
                             <p className="text-naaya-dark/60 mb-6">
@@ -320,7 +320,7 @@ const ShopPage: React.FC = () => {
                             </p>
                             <button
                                 onClick={resetFilters}
-                                className="bg-naaya-terracotta text-white px-6 py-3 rounded-xl font-bold hover:bg-[#ff5e23] transition-all"
+                                className="bg-naaya-terracotta text-white px-6 py-3 rounded-xl font-bold hover:bg-naaya-terracotta-light transition-all font-heading"
                             >
                                 Voir toutes les histoires
                             </button>

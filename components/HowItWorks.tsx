@@ -83,7 +83,7 @@ const HowItWorks: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         <div className="text-left md:text-center mb-12 md:mb-20">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 md:mb-6">Comment fonctionne la boîte à histoires ?</h2>
+          <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 md:mb-6 font-heading">Comment fonctionne la boîte à histoires ?</h2>
           <p className="text-lg md:text-xl text-naaya-dark/80 max-w-3xl md:mx-auto">Un jeu d'enfant, littéralement.</p>
         </div>
 
@@ -100,7 +100,7 @@ const HowItWorks: React.FC = () => {
             <div key={idx} className="flex flex-col items-start text-left md:items-center md:text-center group relative z-10">
               <div className="relative mb-6 md:mb-10 w-full max-w-[280px] self-center md:mx-auto perspective-500">
                 {/* Number Badge */}
-                <div className="absolute -top-4 md:-top-6 -left-2 md:-left-4 w-10 h-10 md:w-14 md:h-14 bg-naaya-terracotta text-white font-bold text-lg md:text-2xl rounded-full flex items-center justify-center border-4 border-naaya-cream shadow-lg z-20 transform group-hover:scale-110 transition-transform duration-300">
+                <div className="absolute -top-4 md:-top-6 -left-2 md:-left-4 w-10 h-10 md:w-14 md:h-14 bg-naaya-terracotta text-white font-bold text-lg md:text-2xl rounded-full flex items-center justify-center border-4 border-naaya-cream shadow-lg z-20 transform group-hover:scale-110 transition-transform duration-300 font-heading">
                   {step.num}
                 </div>
                 
@@ -112,7 +112,7 @@ const HowItWorks: React.FC = () => {
                 </div>
               </div>
 
-              <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-2 md:mb-3 px-2 self-start md:self-center">{step.title}</h3>
+              <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-2 md:mb-3 px-2 self-start md:self-center font-heading">{step.title}</h3>
               <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed px-2 md:px-4 self-start md:self-center">{step.desc}</p>
             </div>
           ))}

@@ -4,6 +4,12 @@ import { useNavigate, Link } from 'react-router-dom';
 const PurchaseSuccessPage: React.FC = () => {
     const navigate = useNavigate();
 
+    React.useEffect(() => {
+        (window as any).dataLayer = (window as any).dataLayer || [];
+        (window as any).dataLayer.push({
+            event: 'purchase_success_view'
+        });
+    }, []);
 
     return (
         <div className="min-h-screen bg-naaya-cream flex items-center justify-center px-4 py-12">

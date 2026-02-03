@@ -117,7 +117,7 @@ const ProductPage: React.FC = () => {
                         </div>
 
                         {/* Titre émotionnel */}
-                        <h1 className="text-3xl md:text-5xl font-bold text-naaya-dark font-sans mb-4 leading-tight">
+                        <h1 className="text-3xl md:text-5xl font-bold text-naaya-dark font-heading mb-4 leading-tight">
                             {product.name}
                         </h1>
 
@@ -155,7 +155,7 @@ const ProductPage: React.FC = () => {
 
                         {/* CTA Principal */}
                         <button
-                            className="w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-lg hover:bg-[#ff5e23] hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4"
+                            className="w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4 font-heading"
                             onClick={() => alert('Le module de paiement sera bientôt disponible ! 💳')}
                         >
                             <IconSparkles className="w-6 h-6" />
@@ -213,7 +213,7 @@ const ProductPage: React.FC = () => {
           Biais: Narration, Projection identitaire
       ======================================== */}
             <section className="max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24 text-left md:text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-sans mb-6">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
                     Offrez à votre enfant un monde d'histoires… sans écran
                 </h2>
                 <div className="prose prose-lg mx-auto text-naaya-dark/70 leading-relaxed">
@@ -234,7 +234,7 @@ const ProductPage: React.FC = () => {
       ======================================== */}
             <section className="bg-gradient-to-b from-white to-naaya-cream/30 py-16 md:py-20">
                 <div className="max-w-6xl mx-auto px-4 md:px-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                         Pourquoi les parents adorent naaya
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -291,7 +291,7 @@ const ProductPage: React.FC = () => {
           Biais: Preuve sociale massive, Similarité
       ======================================== */}
             <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-4">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-4">
                     Ce que disent les parents
                 </h2>
                 <p className="text-left md:text-center text-naaya-dark/60 mb-12">Rejoignez des milliers de familles conquises</p>
@@ -361,7 +361,7 @@ const ProductPage: React.FC = () => {
       ======================================== */}
             <section className="bg-white py-16 md:py-20">
                 <div className="max-w-4xl mx-auto px-4 md:px-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                         Questions fréquentes
                     </h2>
                     <div className="space-y-4">
@@ -400,7 +400,7 @@ const ProductPage: React.FC = () => {
           Biais: Aversion à la perte inversée, Réciprocité
       ======================================== */}
             <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-sans mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                     Essayez naaya sans risque
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -439,7 +439,7 @@ const ProductPage: React.FC = () => {
             ⚠️ Plus que 3 exemplaires en stock
           </div> */}
 
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-sans mb-6">
+                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
                         Prêt à offrir le cadeau de l'imaginaire ?
                     </h2>
                     <p className="text-lg text-naaya-dark/70 mb-8">
@@ -447,7 +447,7 @@ const ProductPage: React.FC = () => {
                     </p>
 
                     <button
-                        className="bg-naaya-terracotta text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-[#ff5e23] hover:shadow-[0_0_40px_rgba(233,78,22,0.5)] transition-all transform hover:scale-105 inline-flex items-center justify-center gap-3"
+                        className="bg-naaya-terracotta text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-naaya-terracotta-light hover:shadow-[0_0_40px_rgba(233,78,22,0.5)] transition-all transform hover:scale-105 inline-flex items-center justify-center gap-3 font-heading"
                         onClick={() => alert('Le module de paiement sera bientôt disponible ! 💳')}
                     >
                         <span>Oui, je commande maintenant</span>

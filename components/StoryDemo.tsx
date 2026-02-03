@@ -68,11 +68,11 @@ const StoryDemo: React.FC = () => {
 
       <div className="max-w-5xl mx-auto px-4 md:px-6 relative z-10">
         <div className="text-left md:text-center mb-10 md:mb-16">
-          <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-naaya-cream/10 border border-naaya-cream/20 text-naaya-sage text-xs md:text-sm font-bold uppercase tracking-widest mb-4 md:mb-6 backdrop-blur-md">
+          <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-naaya-cream/10 border border-naaya-cream/20 text-naaya-sage text-xs md:text-sm font-bold uppercase tracking-widest mb-4 md:mb-6 backdrop-blur-md font-heading">
             Atelier des Rêves
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 font-serif">La magie des mots</h2>
-          <p className="text-lg md:text-2xl text-naaya-cream/70 max-w-2xl md:mx-auto leading-relaxed">
+          <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 font-heading">La magie des mots</h2>
+          <p className="text-lg md:text-2xl text-naaya-cream/70 max-w-2xl md:mx-auto leading-relaxed font-sans">
             Choisissez une destination, un thème, et laissez naaya tisser un début d'histoire unique pour votre enfant.
           </p>
         </div>
@@ -121,7 +121,7 @@ const StoryDemo: React.FC = () => {
           <div className="text-left md:text-center">
             <button
               onClick={handleGenerate}
-              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-[#ff5e23] text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all hover:-translate-y-1 transform`}
+              className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-naaya-terracotta-light text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all hover:-translate-y-1 transform font-heading`}
             >
               <>
                 <IconSparkles className="w-5 h-5 animate-pulse" />
@@ -138,8 +138,8 @@ const StoryDemo: React.FC = () => {
                   <IconPlay className="w-6 h-6 md:w-8 md:h-8 ml-1" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-base md:text-lg mb-2 md:mb-3 text-naaya-terracotta uppercase tracking-wide">Votre histoire commence ici</h4>
-                  <p className="text-lg md:text-2xl leading-relaxed font-serif italic text-naaya-dark">
+                  <h4 className="font-bold text-base md:text-lg mb-2 md:mb-3 text-naaya-terracotta uppercase tracking-wide font-heading">Votre histoire commence ici</h4>
+                  <p className="text-lg md:text-2xl leading-relaxed font-sans italic text-naaya-dark">
                     "{story}"
                   </p>
                 </div>
