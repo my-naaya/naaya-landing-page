@@ -31,17 +31,17 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated 
             {/* CONTENU SECTION */}
             <div className="py-16 md:py-24 px-4 md:px-6">
                 <div className="max-w-4xl mx-auto font-body">
-                    <div className="prose prose-lg prose-naaya max-w-none text-naaya-dark/80 text-justify
-                        prose-headings:font-sans prose-headings:text-naaya-dark
-                        prose-h2:font-bold prose-h2:text-2xl md:prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:text-left
-                        prose-h3:font-bold prose-h3:text-xl md:prose-h3:text-2xl prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-left
-                        prose-h4:font-semibold prose-h4:text-lg prose-h4:mt-8 prose-h4:mb-3 prose-h4:text-left
-                        prose-p:naaya-p-standard
-                        prose-a:text-naaya-terracotta prose-a:font-medium hover:prose-a:underline
-                        prose-ul:list-disc prose-ul:pl-6 prose-ul:mb-6 prose-ul:mt-4
-                        prose-ol:list-decimal prose-ol:pl-6 prose-ol:mb-6 prose-ol:mt-4
-                        prose-li:mb-3 prose-li:text-base md:prose-li:text-lg prose-li:leading-relaxed
-                        prose-strong:font-bold prose-strong:text-naaya-dark">
+                    {/* Utilisation de sélecteurs arbitraires [&_tag] pour forcer le style sur le contenu injecté */}
+                    <div className="text-naaya-dark/80 text-justify
+                        [&_h2]:naaya-h2-standard [&_h2]:mt-16 [&_h2]:md:mt-20
+                        [&_h3]:text-xl [&_h3]:md:text-2xl [&_h3]:font-bold [&_h3]:text-naaya-dark [&_h3]:mb-4 [&_h3]:mt-10
+                        [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-naaya-dark [&_h4]:mb-3 [&_h4]:mt-6
+                        [&_p]:naaya-p-standard [&_p]:mb-6
+                        [&_a]:text-naaya-terracotta [&_a]:font-bold hover:[&_a]:underline
+                        [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:mt-4
+                        [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:mt-4
+                        [&_li]:naaya-p-standard [&_li]:mb-2
+                        [&_strong]:font-bold [&_strong]:text-naaya-dark">
                         {children}
                     </div>
 
