@@ -75,7 +75,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ story, onPlayPreview, isPlaying =
             {/* Contenu */}
             <div className="p-5 flex flex-col flex-grow">
                 {/* Titre */}
-                <h3 className="text-lg font-bold text-naaya-dark mb-2 line-clamp-2 flex items-start gap-2 group-hover:text-naaya-terracotta transition-colors">
+                <h3 className="text-lg font-bold text-naaya-dark mb-2 line-clamp-2 flex items-start gap-2 group-hover:text-naaya-terracotta transition-colors font-heading">
                     <span className="text-xl flex-shrink-0">🎧</span>
                     <span>{story.title}</span>
                 </h3>
@@ -99,7 +99,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ story, onPlayPreview, isPlaying =
                 {/* Bouton Play Preview */}
                 <button
                     onClick={() => onPlayPreview?.(story.id)}
-                    className={`w-full mb-3 py-2.5 px-4 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${isPlaying
+                    className={`w-full mb-3 py-2.5 px-4 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 font-heading ${isPlaying
                         ? 'bg-naaya-terracotta text-white shadow-lg animate-pulse'
                         : 'bg-naaya-dark/5 text-naaya-dark hover:bg-naaya-dark/10 border border-naaya-dark/10'
                         }`}
@@ -124,7 +124,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ story, onPlayPreview, isPlaying =
                     </span>
                     <button
                         onClick={() => alert(`Ajout de "${story.title}" au panier (fonctionnalité à venir)`)}
-                        className="bg-naaya-terracotta text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-[#ff5e23] hover:shadow-lg transition-all transform hover:scale-105 flex items-center gap-1"
+                        className="bg-naaya-terracotta text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-naaya-terracotta-light hover:shadow-lg transition-all transform hover:scale-105 flex items-center gap-1 font-heading"
                     >
                         <span>+</span>
                         <span className="hidden sm:inline">Ajouter</span>

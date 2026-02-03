@@ -9,12 +9,15 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Quicksand', 'sans-serif'],
+        sans: ['sans-serif'],
+        heading: ['Quicksand', 'sans-serif'],
       },
       colors: {
         naaya: {
           cream: '#fffce8',
           terracotta: '#e94e16',
+          'terracotta-light': '#ff5e23',
+          'terracotta-dark': '#d6410d',
           green: '#1a281f',
           dark: '#1a281f',
           sage: '#f6deae',

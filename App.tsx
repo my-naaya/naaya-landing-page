@@ -52,13 +52,13 @@ const App: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
           <Link
             to="/"
-            className="text-2xl md:text-3xl font-bold text-naaya-terracotta tracking-tight cursor-pointer"
+            className="text-2xl md:text-3xl font-bold text-naaya-terracotta tracking-tight cursor-pointer font-heading"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             naaya
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 font-heading">
             <Link
               to="/univers-naaya"
               className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
@@ -91,7 +91,7 @@ const App: React.FC = () => {
             <a
               href="/#newsletter"
               onClick={(e) => handleScroll(e, 'newsletter')}
-              className="px-4 py-2 md:px-6 md:py-2 bg-naaya-dark text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-dark/90 transition-colors shadow-md"
+              className="px-4 py-2 md:px-6 md:py-2 bg-naaya-dark text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-dark/90 transition-colors shadow-md font-heading"
             >
               Pré-commander
             </a>

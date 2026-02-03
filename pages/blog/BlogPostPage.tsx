@@ -55,9 +55,9 @@ const BlogPostPage: React.FC = () => {
     if (error || !post) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-naaya-cream/30 px-4">
-                <h1 className="text-3xl font-bold text-naaya-dark mb-4">Article introuvable</h1>
+                <h1 className="text-3xl font-bold text-naaya-dark mb-4 font-heading">Article introuvable</h1>
                 <p className="text-naaya-dark/60 mb-8">Désolé, l'article que vous cherchez n'existe pas ou a été déplacé.</p>
-                <Link to="/blog" className="bg-naaya-terracotta text-white px-6 py-3 rounded-full font-bold hover:bg-[#ff5e23] transition-colors">
+                <Link to="/blog" className="bg-naaya-terracotta text-white px-6 py-3 rounded-full font-bold hover:bg-naaya-terracotta-light transition-colors font-heading">
                     Retour au blog
                 </Link>
             </div>
@@ -83,7 +83,7 @@ const BlogPostPage: React.FC = () => {
                     </div>
 
                     <h1
-                        className="text-3xl md:text-5xl font-bold font-sans text-naaya-dark mb-6 leading-tight"
+                        className="text-3xl md:text-5xl font-bold font-heading text-naaya-dark mb-6 leading-tight"
                         dangerouslySetInnerHTML={{ __html: post.title.rendered }}
                     />
 
@@ -114,7 +114,7 @@ const BlogPostPage: React.FC = () => {
                 {/* Note: WordPress content contains HTML. We need styling for it. */}
                 <div
                     className="prose prose-lg prose-naaya max-w-none text-naaya-dark/80 
-                    prose-headings:font-sans prose-headings:font-bold prose-headings:text-naaya-dark
+                    prose-headings:font-heading prose-headings:font-bold prose-headings:text-naaya-dark
                     prose-a:text-naaya-terracotta prose-a:no-underline hover:prose-a:underline
                     prose-img:rounded-2xl"
                     dangerouslySetInnerHTML={{ __html: post.content.rendered }}

@@ -50,6 +50,12 @@ const Newsletter: React.FC = () => {
 
       if (response.ok && result.success) {
         setStatus('success');
+        // Tracking GTM
+        (window as any).dataLayer = (window as any).dataLayer || [];
+        (window as any).dataLayer.push({
+            event: 'newsletter_signup',
+            method: 'email'
+        });
       } else {
         setStatus('error');
         setErrorMessage(result.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
@@ -109,7 +115,7 @@ const Newsletter: React.FC = () => {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-[#c96646] disabled:bg-gray-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg"
+                  className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg font-heading"
                 >
                   {status === 'loading' ? (
                     <>

@@ -30,7 +30,7 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; text: string; 
         <div className="bg-naaya-cream/30 p-4 rounded-2xl mb-6 inline-block">
             {icon}
         </div>
-        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark font-sans mb-4">{title}</h3>
+        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark font-heading mb-4">{title}</h3>
         <p className="naaya-p-standard text-naaya-dark/70">{text}</p>
     </div>
 );
@@ -60,7 +60,7 @@ const FounderCard: React.FC<{
         </div>
 
         <div className="p-8 md:p-12 lg:p-16 md:w-7/12 flex flex-col justify-center">
-            <h4 className="text-3xl md:text-4xl font-bold text-naaya-dark font-sans mb-2">{name}</h4>
+            <h4 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-2">{name}</h4>
             <div className="inline-block bg-naaya-terracotta/10 px-3 py-1 rounded-full w-fit mb-6">
                 <p className="text-naaya-terracotta font-bold text-xs md:text-sm uppercase tracking-wider">{role}</p>
             </div>
@@ -194,7 +194,7 @@ const NaayaUniversePage: React.FC = () => {
 
                     {/* Extra Engagement list */}
                     <div className="mt-20 max-w-4xl mx-auto bg-white rounded-[3rem] p-8 md:p-12 shadow-sm border border-naaya-cream">
-                        <h3 className="text-2xl font-bold font-sans text-naaya-dark mb-8 text-center">Un impact concret</h3>
+                        <h3 className="text-2xl font-bold font-heading text-naaya-dark mb-8 text-center">Un impact concret</h3>
                         <div className="grid md:grid-cols-2 gap-x-12 gap-y-6">
                             <div className="flex gap-4">
                                 <span className="flex-shrink-0 w-8 h-8 rounded-full bg-naaya-terracotta/10 flex items-center justify-center text-naaya-terracotta font-bold">1</span>
@@ -277,7 +277,7 @@ const NaayaUniversePage: React.FC = () => {
                 </div>
 
                 <div className="relative z-10 max-w-4xl mx-auto text-center text-white">
-                    <h2 className="text-4xl md:text-6xl font-extrabold font-sans mb-8">Rejoignez l'aventure</h2>
+                    <h2 className="text-4xl md:text-6xl font-extrabold font-heading mb-8">Rejoignez l'aventure</h2>
                     <p className="text-xl md:text-2xl opacity-90 mb-12 max-w-2xl mx-auto leading-relaxed">
                         Soyez parmi les premiers à offrir ce voyage culturel à vos enfants.
                     </p>

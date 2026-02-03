@@ -11,14 +11,14 @@ const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto">
+    <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-sans">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16">
           {/* Colonne 1 : Logo & Description */}
           <div className="col-span-1 flex flex-col items-start gap-4">
             <div className="flex flex-col select-none">
-              <span className="font-marketing text-4xl font-bold text-naaya-dark leading-none">naaya</span>
-              <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 ml-0.5">des histoires qui te ressemblent</span>
+              <span className="font-heading text-4xl font-bold text-naaya-dark leading-none">naaya</span>
+              <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 ml-0.5 font-heading">des histoires qui te ressemblent</span>
             </div>
             <p className="text-sm leading-relaxed text-naaya-dark/80 mt-2 max-w-xs font-medium">
               Des histoires du monde sans écran pour vos enfants. Reconnectez-les à leurs racines culturelles.
@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
 
           {/* Colonne 2 : À propos */}
           <div className="col-span-1 pt-1">
-            <h3 className="font-bold text-lg text-naaya-dark mb-6">À propos</h3>
+            <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">À propos</h3>
             <ul className="space-y-3">
               <li>
                 <Link to="/univers-naaya" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
@@ -50,7 +50,7 @@ const Footer: React.FC = () => {
                 <a
                   href="#newsletter"
                   onClick={(e) => handleScroll(e, 'newsletter')}
-                  className="text-naaya-terracotta hover:text-[#d6410d] transition-colors font-medium inline-block hover:translate-x-1 duration-200"
+                  className="text-naaya-terracotta hover:text-naaya-terracotta-dark transition-colors font-medium inline-block hover:translate-x-1 duration-200"
                 >
                   S'inscrire sur la liste d'attente
                 </a>
@@ -60,6 +60,7 @@ const Footer: React.FC = () => {
 
           {/* Colonne 3 : Liens Légaux */}
           <div className="col-span-1 pt-1">
+            <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6 md:hidden">Légal</h3>
             <ul className="space-y-3">
               <li><Link to="/conditions-generales-utilisation" aria-label="Consulter les conditions générales d'utilisation" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
               <li><Link to="/politique-de-confidentialite" aria-label="Consulter la politique de confidentialité" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
@@ -70,6 +71,7 @@ const Footer: React.FC = () => {
 
           {/* Colonne 4 : Contact & Newsletter */}
           <div className="col-span-1 pt-1">
+            <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6 md:hidden">Contact</h3>
             <ul className="space-y-3 mb-8">
               <li>
                 <a href="mailto:contact@my-naaya.com" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium block">
@@ -81,7 +83,7 @@ const Footer: React.FC = () => {
             <a
               href="#newsletter"
               onClick={(e) => handleScroll(e, 'newsletter')}
-              className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-[#d6410d] transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm"
+              className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-naaya-terracotta-dark transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm font-heading"
             >
               Newsletter - 10%
             </a>

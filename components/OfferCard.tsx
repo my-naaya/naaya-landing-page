@@ -43,7 +43,7 @@ const OfferCard: React.FC<OfferCardProps> = ({ offer, billingCycle }) => {
         : 'border border-naaya-cream shadow-sm hover:shadow-md';
 
     const buttonStyles = offer.highlighted
-        ? 'bg-naaya-terracotta text-white hover:bg-[#ff5e23] hover:shadow-lg'
+        ? 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta-light hover:shadow-lg'
         : 'bg-naaya-dark text-white hover:bg-black';
 
     return (
@@ -62,7 +62,7 @@ const OfferCard: React.FC<OfferCardProps> = ({ offer, billingCycle }) => {
             {/* En-tête */}
             <div className="text-center mb-6">
                 {offer.tier === 'premium' && <IconSparkles className="w-8 h-8 text-yellow-500 mx-auto mb-2" />}
-                <h3 className="text-2xl font-bold text-naaya-dark font-sans">{offer.name}</h3>
+                <h3 className="text-2xl font-bold text-naaya-dark font-heading">{offer.name}</h3>
                 <p className="text-naaya-dark/60 text-sm mt-2 min-h-[40px]">{offer.description}</p>
             </div>
 
@@ -99,7 +99,7 @@ const OfferCard: React.FC<OfferCardProps> = ({ offer, billingCycle }) => {
 
             {/* Call to Action */}
             <button
-                className={`w-full py-4 rounded-xl font-bold transition-all transform active:scale-95 ${buttonStyles}`}
+                className={`w-full py-4 rounded-xl font-bold transition-all transform active:scale-95 ${buttonStyles} font-heading`}
                 onClick={() => {
                     // Redirection vers la connexion/inscription avant achat
                     // On passe l'offre choisie en "state" pour pouvoir la récupérer après login

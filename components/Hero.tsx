@@ -24,12 +24,12 @@ const Hero: React.FC = () => {
 
         {/* Text Content - Order 1 on mobile for SEO/Conversion */}
         <div className="order-1 flex flex-col items-start text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-sm text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in-up backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-sm text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in-up backdrop-blur-sm font-heading">
             <IconSparkles className="w-3 h-3 md:w-4 md:h-4 text-naaya-terracotta" />
             <span>Bientôt sur Ulule</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-naaya-dark leading-tight mb-6 md:mb-8 tracking-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-naaya-dark leading-tight mb-6 md:mb-8 tracking-tight font-heading">
             La boîte à histoires <span className="relative inline-block text-naaya-terracotta">
               <span className="relative z-10">sans écran</span>
               {/* Soulignement simple style marqueur */}
@@ -53,11 +53,11 @@ const Hero: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto font-heading">
             <a
               href="#newsletter"
               onClick={(e) => handleScroll(e, 'newsletter')}
-              className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-[#d6410d] text-white font-bold text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center"
+              className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center"
               aria-label="S'inscrire à la pré-vente"
             >
               Rejoindre l'aventure
