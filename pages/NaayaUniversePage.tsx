@@ -89,8 +89,8 @@ const NaayaUniversePage: React.FC = () => {
             {/* Fond sombre immersif avec formes organiques animées */}
             <div className="bg-naaya-dark text-naaya-cream py-24 pt-32 md:py-40 px-6 relative overflow-hidden">
                 {/* Animated Blobs */}
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-naaya-green rounded-full mix-blend-multiply filter blur-[100px] opacity-10 animate-blob"></div>
-                <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-naaya-terracotta rounded-full mix-blend-multiply filter blur-[120px] opacity-10 animate-blob animation-delay-2000"></div>
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-naaya-terracotta/40 rounded-full mix-blend-screen filter blur-[80px] opacity-30 animate-blob"></div>
+                <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-naaya-sage/20 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-blob animation-delay-2000"></div>
 
                 <div className="relative z-10 max-w-5xl mx-auto text-center">
                     <span className="inline-block py-1 px-3 rounded-full bg-white/10 text-white/80 text-sm font-bold tracking-widest uppercase mb-6 backdrop-blur-sm border border-white/10">
