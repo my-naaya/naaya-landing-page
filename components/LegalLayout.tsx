@@ -36,7 +36,7 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated 
                         prose-h2:font-extrabold prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:text-left
                         prose-h3:font-bold prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-left
                         prose-h4:font-semibold prose-h4:text-lg prose-h4:mt-8 prose-h4:mb-3 prose-h4:text-left
-                        prose-p:leading-relaxed prose-p:mb-6 prose-p:text-base md:prose-p:text-lg
+                        prose-p:leading-relaxed prose-p:mb-6 prose-p:text-[16px] prose-p:leading-[1.5rem] md:prose-p:text-[18px] md:prose-p:leading-[1.5rem]
                         prose-a:text-naaya-terracotta prose-a:font-medium hover:prose-a:underline
                         prose-ul:list-disc prose-ul:pl-6 prose-ul:mb-6 prose-ul:mt-4
                         prose-ol:list-decimal prose-ol:pl-6 prose-ol:mb-6 prose-ol:mt-4
