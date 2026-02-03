@@ -30,7 +30,7 @@ const ValueCard: React.FC<{ icon: React.ReactNode; title: string; text: string; 
         <div className="bg-naaya-cream/30 p-4 rounded-2xl mb-6 inline-block">
             {icon}
         </div>
-        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark font-sans mb-3">{title}</h3>
+        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark font-sans mb-4">{title}</h3>
         <p className="naaya-p-standard text-naaya-dark/70">{text}</p>
     </div>
 );
@@ -134,7 +134,7 @@ const NaayaUniversePage: React.FC = () => {
 
                     {/* Texte à droite */}
                     <div className="w-full lg:w-1/2">
-                        <h2 className="naaya-h2-standard">Pourquoi naaya ?</h2>
+                        <h2 className="naaya-h2-standard mb-8">Pourquoi naaya ?</h2>
                         <div className="space-y-6 naaya-p-standard text-naaya-dark/80">
                             <p>
                                 Le constat est simple : trop d'enfants grandissent sans histoires qui leur ressemblent vraiment, souvent captifs des écrans et déconnectés de leurs racines culturelles.
@@ -162,7 +162,7 @@ const NaayaUniversePage: React.FC = () => {
 
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-                        <span className="text-naaya-terracotta font-bold uppercase tracking-wider text-sm mb-3 block">Nos Fondations</span>
+                        <span className="text-naaya-terracotta font-bold uppercase tracking-wider text-sm mb-4 block">Nos Fondations</span>
                         <h2 className="naaya-h2-standard mb-6">Nos 4 Piliers Fondateurs</h2>
                         <p className="naaya-p-standard text-naaya-dark/70">
                             Plus qu'un jouet, naaya est un projet de société qui vise à bâtir des ponts entre les cultures et les générations.
@@ -224,7 +224,7 @@ const NaayaUniversePage: React.FC = () => {
                 <div className="inline-block p-3 rounded-full bg-naaya-cream mb-8">
                     <span className="text-4xl">🌱</span>
                 </div>
-                <h2 className="naaya-h2-standard">La Genèse</h2>
+                <h2 className="naaya-h2-standard mb-8">La Genèse</h2>
                 <div className="naaya-p-standard text-naaya-dark/80 space-y-6">
                     <p>
                         naaya est née de la rencontre d'une équipe passionnée d'entrepreneuriat, de technologie et, surtout, amoureuse de la richesse des cultures du monde.
@@ -243,7 +243,7 @@ const NaayaUniversePage: React.FC = () => {
             <section className="py-24 px-4 md:px-6 bg-white border-t border-naaya-cream/30">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-16">
-                        <h2 className="naaya-h2-standard">L'Équipe</h2>
+                        <h2 className="naaya-h2-standard mb-6">L'Équipe</h2>
                         <p className="naaya-p-standard text-naaya-dark/70 max-w-2xl mx-auto">
                             Designers, ingénieurs, auteurs... nous travaillons main dans la main avec des conteurs et linguistes.
                         </p>
