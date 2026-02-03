@@ -65,6 +65,7 @@ const App: React.FC = () => {
             >
               L'Univers
             </Link>
+            {/* 
             <Link
               to="/boutique"
               className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
@@ -77,6 +78,7 @@ const App: React.FC = () => {
             >
               Blog
             </Link>
+             */}
 
             {/* 
                 TODO: BOUTON MON COMPTE - À activer plus tard

@@ -34,6 +34,7 @@ const Footer: React.FC = () => {
                   L'Univers naaya
                 </Link>
               </li>
+              {/*
               <li>
                 <Link to="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
                   La Boutique
@@ -44,6 +45,7 @@ const Footer: React.FC = () => {
                   Le Blog
                 </Link>
               </li>
+              */}
               <li>
                 <a
                   href="#newsletter"
