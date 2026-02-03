@@ -17,7 +17,7 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated 
                 <div className="absolute bottom-0 right-0 w-80 h-80 bg-naaya-green rounded-full mix-blend-multiply filter blur-3xl opacity-20 translate-x-1/2 translate-y-1/2"></div>
 
                 <div className="relative z-10 max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl font-bold font-sans mb-6 tracking-tight">
+                    <h1 className="text-3xl md:text-5xl font-extrabold font-sans text-naaya-cream mb-6 tracking-tight">
                         {title}
                     </h1>
                     {lastUpdated && (
@@ -33,10 +33,10 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated 
                 <div className="max-w-4xl mx-auto font-body">
                     <div className="prose prose-lg prose-naaya max-w-none text-naaya-dark/80 text-justify
                         prose-headings:font-sans prose-headings:text-naaya-dark
-                        prose-h2:font-extrabold prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:text-left
-                        prose-h3:font-bold prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-left
+                        prose-h2:font-bold prose-h2:text-2xl md:prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:text-left
+                        prose-h3:font-bold prose-h3:text-xl md:prose-h3:text-2xl prose-h3:mt-10 prose-h3:mb-4 prose-h3:text-left
                         prose-h4:font-semibold prose-h4:text-lg prose-h4:mt-8 prose-h4:mb-3 prose-h4:text-left
-                        prose-p:leading-relaxed prose-p:mb-6 prose-p:text-[16px] prose-p:leading-[1.5rem] md:prose-p:text-[18px] md:prose-p:leading-[1.5rem]
+                        prose-p:naaya-p-standard
                         prose-a:text-naaya-terracotta prose-a:font-medium hover:prose-a:underline
                         prose-ul:list-disc prose-ul:pl-6 prose-ul:mb-6 prose-ul:mt-4
                         prose-ol:list-decimal prose-ol:pl-6 prose-ol:mb-6 prose-ol:mt-4

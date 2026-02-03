@@ -11,6 +11,22 @@
   }
 }
 
+@layer components {
+  /* Standardisation des paragraphes */
+  .naaya-p-standard {
+    @apply text-[16px] leading-[1.5rem] md:text-[18px] md:leading-[1.5rem];
+  }
+
+  /* Standardisation des titres (H1, H2, H3) pour uniformité */
+  .naaya-h1-standard {
+    @apply text-3xl md:text-5xl font-extrabold font-sans text-naaya-dark leading-tight;
+  }
+  
+  .naaya-h2-standard {
+    @apply text-2xl md:text-4xl font-bold font-sans text-naaya-dark mb-4 md:mb-6 leading-tight;
+  }
+}
+
 .blob-shape {
   border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
 }

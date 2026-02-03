@@ -40,19 +40,19 @@ const WhyNaaya: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           {features.map((feature, idx) => (
-            <div 
-              key={idx} 
+            <div
+              key={idx}
               className={`group relative p-6 md:p-8 rounded-[2rem] bg-white border-4 border-naaya-cream shadow-xl transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] hover:-translate-y-2 ${feature.rotate}`}
             >
               {/* Card Decoration */}
               <div className="absolute top-4 right-4 w-4 h-4 rounded-full bg-naaya-cream"></div>
-              
+
               <div className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl ${feature.color} flex items-center justify-center mb-4 md:mb-6 shadow-md transform -rotate-3 group-hover:rotate-0 transition-transform duration-300`}>
                 {feature.icon}
               </div>
-              
+
               <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-2 md:mb-4">{feature.title}</h3>
-              <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed">
+              <p className="text-naaya-dark/70 naaya-p-standard">
                 {feature.desc}
               </p>
             </div>

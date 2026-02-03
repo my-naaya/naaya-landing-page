@@ -40,7 +40,7 @@ const Founder: React.FC = () => {
                 "Je voulais laisser un héritage à mes enfants."
               </blockquote>
 
-              <div className="text-naaya-dark/80 mb-6 md:mb-8 leading-relaxed text-base md:text-lg space-y-4">
+              <div className="text-naaya-dark/80 mb-6 md:mb-8 naaya-p-standard space-y-4">
                 <p>
                   Suite à mes problèmes de santé, j’ai voulu laisser un héritage à mes enfants. Je savais que cela passerait par l’entrepreneuriat mais je ne savais pas dans quel domaine.
                 </p>
