@@ -59,13 +59,13 @@ const App: React.FC = () => {
           </Link>
 
           <div className="flex items-center gap-4 font-heading">
+            {/* 
             <Link
               to="/univers-naaya"
               className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"
             >
               L'Univers
             </Link>
-            {/* 
             <Link
               to="/boutique"
               className="text-naaya-dark font-medium hover:text-naaya-terracotta transition-colors hidden md:block"

@@ -29,12 +29,12 @@ const Footer: React.FC = () => {
           <div className="col-span-1 pt-1">
             <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">À propos</h3>
             <ul className="space-y-3">
+              {/*
               <li>
                 <Link to="/univers-naaya" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
                   L'Univers naaya
                 </Link>
               </li>
-              {/*
               <li>
                 <Link to="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">
                   La Boutique
