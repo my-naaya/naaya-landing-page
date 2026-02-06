@@ -17,7 +17,7 @@ const LegalMentionsPage: React.FC = () => {
                 <ul className="list-none pl-0">
                     <li><strong>Forme sociale :</strong> Société par Actions Simplifiée (SAS)</li>
                     <li><strong>Siège social :</strong> 72 RUE DES JACOBINS 80000 AMIENS</li>
-                    <li><strong>Capital social :</strong> 1 000,00 €</li>
+                    <li><strong>Capital social :</strong> 10 000,00 €</li>
                     <li><strong>SIREN :</strong> 995 030 160</li>
                     <li><strong>Numéro de TVA intracommunautaire :</strong> FR76995030160</li>
                     <li><strong>Directeur de la publication :</strong> Christopher NSIANGANI</li>
