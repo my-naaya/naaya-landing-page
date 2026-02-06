@@ -1,0 +1,8 @@
+# Interdire l'accès aux fichiers .env
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Empêcher le listage des répertoires
+Options -Indexes

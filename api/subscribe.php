@@ -4,8 +4,18 @@
  * Enregistre dans MySQL et synchronise avec Brevo
  */
 
-// Configuration CORS pour permettre les appels depuis le frontend
-header('Access-Control-Allow-Origin: *');
+// Configuration CORS : Restreindre aux domaines autorisés pour plus de sécurité
+$allowed_origins = [
+    'https://my-naaya.com',
+    'https://www.my-naaya.com',
+    'http://localhost:3000',
+    'http://localhost:5173'
+];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (in_array($origin, $allowed_origins)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+}
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
@@ -16,15 +26,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// Configuration de la base de données MySQL
-$db_host = 'localhost';
-$db_name = 'u407652108_naaya';  // À ajuster selon le nom de la base créée
-$db_user = 'u407652108_naaya';  // À ajuster selon l'utilisateur créé
-$db_pass = '';                   // À renseigner avec le mot de passe
+/**
+ * Fonction simple pour charger le fichier .env
+ */
+function loadEnv($path) {
+    if (!file_exists($path)) return false;
+    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (strpos(trim($line), '#') === 0) continue;
+        list($name, $value) = explode('=', $line, 2);
+        $_ENV[trim($name)] = trim($value);
+    }
+    return true;
+}
 
-// Configuration Brevo
-$brevo_api_key = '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';
-$brevo_list_id = 7;
+// Charger les variables d'environnement
+loadEnv(__DIR__ . '/.env');
+
+// Configuration de la base de données (via .env)
+$db_host = $_ENV['DB_HOST'] ?? 'localhost';
+$db_name = $_ENV['DB_NAME'] ?? '';
+$db_user = $_ENV['DB_USER'] ?? '';
+$db_pass = $_ENV['DB_PASS'] ?? '';
+
+// Configuration Brevo (via .env)
+$brevo_api_key = $_ENV['BREVO_API_KEY'] ?? '';
+$brevo_list_id = $_ENV['BREVO_LIST_ID'] ?? 7;
 
 // Fonction pour envoyer une réponse JSON
 function sendResponse($success, $message, $data = null) {
