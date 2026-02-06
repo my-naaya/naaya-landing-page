@@ -11,10 +11,6 @@ const OffersPage = lazy(() => import('./pages/OffersPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const PurchaseSuccessPage = lazy(() => import('./pages/PurchaseSuccessPage'));
 
-// Blog
-const BlogListPage = lazy(() => import('./pages/blog/BlogListPage'));
-const BlogPostPage = lazy(() => import('./pages/blog/BlogPostPage'));
-
 // Auth
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -114,10 +110,6 @@ const App: React.FC = () => {
             <Route path="/offres" element={<OffersPage />} />
             <Route path="/produit/:slug" element={<ProductPage />} />
             <Route path="/commande-reussie" element={<PurchaseSuccessPage />} />
-
-            {/* Blog */}
-            <Route path="/blog" element={<BlogListPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
 
             {/* Auth */}
             <Route path="/connexion" element={<LoginPage />} />

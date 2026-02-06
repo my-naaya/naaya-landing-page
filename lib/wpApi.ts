@@ -2,8 +2,8 @@ import { WPPost, WPPage } from '../types/wordpress';
 export type { WPPost, WPPage };
 
 // Configuration de l'API WordPress
-// TODO: Déplacer dans une variable d'environnement ou un fichier de config global si nécessaire
-const WP_API_BASE_URL = "https://blog.my-naaya.com/wp-json/wp/v2";
+// NOTE: Le domaine blog.my-naaya.com n'existe plus. API désactivée.
+const WP_API_BASE_URL = null; // "https://blog.my-naaya.com/wp-json/wp/v2";
 
 /**
  * Erreur personnalisée pour l'API WordPress
@@ -20,6 +20,10 @@ export class WPError extends Error {
  * @param params Paramètres de requête optionnels (page, per_page, etc.)
  */
 export const getPosts = async (params: Record<string, string | number> = {}): Promise<WPPost[]> => {
+    // Si l'API est désactivée, on retourne un tableau vide
+    if (!WP_API_BASE_URL) {
+        return [];
+    }
     try {
         // On ajoute _embed pour récupérer les images à la une et les auteurs en une seule requête
         const queryParams = new URLSearchParams({
@@ -46,6 +50,9 @@ export const getPosts = async (params: Record<string, string | number> = {}): Pr
  * @param slug Le slug de l'article (ex: "mon-super-article")
  */
 export const getPostBySlug = async (slug: string): Promise<WPPost | null> => {
+    if (!WP_API_BASE_URL) {
+        return null;
+    }
     try {
         const queryParams = new URLSearchParams({
             _embed: 'true',
@@ -74,6 +81,9 @@ export const getPostBySlug = async (slug: string): Promise<WPPost | null> => {
  * @param slug Le slug de la page (ex: "mentions-legales")
  */
 export const getPageBySlug = async (slug: string): Promise<WPPage | null> => {
+    if (!WP_API_BASE_URL) {
+        return null;
+    }
     try {
         const queryParams = new URLSearchParams({
             slug: slug,
