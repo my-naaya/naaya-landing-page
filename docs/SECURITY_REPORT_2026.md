@@ -40,6 +40,11 @@ Audit de sécurité complet effectué selon les règles `SECURITY.md`. Les faill
 - **Correction appliquée** : Remplacement du `console.error` par un commentaire silencieux.
 - **Référence** : [CWE-209 – Generation of Error Message Containing Sensitive Information](https://cwe.mitre.org/data/definitions/209.html)
 
+### [MOYEN] Absence de Rate Limiting sur l'API Newsletter → CORRIGÉ
+- **Emplacement** : `api/subscribe.php`, `components/Newsletter.tsx`
+- **Correction appliquée** : Intégration de **Google reCAPTCHA v3**. Le serveur valide désormais un jeton de sécurité invisible avant toute inscription.
+- **Référence** : [OWASP A05:2021 – Security Misconfiguration](https://owasp.org/Top10/A05_2021-Security_Misconfiguration/)
+
 ---
 
 ## Failles précédemment corrigées (2026-02-06)
@@ -53,11 +58,6 @@ Audit de sécurité complet effectué selon les règles `SECURITY.md`. Les faill
 ---
 
 ## Points restants à surveiller ⚠️
-
-### [MOYEN] Absence de Rate Limiting sur l'API Newsletter
-- **Emplacement** : `api/subscribe.php`
-- **Risque** : Un attaquant peut spammer la base de données et épuiser le quota Brevo.
-- **Recommandation** : Ajouter un reCAPTCHA ou un mécanisme de limitation par IP.
 
 ### [BAS] Origines localhost dans CORS
 - **Emplacement** : `api/subscribe.php:11-12`

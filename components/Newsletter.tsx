@@ -34,7 +34,19 @@ const Newsletter: React.FC = () => {
     setErrorMessage('');
 
     try {
-      // Appel à l'endpoint PHP sur Hostinger (chemin relatif)
+      // 1. Récupérer le jeton reCAPTCHA
+      let recaptchaToken = '';
+      const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+
+      if (typeof (window as any).grecaptcha !== 'undefined') {
+        try {
+          recaptchaToken = await (window as any).grecaptcha.execute(siteKey, { action: 'newsletter_signup' });
+        } catch (err) {
+          // console.warn("Erreur reCAPTCHA:", err);
+        }
+      }
+
+      // 2. Appel à l'endpoint PHP sur Hostinger (chemin relatif)
       const response = await fetch('api/subscribe.php', {
         method: 'POST',
         headers: {
@@ -42,7 +54,8 @@ const Newsletter: React.FC = () => {
         },
         body: JSON.stringify({
           email: email.trim(),
-          firstName: firstName.trim()
+          firstName: firstName.trim(),
+          recaptchaToken: recaptchaToken
         }),
       });
 

@@ -29,11 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 /**
  * Fonction simple pour charger le fichier .env
  */
-function loadEnv($path) {
-    if (!file_exists($path)) return false;
+function loadEnv($path)
+{
+    if (!file_exists($path))
+        return false;
     $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
+        if (strpos(trim($line), '#') === 0)
+            continue;
         list($name, $value) = explode('=', $line, 2);
         $_ENV[trim($name)] = trim($value);
     }
@@ -54,7 +57,8 @@ $brevo_api_key = $_ENV['BREVO_API_KEY'] ?? '';
 $brevo_list_id = $_ENV['BREVO_LIST_ID'] ?? 7;
 
 // Fonction pour envoyer une réponse JSON
-function sendResponse($success, $message, $data = null) {
+function sendResponse($success, $message, $data = null)
+{
     echo json_encode([
         'success' => $success,
         'message' => $message,
@@ -92,6 +96,36 @@ if (empty($firstName)) {
     sendResponse(false, 'Le prénom est requis.');
 }
 
+// Validation reCAPTCHA v3
+$recaptchaToken = isset($data['recaptchaToken']) ? $data['recaptchaToken'] : '';
+$recaptchaSecret = $_ENV['RECAPTCHA_SECRET_KEY'] ?? '';
+
+if (empty($recaptchaToken)) {
+    http_response_code(400);
+    sendResponse(false, 'Validation de sécurité manquante (reCAPTCHA).');
+}
+
+$ch = curl_init();
+curl_setopt_array($ch, [
+    CURLOPT_URL => 'https://www.google.com/recaptcha/api/siteverify',
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query([
+        'secret' => $recaptchaSecret,
+        'response' => $recaptchaToken
+    ]),
+    CURLOPT_RETURNTRANSFER => true
+]);
+$verifyResponse = curl_exec($ch);
+curl_close($ch);
+
+$responseData = json_decode($verifyResponse);
+
+// On vérifie que c'est un humain (score > 0.5 recommandé par Google)
+if (!$responseData->success || $responseData->score < 0.5) {
+    http_response_code(403);
+    sendResponse(false, 'La validation de sécurité a échoué. Si vous êtes un humain, merci de réessayer.');
+}
+
 try {
     // Connexion à MySQL
     $pdo = new PDO(
@@ -104,7 +138,7 @@ try {
     // Vérifier si l'email existe déjà
     $stmt = $pdo->prepare("SELECT id FROM newsletter_subscribers WHERE email = ?");
     $stmt->execute([$email]);
-    
+
     if ($stmt->fetch()) {
         http_response_code(409);
         sendResponse(false, 'Cette adresse e-mail est déjà inscrite. Merci !');
