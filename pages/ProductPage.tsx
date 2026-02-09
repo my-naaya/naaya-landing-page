@@ -95,7 +95,7 @@ const ProductPage: React.FC = () => {
                    MOBILE ONLY HEADER 
                    (Titre + Avis placés AVANT l'image sur mobile pour meilleure hiérarchie)
                 */}
-                <div className="md:hidden mb-6 space-y-3">
+                <div className="lg:hidden mb-6 space-y-3">
                     {/* Badge autorité */}
                     <div>
                         <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 rounded-full">
@@ -164,8 +164,8 @@ const ProductPage: React.FC = () => {
                     {/* Product Info - Above the Fold (Sticky on Desktop) */}
                     <div className="flex flex-col lg:sticky lg:top-32 self-start lg:col-span-5">
 
-                        {/* DESKTOP ONLY HEADER (Caché sur mobile pour éviter doublon) */}
-                        <div className="hidden md:block">
+                        {/* DESKTOP ONLY HEADER (Caché sur mobile/tablette pour éviter doublon) */}
+                        <div className="hidden lg:block">
                             {/* Badge autorité */}
                             <div className="mb-3 md:mb-4">
                                 <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full">
