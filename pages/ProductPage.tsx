@@ -155,8 +155,36 @@ const ProductPage: React.FC = () => {
 
                         {/* CTA Principal */}
                         <button
-                            className="w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4 font-heading"
-                            onClick={() => alert('Le module de paiement sera bientôt disponible ! 💳')}
+                            className="w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4 font-heading disabled:opacity-70 disabled:cursor-wait"
+                            onClick={async () => {
+                                try {
+                                    const button = document.activeElement as HTMLButtonElement;
+                                    button.disabled = true;
+                                    button.innerText = "Chargement du paiement...";
+
+                                    const response = await fetch('api/create-checkout-session.php', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ productSlug: product.slug })
+                                    });
+
+                                    const result = await response.json();
+                                    if (result.success && result.url) {
+                                        window.location.href = result.url;
+                                    } else {
+                                        alert("Erreur : " + (result.message || "Impossible de lancer le paiement."));
+                                        button.disabled = false;
+                                        button.innerText = "Je commande ma Boîte à Histoires";
+                                    }
+                                } catch (error) {
+                                    alert("Une erreur technique est survenue. Veuillez réessayer.");
+                                    const button = document.activeElement as HTMLButtonElement;
+                                    if (button) {
+                                        button.disabled = false;
+                                        button.innerText = "Je commande ma Boîte à Histoires";
+                                    }
+                                }
+                            }}
                         >
                             <IconSparkles className="w-6 h-6" />
                             <span>Je commande ma Boîte à Histoires</span>
@@ -447,8 +475,36 @@ const ProductPage: React.FC = () => {
                     </p>
 
                     <button
-                        className="bg-naaya-terracotta text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-naaya-terracotta-light hover:shadow-[0_0_40px_rgba(233,78,22,0.5)] transition-all transform hover:scale-105 inline-flex items-center justify-center gap-3 font-heading"
-                        onClick={() => alert('Le module de paiement sera bientôt disponible ! 💳')}
+                        className="bg-naaya-terracotta text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-naaya-terracotta-light hover:shadow-[0_0_40px_rgba(233,78,22,0.5)] transition-all transform hover:scale-105 inline-flex items-center justify-center gap-3 font-heading disabled:opacity-70 disabled:cursor-wait"
+                        onClick={async () => {
+                            try {
+                                const button = document.activeElement as HTMLButtonElement;
+                                button.disabled = true;
+                                button.innerText = "Chargement...";
+
+                                const response = await fetch('api/create-checkout-session.php', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ productSlug: product.slug })
+                                });
+
+                                const result = await response.json();
+                                if (result.success && result.url) {
+                                    window.location.href = result.url;
+                                } else {
+                                    alert("Erreur : " + (result.message || "Impossible de lancer le paiement."));
+                                    button.disabled = false;
+                                    button.innerText = "Oui, je commande maintenant";
+                                }
+                            } catch (error) {
+                                alert("Une erreur technique est survenue.");
+                                const button = document.activeElement as HTMLButtonElement;
+                                if (button) {
+                                    button.disabled = false;
+                                    button.innerText = "Oui, je commande maintenant";
+                                }
+                            }
+                        }}
                     >
                         <span>Oui, je commande maintenant</span>
                         <span className="text-2xl">→</span>
