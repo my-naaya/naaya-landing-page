@@ -53,15 +53,15 @@ const Newsletter: React.FC = () => {
         // Tracking GTM
         (window as any).dataLayer = (window as any).dataLayer || [];
         (window as any).dataLayer.push({
-            event: 'newsletter_signup',
-            method: 'email'
+          event: 'newsletter_signup',
+          method: 'email'
         });
       } else {
         setStatus('error');
         setErrorMessage(result.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
       }
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
+      // Sécurité : ne pas exposer les détails d'erreur dans la console en production
       setStatus('error');
       setErrorMessage("Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
     }
