@@ -143,12 +143,12 @@ const ProductPage: React.FC = () => {
 
                         {/* Thumbnails */}
                         {product.images.length > 1 && (
-                            <div className="grid grid-cols-4 gap-4">
+                            <div className="flex flex-wrap gap-4">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
-                                        className={`aspect-square rounded-2xl overflow-hidden transition-all ${idx === selectedImage
+                                        className={`w-[calc(25%-0.75rem)] aspect-square rounded-2xl overflow-hidden transition-all ${idx === selectedImage
                                             ? 'ring-2 ring-naaya-terracotta opacity-100 scale-95'
                                             : 'opacity-50 hover:opacity-100 hover:scale-105'
                                             }`}
