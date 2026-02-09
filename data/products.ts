@@ -26,7 +26,7 @@ export const products: Product[] = [
             "Fabriquée avec des matériaux durables"
         ],
         images: [
-            "/assets/plastium-C8cK7-m7.webp", // Using generic asset for now as placeholder
+            "/assets/naaya_storyteller_box.png",
             "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&q=80&w=800"
         ],
         isNew: true
