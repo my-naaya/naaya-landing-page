@@ -124,28 +124,33 @@ const ProductPage: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
 
                     {/* Image Gallery */}
-                    <div className="space-y-4">
-                        <div className="aspect-square bg-white rounded-3xl overflow-hidden shadow-xl border border-naaya-cream/20 relative">
-                            <img
-                                src={product.images[selectedImage]}
-                                alt={product.name}
-                                className="w-full h-full object-cover"
-                            />
+                    <div className="space-y-6">
+                        {/* Main Image - Clean Style (Lunii-like) */}
+                        <div className="relative group">
+                            <div className="rounded-3xl overflow-hidden">
+                                <img
+                                    src={product.images[selectedImage]}
+                                    alt={product.name}
+                                    className="w-full h-auto object-cover transition-transform duration-700 hover:scale-105"
+                                />
+                            </div>
                             {product.isNew && (
-                                <div className="absolute top-6 left-6 bg-naaya-terracotta text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg">
+                                <div className="absolute top-4 left-4 bg-naaya-terracotta text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
                                     ✨ Nouveauté
                                 </div>
                             )}
                         </div>
+
+                        {/* Thumbnails */}
                         {product.images.length > 1 && (
-                            <div className="grid grid-cols-4 gap-3">
+                            <div className="grid grid-cols-5 gap-4">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
-                                        className={`aspect-square rounded-xl overflow-hidden transition-all ${idx === selectedImage
-                                            ? 'ring-3 ring-naaya-terracotta shadow-lg'
-                                            : 'opacity-60 hover:opacity-100 ring-2 ring-transparent'
+                                        className={`aspect-square rounded-2xl overflow-hidden transition-all ${idx === selectedImage
+                                            ? 'ring-2 ring-naaya-terracotta opacity-100 scale-95'
+                                            : 'opacity-50 hover:opacity-100 hover:scale-105'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
