@@ -296,8 +296,8 @@ const ProductPage: React.FC = () => {
                         </div>
                     </div>
                 </div>
-        </div>
-            </section >
+        </div >
+        </section >
 
 {/* ========================================
           SECTION 2: TRUST BAR
