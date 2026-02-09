@@ -90,6 +90,37 @@ const ProductPage: React.FC = () => {
           Biais: Preuve sociale, Autorité, Rareté
       ======================================== */}
             <section className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-12">
+
+                {/* 
+                   MOBILE ONLY HEADER 
+                   (Titre + Avis placés AVANT l'image sur mobile pour meilleure hiérarchie)
+                */}
+                <div className="md:hidden mb-6 space-y-3">
+                    {/* Badge autorité */}
+                    <div>
+                        <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 rounded-full">
+                            ⭐ Recommandé par 12 847 parents
+                        </span>
+                    </div>
+
+                    {/* Titre */}
+                    <h1 className="text-3xl font-bold text-naaya-dark font-heading leading-tight">
+                        {product.name}
+                    </h1>
+
+                    {/* Preuve sociale */}
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                            {[...Array(5)].map((_, i) => (
+                                <IconStar key={i} className="w-4 h-4 text-yellow-500 fill-current" />
+                            ))}
+                        </div>
+                        <span className="text-naaya-dark font-semibold text-sm">{averageRating}/5</span>
+                        <span className="text-naaya-dark/50">•</span>
+                        <span className="text-naaya-dark/60 text-sm">{totalReviews} avis vérifiés</span>
+                    </div>
+                </div>
+
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
 
                     {/* Image Gallery */}
@@ -132,28 +163,32 @@ const ProductPage: React.FC = () => {
 
                     {/* Product Info - Above the Fold (Sticky on Desktop) */}
                     <div className="flex flex-col lg:sticky lg:top-32 self-start">
-                        {/* Badge autorité */}
-                        <div className="mb-3 md:mb-4">
-                            <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full">
-                                ⭐ Recommandé par 12 847 parents
-                            </span>
-                        </div>
 
-                        {/* Titre émotionnel */}
-                        <h1 className="text-2xl md:text-5xl font-bold text-naaya-dark font-heading mb-3 md:mb-4 leading-tight">
-                            {product.name}
-                        </h1>
-
-                        {/* Preuve sociale: Reviews */}
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="flex items-center gap-1">
-                                {[...Array(5)].map((_, i) => (
-                                    <IconStar key={i} className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 fill-current" />
-                                ))}
+                        {/* DESKTOP ONLY HEADER (Caché sur mobile pour éviter doublon) */}
+                        <div className="hidden md:block">
+                            {/* Badge autorité */}
+                            <div className="mb-3 md:mb-4">
+                                <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full">
+                                    ⭐ Recommandé par 12 847 parents
+                                </span>
                             </div>
-                            <span className="text-naaya-dark font-semibold text-sm md:text-base">{averageRating}/5</span>
-                            <span className="text-naaya-dark/50">•</span>
-                            <span className="text-naaya-dark/60 text-sm md:text-base">{totalReviews} avis vérifiés</span>
+
+                            {/* Titre émotionnel */}
+                            <h1 className="text-2xl md:text-5xl font-bold text-naaya-dark font-heading mb-3 md:mb-4 leading-tight">
+                                {product.name}
+                            </h1>
+
+                            {/* Preuve sociale: Reviews */}
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="flex items-center gap-1">
+                                    {[...Array(5)].map((_, i) => (
+                                        <IconStar key={i} className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 fill-current" />
+                                    ))}
+                                </div>
+                                <span className="text-naaya-dark font-semibold text-sm md:text-base">{averageRating}/5</span>
+                                <span className="text-naaya-dark/50">•</span>
+                                <span className="text-naaya-dark/60 text-sm md:text-base">{totalReviews} avis vérifiés</span>
+                            </div>
                         </div>
 
                         {/* PLAYER AUDIO (Mis en avant) */}
