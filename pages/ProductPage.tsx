@@ -125,19 +125,19 @@ const ProductPage: React.FC = () => {
 
                     {/* Image Gallery */}
                     <div className="space-y-6">
-                        {/* Main Image - Premium 'Floating' Style with Subtle Halo */}
-                        <div className="relative group flex items-center justify-center p-8 bg-gradient-to-b from-transparent to-naaya-cream/20 rounded-[3rem]">
+                        {/* Main Image - Premium 'Floating' Style with Left Alignment */}
+                        <div className="relative group flex items-start justify-start p-6 md:p-10 bg-gradient-to-br from-white/50 to-naaya-cream/30 rounded-[3rem] shadow-inner shadow-white">
                             {/* Decorative background blob */}
-                            <div className="absolute inset-0 bg-naaya-terracotta/5 rounded-full blur-3xl transform scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+                            <div className="absolute inset-0 bg-naaya-terracotta/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
 
                             <img
                                 src={product.images[selectedImage]}
                                 alt={product.name}
-                                className="relative z-10 w-full h-auto object-contain max-h-[500px] drop-shadow-2xl transition-transform duration-700 group-hover:scale-105"
+                                className="relative z-10 w-full h-auto object-contain max-h-[550px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-transform duration-700 group-hover:scale-105"
                             />
 
                             {product.isNew && (
-                                <div className="absolute top-4 left-4 z-20 bg-naaya-terracotta text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg ring-2 ring-white/20 backdrop-blur-sm">
+                                <div className="absolute top-6 left-6 z-20 bg-naaya-terracotta text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg ring-2 ring-white/20 backdrop-blur-sm">
                                     ✨ Nouveauté
                                 </div>
                             )}
@@ -145,14 +145,14 @@ const ProductPage: React.FC = () => {
 
                         {/* Thumbnails */}
                         {product.images.length > 1 && (
-                            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                            <div className="flex flex-wrap gap-4 justify-start">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
-                                        className={`w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${idx === selectedImage
-                                            ? 'border-naaya-terracotta shadow-md scale-95 opacity-100'
-                                            : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105 hover:border-naaya-terracotta/30'
+                                        className={`w-20 h-20 md:w-28 md:h-28 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${idx === selectedImage
+                                            ? 'border-naaya-terracotta shadow-lg scale-95 opacity-100'
+                                            : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105 hover:border-naaya-terracotta/30 shadow-sm'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
@@ -239,7 +239,7 @@ const ProductPage: React.FC = () => {
                         {/* CTA Principal */}
                         <button
                             id="main-cta"
-                            className="group relative w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-xl shadow-[0_4px_14px_0_rgba(233,78,22,0.39)] hover:shadow-[0_6px_20px_rgba(233,78,22,0.23)] hover:bg-naaya-terracotta-light transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-6 font-heading overflow-hidden disabled:opacity-70 disabled:cursor-wait"
+                            className="group relative w-full bg-naaya-terracotta text-white px-10 py-6 md:py-7 rounded-2xl font-bold text-xl shadow-[0_4px_14px_0_rgba(233,78,22,0.39)] hover:shadow-[0_8px_30px_rgba(233,78,22,0.35)] hover:bg-naaya-terracotta-light transition-all duration-500 transform hover:-translate-y-1.5 flex items-center justify-center gap-4 mb-8 font-heading overflow-hidden disabled:opacity-70 disabled:cursor-wait"
                             onClick={async () => {
                                 try {
                                     const button = document.activeElement as HTMLButtonElement;
@@ -276,25 +276,27 @@ const ProductPage: React.FC = () => {
                             <span>Ajouter au panier</span>
                         </button>
 
-                        {/* Micro-copy réassurance immédiate */}
-                        <div className="grid grid-cols-3 gap-4 text-center text-xs text-naaya-dark/60 border-t border-naaya-dark/5 pt-6">
-                            <div className="flex flex-col items-center gap-2 group cursor-help">
-                                <div className="p-2 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconCheck className="w-4 h-4 text-naaya-green" />
+                        {/* Micro-copy réassurance immédiate (Aligné sur une ligne) */}
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2 text-center md:text-left text-[11px] lg:text-xs text-naaya-dark/60 border-t border-naaya-dark/5 pt-8">
+                            <div className="flex items-center gap-2 group cursor-help">
+                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                    <IconCheck className="w-3.5 h-3.5 text-naaya-green" />
                                 </div>
-                                <span className="font-medium">Retour gratuit<br />30 jours</span>
+                                <span className="font-medium whitespace-nowrap">Retour gratuit 30 jours</span>
                             </div>
-                            <div className="flex flex-col items-center gap-2 group cursor-help">
-                                <div className="p-2 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconShield className="w-4 h-4 text-naaya-sage" />
+                            <div className="hidden md:block w-px h-4 bg-naaya-dark/10"></div>
+                            <div className="flex items-center gap-2 group cursor-help">
+                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                    <IconShield className="w-3.5 h-3.5 text-naaya-sage" />
                                 </div>
-                                <span className="font-medium">Paiement<br />100% sécurisé</span>
+                                <span className="font-medium whitespace-nowrap">Paiement 100% sécurisé</span>
                             </div>
-                            <div className="flex flex-col items-center gap-2 group cursor-help">
-                                <div className="p-2 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconHeart className="w-4 h-4 text-naaya-terracotta" />
+                            <div className="hidden md:block w-px h-4 bg-naaya-dark/10"></div>
+                            <div className="flex items-center gap-2 group cursor-help">
+                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                    <IconHeart className="w-3.5 h-3.5 text-naaya-terracotta" />
                                 </div>
-                                <span className="font-medium">Service client<br />français (Sarah)</span>
+                                <span className="font-medium whitespace-nowrap">Service client français (Sarah)</span>
                             </div>
                         </div>
                     </div>
