@@ -143,7 +143,7 @@ const ProductPage: React.FC = () => {
 
                         {/* Thumbnails */}
                         {product.images.length > 1 && (
-                            <div className="grid grid-cols-5 gap-4">
+                            <div className="grid grid-cols-4 gap-4">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
