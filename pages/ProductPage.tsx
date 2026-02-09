@@ -298,14 +298,14 @@ const ProductPage: React.FC = () => {
                             </div>
                         </div>
                     </div>
-                </div >
-            </section >
+                </div>
+            </section>
 
             {/* ========================================
           SECTION 2: TRUST BAR
           Biais: Effet de halo, Preuve sociale
       ======================================== */}
-            < section className="bg-white py-6 border-y border-naaya-dark/5" >
+            <section className="bg-white py-6 border-y border-naaya-dark/5">
                 <div className="max-w-7xl mx-auto px-4 md:px-6">
                     <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-left md:text-center">
                         <div className="flex items-center gap-2 text-naaya-dark/70">
