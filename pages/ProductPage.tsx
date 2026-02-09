@@ -85,8 +85,12 @@ const ProductPage: React.FC = () => {
           SECTION 1: ABOVE THE FOLD OPTIMISÉ
           Biais: Preuve sociale, Autorité, Rareté
       ======================================== */}
-            <section className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+            {/* ========================================
+          SECTION 1: ABOVE THE FOLD OPTIMISÉ
+          Biais: Preuve sociale, Autorité, Rareté
+      ======================================== */}
+            <section className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
 
                     {/* Image Gallery */}
                     <div className="space-y-4">
@@ -118,19 +122,25 @@ const ProductPage: React.FC = () => {
                                 ))}
                             </div>
                         )}
+
+                        {/* Mobile Only: Petite réassurance sous l'image pour éviter le scroll infini */}
+                        <div className="flex md:hidden items-center justify-center gap-4 text-xs text-naaya-dark/60 mt-2">
+                            <span className="flex items-center gap-1"><IconShield className="w-3 h-3" /> Garantie 2 ans</span>
+                            <span className="flex items-center gap-1"><IconTruck className="w-3 h-3" /> Livraison offerte</span>
+                        </div>
                     </div>
 
-                    {/* Product Info - Above the Fold */}
-                    <div className="flex flex-col">
+                    {/* Product Info - Above the Fold (Sticky on Desktop) */}
+                    <div className="flex flex-col lg:sticky lg:top-32 self-start">
                         {/* Badge autorité */}
-                        <div className="mb-4">
-                            <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-4 py-2 rounded-full">
+                        <div className="mb-3 md:mb-4">
+                            <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full">
                                 ⭐ Recommandé par 12 847 parents
                             </span>
                         </div>
 
                         {/* Titre émotionnel */}
-                        <h1 className="text-3xl md:text-5xl font-bold text-naaya-dark font-heading mb-4 leading-tight">
+                        <h1 className="text-2xl md:text-5xl font-bold text-naaya-dark font-heading mb-3 md:mb-4 leading-tight">
                             {product.name}
                         </h1>
 
@@ -138,16 +148,16 @@ const ProductPage: React.FC = () => {
                         <div className="flex items-center gap-3 mb-6">
                             <div className="flex items-center gap-1">
                                 {[...Array(5)].map((_, i) => (
-                                    <IconStar key={i} className="w-5 h-5 text-yellow-500 fill-current" />
+                                    <IconStar key={i} className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 fill-current" />
                                 ))}
                             </div>
-                            <span className="text-naaya-dark font-semibold">{averageRating}/5</span>
+                            <span className="text-naaya-dark font-semibold text-sm md:text-base">{averageRating}/5</span>
                             <span className="text-naaya-dark/50">•</span>
-                            <span className="text-naaya-dark/60">{totalReviews} avis vérifiés</span>
+                            <span className="text-naaya-dark/60 text-sm md:text-base">{totalReviews} avis vérifiés</span>
                         </div>
 
-                        {/* PLAYER AUDIO (Nouveau) */}
-                        <div className="mb-8 transform hover:scale-[1.01] transition-transform duration-300">
+                        {/* PLAYER AUDIO (Mis en avant) */}
+                        <div className="mb-6 md:mb-8 transform hover:scale-[1.01] transition-transform duration-300 ring-4 ring-naaya-sage/30 rounded-2xl">
                             <AudioPlayer
                                 src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
                                 title="Écouter un extrait de conte (1:30)"
@@ -156,28 +166,25 @@ const ProductPage: React.FC = () => {
                         </div>
 
                         {/* Prix */}
-                        <div className="mb-6">
-                            <div className="flex items-baseline gap-3">
-                                <span className="text-4xl font-bold text-naaya-dark">{product.price.toFixed(2)} €</span>
-                                {/* Ancrage de prix si promo */}
-                                {/* <span className="text-2xl text-naaya-dark/40 line-through">99.00 €</span> */}
-                            </div>
-                            <p className="text-naaya-dark/60 text-sm mt-1">TVA incluse • Livraison offerte dès 50€</p>
+                        <div className="mb-6 flex items-baseline gap-3">
+                            <span className="text-3xl md:text-4xl font-bold text-naaya-dark">{product.price.toFixed(2)} €</span>
+                            <span className="text-sm text-naaya-dark/60">TVA incluse • Livraison offerte dès 50€</span>
                         </div>
 
                         {/* Bénéfice principal (Cadrage) */}
-                        <div className="bg-naaya-sage/10 border-l-4 border-naaya-sage px-6 py-4 mb-8 rounded-r-xl">
-                            <p className="text-lg font-semibold text-naaya-dark">
+                        <div className="bg-naaya-sage/10 border-l-4 border-naaya-sage px-5 py-4 mb-8 rounded-r-xl">
+                            <p className="text-base md:text-lg font-semibold text-naaya-dark">
                                 ✨ Éveillez l'imaginaire de votre enfant sans écran ni ondes
                             </p>
-                            <p className="text-naaya-dark/70 mt-2">
+                            <p className="text-sm md:text-base text-naaya-dark/70 mt-1 md:mt-2">
                                 Plus de 20 histoires captivantes pour développer l'écoute, le vocabulaire et la curiosité culturelle.
                             </p>
                         </div>
 
                         {/* CTA Principal */}
                         <button
-                            className="w-full bg-naaya-terracotta text-white px-8 py-5 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4 font-heading disabled:opacity-70 disabled:cursor-wait"
+                            id="main-cta"
+                            className="w-full bg-naaya-terracotta text-white px-8 py-4 md:py-5 rounded-2xl font-bold text-lg hover:bg-naaya-terracotta-light hover:shadow-[0_0_30px_rgba(233,78,22,0.4)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 mb-4 font-heading disabled:opacity-70 disabled:cursor-wait"
                             onClick={async () => {
                                 try {
                                     const button = document.activeElement as HTMLButtonElement;
@@ -214,18 +221,18 @@ const ProductPage: React.FC = () => {
                         </button>
 
                         {/* Micro-copy réassurance immédiate */}
-                        <div className="grid grid-cols-3 gap-3 text-left md:text-center text-sm">
+                        <div className="grid grid-cols-3 gap-2 md:gap-3 text-center text-xs md:text-sm">
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
-                                <IconCheck className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium text-center">Satisfait ou remboursé</span>
+                                <IconCheck className="w-4 h-4 md:w-5 md:h-5 text-naaya-green" />
+                                <span className="font-medium">Satisfait ou remboursé</span>
                             </div>
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
-                                <IconShield className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium text-center">Paiement sécurisé</span>
+                                <IconShield className="w-4 h-4 md:w-5 md:h-5 text-naaya-green" />
+                                <span className="font-medium">Paiement sécurisé</span>
                             </div>
                             <div className="flex flex-col items-center gap-1 text-naaya-dark/70">
-                                <IconHeart className="w-5 h-5 text-naaya-green" />
-                                <span className="font-medium text-center">Support 7j/7</span>
+                                <IconHeart className="w-4 h-4 md:w-5 md:h-5 text-naaya-green" />
+                                <span className="font-medium">Support 7j/7</span>
                             </div>
                         </div>
                     </div>
@@ -260,35 +267,16 @@ const ProductPage: React.FC = () => {
             </section>
 
             {/* ========================================
-          SECTION 3: STORYTELLING ÉMOTIONNEL
-          Biais: Narration, Projection identitaire
-      ======================================== */}
-            <section className="max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24 text-left md:text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
-                    Offrez à votre enfant un monde d'histoires… sans écran
-                </h2>
-                <div className="prose prose-lg mx-auto text-naaya-dark/70 leading-relaxed">
-                    <p className="text-xl mb-4">
-                        Imaginez votre enfant découvrir les légendes du monde entier, s'endormir bercé par des contes apaisants,
-                        développer son vocabulaire et son imaginaire… tout en protégeant ses yeux et son sommeil.
-                    </p>
-                    <p className="text-lg">
-                        naaya, c'est la conteuse audio qui célèbre la diversité culturelle et offre une alternative saine aux écrans.
-                        Une expérience d'écoute pure, immersive et éducative pour les enfants de 3 à 10 ans.
-                    </p>
-                </div>
-            </section>
-
-            {/* ========================================
-          SECTION 4: BÉNÉFICES CLÉS
+          SECTION 3: BÉNÉFICES CLÉS
           Biais: Cadrage (features → bénéfices)
+          MOVED UP for better CRO (Features First)
       ======================================== */}
-            <section className="bg-gradient-to-b from-white to-naaya-cream/30 py-16 md:py-20">
+            <section className="bg-gradient-to-b from-white to-naaya-cream/30 py-12 md:py-20">
                 <div className="max-w-6xl mx-auto px-4 md:px-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
+                    <h2 className="text-2xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-8 md:mb-12">
                         Pourquoi les parents adorent naaya
                     </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
                         {product.features.map((feature, idx) => {
                             // Transformer features en bénéfices
                             const benefitMap: Record<string, { icon: string; title: string; benefit: string }> = {
@@ -328,12 +316,32 @@ const ProductPage: React.FC = () => {
                             return (
                                 <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
                                     <div className="text-4xl mb-4">{mappedBenefit.icon}</div>
-                                    <h3 className="text-xl font-bold text-naaya-dark mb-2">{mappedBenefit.title}</h3>
-                                    <p className="text-naaya-dark/70">{mappedBenefit.benefit}</p>
+                                    <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2">{mappedBenefit.title}</h3>
+                                    <p className="text-sm md:text-base text-naaya-dark/70">{mappedBenefit.benefit}</p>
                                 </div>
                             );
                         })}
                     </div>
+                </div>
+            </section>
+
+            {/* ========================================
+          SECTION 4: STORYTELLING ÉMOTIONNEL
+          Biais: Narration, Projection identitaire
+      ======================================== */}
+            <section className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-24 text-left md:text-center bg-white rounded-3xl my-8 md:my-12 shadow-sm border border-naaya-cream/50">
+                <h2 className="text-2xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
+                    Offrez à votre enfant un monde d'histoires… sans écran
+                </h2>
+                <div className="prose prose-lg mx-auto text-naaya-dark/70 leading-relaxed text-base md:text-lg">
+                    <p className="mb-4">
+                        Imaginez votre enfant découvrir les légendes du monde entier, s'endormir bercé par des contes apaisants,
+                        développer son vocabulaire et son imaginaire… tout en protégeant ses yeux et son sommeil.
+                    </p>
+                    <p>
+                        naaya, c'est la conteuse audio qui célèbre la diversité culturelle et offre une alternative saine aux écrans.
+                        Une expérience d'écoute pure, immersive et éducative pour les enfants de 3 à 10 ans.
+                    </p>
                 </div>
             </section>
 
