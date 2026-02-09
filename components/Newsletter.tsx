@@ -47,7 +47,8 @@ const Newsletter: React.FC = () => {
       }
 
       // 2. Appel à l'endpoint PHP sur Hostinger (chemin relatif)
-      const response = await fetch('/api/subscribe.php', {
+      const apiUrl = import.meta.env.VITE_API_URL || '/api';
+      const response = await fetch(`${apiUrl}/subscribe.php`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

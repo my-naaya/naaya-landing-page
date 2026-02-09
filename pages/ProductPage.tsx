@@ -162,7 +162,8 @@ const ProductPage: React.FC = () => {
                                     button.disabled = true;
                                     button.innerText = "Chargement du paiement...";
 
-                                    const response = await fetch('/api/create-checkout-session.php', {
+                                    const apiUrl = import.meta.env.VITE_API_URL || '/api';
+                                    const response = await fetch(`${apiUrl}/create-checkout-session.php`, {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify({ productSlug: product.slug })
@@ -482,7 +483,8 @@ const ProductPage: React.FC = () => {
                                 button.disabled = true;
                                 button.innerText = "Chargement...";
 
-                                const response = await fetch('/api/create-checkout-session.php', {
+                                const apiUrl = import.meta.env.VITE_API_URL || '/api';
+                                const response = await fetch(`${apiUrl}/create-checkout-session.php`, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ productSlug: product.slug })
