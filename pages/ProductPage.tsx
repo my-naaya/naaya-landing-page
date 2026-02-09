@@ -121,10 +121,10 @@ const ProductPage: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
 
                     {/* Image Gallery */}
-                    <div className="space-y-4 lg:col-span-7">
+                    <div className="space-y-4">
                         <div className="aspect-square bg-white rounded-3xl overflow-hidden shadow-xl border border-naaya-cream/20 relative">
                             <img
                                 src={product.images[selectedImage]}
@@ -162,7 +162,7 @@ const ProductPage: React.FC = () => {
                     </div>
 
                     {/* Product Info - Above the Fold (Sticky on Desktop) */}
-                    <div className="flex flex-col lg:sticky lg:top-32 self-start lg:col-span-5">
+                    <div className="flex flex-col lg:sticky lg:top-32 self-start">
 
                         {/* DESKTOP ONLY HEADER (Caché sur mobile/tablette pour éviter doublon) */}
                         <div className="hidden lg:block">
