@@ -151,8 +151,8 @@ const ProductPage: React.FC = () => {
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
                                         className={`w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${idx === selectedImage
-                                                ? 'border-naaya-terracotta shadow-md scale-95 opacity-100'
-                                                : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105 hover:border-naaya-terracotta/30'
+                                            ? 'border-naaya-terracotta shadow-md scale-95 opacity-100'
+                                            : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105 hover:border-naaya-terracotta/30'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
