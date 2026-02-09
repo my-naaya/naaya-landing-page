@@ -2,11 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { products } from '../data/products';
 import { IconSparkles, IconCheck, IconShield, IconTruck, IconHeart, IconStar } from '../components/Icons';
+import AudioPlayer from '../components/AudioPlayer';
 
 const ProductPage: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
     const product = products.find(p => p.slug === slug);
     const [selectedImage, setSelectedImage] = useState(0);
+    const [isStickyVisible, setIsStickyVisible] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const scrollPosition = window.scrollY;
+            const heroSectionHeight = 600; // Hauteur approx du hero
+            setIsStickyVisible(scrollPosition > heroSectionHeight);
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -131,6 +144,15 @@ const ProductPage: React.FC = () => {
                             <span className="text-naaya-dark font-semibold">{averageRating}/5</span>
                             <span className="text-naaya-dark/50">•</span>
                             <span className="text-naaya-dark/60">{totalReviews} avis vérifiés</span>
+                        </div>
+
+                        {/* PLAYER AUDIO (Nouveau) */}
+                        <div className="mb-8 transform hover:scale-[1.01] transition-transform duration-300">
+                            <AudioPlayer
+                                src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+                                title="Écouter un extrait de conte (1:30)"
+                                durationSeconds={90}
+                            />
                         </div>
 
                         {/* Prix */}
@@ -518,6 +540,30 @@ const ProductPage: React.FC = () => {
                 </div>
             </section>
 
+
+            {/* Sticky Mobile CTA */}
+            <div
+                className={`fixed bottom-0 left-0 right-0 bg-white border-t border-naaya-dark/10 p-4 shadow-[0_-5px_20px_rgba(0,0,0,0.1)] z-50 md:hidden transition-transform duration-300 ${isStickyVisible ? 'translate-y-0' : 'translate-y-full'}`}
+            >
+                <div className="flex items-center gap-4">
+                    <div className="flex-col">
+                        <p className="text-xs text-naaya-dark/50 font-bold uppercase">Prix</p>
+                        <p className="text-2xl font-bold text-naaya-dark">{product.price.toFixed(2)} €</p>
+                    </div>
+                    <button
+                        className="flex-grow bg-naaya-terracotta text-white py-3.5 rounded-xl font-bold text-lg shadow-lg active:scale-95 transition-transform font-heading flex items-center justify-center gap-2"
+                        onClick={() => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            // Une fois en haut, on peut trigger le clic sur le bouton principal si on veut, 
+                            // ou simplement remonter pour voir les options/détails.
+                            // Pour l'instant, simple scroll top vers le CTA principal.
+                        }}
+                    >
+                        <span>Je commande</span>
+                        <IconSparkles className="w-5 h-5" />
+                    </button>
+                </div>
+            </div>
 
             {/* Styles CSS pour l'animation du carousel (avis et bibliothèque) */}
             <style>{`
