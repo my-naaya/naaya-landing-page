@@ -98,35 +98,39 @@ if (empty($firstName)) {
     sendResponse(false, 'Le prénom est requis.');
 }
 
-// Validation reCAPTCHA v3
+// Validation reCAPTCHA v3 (non bloquante pour éviter les faux positifs)
 $recaptchaToken = isset($data['recaptchaToken']) ? $data['recaptchaToken'] : '';
 $recaptchaSecret = $_ENV['RECAPTCHA_SECRET_KEY'] ?? '';
+$recaptchaPassed = false;
 
-if (empty($recaptchaToken)) {
-    http_response_code(400);
-    sendResponse(false, 'Validation de sécurité manquante (reCAPTCHA).');
+if (!empty($recaptchaToken) && !empty($recaptchaSecret)) {
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL => 'https://www.google.com/recaptcha/api/siteverify',
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query([
+            'secret' => $recaptchaSecret,
+            'response' => $recaptchaToken
+        ]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 5
+    ]);
+    $verifyResponse = curl_exec($ch);
+    curl_close($ch);
+
+    $responseData = json_decode($verifyResponse);
+
+    if ($responseData && $responseData->success && $responseData->score >= 0.3) {
+        $recaptchaPassed = true;
+    } else {
+        // On logue l'échec mais on ne bloque PAS l'inscription
+        error_log("reCAPTCHA non validé pour $email - score: " . ($responseData->score ?? 'N/A'));
+    }
+} else {
+    // Token ou secret manquant, on continue quand même
+    error_log("reCAPTCHA ignoré: token ou secret manquant pour $email");
 }
 
-$ch = curl_init();
-curl_setopt_array($ch, [
-    CURLOPT_URL => 'https://www.google.com/recaptcha/api/siteverify',
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => http_build_query([
-        'secret' => $recaptchaSecret,
-        'response' => $recaptchaToken
-    ]),
-    CURLOPT_RETURNTRANSFER => true
-]);
-$verifyResponse = curl_exec($ch);
-curl_close($ch);
-
-$responseData = json_decode($verifyResponse);
-
-// On vérifie que c'est un humain (score > 0.5 recommandé par Google)
-if (!$responseData->success || $responseData->score < 0.5) {
-    http_response_code(403);
-    sendResponse(false, 'La validation de sécurité a échoué. Si vous êtes un humain, merci de réessayer.');
-}
 
 try {
     // Connexion à MySQL (Optionnel car Firestore est actif)
