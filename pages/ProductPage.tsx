@@ -48,7 +48,7 @@ const ProductPage: React.FC = () => {
     return (
         <div className="bg-naaya-cream min-h-screen">
             {/* Breadcrumb */}
-            <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-4">
+            <div className="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-4">
                 <div className="text-sm text-naaya-dark/50">
                     <Link to="/" className="hover:text-naaya-terracotta">Accueil</Link>
                     <span className="mx-2">/</span>
@@ -310,7 +310,7 @@ const ProductPage: React.FC = () => {
           Biais: Cadrage (features → bénéfices)
       ======================================== */}
             <section className="bg-gradient-to-b from-white to-naaya-cream/20 py-24 md:py-32">
-                <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+                <div className="max-w-7xl mx-auto px-4 md:px-6">
                     <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
                         <h2 className="text-4xl md:text-5xl font-bold text-naaya-dark font-heading mb-6 tracking-tight">
                             L'éveil par l'écoute,<br className="hidden md:block" /> sans compromis.
@@ -378,8 +378,8 @@ const ProductPage: React.FC = () => {
           SECTION 4: STORYTELLING IMMERSIF
           Biais: Narration, Projection
       ======================================== */}
-            <section className="bg-white py-24 md:py-40 overflow-hidden">
-                <div className="max-w-[1400px] mx-auto px-4 md:px-8">
+            <section className="bg-white py-24 md:py-32 overflow-hidden">
+                <div className="max-w-7xl mx-auto px-4 md:px-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 md:gap-32 items-center">
                         <div>
                             <h2 className="text-4xl md:text-6xl font-bold text-naaya-dark font-heading mb-10 leading-[1.1] tracking-tighter text-balance">
@@ -464,31 +464,31 @@ const ProductPage: React.FC = () => {
           SECTION 7: GARANTIES & RÉASSURANCE
           Biais: Aversion à la perte inversée, Réciprocité
       ======================================== */}
-            <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
+            <section className="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
                 <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                     Essayez naaya sans risque
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
-                        <div className="w-16 h-16 bg-naaya-green/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+                    <div className="text-left md:text-center p-10 bg-white rounded-[2.5rem] shadow-sm border border-black/[0.03] transition-all duration-500 hover:shadow-xl hover:-translate-y-1">
+                        <div className="w-16 h-16 bg-naaya-green/10 rounded-full flex items-center justify-center mx-auto mb-8">
                             <IconCheck className="w-8 h-8 text-naaya-green" />
                         </div>
-                        <h3 className="text-xl font-bold text-naaya-dark mb-3">Satisfait ou Remboursé</h3>
-                        <p className="text-naaya-dark/70">30 jours pour changer d'avis. Retour gratuit sans justification.</p>
+                        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 font-heading">Satisfait ou Remboursé</h3>
+                        <p className="text-naaya-dark/60 leading-relaxed font-medium">30 jours pour changer d'avis. Retour gratuit sans justification.</p>
                     </div>
-                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
-                        <div className="w-16 h-16 bg-naaya-terracotta/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-left md:text-center p-10 bg-white rounded-[2.5rem] shadow-sm border border-black/[0.03] transition-all duration-500 hover:shadow-xl hover:-translate-y-1">
+                        <div className="w-16 h-16 bg-naaya-terracotta/10 rounded-full flex items-center justify-center mx-auto mb-8">
                             <IconTruck className="w-8 h-8 text-naaya-terracotta" />
                         </div>
-                        <h3 className="text-xl font-bold text-naaya-dark mb-3">Livraison Offerte</h3>
-                        <p className="text-naaya-dark/70">Dès 50€ d'achat. Expédition sous 48h en France métropolitaine.</p>
+                        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 font-heading">Livraison Offerte</h3>
+                        <p className="text-naaya-dark/60 leading-relaxed font-medium">Dès 50€ d'achat. Expédition sous 48h en France métropolitaine.</p>
                     </div>
-                    <div className="text-left md:text-center p-8 bg-white rounded-2xl shadow-sm">
-                        <div className="w-16 h-16 bg-naaya-sage/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-left md:text-center p-10 bg-white rounded-[2.5rem] shadow-sm border border-black/[0.03] transition-all duration-500 hover:shadow-xl hover:-translate-y-1">
+                        <div className="w-16 h-16 bg-naaya-sage/10 rounded-full flex items-center justify-center mx-auto mb-8">
                             <IconShield className="w-8 h-8 text-naaya-sage" />
                         </div>
-                        <h3 className="text-xl font-bold text-naaya-dark mb-3">Garantie 2 Ans</h3>
-                        <p className="text-naaya-dark/70">SAV réactif en français. Pièces de rechange disponibles.</p>
+                        <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 font-heading">Garantie 2 Ans</h3>
+                        <p className="text-naaya-dark/60 leading-relaxed font-medium">SAV réactif en français. Pièces de rechange disponibles.</p>
                     </div>
                 </div>
             </section>
@@ -496,11 +496,11 @@ const ProductPage: React.FC = () => {
             {/* ========================================
           SECTION 8: CTA FINAL - L'APPEL À LA MAGIE
       ======================================== */}
-            <section className="bg-naaya-dark py-24 md:py-40 relative overflow-hidden">
+            <section className="bg-naaya-dark py-24 md:py-32 relative overflow-hidden">
                 {/* Background organic effect */}
                 <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(233,78,22,0.1),transparent)] pointer-events-none"></div>
 
-                <div className="max-w-4xl mx-auto px-4 md:px-8 text-center relative z-10">
+                <div className="max-w-4xl mx-auto px-4 md:px-6 text-center relative z-10">
                     <h2 className="text-4xl md:text-6xl font-bold text-white font-heading mb-8 tracking-tight">
                         Faites le premier pas vers une enfance sans écran.
                     </h2>
@@ -529,9 +529,7 @@ const ProductPage: React.FC = () => {
 
 
             {/* Sticky Mobile CTA */}
-            < div
-                className={`fixed bottom-0 left-0 right-0 bg-white border-t border-naaya-dark/10 p-4 shadow-[0_-5px_20px_rgba(0,0,0,0.1)] z-50 md:hidden transition-transform duration-300 ${isStickyVisible ? 'translate-y-0' : 'translate-y-full'}`}
-            >
+            <div className={`fixed bottom-0 left-0 right-0 bg-white border-t border-naaya-dark/10 p-4 shadow-[0_-5px_20px_rgba(0,0,0,0.1)] z-50 md:hidden transition-transform duration-300 ${isStickyVisible ? 'translate-y-0' : 'translate-y-full'}`}>
                 <div className="flex items-center gap-4">
                     <div className="flex-col">
                         <p className="text-xs text-naaya-dark/50 font-bold uppercase">Prix</p>
@@ -550,10 +548,10 @@ const ProductPage: React.FC = () => {
                         <IconSparkles className="w-5 h-5" />
                     </button>
                 </div>
-            </div >
+            </div>
 
             {/* Styles CSS pour l'animation du carousel et shimmer */}
-            < style > {`
+            <style>{`
                 @keyframes scroll-left {
                     0% { transform: translateX(0); }
                     100% { transform: translateX(-50%); }
@@ -586,8 +584,8 @@ const ProductPage: React.FC = () => {
                         animation-play-state: paused;
                     }
                 }
-            `}</style >
-        </div >
+            `}</style>
+        </div>
     );
 };
 
