@@ -9,12 +9,13 @@
     "source": "functions"
   },
   "hosting": {
-    "public": "dist",
+    "public": "out",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
+    "cleanUrls": true,
     "headers": [
       {
         "source": "**",
@@ -57,12 +58,6 @@
             "value": "max-age=31536000, immutable"
           }
         ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
       }
     ]
   }
