@@ -1,0 +1,24 @@
+# =============================================
+# Protection des fichiers sensibles - API Naaya
+# =============================================
+
+# Interdire l'accès aux fichiers .env (contiennent les clés API)
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Interdire l'accès aux fichiers SQL (structure de la base de données)
+<FilesMatch "\.(sql|bak|log|ini|conf)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Empêcher le listage des répertoires
+Options -Indexes
+
+# Empêcher l'exécution de scripts dans les fichiers uploadés (si applicable)
+<FilesMatch "\.(php|phtml|php3|php4|php5|phps)$">
+    # Seuls les fichiers PHP légitimes doivent être exécutables
+    # Aucune restriction ici car subscribe.php en a besoin
+</FilesMatch>

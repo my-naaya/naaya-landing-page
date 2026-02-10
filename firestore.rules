@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// =============================================
+// Règles de sécurité Firestore - Naaya
+// =============================================
+// Accès Admin SDK (Antigravity, GitHub Actions, Google Jules) :
+//   → L'Admin SDK contourne TOUTES ces règles automatiquement.
+//   → Ces outils ont un accès total sans restriction.
+//
+// Ces règles protègent uniquement les accès PUBLICS
+// (navigateur web, requêtes non authentifiées).
+// =============================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Collection "registrations" (Newsletter) ----
+    // Écriture publique autorisée (le formulaire d'inscription en a besoin)
+    // Lecture publique interdite (les emails sont des données privées)
+    match /registrations/{docId} {
+      // Autoriser la création uniquement (pas la modification ni la suppression)
+      allow create: if
+        // L'email doit être une chaîne non vide
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 5 &&
+        // Le prénom doit être une chaîne non vide
+        request.resource.data.firstName is string &&
+        request.resource.data.firstName.size() > 0 &&
+        // Empêcher l'injection de champs non autorisés (seulement email, firstName, createdAt)
+        request.resource.data.keys().hasOnly(['email', 'firstName', 'createdAt']);
+
+      // Interdire la lecture, la mise à jour et la suppression depuis le navigateur
+      // (seul l'Admin SDK / Cloud Functions peut le faire)
+      allow read, update, delete: if false;
+    }
+
+    // ---- Toutes les autres collections ----
+    // Accès interdit par défaut (principe du moindre privilège)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
