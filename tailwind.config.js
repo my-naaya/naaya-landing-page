@@ -9,7 +9,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['sans-serif'],
+        sans: ['Open Sans', 'sans-serif'],
         heading: ['Quicksand', 'sans-serif'],
       },
       colors: {
