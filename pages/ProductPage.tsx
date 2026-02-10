@@ -100,15 +100,15 @@ const ProductPage: React.FC = () => {
 
                     {/* Image Gallery */}
                     <div className="space-y-6">
-                        {/* Main Image - Premium 'Floating' Style with Left Alignment */}
-                        <div className="relative group flex items-start justify-start p-6 md:p-10 bg-gradient-to-br from-white/50 to-naaya-cream/30 rounded-[3rem] shadow-inner shadow-white">
+                        {/* Main Image - Alignement bord-à-bord avec la grille */}
+                        <div className="relative group aspect-square bg-white rounded-[2.5rem] md:rounded-[3rem] shadow-xl shadow-naaya-dark/5 ring-1 ring-naaya-dark/5 overflow-hidden">
                             {/* Decorative background blob */}
                             <div className="absolute inset-0 bg-naaya-terracotta/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
 
                             <img
                                 src={product.images[selectedImage]}
                                 alt={product.name}
-                                className="relative z-10 w-full h-auto object-contain max-h-[550px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-transform duration-700 group-hover:scale-105"
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                             />
 
                             {product.isNew && (
@@ -118,9 +118,9 @@ const ProductPage: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Thumbnails */}
+                        {/* Thumbnails - Alignés sur le bord gauche de l'image du dessus */}
                         {product.images.length > 1 && (
-                            <div className="flex flex-wrap gap-4 justify-start">
+                            <div className="flex flex-wrap gap-3 md:gap-4">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
