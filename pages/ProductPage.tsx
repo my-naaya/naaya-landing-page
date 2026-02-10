@@ -60,6 +60,8 @@ const ProductPage: React.FC = () => {
 
             {/* ========================================
           SECTION 1: ABOVE THE FOLD OPTIMISÉ
+          LAYOUT VERROUILLÉ : 2 colonnes (Visuel + Info)
+          Ne pas modifier cette structure sans validation explicite.
           Biais: Preuve sociale, Autorité, Rareté
       ======================================== */}
             <section className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-12">
