@@ -27,7 +27,7 @@ service cloud.firestore {
         request.resource.data.firstName is string &&
         request.resource.data.firstName.size() > 0 &&
         // Empêcher l'injection de champs non autorisés (seulement email, firstName, createdAt)
-        request.resource.data.keys().hasOnly(['email', 'firstName', 'createdAt']);
+        request.resource.data.keys().hasOnly(['email', 'firstName', 'createdAt', 'source']);
 
       // Interdire la lecture, la mise à jour et la suppression depuis le navigateur
       // (seul l'Admin SDK / Cloud Functions peut le faire)
