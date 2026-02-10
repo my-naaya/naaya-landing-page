@@ -42,12 +42,12 @@ const ProductPage: React.FC = () => {
                 </div>
             </div>
 
-            {/* ERROR-PROOF HERO SECTION */}
+            {/* ERROR-PROOF HERO SECTION - 50/50 SPLIT */}
             <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
 
-                    {/* LEFT COLUMN: VISUALS (7 cols) */}
-                    <div className="lg:col-span-7">
+                    {/* LEFT COLUMN: VISUALS (50%) */}
+                    <div className="w-full">
                         {/* Image principale - Respect strict des ratios et object-cover */}
                         <div className="aspect-square md:aspect-[4/3] lg:aspect-[16/10] rounded-2xl overflow-hidden shadow-lg bg-[#f6deae] relative group">
                             <img
@@ -84,8 +84,8 @@ const ProductPage: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* RIGHT COLUMN: INFO & BUY (5 cols) - Sticky */}
-                    <div className="lg:col-span-5 flex flex-col lg:sticky lg:top-8 space-y-8">
+                    {/* RIGHT COLUMN: INFO & BUY (50%) - Sticky */}
+                    <div className="w-full flex flex-col lg:sticky lg:top-8 space-y-8">
 
                         {/* Header Info */}
                         <div className="space-y-4">
