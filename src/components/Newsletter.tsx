@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { IconHeart } from './Icons';
+import { db } from '@/services/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -47,7 +49,22 @@ const Newsletter: React.FC = () => {
                 }
             }
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+            // 1. Enregistrement dans Firebase Firestore (toujours gratuit)
+            try {
+                await addDoc(collection(db, 'registrations'), {
+                    email: email.trim(),
+                    firstName: firstName.trim(),
+                    createdAt: serverTimestamp(),
+                    source: 'website_v2'
+                });
+                console.log("Inscription enregistrée dans Firestore");
+            } catch (fsError) {
+                console.error("Erreur Firestore (non bloquante):", fsError);
+                // On continue même si Firestore échoue, pour tenter la sync Brevo
+            }
+
+            // 2. Appel à l'API Hostinger pour synchronisation Brevo (évite Blaze)
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.my-naaya.com';
             const response = await fetch(`${apiUrl}/subscribe.php`, {
                 method: 'POST',
                 headers: {
@@ -60,7 +77,13 @@ const Newsletter: React.FC = () => {
                 }),
             });
 
-            const result = await response.json();
+            // On tente de lire le JSON, mais on gère si le serveur renvoie autre chose
+            let result;
+            try {
+                result = await response.json();
+            } catch (e) {
+                result = { success: response.ok, message: "Réponse du serveur invalide" };
+            }
 
             if (response.ok && result.success) {
                 setStatus('success');
@@ -75,6 +98,7 @@ const Newsletter: React.FC = () => {
                 setErrorMessage(result.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
             }
         } catch (error) {
+            console.error("Erreur lors de l'inscription:", error);
             setStatus('error');
             setErrorMessage("Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
         }
