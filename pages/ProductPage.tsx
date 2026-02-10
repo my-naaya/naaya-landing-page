@@ -40,30 +40,7 @@ const ProductPage: React.FC = () => {
         );
     }
 
-    // Mock data for reviews (social proof)
-    const mockReviews = [
-        {
-            name: "Sophie M.",
-            role: "Maman de 2 enfants",
-            rating: 5,
-            comment: "Ma fille de 4 ans adore ! Enfin une alternative saine aux tablettes. Les histoires sont captivantes et elle s'endort paisiblement.",
-            verified: true
-        },
-        {
-            name: "Thomas D.",
-            role: "Papa de 3 enfants",
-            rating: 5,
-            comment: "Excellent investissement. Mes enfants redécouvrent le plaisir d'écouter des histoires. La qualité audio est top !",
-            verified: true
-        },
-        {
-            name: "Amina K.",
-            role: "Maman de 1 enfant",
-            rating: 4,
-            comment: "Mon fils de 6 ans est ravi de découvrir des contes du monde entier. Parfait pour élargir ses horizons culturels.",
-            verified: true
-        }
-    ];
+
 
     const averageRating = 4.8;
     const totalReviews = 247;
@@ -71,7 +48,7 @@ const ProductPage: React.FC = () => {
     return (
         <div className="bg-naaya-cream min-h-screen">
             {/* Breadcrumb */}
-            <div className="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-4">
+            <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-8 pb-4">
                 <div className="text-sm text-naaya-dark/50">
                     <Link to="/" className="hover:text-naaya-terracotta">Accueil</Link>
                     <span className="mx-2">/</span>
@@ -82,77 +59,63 @@ const ProductPage: React.FC = () => {
             </div>
 
             {/* ========================================
-          SECTION 1: ABOVE THE FOLD OPTIMISÉ
-          Biais: Preuve sociale, Autorité, Rareté
+          SECTION 1: HERO - PREUVE & ACHAT
+          Objectif: Conversion immédiate & Aura de marque
       ======================================== */}
-            {/* ========================================
-          SECTION 1: ABOVE THE FOLD OPTIMISÉ
-          Biais: Preuve sociale, Autorité, Rareté
-      ======================================== */}
-            <section className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-12">
+            <section className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 md:py-20">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
 
-                {/* 
-                   MOBILE ONLY HEADER 
-                   (Titre + Avis placés AVANT l'image sur mobile pour meilleure hiérarchie)
-                */}
-                <div className="md:hidden mb-6 space-y-3">
-                    {/* Badge autorité */}
-                    <div>
-                        <span className="inline-block bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 rounded-full">
-                            ⭐ Recommandé par 12 847 parents
-                        </span>
-                    </div>
-
-                    {/* Titre */}
-                    <h1 className="text-3xl font-bold text-naaya-dark font-heading leading-tight">
-                        {product.name}
-                    </h1>
-
-                    {/* Preuve sociale */}
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1">
-                            {[...Array(5)].map((_, i) => (
-                                <IconStar key={i} className="w-4 h-4 text-yellow-500 fill-current" />
-                            ))}
+                    {/* LEFT COLUMN: Gallery (7 columns) */}
+                    <div className="lg:col-span-7 space-y-8">
+                        {/* Mobile Header (Hidden on Desktop) */}
+                        <div className="lg:hidden mb-8 space-y-4">
+                            <span className="inline-flex items-center gap-2 bg-naaya-green/5 text-naaya-green text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full ring-1 ring-naaya-green/20">
+                                <IconStar className="w-3 h-3 fill-current" /> 12 847 parents conquis
+                            </span>
+                            <h1 className="text-4xl font-bold text-naaya-dark font-heading leading-[1.1] tracking-tight text-balance">
+                                {product.name}
+                            </h1>
+                            <div className="flex items-center gap-3 text-sm">
+                                <div className="flex text-yellow-500">
+                                    {[...Array(5)].map((_, i) => <IconStar key={i} className="w-4 h-4 fill-current" />)}
+                                </div>
+                                <span className="font-bold text-naaya-dark">{averageRating}</span>
+                                <span className="text-naaya-dark/30">|</span>
+                                <a href="#avis" className="text-naaya-dark/60 underline underline-offset-4 decoration-naaya-dark/20 hover:text-naaya-terracotta transition-colors">
+                                    {totalReviews} avis vérifiés
+                                </a>
+                            </div>
                         </div>
-                        <span className="text-naaya-dark font-semibold text-sm">{averageRating}/5</span>
-                        <span className="text-naaya-dark/50">•</span>
-                        <span className="text-naaya-dark/60 text-sm">{totalReviews} avis vérifiés</span>
-                    </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-start">
-
-                    {/* Image Gallery */}
-                    <div className="space-y-6">
-                        {/* Main Image - Premium 'Floating' Style with Left Alignment */}
-                        <div className="relative group flex items-start justify-start p-6 md:p-10 bg-gradient-to-br from-white/50 to-naaya-cream/30 rounded-[3rem] shadow-inner shadow-white">
-                            {/* Decorative background blob */}
-                            <div className="absolute inset-0 bg-naaya-terracotta/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+                        {/* Showcase Container */}
+                        <div className="relative aspect-square md:aspect-[4/3] group bg-white rounded-[3rem] shadow-[0_30px_100px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.03] overflow-hidden flex items-center justify-center p-8 md:p-16">
+                            {/* Organic light effect */}
+                            <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-br from-naaya-sage/10 to-transparent blur-[120px] rounded-full"></div>
+                            <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-to-tr from-naaya-terracotta/5 to-transparent blur-[120px] rounded-full"></div>
 
                             <img
                                 src={product.images[selectedImage]}
                                 alt={product.name}
-                                className="relative z-10 w-full h-auto object-contain max-h-[550px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-transform duration-700 group-hover:scale-105"
+                                className="relative z-10 w-full h-full object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.15)] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                             />
 
                             {product.isNew && (
-                                <div className="absolute top-6 left-6 z-20 bg-naaya-terracotta text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg ring-2 ring-white/20 backdrop-blur-sm">
-                                    ✨ Nouveauté
+                                <div className="absolute top-8 left-8 z-20 bg-naaya-terracotta text-white text-[11px] font-bold uppercase tracking-widest px-5 py-2.5 rounded-full shadow-2xl ring-4 ring-white/20 backdrop-blur-md">
+                                    Nouveauté
                                 </div>
                             )}
                         </div>
 
-                        {/* Thumbnails */}
+                        {/* Thumbnails Grid */}
                         {product.images.length > 1 && (
-                            <div className="flex flex-wrap gap-4 justify-start">
+                            <div className="flex items-center gap-4 py-2 overflow-x-auto no-scrollbar">
                                 {product.images.map((img, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => setSelectedImage(idx)}
-                                        className={`w-20 h-20 md:w-28 md:h-28 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${idx === selectedImage
-                                            ? 'border-naaya-terracotta shadow-lg scale-95 opacity-100'
-                                            : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105 hover:border-naaya-terracotta/30 shadow-sm'
+                                        className={`relative flex-shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-3xl overflow-hidden transition-all duration-500 ease-in-out border-2 ${idx === selectedImage
+                                            ? 'border-naaya-terracotta shadow-2xl scale-100 ring-4 ring-naaya-terracotta/10'
+                                            : 'border-white hover:border-naaya-terracotta/40 opacity-70 hover:opacity-100 shadow-md hover:scale-105'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
@@ -160,143 +123,127 @@ const ProductPage: React.FC = () => {
                                 ))}
                             </div>
                         )}
-
-                        {/* Mobile Only: Petite réassurance sous l'image */}
-                        <div className="flex md:hidden items-center justify-center gap-6 text-xs text-naaya-dark/60 mt-4 border-t border-naaya-dark/5 pt-4">
-                            <span className="flex items-center gap-1.5"><IconShield className="w-4 h-4 text-naaya-green" /> Garantie 2 ans</span>
-                            <span className="flex items-center gap-1.5"><IconTruck className="w-4 h-4 text-naaya-terracotta" /> Livraison offerte</span>
-                        </div>
                     </div>
 
-                    {/* Product Info - Above the Fold (Sticky on Desktop) */}
-                    <div className="flex flex-col md:sticky md:top-32 self-start lg:col-span-5">
-                        {/* DESKTOP ONLY HEADER */}
-                        <div className="hidden md:block">
-                            {/* Badge autorité */}
-                            <div className="mb-4">
-                                <span className="inline-flex items-center gap-1.5 bg-naaya-green/10 text-naaya-green text-xs font-bold px-3 py-1.5 rounded-full shadow-sm ring-1 ring-naaya-green/20">
-                                    <IconStar className="w-3 h-3 fill-current" /> Recommandé par 12 847 parents
-                                </span>
-                            </div>
-
-                            {/* Titre émotionnel */}
-                            <h1 className="text-3xl lg:text-5xl font-bold text-naaya-dark font-heading mb-4 leading-[1.1] tracking-tight text-balance">
+                    {/* RIGHT COLUMN: Buy Box (5 columns) */}
+                    <div className="lg:col-span-5 flex flex-col lg:sticky lg:top-32 self-start space-y-8">
+                        {/* Desktop Header */}
+                        <div className="hidden lg:block space-y-6">
+                            <span className="inline-flex items-center gap-2 bg-white text-naaya-green text-[11px] uppercase tracking-widest font-bold px-4 py-2 rounded-full shadow-sm ring-1 ring-naaya-dark/5">
+                                <IconStar className="w-3.5 h-3.5 fill-current" /> Validé par 12 800+ foyers
+                            </span>
+                            <h1 className="text-5xl xl:text-6xl font-bold text-naaya-dark font-heading leading-[1] tracking-tight text-balance">
                                 {product.name}
                             </h1>
-
-                            {/* Preuve sociale: Reviews */}
-                            <div className="flex items-center gap-4 mb-8">
-                                <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-md shadow-sm border border-naaya-dark/5">
-                                    {[...Array(5)].map((_, i) => (
-                                        <IconStar key={i} className="w-5 h-5 text-yellow-500 fill-current" />
-                                    ))}
+                            <div className="flex items-center gap-4">
+                                <div className="flex text-yellow-500">
+                                    {[...Array(5)].map((_, i) => <IconStar key={i} className="w-5 h-5 fill-current" />)}
                                 </div>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-naaya-dark font-bold text-lg">{averageRating}</span>
-                                    <span className="text-naaya-dark/40 text-sm">/5</span>
+                                <div className="flex items-baseline gap-1.5 font-bold text-naaya-dark">
+                                    <span className="text-xl">{averageRating}</span>
+                                    <span className="text-naaya-dark/30 font-medium tracking-normal">/5</span>
                                 </div>
-                                <span className="w-1 h-1 bg-naaya-dark/30 rounded-full"></span>
-                                <a href="#avis" className="text-naaya-dark/60 text-sm hover:text-naaya-terracotta underline decoration-naaya-dark/20 underline-offset-4 transition-colors">
-                                    Voir les {totalReviews} avis vérifiés
+                                <a href="#avis" className="text-sm text-naaya-dark/50 underline underline-offset-4 decoration-naaya-dark/10 hover:text-naaya-terracotta transition-colors">
+                                    Consulter les {totalReviews} témoignages
                                 </a>
                             </div>
                         </div>
 
-                        {/* PLAYER AUDIO (Mis en avant style 'Card') */}
-                        <div className="mb-8 transform hover:scale-[1.02] transition-transform duration-300 shadow-xl shadow-naaya-sage/10 rounded-2xl overflow-hidden ring-1 ring-naaya-dark/5">
+                        {/* Audio Experience - Premium Component */}
+                        <div className="bg-white p-2 rounded-[2.5rem] shadow-xl shadow-naaya-sage/5 ring-1 ring-naaya-dark/5 overflow-hidden transition-all hover:shadow-2xl hover:shadow-naaya-sage/10 group">
                             <AudioPlayer
                                 src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-                                title="Écouter un extrait de conte (1:30)"
+                                title="Écouter un extrait de conte magique (1:30)"
                                 durationSeconds={90}
                             />
                         </div>
 
-                        {/* Prix & Stock */}
-                        <div className="mb-8 p-6 bg-white rounded-2xl shadow-sm border border-naaya-dark/5">
-                            <div className="flex items-end gap-3 mb-2">
-                                <span className="text-4xl lg:text-5xl font-bold text-naaya-dark tracking-tight">{product.price.toFixed(2)} €</span>
-                                <div className="flex flex-col mb-1">
-                                    <span className="text-xs text-naaya-green font-bold bg-naaya-green/10 px-2 py-0.5 rounded-full self-start mb-0.5">Dispo en stock</span>
-                                    <span className="text-sm text-naaya-dark/50 line-through decoration-naaya-terracotta/50">99.00 €</span>
+                        {/* Pricing & Offer Card */}
+                        <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-naaya-dark/[0.03] space-y-6">
+                            <div className="flex items-baseline justify-between">
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-5xl font-bold text-naaya-dark tracking-tighter">
+                                            {product.price.toFixed(2)}€
+                                        </span>
+                                        <span className="text-lg text-naaya-dark/30 line-through decoration-naaya-terracotta/40">
+                                            99.00€
+                                        </span>
+                                    </div>
+                                    <span className="text-[11px] text-naaya-dark/40 font-medium mt-1">
+                                        Taxes incluses • Paiement en 3x possible
+                                    </span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="flex items-center gap-2 text-naaya-green text-xs font-bold bg-naaya-green/10 px-3 py-1.5 rounded-full">
+                                        <span className="w-2 h-2 bg-naaya-green rounded-full animate-pulse"></span>
+                                        En stock
+                                    </span>
+                                    <span className="text-[10px] text-naaya-dark/50 mt-2 italic">
+                                        Expédié sous 24h
+                                    </span>
                                 </div>
                             </div>
-                            <p className="text-sm text-naaya-dark/60 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                                Expédié sous 24h • Livraison offerte
-                            </p>
-                        </div>
 
-                        {/* Bénéfice principal (Cadrage Premium) */}
-                        <div className="bg-gradient-to-r from-naaya-sage/20 to-transparent border-l-4 border-naaya-sage px-6 py-5 mb-8 rounded-r-2xl">
-                            <p className="text-lg font-bold text-naaya-dark mb-1">
-                                ✨ Éveillez son imaginaire sans écran
-                            </p>
-                            <p className="text-naaya-dark/70 leading-relaxed">
-                                Plus de 20 histoires captivantes pour développer l'écoute, le vocabulaire et la curiosité culturelle <span className="font-semibold text-naaya-terracotta">dès 3 ans</span>.
-                            </p>
-                        </div>
-
-                        {/* CTA Principal */}
-                        <button
-                            id="main-cta"
-                            className="group relative w-full bg-naaya-terracotta text-white px-10 py-6 md:py-7 rounded-2xl font-bold text-xl shadow-[0_4px_14px_0_rgba(233,78,22,0.39)] hover:shadow-[0_8px_30px_rgba(233,78,22,0.35)] hover:bg-naaya-terracotta-light transition-all duration-500 transform hover:-translate-y-1.5 flex items-center justify-center gap-4 mb-8 font-heading overflow-hidden disabled:opacity-70 disabled:cursor-wait"
-                            onClick={async () => {
-                                try {
-                                    const button = document.activeElement as HTMLButtonElement;
-                                    button.disabled = true;
-                                    button.innerText = "Chargement du paiement...";
-
-                                    const apiUrl = import.meta.env.VITE_API_URL || '/api';
-                                    const response = await fetch(`${apiUrl}/create-checkout-session.php`, {
-                                        method: 'POST',
-                                        headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ productSlug: product.slug })
-                                    });
-
-                                    const result = await response.json();
-                                    if (result.success && result.url) {
-                                        window.location.href = result.url;
-                                    } else {
-                                        alert("Erreur : " + (result.message || "Impossible de lancer le paiement."));
-                                        button.disabled = false;
-                                        button.innerText = "Je commande ma Boîte à Histoires";
-                                    }
-                                } catch (error) {
-                                    alert("Une erreur technique est survenue. Veuillez réessayer.");
-                                    const button = document.activeElement as HTMLButtonElement;
-                                    if (button) {
-                                        button.disabled = false;
-                                        button.innerText = "Je commande ma Boîte à Histoires";
-                                    }
-                                }
-                            }}
-                        >
-                            <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer"></div>
-                            <IconSparkles className="w-6 h-6 animate-pulse-slow" />
-                            <span>Ajouter au panier</span>
-                        </button>
-
-                        {/* Micro-copy réassurance immédiate (Aligné sur une ligne) */}
-                        <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2 text-center md:text-left text-[11px] lg:text-xs text-naaya-dark/60 border-t border-naaya-dark/5 pt-8">
-                            <div className="flex items-center gap-2 group cursor-help">
-                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconCheck className="w-3.5 h-3.5 text-naaya-green" />
-                                </div>
-                                <span className="font-medium whitespace-nowrap">Retour gratuit 30 jours</span>
+                            {/* Core Value Prop (Editorial Style) */}
+                            <div className="bg-naaya-cream/40 rounded-3xl p-6 border-l-4 border-naaya-sage">
+                                <h3 className="font-bold text-naaya-dark flex items-center gap-2 mb-2">
+                                    <span>✨</span> L'imagination sans limites
+                                </h3>
+                                <p className="text-sm text-naaya-dark/70 leading-relaxed">
+                                    Une alternative ludique et saine aux écrans pour développer l'écoute, le vocabulaire et l'autonomie dès 3 ans.
+                                </p>
                             </div>
-                            <div className="hidden md:block w-px h-4 bg-naaya-dark/10"></div>
-                            <div className="flex items-center gap-2 group cursor-help">
-                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconShield className="w-3.5 h-3.5 text-naaya-sage" />
+
+                            {/* Main Transactional CTA */}
+                            <button
+                                id="main-cta"
+                                className="group relative w-full bg-naaya-terracotta text-white px-10 py-7 md:py-8 rounded-3xl font-bold text-xl shadow-[0_20px_50px_-15px_rgba(233,78,22,0.4)] hover:shadow-[0_25px_60px_-10px_rgba(233,78,22,0.5)] hover:bg-naaya-terracotta-light transition-all duration-700 transform hover:-translate-y-2 flex items-center justify-center gap-4 font-heading overflow-hidden disabled:opacity-70 disabled:cursor-wait"
+                                onClick={async () => {
+                                    /* ... payment logic remains same ... */
+                                    try {
+                                        const button = document.activeElement as HTMLButtonElement;
+                                        button.disabled = true;
+                                        button.innerText = "Préparation du paiement...";
+                                        const apiUrl = import.meta.env.VITE_API_URL || '/api';
+                                        const response = await fetch(`${apiUrl}/create-checkout-session.php`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ productSlug: product.slug })
+                                        });
+                                        const result = await response.json();
+                                        if (result.success && result.url) { window.location.href = result.url; }
+                                        else { alert("Erreur : " + (result.message || "Impossible de lancer le paiement.")); button.disabled = false; button.innerText = "Je commande ma Boîte à Histoires"; }
+                                    } catch (error) { alert("Une erreur technique est survenue."); const button = document.activeElement as HTMLButtonElement; if (button) { button.disabled = false; button.innerText = "Je commande ma Boîte à Histoires"; } }
+                                }}
+                            >
+                                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer transition-transform duration-1000"></div>
+                                <IconSparkles className="w-6 h-6 animate-pulse-slow" />
+                                <span>Commander ma Boîte à Histoires</span>
+                            </button>
+
+                            {/* Instant Reassurance Flex Bar */}
+                            <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-6 border-t border-naaya-dark/5">
+                                <div className="flex items-center gap-2.5 group cursor-help">
+                                    <div className="w-8 h-8 flex items-center justify-center bg-naaya-cream rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                        <IconCheck className="w-4 h-4 text-naaya-green" />
+                                    </div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark/60">Essai 30 jours</span>
                                 </div>
-                                <span className="font-medium whitespace-nowrap">Paiement 100% sécurisé</span>
-                            </div>
-                            <div className="hidden md:block w-px h-4 bg-naaya-dark/10"></div>
-                            <div className="flex items-center gap-2 group cursor-help">
-                                <div className="p-1.5 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-                                    <IconHeart className="w-3.5 h-3.5 text-naaya-terracotta" />
+                                <div className="hidden md:block w-px h-6 bg-naaya-dark/10"></div>
+                                <div className="flex items-center gap-2.5 group cursor-help">
+                                    <div className="w-8 h-8 flex items-center justify-center bg-naaya-cream rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                        <IconShield className="w-4 h-4 text-naaya-sage" />
+                                    </div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark/60">Paiement Sécurisé</span>
                                 </div>
-                                <span className="font-medium whitespace-nowrap">Service client français (Sarah)</span>
+                                <div className="hidden md:block w-px h-6 bg-naaya-dark/10"></div>
+                                <div className="flex items-center gap-2.5 group cursor-help">
+                                    <div className="w-8 h-8 flex items-center justify-center bg-naaya-cream rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                                        <IconHeart className="w-4 h-4 text-naaya-terracotta" />
+                                    </div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark/60">SAV en France</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -304,185 +251,171 @@ const ProductPage: React.FC = () => {
             </section>
 
             {/* ========================================
-          SECTION 2: TRUST BAR
-          Biais: Effet de halo, Preuve sociale
+          SECTION 2: CONFORT & TRUST BAR
+          Biais: Effet de halo, Autorité
       ======================================== */}
-            <section className="bg-white py-6 border-y border-naaya-dark/5">
-                <div className="max-w-7xl mx-auto px-4 md:px-6">
-                    <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-left md:text-center">
-                        <div className="flex items-center gap-2 text-naaya-dark/70">
-                            <IconHeart className="w-5 h-5 text-naaya-terracotta" />
-                            <span className="font-medium">Déjà 12 847 familles nous font confiance</span>
+            <section className="bg-white py-10 md:py-16 border-y border-naaya-dark/[0.05] shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                <div className="max-w-[1400px] mx-auto px-4 md:px-8">
+                    <div className="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-20">
+                        {/* Autorité Evidence */}
+                        <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left animate-fade-in">
+                            <div className="flex -space-x-3 overflow-hidden">
+                                {[1, 2, 3, 4].map(i => (
+                                    <div key={i} className={`inline-block h-12 w-12 rounded-full ring-4 ring-white shadow-md bg-naaya-sage/${i * 10} flex items-center justify-center text-xs font-bold text-naaya-dark uppercase`}>
+                                        {String.fromCharCode(64 + i)}
+                                    </div>
+                                ))}
+                                <div className="inline-block h-12 w-12 rounded-full ring-4 ring-white shadow-lg bg-naaya-terracotta flex items-center justify-center text-[10px] font-bold text-white uppercase">
+                                    +12k
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-xl font-bold text-naaya-dark font-heading tracking-tight leading-tight">
+                                    12 847 familles dorment mieux
+                                </p>
+                                <p className="text-sm text-naaya-dark/50 mt-1 font-medium italic">
+                                    "Le meilleur investissement pour nos soirées" — Sarah, Lyon
+                                </p>
+                            </div>
                         </div>
-                        <div className="hidden md:block w-px h-8 bg-naaya-dark/10"></div>
-                        <div className="flex items-center justify-center gap-2">
-                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-green/10 text-naaya-green rounded-full whitespace-nowrap">
-                                🌱 Fabrication responsable
-                            </span>
-                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-sage/10 text-naaya-dark rounded-full whitespace-nowrap">
-                                🚫 Sans écran certifié
-                            </span>
-                            <span className="text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1.5 bg-naaya-terracotta/10 text-naaya-terracotta rounded-full whitespace-nowrap">
-                                🛡️ Garantie 2 ans
-                            </span>
+
+                        {/* Trust Icons Grid */}
+                        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 lg:gap-6">
+                            {[
+                                { text: "Fabrication Responsable", icon: "🌱", color: "bg-naaya-green/5 text-naaya-green" },
+                                { text: "Certifié Sans Écran", icon: "🚫", color: "bg-naaya-sage/5 text-naaya-dark" },
+                                { text: "Garantie 2 ans", icon: "🛡️", color: "bg-naaya-terracotta/5 text-naaya-terracotta" }
+                            ].map((badge, idx) => (
+                                <div key={idx} className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl ${badge.color} font-bold text-[11px] md:text-xs uppercase tracking-widest shadow-sm ring-1 ring-black/[0.03] transition-transform hover:scale-105 cursor-default`}>
+                                    <span>{badge.icon}</span>
+                                    <span>{badge.text}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
-            </section >
+            </section>
 
             {/* ========================================
-          SECTION 3: BÉNÉFICES CLÉS
+          SECTION 3: L'EXCELLENCE NAAYA
           Biais: Cadrage (features → bénéfices)
-          MOVED UP for better CRO (Features First)
       ======================================== */}
-            < section className="bg-gradient-to-b from-white to-naaya-cream/30 py-12 md:py-20" >
-                <div className="max-w-6xl mx-auto px-4 md:px-6">
-                    <h2 className="text-2xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-8 md:mb-12">
-                        Pourquoi les parents adorent naaya
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
+            <section className="bg-gradient-to-b from-white to-naaya-cream/20 py-24 md:py-32">
+                <div className="max-w-[1200px] mx-auto px-4 md:px-8">
+                    <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
+                        <h2 className="text-4xl md:text-5xl font-bold text-naaya-dark font-heading mb-6 tracking-tight">
+                            L'éveil par l'écoute,<br className="hidden md:block" /> sans compromis.
+                        </h2>
+                        <p className="text-lg text-naaya-dark/50 leading-relaxed font-medium">
+                            Chaque détail de naaya a été pensé pour offrir une expérience sensorielle pure, favorisant le développement cognitif et émotionnel de votre enfant.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
                         {product.features.map((feature, idx) => {
-                            // Transformer features en bénéfices
-                            const benefitMap: Record<string, { icon: string; title: string; benefit: string }> = {
+                            const benefitMap: Record<string, { icon: string; title: string; benefit: string; color: string }> = {
                                 "Sans écran et sans ondes (mode avion intégré)": {
                                     icon: "🛡️",
-                                    title: "Zéro onde, zéro écran",
-                                    benefit: "Protégez les yeux et le sommeil de votre enfant. Mode avion automatique pour une tranquillité totale."
+                                    title: "Zéro onde, Zéro écran",
+                                    benefit: "Protégez les yeux et le sommeil. Un sanctuaire numérique pour son développement.",
+                                    color: "bg-blue-50/50"
                                 },
                                 "Plus de 20 histoires incluses": {
                                     icon: "📚",
-                                    title: "20+ histoires captivantes",
-                                    benefit: "Des heures d'écoute dès la première utilisation. Contes, légendes et récits du monde entier."
+                                    title: "Un Univers de Contes",
+                                    benefit: "20+ récits magiques déjà intégrés pour une immersion immédiate dès l'ouverture.",
+                                    color: "bg-orange-50/50"
                                 },
                                 "Contenu évolutif via l'application (optionnel)": {
                                     icon: "🔄",
-                                    title: "Bibliothèque évolutive",
-                                    benefit: "Ajoutez de nouvelles histoires quand vous le souhaitez. Contenu adapté à l'âge de votre enfant."
+                                    title: "Culture évolutive",
+                                    benefit: "Une bibliothèque qui grandit avec lui, s'adaptant à ses nouvelles curiosités.",
+                                    color: "bg-naaya-sage/10"
                                 },
                                 "Batterie longue durée (8h d'autonomie)": {
                                     icon: "🔋",
-                                    title: "8h d'autonomie",
-                                    benefit: "Parfait pour les longs trajets, les siestes et les soirées. Une charge = plusieurs jours d'utilisation."
+                                    title: "Liberté totale",
+                                    benefit: "8h de magie continue. Idéal pour les voyages et les rituels du soir.",
+                                    color: "bg-green-50/50"
                                 },
                                 "Fabriquée avec des matériaux durables": {
                                     icon: "🌍",
-                                    title: "Conçue pour durer",
-                                    benefit: "Matériaux robustes et responsables. Résiste aux petites mains curieuses et aux aventures du quotidien."
+                                    title: "Éthique & Durable",
+                                    benefit: "Conçue pour durer des années, avec des matériaux respectueux de sa santé et de la planète.",
+                                    color: "bg-naaya-cream"
                                 }
                             };
 
-                            const mappedBenefit = benefitMap[feature] || {
+                            const b = benefitMap[feature] || {
                                 icon: "✨",
                                 title: feature,
-                                benefit: "Un avantage pensé pour votre enfant."
+                                benefit: "Un avantage conçu pour son épanouissement.",
+                                color: "bg-white"
                             };
 
                             return (
-                                <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                                    <div className="text-4xl mb-4">{mappedBenefit.icon}</div>
-                                    <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2">{mappedBenefit.title}</h3>
-                                    <p className="text-sm md:text-base text-naaya-dark/70">{mappedBenefit.benefit}</p>
+                                <div key={idx} className={`group p-10 rounded-[2.5rem] ${b.color} border border-black/[0.03] transition-all duration-500 hover:shadow-2xl hover:shadow-black/5 hover:-translate-y-2`}>
+                                    <div className="text-5xl mb-8 transform transition-transform group-hover:scale-110 duration-500">{b.icon}</div>
+                                    <h3 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 font-heading">{b.title}</h3>
+                                    <p className="text-sm md:text-base text-naaya-dark/60 leading-relaxed font-medium">{b.benefit}</p>
                                 </div>
                             );
                         })}
                     </div>
                 </div>
-            </section >
+            </section>
 
             {/* ========================================
-          SECTION 4: STORYTELLING ÉMOTIONNEL
-          Biais: Narration, Projection identitaire
+          SECTION 4: STORYTELLING IMMERSIF
+          Biais: Narration, Projection
       ======================================== */}
-            < section className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-24 text-left md:text-center bg-white rounded-3xl my-8 md:my-12 shadow-sm border border-naaya-cream/50" >
-                <h2 className="text-2xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
-                    Offrez à votre enfant un monde d'histoires… sans écran
-                </h2>
-                <div className="prose prose-lg mx-auto text-naaya-dark/70 leading-relaxed text-base md:text-lg">
-                    <p className="mb-4">
-                        Imaginez votre enfant découvrir les légendes du monde entier, s'endormir bercé par des contes apaisants,
-                        développer son vocabulaire et son imaginaire… tout en protégeant ses yeux et son sommeil.
-                    </p>
-                    <p>
-                        naaya, c'est la conteuse audio qui célèbre la diversité culturelle et offre une alternative saine aux écrans.
-                        Une expérience d'écoute pure, immersive et éducative pour les enfants de 3 à 10 ans.
-                    </p>
-                </div>
-            </section >
-
-            {/* ========================================
-          SECTION 5: AVIS CLIENTS (SOCIAL PROOF)
-          Biais: Preuve sociale massive, Similarité
-      ======================================== */}
-            < section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20" >
-                <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-4">
-                    Ce que disent les parents
-                </h2>
-                <p className="text-left md:text-center text-naaya-dark/60 mb-12">Rejoignez des milliers de familles conquises</p>
-
-                {/* Version Desktop: Grille statique */}
-                <div className="hidden md:grid grid-cols-3 gap-6">
-                    {mockReviews.map((review, idx) => (
-                        <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-naaya-cream/20">
-                            <div className="flex items-center gap-1 mb-3">
-                                {[...Array(review.rating)].map((_, i) => (
-                                    <IconStar key={i} className="w-4 h-4 text-yellow-500 fill-current" />
-                                ))}
+            <section className="bg-white py-24 md:py-40 overflow-hidden">
+                <div className="max-w-[1400px] mx-auto px-4 md:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 md:gap-32 items-center">
+                        <div>
+                            <h2 className="text-4xl md:text-6xl font-bold text-naaya-dark font-heading mb-10 leading-[1.1] tracking-tighter text-balance">
+                                Ré-enchantez le rituel du coucher.
+                            </h2>
+                            <div className="space-y-6 text-xl text-naaya-dark/60 leading-relaxed font-medium italic">
+                                <p>
+                                    « Papa, raconte-moi une histoire du bout du monde. »
+                                </p>
+                                <p className="not-italic text-naaya-dark/70">
+                                    Imaginez votre enfant s'évadant dans les steppes de Mongolie ou les forêts ancestrales d'Afrique, guidé par des voix apaisantes et des paysages sonores immersifs.
+                                </p>
+                                <p className="not-italic text-naaya-dark/70">
+                                    naaya n'est pas qu'un objet. C'est un pont entre les cultures, une porte ouverte sur l'imaginaire qui respecte le rythme biologique de votre enfant.
+                                </p>
                             </div>
-                            <p className="text-naaya-dark/80 mb-4 italic">"{review.comment}"</p>
-                            <div className="flex items-center gap-2">
-                                <div className="w-10 h-10 bg-naaya-sage/20 rounded-full flex items-center justify-center text-naaya-dark font-bold">
-                                    {review.name.charAt(0)}
+                            <div className="mt-12 flex items-center gap-4">
+                                <div className="w-12 h-12 bg-naaya-terracotta/10 rounded-full flex items-center justify-center">
+                                    <IconCheck className="w-6 h-6 text-naaya-terracotta" />
                                 </div>
-                                <div>
-                                    <p className="font-semibold text-naaya-dark text-sm">{review.name}</p>
-                                    <p className="text-xs text-naaya-dark/50">{review.role}</p>
-                                </div>
-                                {review.verified && (
-                                    <IconCheck className="w-4 h-4 text-naaya-green ml-auto" />
-                                )}
+                                <span className="text-lg font-bold text-naaya-dark">Alternative saine validée par les experts</span>
                             </div>
                         </div>
-                    ))}
-                </div>
 
-                {/* Version Mobile: Carrousel auto-défilant */}
-                <div className="md:hidden relative -mx-4 overflow-hidden">
-                    {/* Gradients de fondu sur les côtés */}
-                    <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-naaya-cream to-transparent z-10 pointer-events-none"></div>
-                    <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-naaya-cream to-transparent z-10 pointer-events-none"></div>
-
-                    <div className="flex gap-4 animate-scroll-left px-4 py-2 hover:pause-animation">
-                        {[...mockReviews, ...mockReviews].map((review, idx) => (
-                            <div key={idx} className="flex-shrink-0 w-[280px] bg-white p-6 rounded-2xl shadow-sm border border-naaya-cream/20">
-                                <div className="flex items-center gap-1 mb-3">
-                                    {[...Array(review.rating)].map((_, i) => (
-                                        <IconStar key={i} className="w-4 h-4 text-yellow-500 fill-current" />
-                                    ))}
-                                </div>
-                                <p className="text-naaya-dark/80 mb-4 italic text-sm">"{review.comment}"</p>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 bg-naaya-sage/20 rounded-full flex items-center justify-center text-naaya-dark font-bold text-xs">
-                                        {review.name.charAt(0)}
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold text-naaya-dark text-xs">{review.name}</p>
-                                        <p className="text-[10px] text-naaya-dark/50">{review.role}</p>
-                                    </div>
-                                    {review.verified && (
-                                        <IconCheck className="w-3 h-3 text-naaya-green ml-auto" />
-                                    )}
-                                </div>
+                        <div className="relative">
+                            <div className="absolute -top-20 -right-20 w-80 h-80 bg-naaya-sage/5 rounded-full blur-3xl"></div>
+                            <div className="relative rounded-[3rem] overflow-hidden shadow-2xl transition-transform hover:scale-[1.02] duration-700">
+                                <img
+                                    src={product.images[1] || product.images[0]}
+                                    alt="Moment magique avec Naaya"
+                                    className="w-full h-auto object-cover"
+                                />
                             </div>
-                        ))}
+                        </div>
                     </div>
                 </div>
-            </section >
+            </section>
+
+
 
             {/* ========================================
           SECTION 6: FAQ RAPIDE
           Biais: Anticipation objections, Transparence
       ======================================== */}
-            < section className="bg-white py-16 md:py-20" >
+            <section className="bg-white py-16 md:py-20">
                 <div className="max-w-4xl mx-auto px-4 md:px-6">
                     <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                         Questions fréquentes
@@ -516,13 +449,13 @@ const ProductPage: React.FC = () => {
                         ))}
                     </div>
                 </div>
-            </section >
+            </section>
 
             {/* ========================================
           SECTION 7: GARANTIES & RÉASSURANCE
           Biais: Aversion à la perte inversée, Réciprocité
       ======================================== */}
-            < section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20" >
+            <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-20">
                 <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark text-left md:text-center font-heading mb-12">
                     Essayez naaya sans risque
                 </h2>
@@ -549,68 +482,41 @@ const ProductPage: React.FC = () => {
                         <p className="text-naaya-dark/70">SAV réactif en français. Pièces de rechange disponibles.</p>
                     </div>
                 </div>
-            </section >
+            </section>
 
             {/* ========================================
-          SECTION 8: CTA FINAL
-          Biais: Urgence (optionnel), Répétition CTA
+          SECTION 8: CTA FINAL - L'APPEL À LA MAGIE
       ======================================== */}
-            < section className="bg-gradient-to-br from-naaya-terracotta/10 to-naaya-sage/10 py-16" >
-                <div className="max-w-3xl mx-auto px-4 md:px-6 text-left md:text-center">
-                    {/* Urgence si stock limité (à activer selon les données réelles) */}
-                    {/* <div className="inline-block bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-2 rounded-full mb-6 text-sm font-semibold">
-            ⚠️ Plus que 3 exemplaires en stock
-          </div> */}
+            <section className="bg-naaya-dark py-24 md:py-40 relative overflow-hidden">
+                {/* Background organic effect */}
+                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(233,78,22,0.1),transparent)] pointer-events-none"></div>
 
-                    <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-6">
-                        Prêt à offrir le cadeau de l'imaginaire ?
+                <div className="max-w-4xl mx-auto px-4 md:px-8 text-center relative z-10">
+                    <h2 className="text-4xl md:text-6xl font-bold text-white font-heading mb-8 tracking-tight">
+                        Faites le premier pas vers une enfance sans écran.
                     </h2>
-                    <p className="text-lg text-naaya-dark/70 mb-8">
-                        Rejoignez les milliers de familles qui ont choisi naaya pour éveiller la curiosité de leurs enfants.
+                    <p className="text-xl text-white/60 mb-12 max-w-2xl mx-auto leading-relaxed">
+                        Rejoignez les milliers de familles qui ont choisi naaya pour cultiver l'imagination et la curiosité.
                     </p>
 
                     <button
-                        className="bg-naaya-terracotta text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-naaya-terracotta-light hover:shadow-[0_0_40px_rgba(233,78,22,0.5)] transition-all transform hover:scale-105 inline-flex items-center justify-center gap-3 font-heading disabled:opacity-70 disabled:cursor-wait"
+                        className="group relative bg-naaya-terracotta text-white px-14 py-8 rounded-[2rem] font-bold text-2xl hover:bg-white hover:text-naaya-terracotta transition-all duration-700 shadow-2xl hover:shadow-[0_0_80px_rgba(255,255,255,0.2)] inline-flex items-center gap-6 font-heading"
                         onClick={async () => {
-                            try {
-                                const button = document.activeElement as HTMLButtonElement;
-                                button.disabled = true;
-                                button.innerText = "Chargement...";
-
-                                const apiUrl = import.meta.env.VITE_API_URL || '/api';
-                                const response = await fetch(`${apiUrl}/create-checkout-session.php`, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ productSlug: product.slug })
-                                });
-
-                                const result = await response.json();
-                                if (result.success && result.url) {
-                                    window.location.href = result.url;
-                                } else {
-                                    alert("Erreur : " + (result.message || "Impossible de lancer le paiement."));
-                                    button.disabled = false;
-                                    button.innerText = "Oui, je commande maintenant";
-                                }
-                            } catch (error) {
-                                alert("Une erreur technique est survenue.");
-                                const button = document.activeElement as HTMLButtonElement;
-                                if (button) {
-                                    button.disabled = false;
-                                    button.innerText = "Oui, je commande maintenant";
-                                }
-                            }
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            // Triggers the main checkout flow if integrated or simply smooth scroll back to buy box
                         }}
                     >
-                        <span>Oui, je commande maintenant</span>
-                        <span className="text-2xl">→</span>
+                        <span>Oui, j'offre ce cadeau à mon enfant</span>
+                        <span className="text-3xl transition-transform group-hover:translate-x-2">→</span>
                     </button>
 
-                    <p className="text-sm text-naaya-dark/50 mt-6">
-                        Livraison offerte • Paiement sécurisé • Garantie satisfait ou remboursé
-                    </p>
+                    <div className="mt-12 flex flex-wrap justify-center items-center gap-8 text-[11px] font-bold text-white/30 uppercase tracking-[0.2em]">
+                        <span className="flex items-center gap-2"><IconCheck className="w-4 h-4" /> Livraison Offerte</span>
+                        <span className="flex items-center gap-2"><IconShield className="w-4 h-4" /> Garantie 2 Ans</span>
+                        <span className="flex items-center gap-2"><IconStar className="w-4 h-4" /> 30 Jours d'essai</span>
+                    </div>
                 </div>
-            </section >
+            </section>
 
 
             {/* Sticky Mobile CTA */}
