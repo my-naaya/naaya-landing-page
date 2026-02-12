@@ -35,3 +35,17 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-quicksand);
 }
+
+@layer base {
+  p {
+    @apply text-base md:text-lg;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl;
+  }
+
+  h2 {
+    @apply text-3xl md:text-4xl;
+  }
+}
