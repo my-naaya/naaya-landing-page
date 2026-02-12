@@ -18,7 +18,7 @@ export default function ShopPage() {
     const categories = ['Aventure', 'Épique', 'Féerique', 'Nature', 'Sommeil', 'Apprentissage'];
 
     return (
-        <div className="bg-background-light dark:bg-background-dark text-naaya-green dark:text-gray-100 min-h-screen transition-colors duration-300">
+        <div className="bg-naaya-cream dark:bg-background-dark text-naaya-green dark:text-gray-100 min-h-screen transition-colors duration-300">
             {/* Hero Section */}
             <section className="px-4 lg:px-20 py-8 pt-24 md:pt-32">
                 <div className="max-w-7xl mx-auto">
