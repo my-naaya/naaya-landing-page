@@ -75,3 +75,11 @@ h6 {
     @apply text-3xl md:text-4xl;
   }
 }
+@layer utilities {
+  .magical-glow {
+    background: radial-gradient(circle, rgba(233, 78, 22, 0.15) 0%, rgba(255, 252, 232, 0) 70%);
+  }
+  .referral-card-shadow {
+    box-shadow: 0 10px 30px -10px rgba(233, 78, 22, 0.2);
+  }
+}
