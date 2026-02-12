@@ -27,19 +27,13 @@ const Footer: React.FC = () => {
                         </p>
                     </div>
 
-                    {/* Colonne 2 : À propos */}
                     <div className="col-span-1 pt-1">
-                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">À propos</h3>
+                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Navigation</h3>
                         <ul className="space-y-3">
-                            <li>
-                                <a
-                                    href="#newsletter"
-                                    onClick={(e) => handleScroll(e, 'newsletter')}
-                                    className="text-naaya-terracotta hover:text-naaya-terracotta-dark transition-colors font-medium inline-block hover:translate-x-1 duration-200"
-                                >
-                                    S'inscrire sur la liste d'attente
-                                </a>
-                            </li>
+                            <li><Link href="/histoire" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre histoire</Link></li>
+                            <li><Link href="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li>
+                            <li><Link href="/blog" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Blog</Link></li>
+                            <li><Link href="/contact" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Contact</Link></li>
                         </ul>
                     </div>
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Open_Sans, Quicksand } from "next/font/google";
+import { Open_Sans, Quicksand, Spline_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Nav from "@/components/Nav";
@@ -13,6 +13,12 @@ const openSans = Open_Sans({
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const splineSans = Spline_Sans({
+  variable: "--font-spline-sans",
   subsets: ["latin"],
   display: "swap",
 });
@@ -55,6 +61,8 @@ export default function RootLayout({
   return (
     <html lang="fr" className="scroll-smooth">
       <head>
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+
         {/* Google Tag Manager - Chargement optimisé */}
         <Script id="gtm-script" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -134,7 +142,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${openSans.variable} ${quicksand.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
+        className={`${openSans.variable} ${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
         <noscript>
           <iframe
