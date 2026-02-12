@@ -18,15 +18,15 @@ export default function ShopPage() {
     const categories = ['Aventure', 'Épique', 'Féerique', 'Nature', 'Sommeil', 'Apprentissage'];
 
     return (
-        <div className="bg-background-light dark:bg-background-dark text-naaya-green dark:text-gray-100 min-h-screen transition-colors duration-300">
+        <div className="bg-background-light dark:bg-background-dark text-[#fffce8] dark:text-[#fffce8] min-h-screen transition-colors duration-300">
             {/* Hero Section */}
             <section className="px-4 lg:px-20 py-8 pt-24 md:pt-32">
                 <div className="max-w-7xl mx-auto">
                     <div className="relative overflow-hidden rounded-xl bg-naaya-beige min-h-[400px] flex flex-col md:flex-row items-center justify-between p-8 md:p-16 gap-8">
                         <div className="flex-1 space-y-6 z-10">
-                            <h2 className="font-heading text-4xl md:text-6xl font-bold leading-tight text-naaya-dark">L'objet magique :<br />La boîte Naaya</h2>
-                            <p className="font-sans text-lg text-naaya-dark/80 max-w-md">L'aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.</p>
-                            <Link href="/produits/naaya" className="inline-block bg-primary text-white font-heading font-bold px-8 py-4 rounded-full hover:scale-105 transition-transform shadow-lg shadow-primary/20">
+                            <h2 className="font-heading text-4xl md:text-6xl font-bold leading-tight text-[#fffce8]">L'objet magique :<br />La boîte Naaya</h2>
+                            <p className="font-sans text-lg text-[#fffce8]/80 max-w-md">L'aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.</p>
+                            <Link href="/produits/naaya" className="inline-block bg-primary text-[#fffce8] font-heading font-bold px-8 py-4 rounded-full hover:scale-105 transition-transform shadow-lg shadow-primary/20">
                                 Découvrir la boîte
                             </Link>
                         </div>
@@ -46,17 +46,17 @@ export default function ShopPage() {
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
                     {/* Age Filter Column */}
                     <div className="flex flex-col gap-4 flex-1">
-                        <h3 className="font-heading font-bold text-xl text-naaya-dark dark:text-white">Quel âge a l'explorateur ?</h3>
+                        <h3 className="font-heading font-bold text-xl text-[#fffce8] dark:text-[#fffce8]">Quel âge a l'explorateur ?</h3>
                         <div className="flex flex-wrap gap-3">
                             {/* Mock functionality for buttons */}
-                            <button onClick={() => setSelectedAge('3-6')} className={`px-6 py-2 rounded-full border-2 border-naaya-dark font-heading font-bold transition-all ${selectedAge === '3-6' ? 'bg-naaya-dark text-white' : 'hover:bg-naaya-dark hover:text-white dark:border-white dark:text-white'}`}>3-6 ans</button>
-                            <button onClick={() => setSelectedAge('6-9')} className={`px-6 py-2 rounded-full border-2 border-primary font-heading font-bold transition-all ${selectedAge === '6-9' ? 'bg-primary text-white border-primary' : 'text-primary hover:bg-primary hover:text-white'}`}>6-9 ans</button>
-                            <button onClick={() => setSelectedAge('9-12')} className={`px-6 py-2 rounded-full border-2 border-naaya-dark font-heading font-bold transition-all ${selectedAge === '9-12' ? 'bg-naaya-dark text-white' : 'hover:bg-naaya-dark hover:text-white dark:border-white dark:text-white'}`}>9-12 ans</button>
+                            <button onClick={() => setSelectedAge('3-6')} className={`px-6 py-2 rounded-full border-2 border-[#fffce8] font-heading font-bold transition-all ${selectedAge === '3-6' ? 'bg-[#fffce8] text-naaya-dark' : 'text-[#fffce8] hover:bg-[#fffce8] hover:text-naaya-dark'}`}>3-6 ans</button>
+                            <button onClick={() => setSelectedAge('6-9')} className={`px-6 py-2 rounded-full border-2 border-primary font-heading font-bold transition-all ${selectedAge === '6-9' ? 'bg-primary text-[#fffce8] border-primary' : 'text-[#fffce8] hover:bg-primary hover:text-[#fffce8]'}`}>6-9 ans</button>
+                            <button onClick={() => setSelectedAge('9-12')} className={`px-6 py-2 rounded-full border-2 border-[#fffce8] font-heading font-bold transition-all ${selectedAge === '9-12' ? 'bg-[#fffce8] text-naaya-dark' : 'text-[#fffce8] hover:bg-[#fffce8] hover:text-naaya-dark'}`}>9-12 ans</button>
                         </div>
                     </div>
                     {/* Universe Filter Column with Dropdown */}
                     <div className="flex flex-col gap-4 w-full md:w-64">
-                        <h3 className="font-heading font-bold text-xl text-naaya-dark dark:text-white">Choisissez votre univers</h3>
+                        <h3 className="font-heading font-bold text-xl text-[#fffce8] dark:text-[#fffce8]">Choisissez votre univers</h3>
                         <div className="relative">
                             <select
                                 value={selectedCategory}
@@ -98,9 +98,9 @@ export default function ShopPage() {
                             </div>
                             <div className="flex justify-between items-start">
                                 <div className="space-y-1">
-                                    <h4 className="font-heading font-bold text-lg leading-tight text-naaya-green dark:text-white line-clamp-1">{story.title}</h4>
-                                    <p className="text-sm text-naaya-dark/70 dark:text-gray-400 font-sans">{story.duration}</p>
-                                    <div className="flex items-center gap-2 text-primary">
+                                    <h4 className="font-heading font-bold text-lg leading-tight text-[#fffce8] dark:text-[#fffce8] line-clamp-1">{story.title}</h4>
+                                    <p className="text-sm text-[#fffce8]/70 dark:text-[#fffce8]/70 font-sans">{story.duration}</p>
+                                    <div className="flex items-center gap-2 text-[#fffce8] dark:text-[#fffce8]">
                                         <span className="material-icons-round text-base">volume_up</span>
                                         <span className="font-heading font-bold">{story.price}</span>
                                     </div>
