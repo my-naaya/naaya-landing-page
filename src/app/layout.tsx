@@ -62,6 +62,7 @@ export default function RootLayout({
     <html lang="fr" className="scroll-smooth">
       <head>
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
 
         {/* Google Tag Manager - Chargement optimisé */}
         <Script id="gtm-script" strategy="afterInteractive">
@@ -153,7 +154,7 @@ export default function RootLayout({
           ></iframe>
         </noscript>
         <Nav />
-        <main className="flex-grow pt-16 md:pt-20">
+        <main className="flex-grow pt-16 md:pt-20 flex flex-col">
           {children}
         </main>
         <Footer />

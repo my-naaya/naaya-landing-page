@@ -1,0 +1,94 @@
+"use client";
+
+import React from 'react';
+import Link from 'next/link';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+
+interface SidebarProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            router.push('/test-auth');
+        } catch (error) {
+            console.error("Erreur déconnexion:", error);
+        }
+    };
+
+    return (
+        <>
+            {/* Mobile Overlay */}
+            {isOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-20 md:hidden"
+                    onClick={onClose}
+                />
+            )}
+
+            {/* Sidebar */}
+            <aside className={`
+        fixed top-0 left-0 h-full w-72 bg-naaya-dark text-white z-30
+        transform transition-transform duration-300 ease-in-out
+        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+        md:translate-x-0 md:static md:flex-shrink-0 md:h-auto
+        flex flex-col justify-between p-6
+      `}>
+                <div className="flex flex-col gap-8">
+                    {/* Logo/Brand */}
+                    <div className="flex items-center gap-3 px-2">
+                        <div className="bg-primary size-10 rounded-full flex items-center justify-center">
+                            <span className="material-symbols-outlined text-white">auto_stories</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <h1 className="text-xl font-bold font-quicksand leading-none tracking-tight">Naaya</h1>
+                            <p className="text-xs text-white/60 font-medium">Customer Dashboard</p>
+                        </div>
+                    </div>
+
+                    {/* Nav Items */}
+                    <nav className="flex flex-col gap-2">
+                        <Link href="/client" className="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">home</span>
+                            <span className="text-sm font-medium">Accueil</span>
+                        </Link>
+                        <Link href="/client" className="flex items-center gap-3 px-4 py-3 rounded-full bg-primary text-white shadow-lg shadow-primary/20">
+                            <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>library_books</span>
+                            <span className="text-sm font-bold">Ma Bibliothèque</span>
+                        </Link>
+                        <Link href="#" className="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">credit_card</span>
+                            <span className="text-sm font-medium">Abonnement</span>
+                        </Link>
+                        <Link href="#" className="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">help_outline</span>
+                            <span className="text-sm font-medium">Aide & Support</span>
+                        </Link>
+                        <Link href="#" className="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">account_circle</span>
+                            <span className="text-sm font-medium">Mon Compte</span>
+                        </Link>
+                    </nav>
+                </div>
+
+                {/* Footer Sidebar */}
+                <div className="flex flex-col gap-4 border-t border-white/10 pt-6">
+                    <button
+                        onClick={handleLogout}
+                        className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full text-left"
+                    >
+                        <span className="material-symbols-outlined text-[24px]">logout</span>
+                        <span className="text-sm font-medium">Déconnexion</span>
+                    </button>
+                </div>
+            </aside>
+        </>
+    );
+}
