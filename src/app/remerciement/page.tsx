@@ -43,7 +43,7 @@ export default function ThankYouPage() {
                     Merci de rejoindre la famille Naaya !
                 </h1>
                 <p className="opacity-80 font-medium text-naaya-green">
-                    C'est officiel, l'aventure commence !
+                    C&apos;est officiel, l&apos;aventure commence !
                 </p>
             </section>
 
@@ -154,7 +154,7 @@ export default function ThankYouPage() {
                 <div className="text-center mt-10 mb-20">
                     <Link href="/client" className="inline-flex items-center gap-2 text-primary font-bold underline underline-offset-4 decoration-2 hover:opacity-80 transition-opacity">
                         <span className="material-symbols-outlined">auto_stories</span>
-                        Accéder à ma bibliothèque d'histoires maintenant
+                        Accéder à ma bibliothèque d&apos;histoires maintenant
                     </Link>
                 </div>
             </section>
