@@ -105,7 +105,7 @@ const Newsletter: React.FC = () => {
     };
 
     return (
-        <section id="newsletter" className="scroll-mt-24 py-16 md:py-24 bg-naaya-dark text-naaya-cream text-left md:text-center px-4 md:px-6 relative overflow-hidden">
+        <section id="newsletter" className="scroll-mt-24 py-16 md:py-24 bg-naaya-green text-naaya-cream text-left md:text-center px-4 md:px-6 relative overflow-hidden">
             <div className="max-w-2xl mx-auto relative z-10">
                 <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 animate-bounce" />
 
