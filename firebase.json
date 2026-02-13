@@ -17,7 +17,7 @@
     ],
     "cleanUrls": true,
     "frameworksBackend": {
-      "region": "europe-west1"
+      "region": "us-central1"
     },
     "headers": [
       {
