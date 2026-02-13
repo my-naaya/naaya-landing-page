@@ -13,8 +13,7 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**",
-      ".next"
+      "**/node_modules/**"
     ],
     "cleanUrls": true,
     "frameworksBackend": {
@@ -34,7 +33,7 @@
           },
           {
             "key": "X-Frame-Options",
-            "value": "SAMEORIGIN"
+            "value": "DENY"
           },
           {
             "key": "X-XSS-Protection",
