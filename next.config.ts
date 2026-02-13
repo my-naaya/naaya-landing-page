@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // output: "export", // Removed for SSR/Dynamic mode
+  output: "export",
   images: {
     unoptimized: true,
   },
