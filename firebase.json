@@ -13,13 +13,9 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**",
-      ".next"
+      "**/node_modules/**"
     ],
     "cleanUrls": true,
-    "frameworksBackend": {
-      "region": "europe-west1"
-    },
     "headers": [
       {
         "source": "**",
@@ -34,7 +30,7 @@
           },
           {
             "key": "X-Frame-Options",
-            "value": "SAMEORIGIN"
+            "value": "DENY"
           },
           {
             "key": "X-XSS-Protection",
