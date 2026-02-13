@@ -9,14 +9,17 @@
     "source": "functions"
   },
   "hosting": {
-    "public": "out",
+    "source": ".",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "dist"
+      ".next"
     ],
     "cleanUrls": true,
+    "frameworksBackend": {
+      "region": "europe-west1"
+    },
     "headers": [
       {
         "source": "**",
