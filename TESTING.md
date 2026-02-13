@@ -2,7 +2,7 @@
 
 ## 1. Build Verification
 - [ ] Run `npm run build` to ensure production build succeeds.
-- [ ] Verify `dist/` directory is created.
+- [ ] Verify `out/` directory is created (Next.js Static Export).
 
 ## 2. Unit & Integration Tests
 - [ ] Run `npm run test` (if applicable).
@@ -15,4 +15,4 @@
 - [ ] **Responsive Design**: Check mobile vs desktop views.
 
 ## 4. Environment
-- [ ] Verify `.env` variables are loaded correctly (e.g., VITE_STRIPE_PUBLISHABLE_KEY).
+- [ ] Verify `.env` variables are loaded correctly (e.g., NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY).
