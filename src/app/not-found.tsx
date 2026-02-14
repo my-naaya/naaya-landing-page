@@ -63,7 +63,7 @@ export default function NotFound() {
                         {/* Actions */}
                         <div className="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Link
-                                href="/"
+                                href="/boutique"
                                 className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary/90 text-white font-display font-semibold rounded-full shadow-lg shadow-primary/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-2 group"
                             >
                                 <span>Découvrir d&apos;autres histoires</span>
