@@ -84,12 +84,7 @@ export default function NotFound() {
                     </div>
                 </div>
 
-                {/* Footer Text */}
-                <footer className="absolute bottom-6 text-center w-full p-4">
-                    <p className="font-display text-xs text-naaya-green/40 dark:text-white/20">
-                        © {new Date().getFullYear()} Naaya. Tous droits réservés.
-                    </p>
-                </footer>
+
             </main>
         </>
     );
