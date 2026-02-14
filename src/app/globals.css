@@ -49,6 +49,35 @@
   }
 }
 
+@keyframes float-away {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: translateY(-15px) rotate(5deg);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateY(-30px) rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+@utility animate-float-1 {
+  animation: float-away 4s infinite ease-in-out;
+}
+
+@utility animate-float-2 {
+  animation: float-away 5s infinite ease-in-out 1s;
+}
+
+@utility animate-float-3 {
+  animation: float-away 3.5s infinite ease-in-out 2s;
+}
+
 body {
   font-family: var(--font-display);
 }
