@@ -67,13 +67,17 @@ export default function NotFound() {
                                 className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary/90 text-white font-display font-semibold rounded-full shadow-lg shadow-primary/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-2 group"
                             >
                                 <span>Découvrir d&apos;autres histoires</span>
-                                <span className="material-icons text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1">
+                                    <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
+                                </svg>
                             </Link>
                             <Link
                                 href="/#contact"
                                 className="w-full sm:w-auto px-8 py-4 bg-transparent border-2 border-primary/20 hover:border-primary/50 text-primary dark:text-primary dark:hover:text-white dark:hover:border-primary hover:bg-primary/5 font-display font-semibold rounded-full transition-all duration-300 flex items-center justify-center gap-2"
                             >
-                                <span className="material-icons text-sm">help_outline</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 mr-2">
+                                    <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z" />
+                                </svg>
                                 <span>J&apos;ai besoin d&apos;aide</span>
                             </Link>
                         </div>
