@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { stories } from '@/data/stories';
 
 export default function ShopPage() {
@@ -31,10 +32,13 @@ export default function ShopPage() {
                             </Link>
                         </div>
                         <div className="flex-1 relative w-full h-full min-h-[300px] flex justify-center items-center">
-                            <img
+                            <Image
                                 alt="La boîte Naaya"
                                 className="rounded-xl shadow-2xl w-full max-w-sm object-cover aspect-square"
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3tObZkgNPv3SqsIBOfIljELqeQRcf5574Og6ZCRoMXf0Jgm1F0lyMbrLsK9I_N3j-XICAd1FdIm3zjAL4ySiWgKOP5iYwXiEfwWj4H6pEHVrV7_JoeMAJkIZaZ49UUcoxWv6f3m0M3VbyLJXQrH_U8Yue0Rl6zTPqGhjBa39-NxC8sDQO7P94rQORRnjT3GfINcEq1bo7togcdq7tMF1WhUdnB90KTXql45YTS8fYqBmddenajUZpCYZ5JhmlHIn-CTGO_IpTeE7n"
+                                width={500}
+                                height={500}
+                                priority
                             />
                         </div>
                     </div>
@@ -82,15 +86,17 @@ export default function ShopPage() {
                     {filteredStories.map((story) => (
                         <div key={story.id} className="group cursor-pointer">
                             <div className="relative aspect-square rounded-xl overflow-hidden mb-4 shadow-md transition-shadow hover:shadow-xl bg-gray-100 dark:bg-white/5">
-                                <img
+                                <Image
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                     src={story.image}
                                     alt={`Illustration de ${story.title}`}
+                                    fill
+                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 />
-                                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-naaya-dark">
+                                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-naaya-dark z-10">
                                     <span className="font-heading font-bold text-xs uppercase tracking-wider">{story.category}</span>
                                 </div>
-                                <div className="absolute inset-0 bg-black/20 opacity-0 flex items-center justify-center transition-opacity duration-300 group-hover:opacity-100">
+                                <div className="absolute inset-0 bg-black/20 opacity-0 flex items-center justify-center transition-opacity duration-300 group-hover:opacity-100 z-10">
                                     <div className="bg-white/90 p-4 rounded-full text-primary scale-90 group-hover:scale-100 transition-transform">
                                         <span className="material-icons-round text-4xl">play_arrow</span>
                                     </div>
