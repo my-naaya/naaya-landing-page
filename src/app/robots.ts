@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: ['/remerciement', '/test-auth', '/n8n-webhook', '/api/'],
+            disallow: ['/remerciement', '/test-auth', '/api/'],
         },
         sitemap: 'https://my-naaya.com/sitemap.xml',
     };
