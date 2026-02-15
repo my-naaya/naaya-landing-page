@@ -1,5 +1,6 @@
 import React from 'react';
 import LegalLayout from '@/components/LegalLayout';
+import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default function LegalMentionsPage() {
                     Pour exercer ce droit, vous pouvez contacter notre délégué à la protection des données à l'adresse suivante : <strong>contact@my-naaya.com</strong>.
                 </p>
                 <p>
-                    Pour plus d'informations, veuillez consulter notre <a href="/politique-de-confidentialite">Politique de Confidentialité</a>.
+                    Pour plus d'informations, veuillez consulter notre <Link href="/politique-de-confidentialite" className="text-naaya-terracotta hover:underline">Politique de Confidentialité</Link>.
                 </p>
             </section>
         </LegalLayout>
