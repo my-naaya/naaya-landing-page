@@ -6,6 +6,10 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://my-naaya.com/boutique',
     },
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 export default function BoutiqueLayout({

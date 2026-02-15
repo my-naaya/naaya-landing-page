@@ -31,7 +31,7 @@ const Footer: React.FC = () => {
                         <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Navigation</h3>
                         <ul className="space-y-3">
                             {/* <li><Link href="/notre-histoire" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre histoire</Link></li> */}
-                            <li><Link href="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li>
+                            {/* <li><Link href="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li> */}
                             <li><Link href="/contact" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Contact</Link></li>
                         </ul>
                     </div>
