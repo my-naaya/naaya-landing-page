@@ -9,7 +9,7 @@
     "source": "functions"
   },
   "hosting": {
-    "source": ".",
+    "public": "out",
     "ignore": [
       "firebase.json",
       "**/.*",

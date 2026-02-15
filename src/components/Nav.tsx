@@ -26,6 +26,11 @@ const Nav: React.FC = () => {
                     naaya
                 </Link>
 
+                <div className="hidden md:flex items-center gap-8 font-heading">
+                    <Link href="/boutique" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-bold text-lg">Boutique</Link>
+                    <Link href="/blog" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-bold text-lg">Le Journal</Link>
+                </div>
+
 
 
                 <div className="flex items-center gap-4 font-heading">
