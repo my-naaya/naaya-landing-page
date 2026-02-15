@@ -8,10 +8,6 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
     title: 'Notre Histoire | Naaya',
     description: "Découvrez l'histoire de Naaya et de ses fondateurs.",
-    robots: {
-        index: false,
-        follow: false,
-    },
 };
 
 export default function NotreHistoirePage() {

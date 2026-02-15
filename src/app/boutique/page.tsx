@@ -25,7 +25,7 @@ export default function ShopPage() {
                 <div className="max-w-7xl mx-auto">
                     <div className="relative overflow-hidden rounded-xl bg-naaya-beige min-h-[400px] flex flex-col md:flex-row items-center justify-between p-8 md:p-16 gap-8">
                         <div className="flex-1 space-y-6 z-10">
-                            <h2 className="font-heading text-4xl md:text-6xl font-bold leading-tight text-[#1a281f]">L&apos;objet magique :<br />La boîte Naaya</h2>
+                            <h1 className="font-heading text-4xl md:text-6xl font-bold leading-tight text-[#1a281f]">L&apos;objet magique :<br />La boîte Naaya</h1>
                             <p className="font-sans text-lg text-[#1a281f]/80 max-w-md">L&apos;aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.</p>
                             <Link href="/produits/naaya" className="inline-block bg-primary text-[#fffce8] font-heading font-bold px-8 py-4 rounded-full hover:scale-105 transition-transform shadow-lg shadow-primary/20">
                                 Découvrir la boîte
