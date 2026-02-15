@@ -114,33 +114,12 @@ export default function RootLayout({
                     "https://www.instagram.com/naaya_stories",
                     "https://www.linkedin.com/company/naaya"
                   ]
-                },
-                {
-                  "@type": "Product",
-                  "name": "Boîte à histoires naaya",
-                  "description": "Conteuse audio sans écran et éco-conçue pour enfants de 3 à 8 ans.",
-                  "brand": {
-                    "@type": "Brand",
-                    "name": "naaya"
-                  },
-                  "offers": {
-                    "@type": "Offer",
-                    "availability": "https://schema.org/PreOrder",
-                    "price": "79.00",
-                    "priceCurrency": "EUR",
-                    "url": "https://my-naaya.com"
-                  },
-                  "image": "/assets/header-child.webp",
-                  "audience": {
-                    "@type": "PeopleAudience",
-                    "suggestedMinAge": "3",
-                    "suggestedMaxAge": "8"
-                  }
                 }
               ]
             })
           }}
         />
+
       </head>
       <body
         className={`${openSans.variable} ${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}

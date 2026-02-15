@@ -1,8 +1,18 @@
 import React from 'react';
+import ProductJsonLd from '@/components/seo/ProductJsonLd';
 
 export default function ShopPage() {
     return (
         <div className="bg-background-light dark:bg-background-dark text-naaya-green dark:text-gray-100 transition-colors duration-300">
+            <ProductJsonLd
+                name="Boîte à histoires naaya"
+                description="Conteuse audio sans écran et éco-conçue pour enfants de 3 à 8 ans. Histoires calmes, éveil musical et découverte du monde."
+                image="https://my-naaya.com/assets/header-child.webp"
+                price="79.90"
+                currency="EUR"
+                brand="naaya"
+                availability="InStock"
+            />
 
             {/* Hero Section */}
             <section className="relative bg-naaya-cream dark:bg-[#2a1e1a] overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
