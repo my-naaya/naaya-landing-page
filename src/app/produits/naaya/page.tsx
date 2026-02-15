@@ -11,6 +11,8 @@ export default function ShopPage() {
                 price="79.90"
                 currency="EUR"
                 brand="naaya"
+                sku="naaya-01"
+                offerUrl="https://my-naaya.com/produits/naaya"
                 availability="InStock"
             />
 

@@ -7,6 +7,8 @@ interface ProductJsonLdProps {
     price: string;
     currency: string;
     brand: string;
+    sku: string;
+    offerUrl: string;
     availability: 'InStock' | 'PreOrder' | 'OutOfStock';
 }
 
@@ -17,6 +19,8 @@ const ProductJsonLd: React.FC<ProductJsonLdProps> = ({
     price,
     currency,
     brand,
+    sku,
+    offerUrl,
     availability,
 }) => {
     const jsonLd = {
@@ -25,6 +29,7 @@ const ProductJsonLd: React.FC<ProductJsonLdProps> = ({
         name,
         description,
         image,
+        sku,
         brand: {
             '@type': 'Brand',
             name: brand,
@@ -34,7 +39,7 @@ const ProductJsonLd: React.FC<ProductJsonLdProps> = ({
             price,
             priceCurrency: currency,
             availability: `https://schema.org/${availability}`,
-            url: 'https://my-naaya.com',
+            url: offerUrl,
         },
         audience: {
             '@type': 'PeopleAudience',
