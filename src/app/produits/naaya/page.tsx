@@ -1,5 +1,13 @@
-import React from 'react';
 import ProductJsonLd from '@/components/seo/ProductJsonLd';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    robots: {
+        index: false,
+        follow: false,
+    },
+    title: 'Boîte à histoires Naaya - Boutique',
+};
 
 export default function ShopPage() {
     return (
