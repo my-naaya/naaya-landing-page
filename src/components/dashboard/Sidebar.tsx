@@ -78,8 +78,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/support') ? { fontVariationSettings: "'FILL' 1" } : {}}>help_outline</span>
                             <span className="text-sm font-medium">Aide & Support</span>
                         </Link>
-                        <Link href="#" className="flex items-center gap-3 px-4 py-3 rounded-full hover:bg-white/10 transition-colors duration-200">
-                            <span className="material-symbols-outlined text-[24px]">account_circle</span>
+                        <Link href="/client/profile" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/profile') ? 'bg-[#e87c42] text-white shadow-lg shadow-[#e87c42]/20' : 'hover:bg-white/10'}`}>
+                            <span className="material-symbols-outlined text-[24px]" style={isActive('/client/profile') ? { fontVariationSettings: "'FILL' 1" } : {}}>account_circle</span>
                             <span className="text-sm font-medium">Mon Compte</span>
                         </Link>
                     </nav>
