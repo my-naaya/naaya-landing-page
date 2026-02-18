@@ -42,7 +42,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section>
-                <h2>4. Services Proposés</h2>
+                <h2>4. Services proposés</h2>
                 <p>naaya propose notamment, sans que cette liste soit limitative, les services suivants :</p>
                 <ul>
                     <li>La création et l'hébergement d'histoires audio personnalisées.</li>

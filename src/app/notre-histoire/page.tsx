@@ -61,7 +61,7 @@ export default function NotreHistoirePage() {
                             </div>
                         </div>
                         <div className="col-span-12 lg:col-start-7 lg:col-span-6">
-                            <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight font-heading">Le Manque : Une quête de représentation</h2>
+                            <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight font-heading">Le manque : une quête de représentation</h2>
                             <div className="space-y-6 text-lg text-[#1a281f]/80 leading-relaxed">
                                 <p>
                                     Pendant trop longtemps, les histoires racontées à nos enfants ont manqué de reflets. En cherchant des supports pour transmettre sa culture à ses propres enfants, Christopher a fait un constat amer : le manque de diversité et de profondeur culturelle dans les produits ludo-éducatifs classiques.
@@ -82,7 +82,7 @@ export default function NotreHistoirePage() {
             <section className="py-20 bg-[#fffce8] w-full">
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full">
                     <div className="text-center mb-16">
-                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-[#1a281f] mb-4">Les Fondateurs</h2>
+                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-[#1a281f] mb-4">Les fondateurs</h2>
                         <p className="text-lg opacity-70">Deux visions, une seule mission de transmission.</p>
                     </div>
                     <div className="grid md:grid-cols-2 gap-12 max-w-[1200px] mx-auto">
@@ -126,7 +126,7 @@ export default function NotreHistoirePage() {
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full">
                     <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
                         <div className="max-w-2xl">
-                            <h2 className="text-4xl md:text-5xl font-bold mb-6 font-heading">Nos Engagements Radicaux</h2>
+                            <h2 className="text-4xl md:text-5xl font-bold mb-6 font-heading">Nos engagements durables</h2>
                             <p className="text-lg opacity-70 leading-relaxed">Nous ne concevons pas seulement des jouets. Nous bâtissons un futur conscient, respectueux de l&apos;environnement et de l&apos;humain.</p>
                         </div>
                         <div className="hidden md:block">
@@ -138,21 +138,21 @@ export default function NotreHistoirePage() {
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
                                 <span className="material-symbols-outlined text-4xl">vibration</span>
                             </div>
-                            <h4 className="text-xl font-bold mb-4">Zéro Écran</h4>
+                            <h4 className="text-xl font-bold mb-4">Zéro écran</h4>
                             <p className="text-[#1a281f]/60">Reconnecter l&apos;enfant au tangible, au toucher et à l&apos;imagination pure sans interférences numériques.</p>
                         </div>
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
                                 <span className="material-symbols-outlined text-4xl">nest_eco_leaf</span>
                             </div>
-                            <h4 className="text-xl font-bold mb-4">Écologie Radicale</h4>
+                            <h4 className="text-xl font-bold mb-4">Écologie radicale</h4>
                             <p className="text-[#1a281f]/60">Des matériaux biosourcés, une production locale et une réflexion profonde sur notre empreinte carbone.</p>
                         </div>
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
                                 <span className="material-symbols-outlined text-4xl">history_edu</span>
                             </div>
-                            <h4 className="text-xl font-bold mb-4">Héritage Durable</h4>
+                            <h4 className="text-xl font-bold mb-4">Héritage durable</h4>
                             <p className="text-[#1a281f]/60">Créer des objets qui durent, qui se transmettent de génération en génération, chargés de sens.</p>
                         </div>
                     </div>

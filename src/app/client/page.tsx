@@ -42,7 +42,7 @@ export default function ClientPage() {
                     {/* Header Section */}
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
                         <div className="flex flex-col gap-1">
-                            <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Ma Bibliothèque</h2>
+                            <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Ma bibliothèque</h2>
                             <p className="text-naaya-dark/60 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
                         </div>
                         <SyncButton isSyncing={isSyncing} onSync={handleSync} />

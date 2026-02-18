@@ -161,7 +161,7 @@ export default function ShopPage() {
                                     <div className="w-16 h-16 rounded-full bg-white dark:bg-white/10 flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">recycling</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Écologie Radicale</h3>
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Écologie radicale</h3>
                                     <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
                                         Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.
                                     </p>
@@ -210,7 +210,7 @@ export default function ShopPage() {
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">Le Voyage de Plume</h4>
+                                                <h4 className="font-bold text-naaya-green dark:text-white">Le voyage de Plume</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Aventure</span>
                                             </div>
                                         </div>
@@ -229,7 +229,7 @@ export default function ShopPage() {
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">La Forêt Enchantée</h4>
+                                                <h4 className="font-bold text-naaya-green dark:text-white">La forêt enchantée</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Conte</span>
                                             </div>
                                         </div>
@@ -248,7 +248,7 @@ export default function ShopPage() {
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">Douce Nuit</h4>
+                                                <h4 className="font-bold text-naaya-green dark:text-white">Douce nuit</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Sommeil</span>
                                             </div>
                                         </div>

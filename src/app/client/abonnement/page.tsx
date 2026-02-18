@@ -51,7 +51,7 @@ export default function AbonnementPage() {
 
                     {/* Header Section */}
                     <div className="mb-10">
-                        <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Votre Abonnement</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Votre abonnement</h2>
                         <p className="text-naaya-dark/60 font-medium mt-2">Gérez votre offre et vos informations de paiement.</p>
                     </div>
 

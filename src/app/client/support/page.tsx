@@ -96,7 +96,7 @@ export default function SupportPage() {
                                         <span className="material-symbols-outlined text-3xl">play_circle</span>
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels Vidéo</h4>
+                                        <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels vidéo</h4>
                                         <p className="text-xs text-naaya-dark/60 mt-1">Découvrez comment utiliser naaya en vidéo sur notre chaîne YouTube.</p>
                                     </div>
                                 </div>
