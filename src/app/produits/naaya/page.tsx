@@ -16,7 +16,7 @@ export default function ShopPage() {
                 name="Boîte à histoires naaya"
                 description="Conteuse audio sans écran et éco-conçue pour enfants de 3 à 8 ans. Histoires calmes, éveil musical et découverte du monde."
                 image="https://my-naaya.com/assets/header-child.webp"
-                price="79.90"
+                price="69.99"
                 currency="EUR"
                 brand="naaya"
                 sku="naaya-01"
@@ -66,7 +66,7 @@ export default function ShopPage() {
                             </div>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 <div className="flex flex-col">
-                                    <span className="text-3xl font-bold text-naaya-green dark:text-white">79,90€</span>
+                                    <span className="text-3xl font-bold text-naaya-green dark:text-white">69,99€</span>
                                     <span className="text-sm text-gray-500 dark:text-gray-400">Livraison offerte dès 100€</span>
                                 </div>
                                 <button className="group flex items-center justify-center gap-3 bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg shadow-primary/30 transition-all transform hover:-translate-y-1 cursor-pointer">

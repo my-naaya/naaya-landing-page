@@ -24,7 +24,7 @@ export const offers: PricingOffer[] = [
         },
         features: [
             "10 histoires pré-chargées",
-            "Boîte à histoire incluse (valeur 79€)",
+            "Boîte à histoire incluse (valeur 69,99€)",
             "Enregistrement de voix familiales",
             "Garantie 2 ans incluse",
             "Paiement 3x ou 4x possible"

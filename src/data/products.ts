@@ -15,7 +15,7 @@ export const products: Product[] = [
         id: '1',
         slug: 'boite-a-histoires-naaya-edition-decouverte',
         name: 'Boîte à histoires naaya - édition découverte',
-        price: 79.00,
+        price: 69.99,
         description: "La conteuse audio sans écran qui éveille l'imaginaire tout en célébrant la diversité culturelle.",
         details: "Découvrez naaya, la conteuse qui permet à vos enfants d'explorer le monde par les oreilles. Sans ondes ni écran, elle offre une expérience d'écoute pure et immersive.",
         features: [

@@ -31,14 +31,14 @@ export const MOCK_USER: UserAccount = {
             id: 'ORD-2025-0012',
             date: '2025-12-01T14:23:00Z',
             status: 'delivered',
-            total: 79.00,
+            total: 69.99,
             currency: 'EUR',
             items: [
                 {
                     productId: products[0]?.id || '1',
                     productName: products[0]?.name || 'Boîte à Histoires naaya',
                     quantity: 1,
-                    price: 79.00,
+                    price: 69.99,
                     image: products[0]?.images[0] || ''
                 }
             ],
