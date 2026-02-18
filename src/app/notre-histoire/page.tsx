@@ -61,7 +61,7 @@ export default function NotreHistoirePage() {
                             </div>
                         </div>
                         <div className="col-span-12 lg:col-start-7 lg:col-span-6">
-                            <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight font-heading">Le manque : une quête de représentation</h2>
+                            <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight font-heading">Le manque : <br /> une quête de <br /> représentation</h2>
                             <div className="space-y-6 text-lg text-[#1a281f]/80 leading-relaxed">
                                 <p>
                                     Pendant trop longtemps, les histoires racontées à nos enfants ont manqué de reflets. En cherchant des supports pour transmettre sa culture à ses propres enfants, Christopher a fait un constat amer : le manque de diversité et de profondeur culturelle dans les produits ludo-éducatifs classiques.
@@ -145,7 +145,7 @@ export default function NotreHistoirePage() {
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
                                 <span className="material-symbols-outlined text-4xl">nest_eco_leaf</span>
                             </div>
-                            <h4 className="text-xl font-bold mb-4">Écologie radicale</h4>
+                            <h4 className="text-xl font-bold mb-4">Écologie</h4>
                             <p className="text-[#1a281f]/60">Des matériaux biosourcés, une production locale et une réflexion profonde sur notre empreinte carbone.</p>
                         </div>
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">

@@ -161,7 +161,7 @@ export default function ShopPage() {
                                     <div className="w-16 h-16 rounded-full bg-white dark:bg-white/10 flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">recycling</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Écologie radicale</h3>
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Écologie</h3>
                                     <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
                                         Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.
                                     </p>
