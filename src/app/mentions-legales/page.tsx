@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: "Mentions Légales - naaya",
+    title: "Mentions légales - naaya",
     description: "Informations légales concernant l'éditeur et l'hébergeur du site naaya.",
 };
 
 export default function LegalMentionsPage() {
     return (
-        <LegalLayout title="Mentions Légales" lastUpdated="02 septembre 2025">
+        <LegalLayout title="Mentions légales" lastUpdated="02 septembre 2025">
             <section>
                 <h2>1. Éditeur du site</h2>
                 <p>
@@ -22,7 +22,7 @@ export default function LegalMentionsPage() {
                     <li><strong>Capital social :</strong> 7 000 euros</li>
                     <li><strong>SIREN :</strong> 995 030 160</li>
                     <li><strong>Numéro de TVA intracommunautaire :</strong> FR76995030160</li>
-                    <li><strong>Directeur de la publication :</strong> Christopher NSIANGANI</li>
+                    <li><strong>Directeur de la publication :</strong> Swen RAVELONTSALAMA</li>
                     <li><strong>Contact :</strong> contact@my-naaya.com</li>
                 </ul>
             </section>
@@ -39,14 +39,14 @@ export default function LegalMentionsPage() {
             </section>
 
             <section>
-                <h2>3. Propriété Intellectuelle</h2>
+                <h2>3. Propriété intellectuelle</h2>
                 <p>
                     La structure générale du site my-naaya.com, ainsi que les textes, graphiques, images, sons et vidéos la composant, sont la propriété de l'éditeur ou de ses partenaires. Toute représentation et/ou reproduction et/ou exploitation partielle ou totale de ce site, par quelque procédé que ce soit, sans l'autorisation préalable et par écrit de la société naaya S.A.S est strictement interdite et serait susceptible de constituer une contrefaçon au sens des articles L 335-2 et suivants du Code de la propriété intellectuelle.
                 </p>
             </section>
 
             <section>
-                <h2>4. Données Personnelles</h2>
+                <h2>4. Données personnelles</h2>
                 <p>
                     Conformément à la loi « Informatique et Libertés » du 6 janvier 1978 modifiée et au Règlement Général sur la Protection des Données (RGPD), vous disposez d’un droit d’accès, de rectification et de suppression des données vous concernant.
                 </p>
