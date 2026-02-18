@@ -13,7 +13,7 @@ export default function TermsOfServicePage() {
             <section>
                 <h2>1. Introduction</h2>
                 <p>
-                    Les présentes Conditions Générales d'Utilisation (ci-après « CGU ») régissent l'accès et l'utilisation de l'application et des services proposés par <strong>naaya</strong> (ci-après « naaya » ou « l'Éditeur »), société par actions simplifiée (SAS) au capital de 10 000 euros, immatriculée au Registre du Commerce et des Sociétés d’Amiens sous le numéro 995 030 160, dont le siège social est situé au 72 rue des Jacobins, 80000 AMIENS.
+                    Les présentes Conditions Générales d'Utilisation (ci-après « CGU ») régissent l'accès et l'utilisation de l'application et des services proposés par <strong>naaya</strong> (ci-après « naaya » ou « l'Éditeur »), société par actions simplifiée (SAS) au capital de 7 000 euros, immatriculée au Registre du Commerce et des Sociétés d’Amiens sous le numéro 995 030 160, dont le siège social est situé au 72 rue des Jacobins, 80000 AMIENS.
                 </p>
                 <p>
                     Le directeur de la publication est Monsieur Christopher NSIANGANI.
