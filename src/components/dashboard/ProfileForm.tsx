@@ -161,7 +161,7 @@ export default function ProfileForm() {
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm">
                 <h3 className="text-xl font-bold text-naaya-dark mb-6 font-quicksand flex items-center gap-2">
                     <span className="material-symbols-outlined text-primary">person</span>
-                    Mes Informations
+                    Mes informations
                 </h3>
                 <form onSubmit={handleUpdateProfile} className="space-y-4">
                     <div>

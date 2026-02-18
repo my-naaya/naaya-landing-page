@@ -68,7 +68,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         </Link>
                         <Link href="/client/bibliotheque" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/bibliotheque') ? 'bg-[#e87c42] text-white shadow-lg shadow-[#e87c42]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/bibliotheque') ? { fontVariationSettings: "'FILL' 1" } : {}}>library_books</span>
-                            <span className="text-sm font-medium">Ma Bibliothèque</span>
+                            <span className="text-sm font-medium">Ma bibliothèque</span>
                         </Link>
                         <Link href="/client/abonnement" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/abonnement') ? 'bg-[#e87c42] text-white shadow-lg shadow-[#e87c42]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/abonnement') ? { fontVariationSettings: "'FILL' 1" } : {}}>credit_card</span>
@@ -80,7 +80,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         </Link>
                         <Link href="/client/profile" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/profile') ? 'bg-[#e87c42] text-white shadow-lg shadow-[#e87c42]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/profile') ? { fontVariationSettings: "'FILL' 1" } : {}}>account_circle</span>
-                            <span className="text-sm font-medium">Mon Compte</span>
+                            <span className="text-sm font-medium">Mon compte</span>
                         </Link>
                     </nav>
                 </div>

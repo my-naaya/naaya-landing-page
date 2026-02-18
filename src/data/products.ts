@@ -14,7 +14,7 @@ export const products: Product[] = [
     {
         id: '1',
         slug: 'boite-a-histoires-naaya-edition-decouverte',
-        name: 'Boîte à Histoires naaya - Édition Découverte',
+        name: 'Boîte à histoires naaya - édition découverte',
         price: 79.00,
         description: "La conteuse audio sans écran qui éveille l'imaginaire tout en célébrant la diversité culturelle.",
         details: "Découvrez naaya, la conteuse qui permet à vos enfants d'explorer le monde par les oreilles. Sans ondes ni écran, elle offre une expérience d'écoute pure et immersive.",
@@ -34,7 +34,7 @@ export const products: Product[] = [
     {
         id: '2',
         slug: 'carte-conte-afrique',
-        name: 'Carte Conte : L\'Afrique Enchantée',
+        name: 'Carte conte : L\'Afrique enchantée',
         price: 14.90,
         description: "Une aventure sonore à travers les légendes et mythes du continent africain.",
         details: "Insérez cette carte pour débloquer 10 nouvelles histoires exclusives racontées par des conteurs originaires de différents pays d'Afrique.",
@@ -51,7 +51,7 @@ export const products: Product[] = [
     {
         id: '3',
         slug: 'housse-protection-voyage',
-        name: 'Housse de Protection Voyage',
+        name: 'Housse de protection voyage',
         price: 19.90,
         description: "Emmenez naaya partout avec vous grâce à cette housse de protection renforcée.",
         details: "Conçue en feutre recyclé, cette housse protège votre conteuse des chocs et des rayures lors de vos déplacements.",

@@ -7,21 +7,21 @@ const WhyNaaya: React.FC = () => {
     const features = [
         {
             icon: <IconWifiOff className="w-8 h-8 text-white" aria-hidden="true" />,
-            title: "100% Déconnecté",
+            title: "100% déconnecté",
             desc: "Une conteuse sans onde et sans écran. Un cocon sécurisé où l'imagination de l'enfant est la seule limite.",
             color: "bg-naaya-terracotta",
             rotate: "-rotate-1"
         },
         {
             icon: <IconTools className="w-8 h-8 text-white" aria-hidden="true" />,
-            title: "Durable & Réparable",
+            title: "Durable & réparable",
             desc: "Conçue pour se transmettre entre frères et sœurs. Matériaux nobles, coque démontable et réparable à l'infini.",
             color: "bg-naaya-green",
             rotate: "rotate-2"
         },
         {
             icon: <IconGlobe className="w-8 h-8 text-naaya-dark" aria-hidden="true" />,
-            title: "Ouverture au Monde",
+            title: "Ouverture au monde",
             desc: "Des histoires audio authentiques pour éveiller la curiosité et célébrer nos différences culturelles.",
             color: "bg-naaya-sage",
             rotate: "-rotate-1"

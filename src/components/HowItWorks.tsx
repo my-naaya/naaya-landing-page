@@ -44,7 +44,7 @@ const HowItWorks: React.FC = () => {
     const steps = [
         {
             num: "1",
-            title: "Enregistrez & Créez",
+            title: "Enregistrez & créez",
             desc: "Enregistrez vos propres histoires avec votre voix et transformez votre enfant en héros de son propre conte audio.",
             Illustration: IllusCreate
         },

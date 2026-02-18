@@ -45,7 +45,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
         setTimeout(() => {
             const newSubscription: Subscription = {
                 id: 'sub_simulated_123',
-                planName: 'Plan Conteur Illimité',
+                planName: 'Plan conteur illimité',
                 price: 14.99,
                 currency: '€',
                 interval: 'month',
@@ -75,7 +75,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
             <div className="p-6 md:p-8">
                 <div className="flex items-center gap-3 mb-6">
                     <span className="material-symbols-outlined text-3xl text-primary">credit_card</span>
-                    <h2 className="text-2xl font-bold font-quicksand text-naaya-dark">Mon Abonnement</h2>
+                    <h2 className="text-2xl font-bold font-quicksand text-naaya-dark">Mon abonnement</h2>
                 </div>
 
                 {isLoading ? (
@@ -129,10 +129,10 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                         </p>
 
                         <div className="bg-gradient-to-br from-primary/10 to-transparent p-6 rounded-xl border border-primary/20 max-w-sm mx-auto mb-8 relative overflow-hidden group">
-                           {/* Decorative blob */}
+                            {/* Decorative blob */}
                             <div className="absolute -top-10 -right-10 size-24 bg-primary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
 
-                            <h4 className="font-bold text-lg text-naaya-dark mb-1">Plan Conteur Illimité</h4>
+                            <h4 className="font-bold text-lg text-naaya-dark mb-1">Plan conteur illimité</h4>
                             <div className="flex items-baseline justify-center gap-1 mb-4">
                                 <span className="text-3xl font-bold text-primary">14.99€</span>
                                 <span className="text-sm text-naaya-dark/60">/ mois</span>

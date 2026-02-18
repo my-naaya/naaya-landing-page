@@ -36,7 +36,7 @@ const Reassurance: React.FC = () => {
                         <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-sage/30 flex items-center justify-center mb-4 md:mb-6 text-naaya-dark">
                             <IconMontessori className="w-6 h-6 md:w-8 md:h-8" />
                         </div>
-                        <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Montessori Friendly</h3>
+                        <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Montessori friendly</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
                             Une interface intuitive conçue pour favoriser l'autonomie et la manipulation par les tout-petits.
                         </p>

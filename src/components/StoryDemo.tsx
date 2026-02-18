@@ -74,7 +74,7 @@ const StoryDemo: React.FC = () => {
             <div className="max-w-5xl mx-auto px-4 md:px-6 relative z-10">
                 <div className="text-left md:text-center mb-10 md:mb-16">
                     <span className="inline-block px-3 py-1 md:px-4 md:py-1.5 rounded-full bg-naaya-cream/10 border border-naaya-cream/20 text-naaya-sage text-xs md:text-sm font-bold uppercase tracking-widest mb-4 md:mb-6 backdrop-blur-md font-heading">
-                        Atelier des Rêves
+                        Atelier des rêves
                     </span>
                     <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 font-heading">La magie des mots</h2>
                     <p className="text-lg md:text-2xl text-naaya-cream/70 max-w-2xl md:mx-auto leading-relaxed font-sans">
