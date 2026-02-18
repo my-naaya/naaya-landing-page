@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Boutique Naaya - La boîte à histoires et ses aventures",
+    title: "Boutique naaya - La boîte à histoires et ses aventures",
     description: "Commandez votre conteuse naaya et découvrez notre collection d'histoires audio immersives. Éveil, calme, et découverte du monde pour les 3-8 ans.",
     alternates: {
         canonical: 'https://my-naaya.com/boutique',

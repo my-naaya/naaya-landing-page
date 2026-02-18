@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Hero from '@/components/Hero';
 
 export const metadata: Metadata = {
-  title: "Naaya - Éveillez l'imaginaire sans écran",
+  title: "naaya - Éveillez l'imaginaire sans écran",
   description: "Découvrez la conteuse audio naaya : des histoires du monde pour les enfants de 3 à 8 ans. Sans écran, sans ondes, fabriquée en France.",
   alternates: {
     canonical: 'https://my-naaya.com',

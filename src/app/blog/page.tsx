@@ -6,13 +6,13 @@ import BlogList from '@/components/blog/BlogList';
 import BlogNewsletter from '@/components/blog/BlogNewsletter';
 
 export const metadata: Metadata = {
-    title: 'Le Journal de Naaya - Histoires, Éducation et Coulisses',
-    description: 'Explorez le blog de Naaya : conseils pour l\'éveil audio des enfants, coulisses de notre fabrication française et réflexions sur l\'éducation positive et la diversité.',
+    title: 'Le Journal de naaya - Histoires, Éducation et Coulisses',
+    description: 'Explorez le blog de naaya : conseils pour l\'éveil audio des enfants, coulisses de notre fabrication française et réflexions sur l\'éducation positive et la diversité.',
     openGraph: {
-        title: 'Le Journal de Naaya - Histoires, Éducation et Coulisses',
+        title: 'Le Journal de naaya - Histoires, Éducation et Coulisses',
         description: 'Découvrez nos articles sur l\'éducation positive, le sans-écran et la diversité culturelle.',
         url: 'https://my-naaya.com/blog',
-        siteName: 'Naaya',
+        siteName: 'naaya',
         locale: 'fr_FR',
         type: 'website',
     },

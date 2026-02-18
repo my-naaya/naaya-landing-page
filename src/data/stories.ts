@@ -10,7 +10,7 @@ export interface Story {
 export const stories: Story[] = [
     {
         id: '1',
-        title: "Le Chevalier de Naaya",
+        title: "Le Chevalier de naaya",
         category: 'Épique',
         duration: "12 min",
         image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKS7tL4Ua6L9DyBkflWkRu2FCXDXYPrCmXdvJkC6aUH2Rv7-HjRAnCFQ5TrzJuJ0wiiEimXhLmwEjIw1nP56wdJTVM7m-MGnyoPD9w-nGMfR4s63DVapsd4HZFDjBawWAmGTBO_3KorAxnVg56DrsR4FwbQ_1AGpCfo_6di7HXWhx5l6MAhwVeUlrjWLgdMqZOQMJ_X1vulp28WBSZxokQNzispQ9XxuFln3GYmlMjoQ-6auzl6jPkslGWmqML0RP7LtZIgRKZAGs7",

@@ -6,8 +6,8 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Notre Histoire | Naaya',
-    description: "Découvrez l'histoire de Naaya et de ses fondateurs.",
+    title: 'Notre Histoire | naaya',
+    description: "Découvrez l'histoire de naaya et de ses fondateurs.",
 };
 
 export default function NotreHistoirePage() {
@@ -36,11 +36,11 @@ export default function NotreHistoirePage() {
                     <div className="max-w-5xl mx-auto">
                         <span className="material-symbols-outlined text-[#e94e16] text-6xl opacity-30 mb-8">format_quote</span>
                         <blockquote className="text-3xl md:text-5xl font-heading font-medium leading-tight mb-10">
-                            « Je voulais laisser un héritage à mes enfants. Naaya est né de ce désir de transmission. »
+                            « Je voulais laisser un héritage à mes enfants. naaya est né de ce désir de transmission. »
                         </blockquote>
                         <cite className="not-italic flex flex-col items-center">
                             <span className="text-xl font-bold">Christopher Nsiangani</span>
-                            <span className="text-[#e94e16] uppercase tracking-widest text-sm font-semibold mt-2">Fondateur de Naaya</span>
+                            <span className="text-[#e94e16] uppercase tracking-widest text-sm font-semibold mt-2">Fondateur de naaya</span>
                         </cite>
                     </div>
                 </div>
@@ -67,7 +67,7 @@ export default function NotreHistoirePage() {
                                     Pendant trop longtemps, les histoires racontées à nos enfants ont manqué de reflets. En cherchant des supports pour transmettre sa culture à ses propres enfants, Christopher a fait un constat amer : le manque de diversité et de profondeur culturelle dans les produits ludo-éducatifs classiques.
                                 </p>
                                 <p>
-                                    Naaya est née d&apos;un vide. Le vide laissé par l&apos;absence de récits qui célèbrent toutes les racines, qui honorent les héritages multiples et qui permettent à chaque enfant de se voir comme le héros de sa propre épopée.
+                                    naaya est née d&apos;un vide. Le vide laissé par l&apos;absence de récits qui célèbrent toutes les racines, qui honorent les héritages multiples et qui permettent à chaque enfant de se voir comme le héros de sa propre épopée.
                                 </p>
                             </div>
                             <div className="mt-12 flex items-center gap-4 text-[#e94e16]">
@@ -99,7 +99,7 @@ export default function NotreHistoirePage() {
                             <h3 className="text-2xl font-bold font-heading mb-2 text-[#1a281f]">Christopher Nsiangani</h3>
                             <p className="text-[#e94e16] font-bold uppercase tracking-widest text-sm mb-4">Co-fondateur & Visionnaire</p>
                             <p className="text-[#1a281f]/80 leading-relaxed max-w-sm mx-auto">
-                                « Je voulais laisser un héritage à mes enfants. Naaya est né de ce désir de transmission. »
+                                « Je voulais laisser un héritage à mes enfants. naaya est né de ce désir de transmission. »
                             </p>
                         </div>
                         <div className="flex flex-col items-center text-center">

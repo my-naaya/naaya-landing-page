@@ -15,7 +15,7 @@ const BlogNewsletter: React.FC = () => {
                 <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
                     <div className="flex-1 text-center md:text-left">
                         <div className="inline-flex items-center gap-2 bg-white/60 rounded-full px-4 py-1 mb-4 backdrop-blur-sm shadow-sm">
-                            <span className="text-xs font-bold uppercase tracking-wide text-naaya-dark font-heading">🔒 Club Naaya</span>
+                            <span className="text-xs font-bold uppercase tracking-wide text-naaya-dark font-heading">🔒 Club naaya</span>
                         </div>
                         <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark mb-4 font-heading">Rejoignez l'aventure</h2>
                         <p className="text-lg text-naaya-dark/80 font-medium">

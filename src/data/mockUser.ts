@@ -36,7 +36,7 @@ export const MOCK_USER: UserAccount = {
             items: [
                 {
                     productId: products[0]?.id || '1',
-                    productName: products[0]?.name || 'Boîte à Histoires Naaya',
+                    productName: products[0]?.name || 'Boîte à Histoires naaya',
                     quantity: 1,
                     price: 79.00,
                     image: products[0]?.images[0] || ''

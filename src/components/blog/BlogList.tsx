@@ -13,7 +13,7 @@ const BLOG_POSTS = [
     },
     {
         id: 2,
-        title: "Les coulisses de la fabrication de Naaya",
+        title: "Les coulisses de la fabrication de naaya",
         excerpt: "Voyage au cœur de notre atelier français où chaque conteuse est assemblée avec passion et matériaux durables.",
         category: "Made in France",
         image: "https://my-naaya.com/assets/header-child.webp",
@@ -46,7 +46,7 @@ const BLOG_POSTS = [
     {
         id: 6,
         title: "Notre engagement éco-responsable",
-        excerpt: "De la conception à la réparation, découvrez comment Naaya s'engage pour la planète de nos enfants.",
+        excerpt: "De la conception à la réparation, découvrez comment naaya s'engage pour la planète de nos enfants.",
         category: "Valeurs",
         image: "https://my-naaya.com/assets/header-child.webp",
         slug: "engagement-eco-responsable"

@@ -42,7 +42,7 @@ export default function AbonnementPage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <span className="material-symbols-outlined text-white text-sm">auto_stories</span>
                             </div>
-                            <h1 className="text-lg font-bold font-quicksand">Naaya</h1>
+                            <h1 className="text-lg font-bold font-quicksand">naaya</h1>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <span className="material-symbols-outlined text-3xl">menu</span>

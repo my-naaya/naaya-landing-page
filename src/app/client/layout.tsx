@@ -7,8 +7,8 @@ export const metadata: Metadata = {
         follow: false,
     },
     title: {
-        template: '%s | Espace Client Naaya',
-        default: 'Espace Client Naaya',
+        template: '%s | Espace Client naaya',
+        default: 'Espace Client naaya',
     },
 };
 

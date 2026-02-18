@@ -55,7 +55,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             <span className="material-symbols-outlined text-white">auto_stories</span>
                         </div>
                         <div className="flex flex-col">
-                            <h1 className="text-xl font-bold font-quicksand leading-none tracking-tight">Naaya</h1>
+                            <h1 className="text-xl font-bold font-quicksand leading-none tracking-tight">naaya</h1>
                             <p className="text-xs text-white/60 font-medium">Customer Dashboard</p>
                         </div>
                     </div>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  title: 'Naaya Admin Dashboard',
+  title: 'naaya Admin Dashboard',
 };
 
 export default function AdminDashboard() {
@@ -16,7 +16,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50 p-8 font-sans">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8 flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-[#1a281f]">Naaya Admin Control</h1>
+          <h1 className="text-3xl font-bold text-[#1a281f]">naaya Admin Control</h1>
           <div className="text-sm text-gray-500">
             Total produits: <span className="font-semibold text-[#1a281f]">{products.length}</span>
           </div>
@@ -53,7 +53,7 @@ export default function AdminDashboard() {
                       )}
                     </div>
                   </td>
-                  
+
                   <td className="p-4 font-medium text-gray-900 align-middle">
                     {product.name}
                     {product.isNew && (
@@ -62,13 +62,13 @@ export default function AdminDashboard() {
                       </span>
                     )}
                   </td>
-                  
+
                   <td className="p-4 text-right font-mono text-gray-700 align-middle">
                     {product.price.toFixed(2)} €
                   </td>
-                  
+
                   <td className="p-4 align-middle">
-                    <Link 
+                    <Link
                       href={`/produits/${product.slug}`}
                       target="_blank"
                       className="text-blue-600 hover:text-blue-800 hover:underline text-sm break-all"
@@ -76,11 +76,10 @@ export default function AdminDashboard() {
                       /produits/{product.slug}
                     </Link>
                   </td>
-                  
+
                   <td className="p-4 text-center text-gray-600 align-middle">
-                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      product.features.length > 0 ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'
-                    }`}>
+                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium ${product.features.length > 0 ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'
+                      }`}>
                       {product.features.length}
                     </span>
                   </td>
@@ -89,7 +88,7 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         </div>
-        
+
         <footer className="mt-8 text-center text-sm text-gray-400">
           Dashboard interne - Ne pas partager l'URL
         </footer>

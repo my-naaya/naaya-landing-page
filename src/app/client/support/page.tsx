@@ -23,7 +23,7 @@ export default function SupportPage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <span className="material-symbols-outlined text-white text-sm">auto_stories</span>
                             </div>
-                            <h1 className="text-lg font-bold font-quicksand">Naaya</h1>
+                            <h1 className="text-lg font-bold font-quicksand">naaya</h1>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <span className="material-symbols-outlined text-3xl">menu</span>
@@ -34,7 +34,7 @@ export default function SupportPage() {
                     <div className="mb-10 text-center md:text-left">
                         <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Aide & Support</h2>
                         <p className="text-naaya-dark/60 font-medium mt-2 max-w-2xl">
-                            Besoin d'aide ? Retrouvez ici les réponses à vos questions et les ressources pour profiter au mieux de votre expérience Naaya.
+                            Besoin d'aide ? Retrouvez ici les réponses à vos questions et les ressources pour profiter au mieux de votre expérience naaya.
                         </p>
                     </div>
 
@@ -60,7 +60,7 @@ export default function SupportPage() {
                                     </p>
                                 </div>
                                 <a
-                                    href="mailto:contact@my-naaya.com?subject=Demande%20de%20support%20Client&body=Bonjour%20l'%C3%A9quipe%20Naaya,"
+                                    href="mailto:contact@my-naaya.com?subject=Demande%20de%20support%20Client&body=Bonjour%20l'%C3%A9quipe%20naaya,"
                                     className="mt-4 md:mt-0 inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-full shadow-lg shadow-primary/20 transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
                                 >
                                     <span className="material-symbols-outlined">mail</span>
@@ -97,7 +97,7 @@ export default function SupportPage() {
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels Vidéo</h4>
-                                        <p className="text-xs text-naaya-dark/60 mt-1">Découvrez comment utiliser Naaya en vidéo sur notre chaîne YouTube.</p>
+                                        <p className="text-xs text-naaya-dark/60 mt-1">Découvrez comment utiliser naaya en vidéo sur notre chaîne YouTube.</p>
                                     </div>
                                 </div>
                             </a>

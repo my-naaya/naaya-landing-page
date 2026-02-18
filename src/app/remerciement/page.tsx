@@ -30,7 +30,7 @@ export default function ThankYouPage() {
                         <div className="relative w-64 h-64">
                             <Image
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuDy5ySkPl_fz08vIvbGJxXCbXZF15DQ3_GustEjBJSilwuj6kxkCftdS1c7_ooYyL83a5fmXsRsvycOiWIGR7aRdxh_GPh1rL435vUD0n_69K1Zjds1Op4HZzI_6Si7niWme3JxRlrqgnGaiYRwg4LMEZttHG9Caf354JsscOHrqtLcAs6YLrD0zcY7MC2u84t2AZR_iEYqSeSbVEuPBJdonBhVkSQYtomDTJghhQPBpJM2wXp9ZGaIGDvrh_RnZI8DwXCmJqt7Q_jW"
-                                alt="Naaya Box"
+                                alt="naaya Box"
                                 className="object-contain rounded-2xl drop-shadow-2xl"
                                 fill
                                 sizes="(max-width: 768px) 100vw, 256px"
@@ -40,7 +40,7 @@ export default function ThankYouPage() {
                     </div>
                 </div>
                 <h1 className="font-black mb-4 leading-tight text-naaya-dark">
-                    Merci de rejoindre la famille Naaya !
+                    Merci de rejoindre la famille naaya !
                 </h1>
                 <p className="opacity-80 font-medium text-naaya-green">
                     C&apos;est officiel, l&apos;aventure commence !
@@ -54,9 +54,9 @@ export default function ThankYouPage() {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest mb-4">
                             <span className="material-symbols-outlined text-sm">auto_awesome</span> Offre Spéciale
                         </div>
-                        <h2 className="font-bold mb-3 text-naaya-dark">Partagez le secret Naaya</h2>
+                        <h2 className="font-bold mb-3 text-naaya-dark">Partagez le secret naaya</h2>
                         <p className="text-naaya-green/70 leading-relaxed mb-6">
-                            Faites découvrir Naaya à un proche. Il reçoit <strong>10€ de réduction</strong> et vous recevez <strong>10€ crédités</strong> sur votre compte.
+                            Faites découvrir naaya à un proche. Il reçoit <strong>10€ de réduction</strong> et vous recevez <strong>10€ crédités</strong> sur votre compte.
                         </p>
                         <button
                             onClick={handleCopy}
@@ -89,14 +89,14 @@ export default function ThankYouPage() {
                                 <div className="w-16 h-16 rounded-xl bg-background-light flex items-center justify-center overflow-hidden border border-primary/10 relative">
                                     <Image
                                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuClyLJZbkC6hsWeLz6a-J2Y-1oLkajZemS1JRgqe3wexsaM2u4fLlZ1AlY9QAxoq9XPJEd1ivjM77dRWZVwozeRmYvp3x7rZ3AZVhtKnI6ATqN8ir5qgRXsa_uZEF8kU1d3qldYsS5ANomM_podXKEYZbil_zkAANP7IydUhtFre35lkGUXPnOXT8-y-eBnU3DHrzdvtyy1b_SI3O6FG8cmz-X9A8K_jHt9dAgriD7AKCDkC4gQoBkXrsGq1Wbbh0LhEbKK9svRLA_I"
-                                        alt="La Boîte Naaya"
+                                        alt="La Boîte naaya"
                                         className="object-cover"
                                         fill
                                         sizes="64px"
                                     />
                                 </div>
                                 <div>
-                                    <p className="font-quicksand font-bold text-lg text-naaya-dark">La Boîte Naaya</p>
+                                    <p className="font-quicksand font-bold text-lg text-naaya-dark">La Boîte naaya</p>
                                     <p className="text-sm opacity-60 text-naaya-green">Édition Standard</p>
                                 </div>
                             </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Bibliothèque d'icônes SVG pour Naaya
+ * Bibliothèque d'icônes SVG pour naaya
  * Toutes les icônes sont exportées en tant que composants React.
  */
 

@@ -55,7 +55,7 @@ const LoginForm: React.FC = () => {
                                 <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z"></path>
                             </svg>
                         </div>
-                        <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">Naaya</h2>
+                        <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">naaya</h2>
                     </div>
                     {/* Le lien Retour Boutique pointe vers /boutique (ou # si pas encore défini) */}
                     <Link href="/boutique" className="text-naaya-dark/60 hover:text-naaya-terracotta transition-colors text-sm font-semibold flex items-center gap-1 group">
@@ -85,10 +85,10 @@ const LoginForm: React.FC = () => {
                 {/* Titles */}
                 <div className="text-center mb-8">
                     <h1 className="font-quicksand text-3xl font-bold text-naaya-dark mb-3">
-                        {isLogin ? "Heureux de vous revoir !" : "Bienvenue chez Naaya !"}
+                        {isLogin ? "Heureux de vous revoir !" : "Bienvenue chez naaya !"}
                     </h1>
                     <p className="text-naaya-dark/70 leading-relaxed">
-                        {isLogin ? "Accédez à vos histoires et gérez votre boîte Naaya." : "Créez votre compte pour commencer l'aventure."}
+                        {isLogin ? "Accédez à vos histoires et gérez votre boîte naaya." : "Créez votre compte pour commencer l'aventure."}
                     </p>
                 </div>
 

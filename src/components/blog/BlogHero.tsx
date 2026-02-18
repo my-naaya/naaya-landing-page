@@ -23,7 +23,7 @@ const BlogHero: React.FC = () => {
                     <span className="mr-2">✨</span> Histoires & Inspirations
                 </div>
                 <h1 className="text-5xl md:text-7xl font-bold text-naaya-dark mb-6 tracking-tight font-heading">
-                    Le Journal de Naaya
+                    Le Journal de naaya
                 </h1>
                 <p className="text-xl md:text-2xl text-naaya-dark/70 font-light max-w-2xl mx-auto italic font-sans">
                     "Explorez, apprenez et grandissez avec nous au fil des pages."

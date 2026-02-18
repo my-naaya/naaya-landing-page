@@ -18,7 +18,7 @@ const faqs: FAQItem[] = [
     },
     {
         question: "Combien d'histoires puis-je télécharger ?",
-        answer: "Avec la Boîte à Histoires Naaya, vous pouvez stocker jusqu'à 50 heures d'audio. Votre abonnement 'Conteur Illimité' vous donne accès à l'intégralité de notre catalogue, sans limite de téléchargement."
+        answer: "Avec la Boîte à Histoires naaya, vous pouvez stocker jusqu'à 50 heures d'audio. Votre abonnement 'Conteur Illimité' vous donne accès à l'intégralité de notre catalogue, sans limite de téléchargement."
     },
     {
         question: "La boîte ne s'allume plus, que faire ?",

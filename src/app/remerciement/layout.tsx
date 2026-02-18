@@ -6,7 +6,7 @@ export const metadata: Metadata = {
         index: false,
         follow: false,
     },
-    title: 'Merci ! - Naaya',
+    title: 'Merci ! - naaya',
 };
 
 export default function RemerciementLayout({

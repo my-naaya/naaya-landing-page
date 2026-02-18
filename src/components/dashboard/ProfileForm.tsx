@@ -31,7 +31,7 @@ export default function ProfileForm() {
                 const mockUser = {
                     uid: "mock-123",
                     email: "client@naaya.com",
-                    displayName: "Client Naaya",
+                    displayName: "Client naaya",
                     emailVerified: true,
                 } as User; // Casting ensures it fits the type for basic display
 
@@ -188,8 +188,8 @@ export default function ProfileForm() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     disabled={!isEditingEmail}
                                     className={`w-full pl-10 pr-4 py-2 rounded-lg border focus:outline-none transition-colors ${isEditingEmail
-                                            ? 'border-primary/50 bg-white ring-1 ring-primary/50 text-naaya-dark'
-                                            : 'border-black/5 bg-black/5 text-naaya-dark/50 cursor-not-allowed'
+                                        ? 'border-primary/50 bg-white ring-1 ring-primary/50 text-naaya-dark'
+                                        : 'border-black/5 bg-black/5 text-naaya-dark/50 cursor-not-allowed'
                                         }`}
                                 />
                             </div>
@@ -267,7 +267,7 @@ export default function ProfileForm() {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="font-medium text-naaya-dark">Newsletter Naaya</p>
+                            <p className="font-medium text-naaya-dark">Newsletter naaya</p>
                             <p className="text-sm text-naaya-dark/60">Recevoir les actualités et nouvelles histoires.</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">

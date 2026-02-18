@@ -6,7 +6,7 @@ export const metadata: Metadata = {
         index: false,
         follow: false,
     },
-    title: 'Boîte à histoires Naaya - Boutique',
+    title: 'Boîte à histoires naaya - Boutique',
 };
 
 export default function ShopPage() {
@@ -61,7 +61,7 @@ export default function ShopPage() {
                                     L'aventure commence ici, <span className="text-primary">sans ondes</span> et sans écrans.
                                 </h1>
                                 <p className="text-lg text-gray-600 dark:text-gray-300 max-w-lg leading-relaxed">
-                                    Naaya : La première boîte à histoires bio-sourcée et fabriquée en France. Offrez à vos enfants un imaginaire sans limites.
+                                    naaya : La première boîte à histoires bio-sourcée et fabriquée en France. Offrez à vos enfants un imaginaire sans limites.
                                 </p>
                             </div>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
@@ -141,7 +141,7 @@ export default function ShopPage() {
                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-naaya-yellow/30 rounded-full blur-3xl pointer-events-none"></div>
                         <div className="relative z-10 max-w-4xl mx-auto">
                             <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green dark:text-naaya-yellow mb-8 lg:mb-12">
-                                La promesse Naaya
+                                La promesse naaya
                             </h2>
                             <div className="grid md:grid-cols-3 gap-8 lg:gap-12 text-left md:text-center">
 
@@ -174,7 +174,7 @@ export default function ShopPage() {
                                     </div>
                                     <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Héritage Durable</h3>
                                     <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
-                                        Fabriqué en France avec amour, Naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
+                                        Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
                                     </p>
                                 </div>
 
@@ -272,7 +272,7 @@ export default function ShopPage() {
                                     </div>
                                     <h3 className="text-2xl font-bold text-naaya-green mb-3">Abonnement Découverte</h3>
                                     <p className="text-naaya-green/80 mb-8 leading-relaxed">
-                                        Recevez de nouvelles histoires chaque mois directement sur votre compte Naaya. Renouvelez l'imaginaire à l'infini.
+                                        Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l'imaginaire à l'infini.
                                     </p>
                                     <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/20">
                                         <div className="flex justify-between items-center mb-2">
