@@ -81,9 +81,12 @@ export default function PartnersPage() {
                             <h2 className="text-3xl md:text-4xl font-bold leading-tight font-heading">Vous partagez nos valeurs ? <br />Construisons la suite ensemble.</h2>
                             <p className="text-white/70 text-lg">Rejoignez un réseau dynamique dédié à l'innovation culturelle.</p>
                         </div>
-                        <button className="flex min-w-[200px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-8 bg-naaya-terracotta hover:bg-orange-600 text-white text-base font-bold leading-normal tracking-wide transition-all shadow-lg hover:shadow-naaya-terracotta/30">
-                            <span className="truncate">Devenir partenaire</span>
-                        </button>
+                        <a
+                            href="mailto:contact@my-naaya.com?subject=Devenir%20partenaire"
+                            className="flex min-w-[200px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-8 bg-naaya-terracotta hover:bg-orange-600 text-white text-base font-bold leading-normal tracking-wide transition-all shadow-lg hover:shadow-naaya-terracotta/30"
+                        >
+                            <span className="truncate">devenir partenaire</span>
+                        </a>
                     </div>
                 </section>
             </div>
