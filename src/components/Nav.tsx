@@ -17,7 +17,7 @@ const Nav: React.FC = () => {
 
     return (
         <nav className="fixed top-0 w-full z-50 bg-naaya-cream/90 backdrop-blur-md border-b border-naaya-dark/5 transition-all duration-300">
-            <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between">
+            <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex items-center justify-start md:justify-between gap-4">
                 <Link
                     href="/"
                     className="text-2xl md:text-3xl font-bold text-naaya-terracotta tracking-tight cursor-pointer font-heading"

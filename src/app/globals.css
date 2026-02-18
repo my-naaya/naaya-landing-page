@@ -11,6 +11,8 @@
   /* Mapping primary to terracotta for backward compat */
   --color-accent-sand: #f6deae;
   --color-naaya-dark: #1a281f;
+  --color-text-main: #181411;
+  --color-text-muted: #897461;
 
   --font-display: "Spline Sans", sans-serif;
   --font-quicksand: "Quicksand", sans-serif;
