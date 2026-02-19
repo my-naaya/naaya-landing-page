@@ -21,7 +21,7 @@ export default function NotreMissionPage() {
                         Une boîte avec du sens,<br className="hidden md:block" /> de l'idée à l'oreille
                     </h1>
                     <p className="text-lg md:text-xl text-text-muted max-w-2xl mx-auto leading-relaxed">
-                        Nous avons repensé l'enceinte acoustique pour qu'elle soit non seulement performante, mais radicalement transparente. De la source des matériaux à l'assemblage manuel, chaque étape compte.
+                        Nous éveillons la curiosité et la confiance des enfants au sein d’une bulle préservée, sans onde ni écran, pour inviter générations et cultures à se rencontrer à travers la voix et la magie de l’imaginaire.
                     </p>
                 </div>
             </section>
