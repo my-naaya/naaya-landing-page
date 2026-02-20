@@ -1,8 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import BlogHero from '@/components/blog/BlogHero';
-import BlogCategories from '@/components/blog/BlogCategories';
-import BlogList from '@/components/blog/BlogList';
+import BlogContent from '@/components/blog/BlogContent';
 import BlogNewsletter from '@/components/blog/BlogNewsletter';
 
 export const metadata: Metadata = {
@@ -26,8 +25,7 @@ export default function BlogPage() {
     return (
         <main className="min-h-screen bg-naaya-cream pb-12">
             <BlogHero />
-            <BlogCategories />
-            <BlogList />
+            <BlogContent />
             <BlogNewsletter />
         </main>
     );
