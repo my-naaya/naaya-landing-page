@@ -64,19 +64,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     <nav className="flex flex-col gap-2">
                         <Link href="/client" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client') ? 'bg-[#1a281f] text-white shadow-lg shadow-[#1a281f]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client') ? { fontVariationSettings: "'FILL' 1" } : {}}>library_books</span>
-                            <span className="text-sm font-medium">ma bibliothèque</span>
+                            <span className="text-base font-medium">ma bibliothèque</span>
                         </Link>
                         <Link href="/client/abonnement" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/abonnement') ? 'bg-[#1a281f] text-white shadow-lg shadow-[#1a281f]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/abonnement') ? { fontVariationSettings: "'FILL' 1" } : {}}>credit_card</span>
-                            <span className="text-sm font-medium">abonnement</span>
+                            <span className="text-base font-medium">abonnement</span>
                         </Link>
                         <Link href="/client/support" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/support') ? 'bg-[#1a281f] text-white shadow-lg shadow-[#1a281f]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/support') ? { fontVariationSettings: "'FILL' 1" } : {}}>help_outline</span>
-                            <span className="text-sm font-medium">aide & support</span>
+                            <span className="text-base font-medium">aide & support</span>
                         </Link>
                         <Link href="/client/profile" className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors duration-200 ${isActive('/client/profile') ? 'bg-[#1a281f] text-white shadow-lg shadow-[#1a281f]/20' : 'hover:bg-white/10'}`}>
                             <span className="material-symbols-outlined text-[24px]" style={isActive('/client/profile') ? { fontVariationSettings: "'FILL' 1" } : {}}>account_circle</span>
-                            <span className="text-sm font-medium">mon compte</span>
+                            <span className="text-base font-medium">mon compte</span>
                         </Link>
                     </nav>
                 </div>

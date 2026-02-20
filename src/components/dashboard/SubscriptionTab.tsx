@@ -82,8 +82,8 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden">
             <div className="p-6 md:p-8">
-                <div className="flex flex-col items-center justify-center gap-3 mb-6 text-center w-full">
-                    <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-start md:items-center justify-center gap-3 mb-6 text-left md:text-center w-full">
+                    <div className="flex flex-col items-start md:items-center gap-2">
                         <span className="material-symbols-outlined text-4xl text-primary">credit_card</span>
                         <h2 className="text-2xl font-bold font-quicksand text-[#1a281f]">votre abonnement naaya</h2>
                     </div>
@@ -104,7 +104,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                 ) : hasActiveSubscription && user.subscription ? (
                     // State: Active Subscription
                     <div className="animate-fade-in">
-                        <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6 flex flex-col items-center text-center">
+                        <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6 flex flex-col items-start md:items-center text-left md:text-center w-full">
                             <div className="mb-4">
                                 <h3 className="text-xl font-bold text-[#1a281f] font-quicksand">{user.subscription.planName}</h3>
                                 <div className="flex items-baseline justify-center gap-1 mt-1">
@@ -113,7 +113,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                                 </div>
                             </div>
 
-                            <div className="flex flex-col sm:flex-row justify-center gap-3 mt-4 w-full">
+                            <div className="flex flex-col sm:flex-row justify-start md:justify-center gap-3 mt-4 w-full">
                                 <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f]/70 bg-white/50 p-3 rounded-lg border border-black/5">
                                     <span className="material-symbols-outlined text-[20px]">event_repeat</span>
                                     <span>prochain prélèvement : <strong>{formatDate(user.subscription.currentPeriodEnd)}</strong></span>
@@ -125,7 +125,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                             </div>
                         </div>
 
-                        <div className="flex flex-col items-center justify-center gap-4 mt-6 w-full">
+                        <div className="flex flex-col items-start md:items-center justify-center gap-4 mt-6 w-full">
                             <Link
                                 href="/contact"
                                 className="border border-[#1a281f] text-[#1a281f] hover:bg-black/5 font-medium px-6 py-2 rounded-full transition-colors text-sm flex items-center justify-center gap-2 w-full sm:w-auto text-center"

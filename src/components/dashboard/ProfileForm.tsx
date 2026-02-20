@@ -148,7 +148,7 @@ export default function ProfileForm() {
     }
 
     return (
-        <div className="max-w-2xl mx-auto space-y-8 w-full flex flex-col items-center text-center">
+        <div className="max-w-2xl mx-auto space-y-8 w-full flex flex-col items-start md:items-center text-left md:text-center">
 
             {/* Feedback Message */}
             {message && (
@@ -158,12 +158,12 @@ export default function ProfileForm() {
             )}
 
             {/* Personal Info Section */}
-            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-6 font-quicksand flex justify-center items-center gap-2">
+            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
+                <h3 className="text-xl font-bold text-naaya-dark mb-6 font-quicksand flex justify-start md:justify-center items-center gap-2">
                     <span className="material-symbols-outlined text-primary">person</span>
                     mes informations
                 </h3>
-                <form onSubmit={handleUpdateProfile} className="space-y-4 w-full flex flex-col items-center">
+                <form onSubmit={handleUpdateProfile} className="space-y-4 w-full flex flex-col items-start md:items-center">
                     <div className="w-full">
                         <label className="block text-sm font-medium text-naaya-dark/70 mb-1">Nom complet</label>
                         <div className="relative">
@@ -204,7 +204,7 @@ export default function ProfileForm() {
                                     <span className="material-symbols-outlined">edit</span>
                                 </button>
                             ) : (
-                                <div className="flex justify-center items-center gap-2 animate-fade-in w-full">
+                                <div className="flex justify-start md:justify-center items-center gap-2 animate-fade-in w-full">
                                     <button
                                         type="button"
                                         onClick={handleSaveEmail}
@@ -238,12 +238,12 @@ export default function ProfileForm() {
             </section>
 
             {/* Security Section */}
-            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-center items-center gap-2">
+            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
+                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
                     <span className="material-symbols-outlined text-primary">security</span>
                     sécurité
                 </h3>
-                <div className="flex flex-col items-center justify-center gap-4 text-center">
+                <div className="flex flex-col items-start md:items-center justify-center gap-4 text-left md:text-center">
                     <div>
                         <p className="font-medium text-naaya-dark">Mot de passe</p>
                         <p className="text-sm text-naaya-dark/60">Vous recevrez un email pour modifier votre mot de passe.</p>
@@ -259,13 +259,13 @@ export default function ProfileForm() {
             </section>
 
             {/* Preferences Section */}
-            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-center items-center gap-2">
+            <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
+                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
                     <span className="material-symbols-outlined text-primary">tune</span>
                     préférences
                 </h3>
-                <div className="space-y-6 w-full flex flex-col items-center">
-                    <div className="flex flex-col items-center gap-3 text-center">
+                <div className="space-y-6 w-full flex flex-col items-start md:items-center">
+                    <div className="flex flex-col items-start md:items-center gap-3 text-left md:text-center w-full">
                         <div>
                             <p className="font-medium text-naaya-dark">Newsletter naaya</p>
                             <p className="text-sm text-naaya-dark/60">Recevoir les actualités et nouvelles histoires.</p>
@@ -275,7 +275,7 @@ export default function ProfileForm() {
                             <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                     </div>
-                    <div className="flex flex-col items-center gap-3 text-center pt-2">
+                    <div className="flex flex-col items-start md:items-center gap-3 text-left md:text-center pt-2 w-full">
                         <div>
                             <p className="font-medium text-naaya-dark">Notifications</p>
                             <p className="text-sm text-naaya-dark/60">Être alerté des mises à jour importantes.</p>
@@ -289,12 +289,12 @@ export default function ProfileForm() {
             </section>
 
             {/* Danger Zone */}
-            <section className="p-6 rounded-xl border border-red-100 bg-red-50/50 w-full flex flex-col items-center text-center">
-                <h3 className="text-lg font-bold text-red-600 mb-2 font-quicksand flex justify-center items-center gap-2">
+            <section className="p-6 rounded-xl border border-red-100 bg-red-50/50 w-full flex flex-col items-start md:items-center text-left md:text-center">
+                <h3 className="text-lg font-bold text-red-600 mb-2 font-quicksand flex justify-start md:justify-center items-center gap-2">
                     <span className="material-symbols-outlined">warning</span>
                     zone de danger
                 </h3>
-                <div className="flex flex-col items-center justify-center gap-4">
+                <div className="flex flex-col items-start md:items-center justify-center gap-4">
                     <p className="text-sm text-red-800/70">
                         La suppression de votre compte est irréversible. Toutes vos données seront perdues.
                     </p>

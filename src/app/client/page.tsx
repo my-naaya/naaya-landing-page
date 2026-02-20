@@ -40,8 +40,8 @@ export default function ClientPage() {
                     </div>
 
                     {/* Header Section */}
-                    <div className="flex flex-col items-center text-center gap-4 mb-10 w-full">
-                        <div className="flex flex-col gap-1 items-center">
+                    <div className="flex flex-col items-start md:items-center text-left md:text-center gap-4 mb-10 w-full">
+                        <div className="flex flex-col gap-1 items-start md:items-center">
                             <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">ma bibliothèque</h2>
                             <p className="text-[#1a281f]/60 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
                         </div>

@@ -31,7 +31,7 @@ export default function SupportPage() {
                     </div>
 
                     {/* Header Section */}
-                    <div className="flex flex-col items-center text-center mb-10 w-full">
+                    <div className="flex flex-col items-start md:items-center text-left md:text-center mb-10 w-full">
                         <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">aide & support</h2>
                         <p className="text-[#1a281f]/60 font-medium mt-2 max-w-2xl">
                             Besoin d'aide ? Retrouvez ici les réponses à vos questions et les ressources pour profiter au mieux de votre expérience naaya.
@@ -39,12 +39,12 @@ export default function SupportPage() {
                     </div>
 
                     {/* Content */}
-                    <div className="flex flex-col items-center w-full max-w-3xl mx-auto gap-8">
+                    <div className="flex flex-col items-start md:items-center w-full max-w-3xl mx-auto gap-8">
 
                         {/* FAQ */}
-                        <div className="w-full flex flex-col items-center space-y-8">
+                        <div className="w-full flex flex-col items-start md:items-center space-y-8">
                             <div>
-                                <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-center items-center gap-2 font-quicksand">
+                                <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
                                     <span className="material-symbols-outlined text-primary">live_help</span>
                                     questions fréquentes
                                 </h3>
@@ -52,7 +52,7 @@ export default function SupportPage() {
                             </div>
 
                             {/* Contact Section */}
-                            <div className="bg-white rounded-xl p-8 border border-black/5 shadow-sm text-center flex flex-col items-center gap-6 w-full">
+                            <div className="bg-white rounded-xl p-8 border border-black/5 shadow-sm text-left md:text-center flex flex-col items-start md:items-center gap-6 w-full">
                                 <div>
                                     <h3 className="text-xl font-bold text-naaya-dark mb-2 font-quicksand">encore une question ?</h3>
                                     <p className="text-naaya-dark/70 text-sm">
@@ -70,15 +70,15 @@ export default function SupportPage() {
                         </div>
 
                         {/* Resources */}
-                        <div className="w-full flex flex-col items-center space-y-6">
-                            <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-center items-center gap-2 font-quicksand">
+                        <div className="w-full flex flex-col items-start md:items-center space-y-6">
+                            <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
                                 <span className="material-symbols-outlined text-primary">menu_book</span>
                                 ressources utiles
                             </h3>
 
                             {/* Resource Card: Guide PDF */}
                             <a href="#" className="block group w-full max-w-md">
-                                <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-center text-center gap-4">
+                                <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-start md:items-center text-left md:text-center gap-4">
                                     <div className="bg-red-50 text-red-500 p-3 rounded-lg group-hover:bg-red-100 transition-colors">
                                         <span className="material-symbols-outlined text-3xl">picture_as_pdf</span>
                                     </div>
@@ -91,7 +91,7 @@ export default function SupportPage() {
 
                             {/* Resource Card: Youtube */}
                             <a href="#" className="block group w-full max-w-md">
-                                <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-center text-center gap-4">
+                                <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-start md:items-center text-left md:text-center gap-4">
                                     <div className="bg-red-50 text-red-600 p-3 rounded-lg group-hover:bg-red-100 transition-colors">
                                         <span className="material-symbols-outlined text-3xl">play_circle</span>
                                     </div>

@@ -30,7 +30,7 @@ export default function ProfilePage() {
                     </div>
 
                     {/* Header Section */}
-                    <div className="flex flex-col items-center text-center mb-10 w-full">
+                    <div className="flex flex-col items-start md:items-center text-left md:text-center mb-10 w-full">
                         <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">mon compte</h2>
                         <p className="text-[#1a281f]/60 font-medium mt-2">
                             Gérez vos informations personnelles et vos préférences.
@@ -38,7 +38,7 @@ export default function ProfilePage() {
                     </div>
 
                     {/* Profile Form */}
-                    <div className="max-w-2xl mx-auto flex flex-col items-center w-full">
+                    <div className="max-w-2xl mx-auto flex flex-col items-start md:items-center w-full">
                         <ProfileForm />
                     </div>
 
