@@ -18,12 +18,12 @@ export default function ClientPage() {
     };
 
     return (
-        <div className="flex flex-1 bg-naaya-cream dark:bg-naaya-dark text-naaya-green">
+        <div className="flex flex-1 bg-[#fdfdfd] text-[#1a281f]">
             {/* Sidebar */}
             <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
             {/* Main Content Area */}
-            <main className="flex-1 md:ml-72 transition-all duration-300 bg-naaya-cream dark:bg-naaya-dark">
+            <main className="flex-1 transition-all duration-300 bg-[#fdfdfd] flex justify-center">
                 <div className="w-full max-w-[72rem] mx-auto px-6 py-8">
 
                     {/* Mobile Header with Burger Menu */}
@@ -40,10 +40,10 @@ export default function ClientPage() {
                     </div>
 
                     {/* Header Section */}
-                    <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark tracking-tight font-quicksand">Ma bibliothèque</h2>
-                            <p className="text-naaya-dark/60 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
+                    <div className="flex flex-col items-center text-center gap-4 mb-10 w-full">
+                        <div className="flex flex-col gap-1 items-center">
+                            <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">ma bibliothèque</h2>
+                            <p className="text-[#1a281f]/60 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
                         </div>
                         <SyncButton isSyncing={isSyncing} onSync={handleSync} />
                     </div>

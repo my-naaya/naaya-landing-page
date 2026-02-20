@@ -11,6 +11,7 @@ interface Subscription {
     currency: string;      // e.g., '€'
     interval: 'month' | 'year';
     status: 'active' | 'canceled' | 'past_due' | 'trialing';
+    startDate: Date;
     currentPeriodEnd: Date;
 }
 
@@ -38,18 +39,26 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
         }).format(date);
     };
 
+    // --- Date Calculation Helper ---
+    const calculateEndDate = (start: Date) => {
+        const end = new Date(start);
+        end.setFullYear(end.getFullYear() + 1);
+        return end;
+    };
+
     // --- Simulation Logic ---
     const handleSubscribeSimulation = () => {
         setIsLoading(true);
         // Simulate Stripe API call latency
         setTimeout(() => {
             const newSubscription: Subscription = {
-                id: 'sub_simulated_123',
+                id: 'sub_new_123', // Changed from 'sub_simulated_123'
                 planName: 'Plan conteur illimité',
                 price: 14.99,
                 currency: '€',
-                interval: 'month',
-                status: 'active',
+                interval: 'month' as const,
+                status: 'active' as const,
+                startDate: new Date(), // Added startDate
                 currentPeriodEnd: new Date(new Date().setMonth(new Date().getMonth() + 1))
             };
             setUser(prev => ({ ...prev, subscription: newSubscription }));
@@ -73,9 +82,17 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden">
             <div className="p-6 md:p-8">
-                <div className="flex items-center gap-3 mb-6">
-                    <span className="material-symbols-outlined text-3xl text-primary">credit_card</span>
-                    <h2 className="text-2xl font-bold font-quicksand text-naaya-dark">Mon abonnement</h2>
+                <div className="flex flex-col items-center justify-center gap-3 mb-6 text-center w-full">
+                    <div className="flex flex-col items-center gap-2">
+                        <span className="material-symbols-outlined text-4xl text-primary">credit_card</span>
+                        <h2 className="text-2xl font-bold font-quicksand text-[#1a281f]">votre abonnement naaya</h2>
+                    </div>
+                    {hasActiveSubscription && (
+                        <span className="inline-flex items-center justify-center gap-1.5 bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium border border-green-200 mt-2">
+                            <span className="w-2 h-2 rounded-full bg-green-600"></span>
+                            abonnement actif
+                        </span>
+                    )}
                 </div>
 
                 {isLoading ? (
@@ -87,33 +104,39 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                 ) : hasActiveSubscription && user.subscription ? (
                     // State: Active Subscription
                     <div className="animate-fade-in">
-                        <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6">
-                            <div className="flex justify-between items-start mb-4">
-                                <div>
-                                    <h3 className="text-xl font-bold text-naaya-dark font-quicksand">{user.subscription.planName}</h3>
-                                    <div className="flex items-baseline gap-1 mt-1">
-                                        <span className="text-3xl font-bold text-primary">{user.subscription.price}{user.subscription.currency}</span>
-                                        <span className="text-naaya-dark/60 font-medium">/ {user.subscription.interval === 'month' ? 'mois' : 'an'}</span>
-                                    </div>
+                        <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6 flex flex-col items-center text-center">
+                            <div className="mb-4">
+                                <h3 className="text-xl font-bold text-[#1a281f] font-quicksand">{user.subscription.planName}</h3>
+                                <div className="flex items-baseline justify-center gap-1 mt-1">
+                                    <span className="text-3xl font-bold text-primary">{user.subscription.price}{user.subscription.currency}</span>
+                                    <span className="text-[#1a281f]/60 font-medium">/ {user.subscription.interval === 'month' ? 'mois' : 'an'}</span>
                                 </div>
-                                <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border border-green-200">
-                                    Actif
-                                </span>
                             </div>
 
-                            <div className="flex items-center gap-2 text-sm text-naaya-dark/70 bg-white/50 p-3 rounded-lg border border-black/5 w-fit">
-                                <span className="material-symbols-outlined text-[20px]">event_repeat</span>
-                                <span>Prochain renouvellement : <strong>{formatDate(user.subscription.currentPeriodEnd)}</strong></span>
+                            <div className="flex flex-col sm:flex-row justify-center gap-3 mt-4 w-full">
+                                <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f]/70 bg-white/50 p-3 rounded-lg border border-black/5">
+                                    <span className="material-symbols-outlined text-[20px]">event_repeat</span>
+                                    <span>prochain prélèvement : <strong>{formatDate(user.subscription.currentPeriodEnd)}</strong></span>
+                                </div>
+                                <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f] font-medium bg-[#1a281f]/5 p-3 rounded-lg border border-[#1a281f]/10">
+                                    <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                                    <span>fin de l'engagement : <strong>{formatDate(calculateEndDate(user.subscription.startDate))}</strong></span>
+                                </div>
                             </div>
                         </div>
 
-                        <div className="flex justify-end">
+                        <div className="flex flex-col items-center justify-center gap-4 mt-6 w-full">
+                            <Link
+                                href="/contact"
+                                className="border border-[#1a281f] text-[#1a281f] hover:bg-black/5 font-medium px-6 py-2 rounded-full transition-colors text-sm flex items-center justify-center gap-2 w-full sm:w-auto text-center"
+                            >
+                                modifier mon abonnement
+                            </Link>
                             <button
                                 onClick={handleCancelSimulation}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50 font-medium px-4 py-2 rounded-lg transition-colors text-sm flex items-center gap-2"
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 font-medium px-4 py-2 rounded-lg transition-colors text-sm flex items-center gap-2 w-full sm:w-auto justify-center"
                             >
-                                <span className="material-symbols-outlined text-[20px]">cancel</span>
-                                Résilier l'abonnement
+                                résilier l'abonnement
                             </button>
                         </div>
                     </div>
