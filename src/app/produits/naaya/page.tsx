@@ -27,16 +27,18 @@ export default function ShopPage() {
             {/* Hero Section */}
             <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="grid lg:grid-cols-2 gap-12 items-center">
+                    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
 
-                        {/* Image Desktop Order 2 / Mobile Order 1... wait, HTML says order-2 lg:order-1. 
-                Actually standard practice is text left image right usually, but let's follow HTML.
-                HTML: order-2 lg:order-1 group -> Image
-                HTML: order-1 lg:order-2 space-y-8 -> Text
-                So on Desktop: Image Left, Text Right. 
-            */}
+                        {/* Mobile Badge: Order 1 on mobile, hidden on desktop */}
+                        <div className="order-1 lg:hidden w-full mb-2">
+                            <div className="inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                                <span className="material-icons-round text-base">eco</span>
+                                <span>Éco-conçu & Éthique</span>
+                            </div>
+                        </div>
 
-                        <div className="relative order-2 lg:order-1 group">
+                        {/* Image wrapper */}
+                        <div className="relative order-2 lg:order-1 group w-full">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl transform rotate-3 scale-95 transition-transform group-hover:rotate-1"></div>
                             <div className="relative rounded-xl overflow-hidden shadow-xl aspect-square bg-white">
                                 <img
@@ -51,9 +53,10 @@ export default function ShopPage() {
                             </div>
                         </div>
 
-                        <div className="order-1 lg:order-2 space-y-8">
+                        <div className="order-3 lg:order-2 space-y-8 w-full mt-2 lg:mt-0">
                             <div className="space-y-4">
-                                <div className="inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                                {/* Desktop Badge: hidden on mobile */}
+                                <div className="hidden lg:inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
                                     <span className="material-icons-round text-base">eco</span>
                                     <span>Éco-conçu & Éthique</span>
                                 </div>
