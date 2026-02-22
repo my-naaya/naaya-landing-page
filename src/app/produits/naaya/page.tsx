@@ -74,14 +74,22 @@ export default function ShopPage() {
                                     <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                 </button>
                             </div>
-                            <div className="pt-6 border-t border-gray-200/50 flex gap-6 text-sm text-gray-500">
-                                <div className="flex items-center gap-2">
-                                    <span className="material-icons-round text-green-600 text-lg">check_circle</span>
-                                    <span>Garantie 2 ans</span>
+                            <div className="pt-8 border-t border-gray-200/50 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-naaya-green">
+                                <div className="flex items-center gap-3">
+                                    <span className="material-icons-round text-2xl opacity-80">wifi_off</span>
+                                    <span className="font-semibold leading-tight">100% sans ondes<br />et sans écran</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="material-icons-round text-green-600 text-lg">check_circle</span>
-                                    <span>Satisfait ou remboursé</span>
+                                <div className="flex items-center gap-3">
+                                    <span className="material-icons-round text-2xl opacity-80">flag</span>
+                                    <span className="font-semibold leading-tight">Conçu et assemblé<br />en France</span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <span className="material-icons-round text-2xl opacity-80">menu_book</span>
+                                    <span className="font-semibold leading-tight">Contenu pédagogique<br />original</span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <span className="material-icons-round text-2xl opacity-80">local_shipping</span>
+                                    <span className="font-semibold leading-tight">Livraison<br />éco-responsable</span>
                                 </div>
                             </div>
                         </div>
