@@ -4,23 +4,47 @@ import Link from 'next/link';
 import ContactForm from './ContactForm';
 
 export const metadata: Metadata = {
-    title: 'Contact | naaya',
-    description: 'Une question ou un mot doux ? Contactez l\'équipe naaya dans les Hauts-de-France.',
+    title: 'Contactez naaya | Votre Boîte à Histoires Magique et Sans Écran',
+    description: 'Une question sur notre boîte à histoires ? L\'équipe de conteurs naaya vous répond. Offrez à vos enfants un monde d\'imaginaire sans écran. Contactez-nous ici !',
 };
 
 export default function ContactPage() {
     return (
         <main className="flex-grow flex flex-col items-center w-full bg-naaya-cream text-naaya-text min-h-screen">
+            {/* JSON-LD Schema */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "ContactPage",
+                        "name": "Contactez naaya | Votre Boîte à Histoires Magique et Sans Écran",
+                        "description": "Une question sur notre boîte à histoires ? L'équipe de conteurs naaya vous répond. Offrez à vos enfants un monde d'imaginaire sans écran. Contactez-nous ici !",
+                        "url": "https://my-naaya.com/contact",
+                        "mainEntity": {
+                            "@type": "Organization",
+                            "name": "naaya",
+                            "contactPoint": {
+                                "@type": "ContactPoint",
+                                "email": "contact@my-naaya.com",
+                                "contactType": "customer support",
+                                "availableLanguage": "French"
+                            }
+                        }
+                    })
+                }}
+            />
+
             {/* Hero Section */}
             <section className="w-full max-w-[1200px] mx-auto px-6 pt-16 pb-12 text-left md:text-center">
                 <div className="flex flex-col gap-2 mb-4">
                     <span className="text-primary font-medium tracking-wide uppercase text-xs">Contact</span>
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-naaya-text font-heading">
-                        Nous sommes à votre écoute.
+                        Besoin d'un conseil sur la boîte à histoires naaya ?
                     </h1>
                 </div>
-                <p className="text-2xl md:text-3xl text-[#896c61] font-handwriting italic font-medium transform -rotate-1 inline-block mt-2">
-                    On papote ?
+                <p className="text-lg md:text-xl text-naaya-text/80 font-medium mt-2 mb-4 max-w-3xl mx-auto">
+                    Que ce soit pour un suivi de commande, une demande de partenariat ou simplement pour nous dire à quel point vos enfants aiment s'évader avec nos contes, nous sommes à votre écoute.
                 </p>
                 <div className="mt-6 flex flex-col items-start md:items-center text-naaya-text/80 font-medium text-sm gap-1">
                     <p className="flex items-center gap-2"><span className="material-symbols-outlined text-sm">mail</span> contact@my-naaya.com</p>
@@ -77,7 +101,7 @@ export default function ContactPage() {
                     <div className="lg:w-5/12 relative bg-gray-100 flex flex-col justify-end p-8 text-white">
                         <div className="absolute inset-0 z-0">
                             <img
-                                alt="Membres de l'équipe travaillant ensemble"
+                                alt="icone-contact-naaya-boite-histoires - Membres de l'équipe travaillant ensemble"
                                 className="w-full h-full object-cover"
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgrLq4NE6aYyeRqTYX-8beo7OL99Jfn8B74Em4u8jVSywZZnhMx8pjjfEgzFSwAkaZJgbxX0k81kyKWervZvfsy8k8nYlqYOgY9UEd0GjKgMB8F6hePystSdSMdUqruupg-Yb0KsanT88HWASqHBB5_2E8UTqlV3iCnYfcRHKYzSgXJgKd6cCy3GOqDkBsRFHapdbNvIiEj4R1WcvuQQ3PmREGXmK-hqmECbDk-8Aa1lV9ZGb5-EBIYx32kmmlDYreIJFgb_2eJyJf"
                             />
