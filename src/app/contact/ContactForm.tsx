@@ -21,7 +21,7 @@ export default function ContactForm() {
         };
 
         try {
-            const response = await fetch('/api/contact', {
+            const response = await fetch('https://sendcontactemail-lstjjnj7fq-ew.a.run.app', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -39,7 +39,7 @@ export default function ContactForm() {
                 setError(result.error || "Une erreur est survenue lors de l'envoi.");
             }
         } catch (err) {
-            console.error("Erreur de soumission:", err);
+            console.error("Détail de l'échec réseau:", err);
             setError("Impossible de joindre le serveur. Veuillez réessayer plus tard.");
         } finally {
             setIsLoading(false);
