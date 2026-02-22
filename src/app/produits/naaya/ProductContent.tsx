@@ -241,17 +241,6 @@ export default function ProductContent() {
             <section className="py-20 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                    {/* Caractéristiques techniques (autonomie, capacité, âge) */}
-                    {product.characteristics && Object.keys(product.characteristics).length > 0 && (
-                        <div className="flex flex-wrap justify-center gap-6 mb-16">
-                            {Object.entries(product.characteristics).map(([key, value]) => (
-                                <div key={key} className="flex flex-col items-center bg-background-light rounded-xl px-8 py-5 shadow-sm">
-                                    <span className="text-2xl font-bold text-primary">{value}</span>
-                                    <span className="text-sm text-gray-500 capitalize mt-1">{key}</span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
 
                     {/* Points forts pédagogiques depuis Firestore */}
                     <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
