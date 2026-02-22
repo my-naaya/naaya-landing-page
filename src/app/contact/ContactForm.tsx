@@ -21,7 +21,7 @@ export default function ContactForm() {
         };
 
         try {
-            const response = await fetch('https://sendcontactemail-lstjjnj7fq-ew.a.run.app', {
+            const response = await fetch('/api/send-contact', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

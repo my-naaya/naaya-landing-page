@@ -10,6 +10,13 @@
   },
   "hosting": {
     "public": "out",
+    "rewrites": [
+      {
+        "source": "/api/send-contact",
+        "function": "sendContactEmail",
+        "region": "europe-west1"
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
