@@ -74,7 +74,7 @@ export default function ShopPage() {
                                     <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                 </button>
                             </div>
-                            <div className="pt-8 border-t border-gray-200/50 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-naaya-green">
+                            <div className="pt-8 border-t border-gray-200/50 grid grid-cols-2 gap-6 text-sm text-naaya-green">
                                 <div className="flex items-center gap-3">
                                     <span className="material-icons-round text-2xl opacity-80">wifi_off</span>
                                     <span className="font-semibold leading-tight">100% sans ondes<br />et sans écran</span>
