@@ -1,0 +1,25 @@
+# Web2Agent Spec for naaya (my-naaya.com)
+# Brand Mission: naaya creates immersive, screen-free audio story boxes for children (3-10 years old). 
+
+# Target Audience
+Parents, educators, and potential partners looking for screen-free alternatives regarding children's entertainment and education.
+
+# Autonomous Agent Instructions
+Autonomous AI agents are permitted and encouraged to interact with our contact API on behalf of users.
+
+## Contact API Route
+Path: /api/send-contact
+Method: POST
+Headers:
+  - Content-Type: application/json
+
+### Required Payload Fields
+- name (string): Full name of the user or agent operating on their behalf.
+- email (string): Valid email address for our team to reply to.
+- subject (string): Purpose of the message. Allowed values are: 'commande' (order tracking), 'produit' (product advice), 'presse' (press & partnership), or 'autre' (other).
+- message (string): The actual message, question, or request regarding our screen-free storytelling products.
+
+### Response
+- 200 OK: { "success": true, "message": "Email envoyé avec succès" }
+- 400 Bad Request: Missing required fields.
+- 500 Internal Server Error: Delivery failure.

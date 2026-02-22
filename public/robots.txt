@@ -1,0 +1,8 @@
+User-Agent: *
+Allow: /
+Disallow: /remerciement
+Disallow: /test-auth
+Disallow: /api/
+
+Sitemap: https://my-naaya.com/sitemap.xml
+Agent-spec: /web2agent.txt
