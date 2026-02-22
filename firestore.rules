@@ -1,40 +1,106 @@
 rules_version = '2';
 
 // =============================================
-// Règles de sécurité Firestore - Naaya
+// Règles de sécurité Firestore - Naaya E-Commerce
 // =============================================
-// Accès Admin SDK (Antigravity, GitHub Actions, Google Jules) :
+// Accès Admin SDK (Cloud Functions, GitHub Actions, scripts) :
 //   → L'Admin SDK contourne TOUTES ces règles automatiquement.
 //   → Ces outils ont un accès total sans restriction.
 //
 // Ces règles protègent uniquement les accès PUBLICS
-// (navigateur web, requêtes non authentifiées).
+// (navigateur web, SDK client Firebase).
 // =============================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---- Collection "registrations" (Newsletter) ----
-    // Écriture publique autorisée (le formulaire d'inscription en a besoin)
-    // Lecture publique interdite (les emails sont des données privées)
+    // ──────────────────────────────────────────
+    // Collection "registrations" (Newsletter)
+    // ──────────────────────────────────────────
+    // Écriture publique autorisée (formulaire d'inscription)
+    // Lecture publique interdite (emails = données privées)
     match /registrations/{docId} {
-      // Autoriser la création uniquement (pas la modification ni la suppression)
       allow create: if
-        // L'email doit être une chaîne non vide
         request.resource.data.email is string &&
         request.resource.data.email.size() > 5 &&
-        // Le prénom doit être une chaîne non vide
         request.resource.data.firstName is string &&
         request.resource.data.firstName.size() > 0 &&
-        // Empêcher l'injection de champs non autorisés (seulement email, firstName, createdAt)
         request.resource.data.keys().hasOnly(['email', 'firstName', 'createdAt', 'source']);
 
-      // Interdire la lecture, la mise à jour et la suppression depuis le navigateur
-      // (seul l'Admin SDK / Cloud Functions peut le faire)
       allow read, update, delete: if false;
     }
 
-    // ---- Toutes les autres collections ----
+    // ──────────────────────────────────────────
+    // Collection "products" (Catalogue)
+    // ──────────────────────────────────────────
+    // Lecture publique : tout le monde peut voir les produits
+    // Écriture : Admin SDK uniquement (Cloud Functions, scripts)
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "users" (Profils clients)
+    // ──────────────────────────────────────────
+    // Lecture/Écriture : uniquement l'utilisateur authentifié propriétaire
+    match /users/{userId} {
+      allow read, update: if request.auth != null
+                          && request.auth.uid == userId;
+
+      // Création : l'utilisateur peut créer son propre profil
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly([
+                         'email', 'display_name', 'created_at'
+                       ]);
+
+      allow delete: if false;
+
+      // Sous-collection "shipping_addresses"
+      match /shipping_addresses/{addressId} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == userId;
+      }
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "orders" (Commandes)
+    // ──────────────────────────────────────────
+    // Lecture : uniquement le client propriétaire de la commande
+    // Création : le client authentifié, avec des contraintes strictes
+    // Modification du status/price : interdite côté client (Admin SDK only)
+    match /orders/{orderId} {
+
+      // Lecture : le client ne voit que SES commandes
+      allow read: if request.auth != null
+                  && resource.data.customer_id == request.auth.uid;
+
+      // Création : le client peut passer une commande
+      allow create: if request.auth != null
+                    && request.resource.data.customer_id == request.auth.uid
+                    // Le status initial doit être "pending"
+                    && request.resource.data.status == 'pending'
+                    // Champs obligatoires présents
+                    && request.resource.data.keys().hasAll([
+                         'customer_id', 'items', 'total_amount',
+                         'status', 'created_at'
+                       ])
+                    // Pas de champ Stripe (seul le backend le renseigne)
+                    && !request.resource.data.keys().hasAny([
+                         'stripe_payment_intent_id'
+                       ]);
+
+      // Mise à jour : le client ne peut JAMAIS modifier
+      // le prix, le status, ni les items (seul l'Admin SDK le peut)
+      allow update: if false;
+
+      allow delete: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Toutes les autres collections
+    // ──────────────────────────────────────────
     // Accès interdit par défaut (principe du moindre privilège)
     match /{document=**} {
       allow read, write: if false;
