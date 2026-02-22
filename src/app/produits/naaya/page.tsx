@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ShopPage() {
     return (
-        <div className="bg-background-light dark:bg-background-dark text-naaya-green dark:text-gray-100 transition-colors duration-300">
+        <div className="bg-background-light text-naaya-green transition-colors duration-300">
             <ProductJsonLd
                 name="Boîte à histoires naaya"
                 description="Conteuse audio sans écran et éco-conçue pour enfants de 3 à 8 ans. Histoires calmes, éveil musical et découverte du monde."
@@ -25,7 +25,7 @@ export default function ShopPage() {
             />
 
             {/* Hero Section */}
-            <section className="relative bg-naaya-cream dark:bg-[#2a1e1a] overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
+            <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="grid lg:grid-cols-2 gap-12 items-center">
 
@@ -38,7 +38,7 @@ export default function ShopPage() {
 
                         <div className="relative order-2 lg:order-1 group">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl transform rotate-3 scale-95 transition-transform group-hover:rotate-1"></div>
-                            <div className="relative rounded-xl overflow-hidden shadow-xl aspect-square bg-white dark:bg-white/5">
+                            <div className="relative rounded-xl overflow-hidden shadow-xl aspect-square bg-white">
                                 <img
                                     alt="Wooden educational toy box on a table"
                                     className="w-full h-full object-cover transform transition duration-700 hover:scale-105"
@@ -57,24 +57,24 @@ export default function ShopPage() {
                                     <span className="material-icons-round text-base">eco</span>
                                     <span>Éco-conçu & Éthique</span>
                                 </div>
-                                <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green dark:text-white leading-tight">
+                                <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
                                     L'aventure commence ici, <span className="text-primary">sans ondes</span> et sans écrans.
                                 </h1>
-                                <p className="text-lg text-gray-600 dark:text-gray-300 max-w-lg leading-relaxed">
+                                <p className="text-lg text-gray-600 max-w-lg leading-relaxed">
                                     naaya : La première boîte à histoires bio-sourcée et fabriquée en France. Offrez à vos enfants un imaginaire sans limites.
                                 </p>
                             </div>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 <div className="flex flex-col">
-                                    <span className="text-3xl font-bold text-naaya-green dark:text-white">69,99€</span>
-                                    <span className="text-sm text-gray-500 dark:text-gray-400">Livraison offerte dès 100€</span>
+                                    <span className="text-3xl font-bold text-naaya-green">69,99€</span>
+                                    <span className="text-sm text-gray-500">Livraison offerte dès 100€</span>
                                 </div>
                                 <button className="group flex items-center justify-center gap-3 bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg shadow-primary/30 transition-all transform hover:-translate-y-1 cursor-pointer">
                                     Rejoindre l'aventure
                                     <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
                                 </button>
                             </div>
-                            <div className="pt-6 border-t border-gray-200/50 dark:border-white/10 flex gap-6 text-sm text-gray-500 dark:text-gray-400">
+                            <div className="pt-6 border-t border-gray-200/50 flex gap-6 text-sm text-gray-500">
                                 <div className="flex items-center gap-2">
                                     <span className="material-icons-round text-green-600 text-lg">check_circle</span>
                                     <span>Garantie 2 ans</span>
@@ -88,44 +88,44 @@ export default function ShopPage() {
 
                     </div>
                 </div>
-                <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 bg-naaya-yellow rounded-full mix-blend-multiply filter blur-3xl opacity-50 dark:opacity-5 pointer-events-none"></div>
-                <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 bg-green-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 dark:opacity-5 pointer-events-none"></div>
+                <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 bg-naaya-yellow rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 bg-green-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none"></div>
             </section>
 
             {/* Features Section */}
-            <section className="py-20 bg-white dark:bg-background-dark">
+            <section className="py-20 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
 
                         {/* Feature 1 */}
-                        <div className="bg-background-light dark:bg-white/5 p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
-                            <div className="w-14 h-14 bg-white dark:bg-white/10 rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                        <div className="bg-background-light p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
+                            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
                                 <span className="material-icons-round text-3xl">wifi_off</span>
                             </div>
-                            <h3 className="text-xl font-bold text-naaya-green dark:text-white mb-3">Zéro ondes</h3>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                            <h3 className="text-xl font-bold text-naaya-green mb-3">Zéro ondes</h3>
+                            <p className="text-gray-600 leading-relaxed">
                                 Conçu pour protéger la santé de vos enfants. Aucune émission d'ondes, pas de WiFi, pas de Bluetooth. Juste de l'imagination.
                             </p>
                         </div>
 
                         {/* Feature 2 */}
-                        <div className="bg-background-light dark:bg-white/5 p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
-                            <div className="w-14 h-14 bg-white dark:bg-white/10 rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                        <div className="bg-background-light p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
+                            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
                                 <span className="material-icons-round text-3xl">forest</span>
                             </div>
-                            <h3 className="text-xl font-bold text-naaya-green dark:text-white mb-3">Bio-sourcée & Durable</h3>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                            <h3 className="text-xl font-bold text-naaya-green mb-3">Bio-sourcée & Durable</h3>
+                            <p className="text-gray-600 leading-relaxed">
                                 Fabriquée à partir de matériaux recyclés et bio-sourcés. Un boîtier robuste pensé pour durer et respecter la planète.
                             </p>
                         </div>
 
                         {/* Feature 3 */}
-                        <div className="bg-background-light dark:bg-white/5 p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
-                            <div className="w-14 h-14 bg-white dark:bg-white/10 rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                        <div className="bg-background-light p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
+                            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
                                 <span className="material-icons-round text-3xl">auto_stories</span>
                             </div>
-                            <h3 className="text-xl font-bold text-naaya-green dark:text-white mb-3">L'aventure continue</h3>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                            <h3 className="text-xl font-bold text-naaya-green mb-3">L'aventure continue</h3>
+                            <p className="text-gray-600 leading-relaxed">
                                 Une bibliothèque évolutive. Téléchargez de nouvelles histoires et aventures pour grandir avec votre enfant.
                             </p>
                         </div>
@@ -135,52 +135,52 @@ export default function ShopPage() {
             </section>
 
             {/* Promise Section */}
-            <section className="py-16 bg-naaya-cream/30 dark:bg-naaya-cream/5 border-y border-naaya-cream/50 dark:border-white/5">
+            <section className="py-16 bg-naaya-cream/30 border-y border-naaya-cream/50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="bg-naaya-cream dark:bg-[#2f241f] rounded-lg lg:rounded-xl p-8 lg:p-12 shadow-sm relative overflow-hidden text-center">
+                    <div className="bg-naaya-cream rounded-lg lg:rounded-xl p-8 lg:p-12 shadow-sm relative overflow-hidden text-center">
                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-naaya-yellow/30 rounded-full blur-3xl pointer-events-none"></div>
                         <div className="relative z-10 max-w-4xl mx-auto">
-                            <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green dark:text-naaya-yellow mb-8 lg:mb-12">
+                            <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-8 lg:mb-12">
                                 La promesse naaya
                             </h2>
                             <div className="grid md:grid-cols-3 gap-8 lg:gap-12 text-left md:text-center">
 
                                 {/* Promise 1 */}
                                 <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white dark:bg-white/10 flex items-center justify-center mb-4 shadow-sm text-primary">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">psychology</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Éducation Positive</h3>
-                                    <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Éducation Positive</h3>
+                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
                                         Nous accompagnons l'éveil de l'enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans.
                                     </p>
                                 </div>
 
                                 {/* Promise 2 */}
                                 <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white dark:bg-white/10 flex items-center justify-center mb-4 shadow-sm text-primary">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">recycling</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Écologie</h3>
-                                    <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Écologie</h3>
+                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
                                         Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.
                                     </p>
                                 </div>
 
                                 {/* Promise 3 */}
                                 <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white dark:bg-white/10 flex items-center justify-center mb-4 shadow-sm text-primary">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">handshake</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green dark:text-white mb-2">Héritage Durable</h3>
-                                    <p className="text-naaya-green/80 dark:text-gray-300 text-sm leading-relaxed">
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Héritage Durable</h3>
+                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
                                         Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
                                     </p>
                                 </div>
 
                             </div>
-                            <div className="mt-10 pt-8 border-t border-naaya-green/10 dark:border-white/10">
-                                <p className="font-quicksand italic text-naaya-green dark:text-naaya-yellow text-lg">
+                            <div className="mt-10 pt-8 border-t border-naaya-green/10">
+                                <p className="font-quicksand italic text-naaya-green text-lg">
                                     "Parce que l'avenir de nos enfants s'écrit aujourd'hui, dans le respect de leur rythme et de leur planète."
                                 </p>
                             </div>
@@ -190,17 +190,17 @@ export default function ShopPage() {
             </section>
 
             {/* Audio & Subscription Split Section */}
-            <section className="py-20 bg-background-light dark:bg-[#1a110e]">
+            <section className="py-20 bg-background-light">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid lg:grid-cols-12 gap-12">
 
                         {/* Audio List (Left - 7 cols) */}
                         <div className="lg:col-span-7 space-y-8">
                             <div className="mb-8">
-                                <h2 className="text-3xl font-bold text-naaya-green dark:text-white mb-4">Écoutez la magie</h2>
-                                <p className="text-gray-600 dark:text-gray-300">Découvrez des extraits de nos contes audio exclusifs, racontés par des voix chaleureuses.</p>
+                                <h2 className="text-3xl font-bold text-naaya-green mb-4">Écoutez la magie</h2>
+                                <p className="text-gray-600">Découvrez des extraits de nos contes audio exclusifs, racontés par des voix chaleureuses.</p>
                             </div>
-                            <div className="bg-white dark:bg-white/5 rounded-lg p-6 shadow-sm border border-gray-100 dark:border-white/5 space-y-6">
+                            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 space-y-6">
 
                                 {/* Audio Item 1 */}
                                 <div className="group cursor-pointer">
@@ -210,13 +210,13 @@ export default function ShopPage() {
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">Le voyage de Plume</h4>
+                                                <h4 className="font-bold text-naaya-green">Le voyage de Plume</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Aventure</span>
                                             </div>
                                         </div>
                                         <span className="text-sm font-medium text-gray-500">02:45</span>
                                     </div>
-                                    <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                         <div className="h-full bg-primary w-1/3 rounded-full"></div>
                                     </div>
                                 </div>
@@ -225,17 +225,17 @@ export default function ShopPage() {
                                 <div className="group cursor-pointer">
                                     <div className="flex items-center justify-between mb-2">
                                         <div className="flex items-center gap-4">
-                                            <button className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
+                                            <button className="w-10 h-10 rounded-full bg-gray-100 text-gray-600 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">La forêt enchantée</h4>
+                                                <h4 className="font-bold text-naaya-green">La forêt enchantée</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Conte</span>
                                             </div>
                                         </div>
                                         <span className="text-sm font-medium text-gray-500">03:12</span>
                                     </div>
-                                    <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                         <div className="h-full bg-primary w-0 group-hover:w-1/4 transition-all duration-700 rounded-full"></div>
                                     </div>
                                 </div>
@@ -244,17 +244,17 @@ export default function ShopPage() {
                                 <div className="group cursor-pointer">
                                     <div className="flex items-center justify-between mb-2">
                                         <div className="flex items-center gap-4">
-                                            <button className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
+                                            <button className="w-10 h-10 rounded-full bg-gray-100 text-gray-600 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
                                                 <span className="material-icons-round">play_arrow</span>
                                             </button>
                                             <div>
-                                                <h4 className="font-bold text-naaya-green dark:text-white">Douce nuit</h4>
+                                                <h4 className="font-bold text-naaya-green">Douce nuit</h4>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wide">Sommeil</span>
                                             </div>
                                         </div>
                                         <span className="text-sm font-medium text-gray-500">05:00</span>
                                     </div>
-                                    <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                         <div className="h-full bg-primary w-0 group-hover:w-1/6 transition-all duration-700 rounded-full"></div>
                                     </div>
                                 </div>
