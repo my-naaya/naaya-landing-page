@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { CartProvider } from "@/contexts/CartContext";
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
@@ -132,11 +133,13 @@ export default function RootLayout({
             style={{ display: 'none', visibility: 'hidden' }}
           ></iframe>
         </noscript>
-        <Nav />
-        <main className="flex-grow pt-16 md:pt-20 flex flex-col">
-          {children}
-        </main>
-        <Footer />
+        <CartProvider>
+          <Nav />
+          <main className="flex-grow pt-16 md:pt-20 flex flex-col">
+            {children}
+          </main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );

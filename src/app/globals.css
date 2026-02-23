@@ -113,4 +113,12 @@ h6 {
   .referral-card-shadow {
     box-shadow: 0 10px 30px -10px rgba(233, 78, 22, 0.2);
   }
+  /* Masquer la scrollbar du carrousel panier */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

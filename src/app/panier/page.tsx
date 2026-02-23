@@ -1,0 +1,537 @@
+"use client";
+
+// =============================================
+// Page Panier — /panier
+// =============================================
+// Page e-commerce optimisée pour la conversion.
+// - Desktop : 2 colonnes (panier + résumé sticky)
+// - Mobile : flux vertical + bouton sticky en bas
+// - Barre de progression livraison gratuite
+// - Carrousel "Order Bump" histoires
+// - Section réassurance (paiement, livraison, SAV)
+// - Vue "Panier Vide" avec CTA
+// =============================================
+
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
+import { stories } from '@/data/stories';
+
+export default function PanierPage() {
+    const { items, removeItem, updateQuantity, addItem, totalPrice, totalItems } = useCart();
+
+    // Calcul du seuil de livraison gratuite
+    const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
+    const progressPercent = Math.min(100, (totalPrice / FREE_SHIPPING_THRESHOLD) * 100);
+    const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
+
+    // Frais de livraison
+    const shippingCost = isFreeShipping ? 0 : SHIPPING_COST;
+    const orderTotal = totalPrice + shippingCost;
+
+    // ── Si le panier est vide, afficher la vue dédiée ──
+    if (items.length === 0) {
+        return <EmptyCart />;
+    }
+
+    return (
+        <div className="bg-naaya-cream min-h-screen">
+            {/* ── Barre de progression livraison gratuite ── */}
+            <FreeShippingBar
+                remaining={remaining}
+                progressPercent={progressPercent}
+                isFreeShipping={isFreeShipping}
+            />
+
+            {/* ── Contenu principal : 2 colonnes desktop ── */}
+            <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10">
+                <h1 className="text-3xl md:text-4xl font-bold text-naaya-dark font-quicksand mb-6 md:mb-8">
+                    Mon Panier
+                    <span className="text-lg md:text-xl font-normal text-text-muted ml-2">
+                        ({totalItems} article{totalItems > 1 ? 's' : ''})
+                    </span>
+                </h1>
+
+                <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+                    {/* ── Colonne gauche : Liste + Order Bump ── */}
+                    <div className="flex-1 min-w-0">
+                        {/* Liste des articles */}
+                        <div className="space-y-4 md:space-y-6">
+                            {items.map((item) => (
+                                <CartItemCard
+                                    key={item.id}
+                                    item={item}
+                                    onUpdateQuantity={updateQuantity}
+                                    onRemove={removeItem}
+                                />
+                            ))}
+                        </div>
+
+                        {/* ── Section Order Bump : Carrousel d'histoires ── */}
+                        <OrderBumpCarousel onAddItem={addItem} cartItemIds={items.map(i => i.id)} />
+                    </div>
+
+                    {/* ── Colonne droite : Résumé de commande (sticky desktop) ── */}
+                    <div className="w-full lg:w-[380px] lg:flex-shrink-0">
+                        <div className="lg:sticky lg:top-28">
+                            <OrderSummary
+                                subtotal={totalPrice}
+                                shippingCost={shippingCost}
+                                isFreeShipping={isFreeShipping}
+                                total={orderTotal}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Bouton sticky mobile (visible uniquement sur mobile) ── */}
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-naaya-cream/95 backdrop-blur-md border-t border-naaya-dark/10 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+                <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-text-muted">Total</span>
+                    <span className="text-xl font-bold text-naaya-dark font-quicksand">
+                        {orderTotal.toFixed(2).replace('.', ',')}€
+                    </span>
+                </div>
+                <button className="w-full bg-naaya-green text-naaya-cream font-bold py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide">
+                    Passer Commande
+                </button>
+            </div>
+
+            {/* Espace pour ne pas que le contenu soit caché par le bouton sticky mobile */}
+            <div className="lg:hidden h-28" />
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════
+// ── Sous-composants ──
+// ═══════════════════════════════════════════════
+
+/**
+ * Barre de progression pour la livraison gratuite.
+ * S'affiche en haut de la page avec une barre qui se remplit.
+ */
+function FreeShippingBar({
+    remaining,
+    progressPercent,
+    isFreeShipping,
+}: {
+    remaining: number;
+    progressPercent: number;
+    isFreeShipping: boolean;
+}) {
+    return (
+        <div className="bg-naaya-green/5 border-b border-naaya-green/10">
+            <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4">
+                {/* Texte dynamique */}
+                <p className="text-center text-sm md:text-base font-medium text-naaya-dark mb-2">
+                    {isFreeShipping ? (
+                        <span className="text-naaya-green">
+                            🎉 Livraison gratuite débloquée !
+                        </span>
+                    ) : (
+                        <span>
+                            🚚 Plus que{' '}
+                            <strong className="text-naaya-terracotta">
+                                {remaining.toFixed(2).replace('.', ',')}€
+                            </strong>{' '}
+                            pour débloquer la livraison gratuite !
+                        </span>
+                    )}
+                </p>
+                {/* Barre de progression */}
+                <div className="w-full h-2 md:h-2.5 bg-naaya-dark/10 rounded-full overflow-hidden">
+                    <div
+                        className="h-full rounded-full transition-all duration-700 ease-out"
+                        style={{
+                            width: `${progressPercent}%`,
+                            background: isFreeShipping
+                                ? 'linear-gradient(90deg, #1a281f, #2d4a3a)'
+                                : 'linear-gradient(90deg, #e94e16, #f6deae)',
+                        }}
+                    />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Carte d'un article dans le panier.
+ * Affiche image, nom, prix, boutons quantité, bouton suppression.
+ */
+function CartItemCard({
+    item,
+    onUpdateQuantity,
+    onRemove,
+}: {
+    item: { id: string; name: string; price: number; quantity: number; image: string };
+    onUpdateQuantity: (id: string, quantity: number) => void;
+    onRemove: (id: string) => void;
+}) {
+    return (
+        <div className="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-naaya-dark/5 flex gap-4 md:gap-6 items-start group hover:shadow-md transition-shadow">
+            {/* Image du produit */}
+            <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-xl overflow-hidden flex-shrink-0 bg-naaya-cream">
+                <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 80px, 112px"
+                />
+            </div>
+
+            {/* Infos du produit */}
+            <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-start gap-2">
+                    <h3 className="font-quicksand font-bold text-base md:text-lg text-naaya-dark leading-tight line-clamp-2">
+                        {item.name}
+                    </h3>
+                    {/* Bouton supprimer */}
+                    <button
+                        onClick={() => onRemove(item.id)}
+                        className="text-naaya-dark/30 hover:text-red-500 transition-colors flex-shrink-0 p-1"
+                        aria-label={`Supprimer ${item.name}`}
+                    >
+                        <span className="material-icons-round text-xl">close</span>
+                    </button>
+                </div>
+
+                {/* Prix unitaire */}
+                <p className="text-sm text-text-muted mt-1">
+                    {item.price.toFixed(2).replace('.', ',')}€ / unité
+                </p>
+
+                {/* Contrôles quantité + prix total */}
+                <div className="flex items-center justify-between mt-3 md:mt-4">
+                    {/* Sélecteur de quantité */}
+                    <div className="flex items-center gap-0 bg-naaya-cream rounded-full border border-naaya-dark/10">
+                        <button
+                            onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                            disabled={item.quantity <= 1}
+                            className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-full"
+                            aria-label="Diminuer la quantité"
+                        >
+                            <span className="material-icons-round text-lg">remove</span>
+                        </button>
+                        <span className="w-10 text-center font-bold text-naaya-dark font-quicksand text-sm">
+                            {item.quantity}
+                        </span>
+                        <button
+                            onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                            className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-r-full"
+                            aria-label="Augmenter la quantité"
+                        >
+                            <span className="material-icons-round text-lg">add</span>
+                        </button>
+                    </div>
+
+                    {/* Prix total de la ligne */}
+                    <span className="font-quicksand font-bold text-lg md:text-xl text-naaya-dark">
+                        {(item.price * item.quantity).toFixed(2).replace('.', ',')}€
+                    </span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Carrousel "Order Bump" — Enrichissez sa bibliothèque d'histoires.
+ * Affiche les histoires comme suggestions d'achat supplémentaire.
+ */
+function OrderBumpCarousel({
+    onAddItem,
+    cartItemIds,
+}: {
+    onAddItem: (item: { id: string; name: string; price: number; quantity: number; image: string }) => void;
+    cartItemIds: string[];
+}) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [addedIds, setAddedIds] = useState<string[]>([]);
+
+    // Filtrer les histoires pas encore dans le panier
+    const availableStories = stories.filter(
+        (s) => !cartItemIds.includes(`story-${s.id}`)
+    );
+
+    // Pas d'histoires à suggérer
+    if (availableStories.length === 0) return null;
+
+    const scroll = (direction: 'left' | 'right') => {
+        if (scrollRef.current) {
+            const scrollAmount = 280;
+            scrollRef.current.scrollBy({
+                left: direction === 'left' ? -scrollAmount : scrollAmount,
+                behavior: 'smooth',
+            });
+        }
+    };
+
+    const handleAdd = (story: typeof stories[0]) => {
+        // Extraire le prix numérique depuis la chaîne "4,90€"
+        const numericPrice = parseFloat(story.price.replace(',', '.').replace('€', ''));
+        onAddItem({
+            id: `story-${story.id}`,
+            name: story.title,
+            price: numericPrice,
+            quantity: 1,
+            image: story.image,
+        });
+        // Animation de feedback
+        setAddedIds(prev => [...prev, story.id]);
+        setTimeout(() => {
+            setAddedIds(prev => prev.filter(id => id !== story.id));
+        }, 1500);
+    };
+
+    return (
+        <div className="mt-8 md:mt-12">
+            {/* Titre de la section */}
+            <div className="flex items-center justify-between mb-4 md:mb-6">
+                <div>
+                    <h2 className="text-xl md:text-2xl font-bold text-naaya-dark font-quicksand">
+                        ✨ Enrichissez sa bibliothèque d&apos;histoires
+                    </h2>
+                    <p className="text-sm text-text-muted mt-1">
+                        Des histoires audio à ajouter d&apos;un clic
+                    </p>
+                </div>
+                {/* Boutons de navigation du carrousel (desktop) */}
+                <div className="hidden md:flex items-center gap-2">
+                    <button
+                        onClick={() => scroll('left')}
+                        className="w-10 h-10 rounded-full bg-white border border-naaya-dark/10 flex items-center justify-center hover:bg-naaya-cream transition-colors shadow-sm"
+                        aria-label="Défiler à gauche"
+                    >
+                        <span className="material-icons-round text-naaya-dark">chevron_left</span>
+                    </button>
+                    <button
+                        onClick={() => scroll('right')}
+                        className="w-10 h-10 rounded-full bg-white border border-naaya-dark/10 flex items-center justify-center hover:bg-naaya-cream transition-colors shadow-sm"
+                        aria-label="Défiler à droite"
+                    >
+                        <span className="material-icons-round text-naaya-dark">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+
+            {/* Carrousel horizontal */}
+            <div
+                ref={scrollRef}
+                className="flex gap-4 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+                {availableStories.slice(0, 8).map((story) => {
+                    const isJustAdded = addedIds.includes(story.id);
+                    return (
+                        <div
+                            key={story.id}
+                            className="flex-shrink-0 w-56 md:w-64 snap-start"
+                        >
+                            <div className="bg-white rounded-2xl overflow-hidden border border-naaya-dark/5 shadow-sm hover:shadow-md transition-all group">
+                                {/* Illustration miniature */}
+                                <div className="relative aspect-[4/3] overflow-hidden bg-naaya-cream">
+                                    <Image
+                                        src={story.image}
+                                        alt={`Illustration de ${story.title}`}
+                                        fill
+                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                        sizes="(max-width: 768px) 224px, 256px"
+                                    />
+                                    {/* Badge catégorie */}
+                                    <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark font-quicksand">
+                                            {story.category}
+                                        </span>
+                                    </div>
+                                </div>
+                                {/* Infos de la carte */}
+                                <div className="p-3 md:p-4">
+                                    <h4 className="font-quicksand font-bold text-sm md:text-base text-naaya-dark leading-tight line-clamp-1">
+                                        {story.title}
+                                    </h4>
+                                    <div className="flex items-center justify-between mt-2 md:mt-3">
+                                        <span className="font-quicksand font-bold text-naaya-terracotta text-base">
+                                            {story.price}
+                                        </span>
+                                        <button
+                                            onClick={() => handleAdd(story)}
+                                            disabled={isJustAdded}
+                                            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-all font-quicksand ${isJustAdded
+                                                    ? 'bg-naaya-green text-naaya-cream scale-95'
+                                                    : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 hover:scale-105 shadow-sm'
+                                                }`}
+                                        >
+                                            <span className="material-icons-round text-sm">
+                                                {isJustAdded ? 'check' : 'add'}
+                                            </span>
+                                            {isJustAdded ? 'Ajouté' : 'Ajouter'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Résumé de commande (colonne droite desktop).
+ * Affiche sous-total, livraison, total, bouton validation, réassurance.
+ */
+function OrderSummary({
+    subtotal,
+    shippingCost,
+    isFreeShipping,
+    total,
+}: {
+    subtotal: number;
+    shippingCost: number;
+    isFreeShipping: boolean;
+    total: number;
+}) {
+    return (
+        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-naaya-dark/5">
+            <h2 className="text-xl font-bold text-naaya-dark font-quicksand mb-6">
+                Résumé de commande
+            </h2>
+
+            {/* Lignes de prix */}
+            <div className="space-y-3 mb-6">
+                <div className="flex justify-between text-sm">
+                    <span className="text-text-muted">Sous-total</span>
+                    <span className="font-medium text-naaya-dark">
+                        {subtotal.toFixed(2).replace('.', ',')}€
+                    </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                    <span className="text-text-muted">Livraison</span>
+                    {isFreeShipping ? (
+                        <span className="font-bold text-naaya-green">GRATUIT</span>
+                    ) : (
+                        <span className="font-medium text-naaya-dark">
+                            {shippingCost.toFixed(2).replace('.', ',')}€
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            {/* Séparateur */}
+            <div className="border-t border-naaya-dark/10 my-4" />
+
+            {/* Total */}
+            <div className="flex justify-between items-center mb-6">
+                <span className="text-lg font-bold text-naaya-dark font-quicksand">Total</span>
+                <span className="text-2xl font-bold text-naaya-dark font-quicksand">
+                    {total.toFixed(2).replace('.', ',')}€
+                </span>
+            </div>
+
+            {/* Bouton de validation (visible uniquement sur desktop) */}
+            <button className="hidden lg:block w-full bg-naaya-green text-naaya-cream font-bold py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform">
+                Passer Commande
+            </button>
+
+            {/* ── Section réassurance ── */}
+            <div className="mt-6 pt-6 border-t border-naaya-dark/10 space-y-4">
+                {/* Paiement sécurisé */}
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-naaya-green/10 flex items-center justify-center flex-shrink-0">
+                        <span className="material-icons-round text-naaya-green text-lg">lock</span>
+                    </div>
+                    <div>
+                        <p className="text-sm font-bold text-naaya-dark">Paiement sécurisé</p>
+                        <p className="text-xs text-text-muted">CB, Visa, Mastercard, Apple Pay</p>
+                    </div>
+                </div>
+
+                {/* Expédition rapide */}
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-naaya-terracotta/10 flex items-center justify-center flex-shrink-0">
+                        <span className="material-icons-round text-naaya-terracotta text-lg">local_shipping</span>
+                    </div>
+                    <div>
+                        <p className="text-sm font-bold text-naaya-dark">Expédition sous 48h</p>
+                        <p className="text-xs text-text-muted">Livraison soignée et suivie</p>
+                    </div>
+                </div>
+
+                {/* SAV français */}
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-accent-sand/40 flex items-center justify-center flex-shrink-0">
+                        <span className="material-icons-round text-naaya-dark text-lg">support_agent</span>
+                    </div>
+                    <div>
+                        <p className="text-sm font-bold text-naaya-dark">SAV basé en France</p>
+                        <p className="text-xs text-text-muted">Réponse sous 24h, 100% en français</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Logos de paiement simulés */}
+            <div className="mt-6 pt-4 border-t border-naaya-dark/10 flex items-center justify-center gap-4">
+                <div className="flex items-center gap-3 opacity-50">
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Visa</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Mastercard</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Apple Pay</span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Vue "Panier Vide" — Affichée quand il n'y a aucun article.
+ * Design esthétique avec illustration et CTA vers le produit phare.
+ */
+function EmptyCart() {
+    return (
+        <div className="bg-naaya-cream min-h-screen flex items-center justify-center px-4">
+            <div className="text-center max-w-md mx-auto py-16">
+                {/* Illustration stylisée */}
+                <div className="relative w-40 h-40 mx-auto mb-8">
+                    <div className="absolute inset-0 bg-naaya-green/5 rounded-full animate-pulse" />
+                    <div className="absolute inset-4 bg-naaya-green/10 rounded-full flex items-center justify-center">
+                        <span className="material-icons-round text-6xl text-naaya-green/30">
+                            shopping_bag
+                        </span>
+                    </div>
+                </div>
+
+                {/* Message */}
+                <h1 className="text-2xl md:text-3xl font-bold text-naaya-dark font-quicksand mb-3">
+                    Votre panier est vide
+                </h1>
+                <p className="text-text-muted text-base md:text-lg mb-8 leading-relaxed">
+                    Découvrez la boîte à histoires naaya et offrez à vos enfants un voyage sonore magique ✨
+                </p>
+
+                {/* Bouton CTA */}
+                <Link
+                    href="/produits/naaya"
+                    className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
+                >
+                    <span className="material-icons-round text-lg">auto_stories</span>
+                    Découvrir la boîte naaya
+                </Link>
+
+                {/* Lien retour */}
+                <div className="mt-6">
+                    <Link
+                        href="/"
+                        className="text-sm text-text-muted hover:text-naaya-terracotta transition-colors font-medium"
+                    >
+                        ← Retour à l&apos;accueil
+                    </Link>
+                </div>
+            </div>
+        </div>
+    );
+}
