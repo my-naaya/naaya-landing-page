@@ -261,7 +261,7 @@ export default function ProductContent() {
                                     <span className="material-icons-round text-2xl">play_arrow</span>
                                 </button>
                                 <div>
-                                    <h3 className="font-quicksand font-bold text-naaya-green">La forêt enchantée</h3>
+                                    <h3 className="font-quicksand font-bold text-naaya-green md:whitespace-nowrap">La forêt enchantée</h3>
                                     <span className="text-xs text-gray-500 uppercase tracking-wide">Conte · 3:12</span>
                                 </div>
                             </div>
@@ -277,7 +277,7 @@ export default function ProductContent() {
                                     <span className="material-icons-round text-2xl">play_arrow</span>
                                 </button>
                                 <div>
-                                    <h3 className="font-quicksand font-bold text-naaya-green">Le voyage interstellaire</h3>
+                                    <h3 className="font-quicksand font-bold text-naaya-green md:whitespace-nowrap">Le voyage interstellaire</h3>
                                     <span className="text-xs text-gray-500 uppercase tracking-wide">Aventure · 4:05</span>
                                 </div>
                             </div>
@@ -293,7 +293,7 @@ export default function ProductContent() {
                                     <span className="material-icons-round text-2xl">play_arrow</span>
                                 </button>
                                 <div>
-                                    <h3 className="font-quicksand font-bold text-naaya-green">Les secrets de l&apos;océan</h3>
+                                    <h3 className="font-quicksand font-bold text-naaya-green md:whitespace-nowrap">Les secrets de l&apos;océan</h3>
                                     <span className="text-xs text-gray-500 uppercase tracking-wide">Découverte · 5:00</span>
                                 </div>
                             </div>
@@ -534,7 +534,7 @@ export default function ProductContent() {
                             <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/20 max-w-sm mx-auto">
                                 <div className="flex justify-between items-center mb-2">
                                     <span className="text-naaya-green font-medium">Prix mensuel</span>
-                                    <span className="text-naaya-green font-bold">9,90€ / mois</span>
+                                    <span className="text-naaya-green font-bold">à partir de 10,99€ / mois</span>
                                 </div>
                                 <div className="flex justify-between items-center text-sm text-naaya-green/70">
                                     <span>Sans engagement</span>
