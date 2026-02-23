@@ -301,6 +301,15 @@ export default function ProductContent() {
             <section className="py-20 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
+                    {/* Titre de section */}
+                    <div className="text-center mb-12 lg:mb-16">
+                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green mb-4">
+                            Éteindre les écrans pour allumer l&apos;imaginaire.
+                        </h2>
+                        <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                            Offrez à votre enfant une parenthèse enchantée où la concentration et l&apos;écoute redeviennent des jeux.
+                        </p>
+                    </div>
 
                     {/* Points forts pédagogiques depuis Firestore */}
                     <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
