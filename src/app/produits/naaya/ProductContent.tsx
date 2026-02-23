@@ -28,11 +28,11 @@ interface ProductData {
 
 // Correspondance entre les clés pédagogiques et les labels FR
 const pedagogicalLabels: Record<string, string> = {
-    mental_imagery: 'Imagination & Créativité',
-    cognitive_focus: 'Concentration & Écoute',
-    language_acquisition: 'Langage & Vocabulaire',
-    emotional_intelligence: 'Intelligence Émotionnelle',
-    digital_detox: 'Détox Numérique',
+    mental_imagery: 'Imagination & créativité',
+    cognitive_focus: 'Concentration & écoute',
+    language_acquisition: 'Langage & vocabulaire',
+    emotional_intelligence: 'Intelligence émotionnelle',
+    digital_detox: 'Détox numérique',
 };
 
 // Correspondance entre les clés pédagogiques et les icônes Material
@@ -285,7 +285,7 @@ export default function ProductContent() {
                                 <span className="material-icons-round text-3xl">touch_app</span>
                             </div>
                             <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Autonomie &amp; Simplicité
+                                Autonomie &amp; simplicité
                             </h3>
                             <p className="text-base md:text-lg text-gray-600 leading-relaxed">
                                 Une interface pensée pour les petites mains, dès 3&nbsp;ans.
@@ -352,7 +352,7 @@ export default function ProductContent() {
                                     <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">psychology</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Éducation Positive</h3>
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Éducation positive</h3>
                                     <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
                                         Nous accompagnons l&apos;éveil de l&apos;enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans.
                                     </p>
@@ -370,7 +370,7 @@ export default function ProductContent() {
                                     <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                         <span className="material-icons-round text-3xl">handshake</span>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Héritage Durable</h3>
+                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Héritage durable</h3>
                                     <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
                                         Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
                                     </p>
@@ -508,7 +508,7 @@ export default function ProductContent() {
                                     <div className="w-12 h-12 bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
                                         <span className="material-icons-round">star</span>
                                     </div>
-                                    <h3 className="text-2xl font-bold text-naaya-green mb-3">Abonnement Découverte</h3>
+                                    <h3 className="text-2xl font-bold text-naaya-green mb-3">Abonnement découverte</h3>
                                     <p className="text-naaya-green/80 mb-8 leading-relaxed">
                                         Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
                                     </p>
