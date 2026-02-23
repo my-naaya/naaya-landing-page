@@ -176,7 +176,7 @@ export default function ProductContent() {
                                 </h1>
 
                                 {/* Description dynamique depuis Firestore */}
-                                <p className="text-lg text-gray-600 max-w-lg leading-relaxed">
+                                <p className="text-base md:text-lg text-gray-600 max-w-lg leading-relaxed">
                                     {product.description}
                                 </p>
                             </div>
@@ -284,7 +284,7 @@ export default function ProductContent() {
                                         <span className="material-icons-round text-3xl">psychology</span>
                                     </div>
                                     <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Éducation Positive</h3>
-                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
+                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
                                         Nous accompagnons l&apos;éveil de l&apos;enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans.
                                     </p>
                                 </div>
@@ -293,7 +293,7 @@ export default function ProductContent() {
                                         <span className="material-icons-round text-3xl">recycling</span>
                                     </div>
                                     <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Écologie</h3>
-                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
+                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
                                         Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.
                                     </p>
                                 </div>
@@ -302,13 +302,13 @@ export default function ProductContent() {
                                         <span className="material-icons-round text-3xl">handshake</span>
                                     </div>
                                     <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Héritage Durable</h3>
-                                    <p className="text-naaya-green/80 text-sm leading-relaxed">
+                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
                                         Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
                                     </p>
                                 </div>
                             </div>
                             <div className="mt-10 pt-8 border-t border-naaya-green/10">
-                                <p className="font-quicksand italic text-naaya-green text-lg">
+                                <p className="font-quicksand italic text-naaya-green text-base md:text-lg leading-relaxed">
                                     &quot;Parce que l&apos;avenir de nos enfants s&apos;écrit aujourd&apos;hui, dans le respect de leur rythme et de leur planète.&quot;
                                 </p>
                             </div>
@@ -328,7 +328,7 @@ export default function ProductContent() {
                         <div className="lg:col-span-7 space-y-8">
                             <div className="mb-8">
                                 <h2 className="text-3xl font-bold text-naaya-green mb-4">Écoutez la magie</h2>
-                                <p className="text-gray-600">Découvrez des extraits de nos contes audio exclusifs, racontés par des voix chaleureuses.</p>
+                                <p className="text-gray-600 text-base md:text-lg leading-relaxed">Découvrez des extraits de nos contes audio exclusifs, racontés par des voix chaleureuses.</p>
                             </div>
                             <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 space-y-6">
                                 {/* Audio Item 1 */}
