@@ -1,16 +1,18 @@
 'use client';
 
 // =============================================
-// ProductContent — Composant dynamique Firestore
+// ProductContent — Page de vente haute conversion
 // =============================================
 // Ce composant client récupère les données du produit
-// depuis Firestore et affiche le contenu dynamique
-// (prix, description, stock, caractéristiques).
+// depuis Firestore et affiche une page de vente optimisée
+// pour la conversion : Hero, Audio, Bénéfices, Tutoriel,
+// Promesse, Engagement, Abonnement + bouton sticky mobile.
 // =============================================
 
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useCart } from '@/contexts/CartContext';
 
 // Type simplifié pour les données produit Firestore
 interface ProductData {
@@ -26,24 +28,6 @@ interface ProductData {
     characteristics: Record<string, string>;
 }
 
-// Correspondance entre les clés pédagogiques et les labels FR
-const pedagogicalLabels: Record<string, string> = {
-    mental_imagery: 'Imagination & créativité',
-    cognitive_focus: 'Concentration & écoute',
-    language_acquisition: 'Langage & vocabulaire',
-    emotional_intelligence: 'Intelligence émotionnelle',
-    digital_detox: 'Détox numérique',
-};
-
-// Correspondance entre les clés pédagogiques et les icônes Material
-const pedagogicalIcons: Record<string, string> = {
-    mental_imagery: 'auto_awesome',
-    cognitive_focus: 'psychology',
-    language_acquisition: 'record_voice_over',
-    emotional_intelligence: 'favorite',
-    digital_detox: 'wifi_off',
-};
-
 // Formater le prix en euros (ex: 69.99 → "69,99€")
 function formatPrice(price: number): string {
     return price.toLocaleString('fr-FR', {
@@ -57,6 +41,10 @@ export default function ProductContent() {
     const [product, setProduct] = useState<ProductData | null>(null);
     // État de chargement
     const [loading, setLoading] = useState(true);
+    // Feedback visuel après ajout au panier
+    const [addedToCart, setAddedToCart] = useState(false);
+    // Hook du panier global
+    const { addItem } = useCart();
 
     // Récupérer le produit depuis Firestore au chargement
     useEffect(() => {
@@ -80,21 +68,31 @@ export default function ProductContent() {
         fetchProduct();
     }, []);
 
+    // Fonction d'ajout au panier avec feedback visuel
+    function handleAddToCart() {
+        if (!product) return;
+        addItem({
+            id: product.slug || 'boite-histoire-naaya',
+            name: product.name || 'Boîte à histoires naaya',
+            price: product.price,
+            image: product.main_image,
+            quantity: 1,
+        });
+        setAddedToCart(true);
+        setTimeout(() => setAddedToCart(false), 2000);
+    }
+
     // ── Skeleton de chargement ────────────────────
-    // Affiché pendant que Firestore répond (< 1 seconde)
     if (loading) {
         return (
             <div className="bg-background-light text-naaya-green">
-                {/* Hero Skeleton */}
                 <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
-                            {/* Image skeleton */}
-                            <div className="order-2 lg:order-1 w-full">
+                            <div className="w-full">
                                 <div className="rounded-xl bg-gray-200 aspect-square animate-pulse" />
                             </div>
-                            {/* Text skeleton */}
-                            <div className="order-3 lg:order-2 space-y-6 w-full">
+                            <div className="space-y-6 w-full">
                                 <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
                                 <div className="h-12 w-full bg-gray-200 rounded animate-pulse" />
                                 <div className="h-6 w-3/4 bg-gray-200 rounded animate-pulse" />
@@ -119,34 +117,21 @@ export default function ProductContent() {
         );
     }
 
-    // ── Données dynamiques extraites de Firestore ──
+    // ── Données dynamiques ──
     const isInStock = product.stock_quantity > 0;
-
-    // Récupérer les caractéristiques pédagogiques actives
-    const activePedagogical = Object.entries(product.pedagogical_features)
-        .filter(([, active]) => active)
-        .map(([key]) => key);
 
     return (
         <div className="bg-background-light text-naaya-green transition-colors duration-300">
 
             {/* ════════════════════════════════════════ */}
-            {/* Hero Section — Données dynamiques       */}
+            {/* 1. HERO — Image + Titre + Prix + CTA    */}
             {/* ════════════════════════════════════════ */}
             <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
 
-                        {/* Mobile Badge */}
-                        <div className="order-1 lg:hidden w-full mb-2">
-                            <div className="inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
-                                <span className="material-icons-round text-base">eco</span>
-                                <span>Éco-conçu &amp; Éthique</span>
-                            </div>
-                        </div>
-
-                        {/* Image produit (dynamique : main_image) */}
-                        <div className="relative order-2 lg:order-1 group w-full">
+                        {/* Image produit — priorité haute */}
+                        <div className="relative order-1 group w-full">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl transform rotate-3 scale-95 transition-transform group-hover:rotate-1" />
                             <div className="relative rounded-xl overflow-hidden shadow-xl aspect-square bg-white">
                                 <img
@@ -161,30 +146,29 @@ export default function ProductContent() {
                             </div>
                         </div>
 
-                        {/* Texte dynamique */}
-                        <div className="order-3 lg:order-2 space-y-8 w-full mt-2 lg:mt-0">
+                        {/* Texte + Prix + CTA */}
+                        <div className="order-2 space-y-8 w-full mt-2 lg:mt-0">
                             <div className="space-y-4">
-                                {/* Desktop Badge */}
-                                <div className="hidden lg:inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                                {/* Badge éco */}
+                                <div className="inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
                                     <span className="material-icons-round text-base">eco</span>
-                                    <span>Éco-conçu &amp; Éthique</span>
+                                    <span>Éco-conçu &amp; éthique</span>
                                 </div>
 
-                                {/* Titre H1 (nom du produit) */}
+                                {/* Titre H1 principal */}
                                 <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
-                                    L&apos;aventure commence ici, <span className="text-primary">sans ondes</span> et sans écrans.
+                                    La boîte à histoires qui fait grandir l&apos;imaginaire.
                                 </h1>
 
-                                {/* Description dynamique depuis Firestore */}
+                                {/* Description dynamique */}
                                 <p className="text-base md:text-lg text-gray-600 max-w-lg leading-relaxed">
                                     {product.description}
                                 </p>
                             </div>
 
-                            {/* Prix dynamique + Bouton (logique de stock) */}
+                            {/* Prix + Bouton ajouter au panier */}
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
                                 <div className="flex flex-col">
-                                    {/* Prix depuis Firestore */}
                                     <span className="text-3xl font-bold text-naaya-green">
                                         {formatPrice(product.price)}
                                     </span>
@@ -193,9 +177,25 @@ export default function ProductContent() {
 
                                 {/* Bouton conditionnel selon le stock */}
                                 {isInStock ? (
-                                    <button className="group flex items-center justify-center gap-3 bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg shadow-primary/30 transition-all transform hover:-translate-y-1 cursor-pointer">
-                                        Rejoindre l&apos;aventure
-                                        <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                    <button
+                                        onClick={handleAddToCart}
+                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-lg transition-all transform hover:-translate-y-1 cursor-pointer ${addedToCart
+                                            ? 'bg-green-500 text-white shadow-green-500/30'
+                                            : 'bg-primary hover:bg-primary/90 text-white shadow-primary/30'
+                                            }`}
+                                    >
+                                        {addedToCart ? (
+                                            <>
+                                                <span className="material-icons-round">check</span>
+                                                Ajouté !
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="material-icons-round">shopping_cart</span>
+                                                Ajouter au panier
+                                                <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                            </>
+                                        )}
                                     </button>
                                 ) : (
                                     <button
@@ -208,7 +208,7 @@ export default function ProductContent() {
                                 )}
                             </div>
 
-                            {/* Trust Badges (statiques) */}
+                            {/* Trust badges */}
                             <div className="pt-8 border-t border-gray-200/50 grid grid-cols-2 gap-6 text-sm text-naaya-green">
                                 <div className="flex items-center gap-3">
                                     <span className="material-icons-round text-2xl opacity-80">wifi_off</span>
@@ -231,113 +231,203 @@ export default function ProductContent() {
 
                     </div>
                 </div>
+                {/* Éléments décoratifs */}
                 <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 bg-naaya-yellow rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none" />
                 <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 bg-green-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50 pointer-events-none" />
             </section>
 
             {/* ════════════════════════════════════════ */}
-            {/* Bénéfices — Section éditoriale           */}
+            {/* 2. AUDIO — Écoutez la magie naaya       */}
             {/* ════════════════════════════════════════ */}
             <section className="py-20 lg:py-28 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Titre de section */}
                     <div className="text-center mb-12 lg:mb-16">
                         <span className="inline-flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider mb-4">
-                            <span className="material-icons-round text-base">stars</span>
-                            Pourquoi choisir naaya
+                            <span className="material-icons-round text-base">headphones</span>
+                            Découvrez nos histoires
                         </span>
-                        <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green">
-                            Les bénéfices pour votre enfant
+                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                            Écoutez la magie naaya
                         </h2>
                     </div>
 
-                    {/* Grille 3 colonnes */}
-                    <div className="grid md:grid-cols-3 gap-8 lg:gap-10">
-                        {/* Bénéfice 1 — Éveil de l'imaginaire */}
-                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
-                                <span className="material-icons-round text-3xl">auto_awesome</span>
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Éveil de l&apos;imaginaire
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Stimule la créativité sans l&apos;addiction des écrans.
-                            </p>
-                        </div>
-
-                        {/* Bénéfice 2 — Compagnon du retour au calme */}
-                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
-                                <span className="material-icons-round text-3xl">bedtime</span>
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Compagnon du retour au calme
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Idéal pour le rituel du coucher ou les moments de pause.
-                            </p>
-                        </div>
-
-                        {/* Bénéfice 3 — Autonomie & Simplicité */}
-                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
-                                <span className="material-icons-round text-3xl">touch_app</span>
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Autonomie &amp; simplicité
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Une interface pensée pour les petites mains, dès 3&nbsp;ans.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ════════════════════════════════════════ */}
-            {/* Features dynamiques (pedagogical)       */}
-            {/* ════════════════════════════════════════ */}
-            <section className="py-20 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-                    {/* Titre de section */}
-                    <div className="text-center mb-12 lg:mb-16">
-                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green mb-4">
-                            Éteindre les écrans pour allumer l&apos;imaginaire.
-                        </h2>
-                        <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-                            Offrez à votre enfant une parenthèse enchantée où la concentration et l&apos;écoute redeviennent des jeux.
-                        </p>
-                    </div>
-
-                    {/* Points forts pédagogiques depuis Firestore */}
-                    <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
-                        {activePedagogical.slice(0, 3).map((key) => (
-                            <div key={key} className="bg-background-light p-8 rounded-lg group hover:shadow-lg transition-all duration-300">
-                                <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary mb-6 shadow-sm group-hover:scale-110 transition-transform">
-                                    <span className="material-icons-round text-3xl">
-                                        {pedagogicalIcons[key] || 'star'}
-                                    </span>
+                    {/* 3 déclencheurs audio */}
+                    <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+                        {/* Audio 1 — La forêt enchantée */}
+                        <div className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300">
+                            <div className="flex items-center gap-4 mb-4">
+                                <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
+                                    <span className="material-icons-round text-2xl">play_arrow</span>
+                                </button>
+                                <div>
+                                    <h3 className="font-quicksand font-bold text-naaya-green">La forêt enchantée</h3>
+                                    <span className="text-xs text-gray-500 uppercase tracking-wide">Conte · 3:12</span>
                                 </div>
-                                <h3 className="text-xl font-bold text-naaya-green mb-3">
-                                    {pedagogicalLabels[key] || key}
-                                </h3>
-                                <p className="text-gray-600 leading-relaxed">
-                                    {key === 'mental_imagery' && "Stimule l'imagination des enfants grâce à des histoires audio immersives, sans support visuel."}
-                                    {key === 'cognitive_focus' && "Développe la concentration et l'écoute active, des compétences clés pour l'apprentissage."}
-                                    {key === 'language_acquisition' && "Enrichit le vocabulaire et la compréhension orale à travers des contes de qualité littéraire."}
-                                    {key === 'emotional_intelligence' && "Aide les enfants à comprendre et gérer leurs émotions à travers les personnages des histoires."}
-                                    {key === 'digital_detox' && "Une alternative saine aux écrans, conçue pour protéger le bien-être des enfants."}
-                                </p>
                             </div>
-                        ))}
+                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary w-0 group-hover:w-2/3 transition-all duration-1000 rounded-full" />
+                            </div>
+                        </div>
+
+                        {/* Audio 2 — Le voyage interstellaire */}
+                        <div className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300">
+                            <div className="flex items-center gap-4 mb-4">
+                                <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
+                                    <span className="material-icons-round text-2xl">play_arrow</span>
+                                </button>
+                                <div>
+                                    <h3 className="font-quicksand font-bold text-naaya-green">Le voyage interstellaire</h3>
+                                    <span className="text-xs text-gray-500 uppercase tracking-wide">Aventure · 4:05</span>
+                                </div>
+                            </div>
+                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary w-0 group-hover:w-1/2 transition-all duration-1000 rounded-full" />
+                            </div>
+                        </div>
+
+                        {/* Audio 3 — Les secrets de l'océan */}
+                        <div className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300">
+                            <div className="flex items-center gap-4 mb-4">
+                                <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
+                                    <span className="material-icons-round text-2xl">play_arrow</span>
+                                </button>
+                                <div>
+                                    <h3 className="font-quicksand font-bold text-naaya-green">Les secrets de l&apos;océan</h3>
+                                    <span className="text-xs text-gray-500 uppercase tracking-wide">Découverte · 5:00</span>
+                                </div>
+                            </div>
+                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary w-0 group-hover:w-1/3 transition-all duration-1000 rounded-full" />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
             {/* ════════════════════════════════════════ */}
-            {/* Promesse naaya (statique)                */}
+            {/* 3. BÉNÉFICES — 3 colonnes épurées        */}
+            {/* ════════════════════════════════════════ */}
+            <section className="py-20 lg:py-28 bg-background-light">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12 lg:mb-16">
+                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                            Pourquoi choisir naaya ?
+                        </h2>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-8 lg:gap-10">
+                        {/* Bénéfice 1 — Zéro écran, zéro onde */}
+                        <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">wifi_off</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Zéro écran, zéro onde
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Pour un sommeil préservé et une santé protégée.
+                            </p>
+                        </div>
+
+                        {/* Bénéfice 2 — Développement de l'écoute */}
+                        <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">psychology</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Développement de l&apos;écoute
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Stimule la concentration et la mémoire auditive.
+                            </p>
+                        </div>
+
+                        {/* Bénéfice 3 — Engagement responsable */}
+                        <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">eco</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Engagement responsable
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Fabrication française et matériaux durables.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* 4. TUTORIEL — Trois étapes pour s'évader */}
+            {/* ════════════════════════════════════════ */}
+            <section className="py-20 lg:py-28 bg-white">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12 lg:mb-16">
+                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                            Trois étapes pour s&apos;évader
+                        </h2>
+                    </div>
+
+                    {/* Ligne visuelle 3 étapes */}
+                    <div className="grid md:grid-cols-3 gap-0 relative">
+                        {/* Ligne de connexion (visible uniquement sur desktop) */}
+                        <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
+
+                        {/* Étape 1 — Choisissez */}
+                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
+                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
+                                <span className="material-icons-round text-4xl text-primary">touch_app</span>
+                            </div>
+                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
+                                1
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
+                                Choisissez
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Sélectionnez les histoires qui plairont à votre enfant.
+                            </p>
+                        </div>
+
+                        {/* Étape 2 — Combinez */}
+                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
+                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
+                                <span className="material-icons-round text-4xl text-primary">library_add</span>
+                            </div>
+                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
+                                2
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
+                                Combinez
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Composez une bibliothèque audio sur mesure.
+                            </p>
+                        </div>
+
+                        {/* Étape 3 — Écoutez */}
+                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
+                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
+                                <span className="material-icons-round text-4xl text-primary">headphones</span>
+                            </div>
+                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
+                                3
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
+                                Écoutez
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Laissez la magie opérer, sans écran et sans onde.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* 5. PROMESSE NAAYA                       */}
             {/* ════════════════════════════════════════ */}
             <section className="py-16 bg-naaya-cream/30 border-y border-naaya-cream/50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -387,11 +477,10 @@ export default function ProductContent() {
             </section>
 
             {/* ════════════════════════════════════════ */}
-            {/* Engagement — Section éditoriale          */}
+            {/* 6. ENGAGEMENT                           */}
             {/* ════════════════════════════════════════ */}
             <section className="py-16 lg:py-20 bg-naaya-green/5">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    {/* Badge doré */}
                     <div className="inline-flex items-center gap-2 bg-naaya-yellow/30 text-naaya-green px-5 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-8">
                         <span className="material-icons-round text-base">verified</span>
                         Notre engagement
@@ -401,16 +490,11 @@ export default function ProductContent() {
                         Un engagement unique
                     </h2>
 
-                    {/* Bloc de texte éditorial */}
                     <div className="bg-white rounded-2xl p-8 lg:p-12 shadow-sm border border-naaya-cream/60 relative overflow-hidden">
-                        {/* Élément décoratif */}
                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary via-naaya-yellow to-primary rounded-full" />
-
                         <p className="text-base md:text-lg lg:text-xl text-naaya-green font-medium leading-relaxed pl-6">
                             naaya est la seule boîte à histoires qui allie <span className="text-primary font-bold">exigence littéraire</span> et <span className="text-primary font-bold">éco-conception française</span>.
                         </p>
-
-                        {/* Sous-texte */}
                         <div className="mt-6 pt-6 border-t border-naaya-cream/60 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-naaya-green/70 pl-6">
                             <div className="flex items-center gap-2">
                                 <span className="material-icons-round text-lg text-primary">eco</span>
@@ -430,106 +514,38 @@ export default function ProductContent() {
             </section>
 
             {/* ════════════════════════════════════════ */}
-            {/* Audio & Abonnement (statique)           */}
+            {/* 7. ABONNEMENT                           */}
             {/* ════════════════════════════════════════ */}
             <section className="py-20 bg-background-light">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid lg:grid-cols-12 gap-12">
-
-                        {/* Audio List */}
-                        <div className="lg:col-span-7 space-y-8">
-                            <div className="mb-8">
-                                <h2 className="text-3xl font-bold text-naaya-green mb-4">Écoutez la magie</h2>
-                                <p className="text-gray-600 text-base md:text-lg leading-relaxed">Découvrez des extraits de nos contes audio exclusifs, racontés par des voix chaleureuses.</p>
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="bg-naaya-yellow rounded-2xl p-8 lg:p-12 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white opacity-30 rounded-full" />
+                        <div className="absolute bottom-0 left-0 -ml-4 -mb-4 w-24 h-24 bg-white opacity-20 rounded-full" />
+                        <div className="relative z-10 text-center">
+                            <div className="w-14 h-14 mx-auto bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
+                                <span className="material-icons-round text-2xl">star</span>
                             </div>
-                            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 space-y-6">
-                                {/* Audio Item 1 */}
-                                <div className="group cursor-pointer">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-4">
-                                            <button className="w-10 h-10 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-colors">
-                                                <span className="material-icons-round">play_arrow</span>
-                                            </button>
-                                            <div>
-                                                <h4 className="font-bold text-naaya-green">Le voyage de Plume</h4>
-                                                <span className="text-xs text-gray-500 uppercase tracking-wide">Aventure</span>
-                                            </div>
-                                        </div>
-                                        <span className="text-sm font-medium text-gray-500">02:45</span>
-                                    </div>
-                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-primary w-1/3 rounded-full" />
-                                    </div>
+                            <h3 className="text-2xl lg:text-3xl font-quicksand font-bold text-naaya-green mb-3">
+                                Abonnement découverte
+                            </h3>
+                            <p className="text-naaya-green/80 mb-8 leading-relaxed max-w-lg mx-auto text-base md:text-lg">
+                                Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
+                            </p>
+                            <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/20 max-w-sm mx-auto">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="text-naaya-green font-medium">Prix mensuel</span>
+                                    <span className="text-naaya-green font-bold">9,90€ / mois</span>
                                 </div>
-                                {/* Audio Item 2 */}
-                                <div className="group cursor-pointer">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-4">
-                                            <button className="w-10 h-10 rounded-full bg-gray-100 text-gray-600 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
-                                                <span className="material-icons-round">play_arrow</span>
-                                            </button>
-                                            <div>
-                                                <h4 className="font-bold text-naaya-green">La forêt enchantée</h4>
-                                                <span className="text-xs text-gray-500 uppercase tracking-wide">Conte</span>
-                                            </div>
-                                        </div>
-                                        <span className="text-sm font-medium text-gray-500">03:12</span>
-                                    </div>
-                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-primary w-0 group-hover:w-1/4 transition-all duration-700 rounded-full" />
-                                    </div>
-                                </div>
-                                {/* Audio Item 3 */}
-                                <div className="group cursor-pointer">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-4">
-                                            <button className="w-10 h-10 rounded-full bg-gray-100 text-gray-600 group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
-                                                <span className="material-icons-round">play_arrow</span>
-                                            </button>
-                                            <div>
-                                                <h4 className="font-bold text-naaya-green">Douce nuit</h4>
-                                                <span className="text-xs text-gray-500 uppercase tracking-wide">Sommeil</span>
-                                            </div>
-                                        </div>
-                                        <span className="text-sm font-medium text-gray-500">05:00</span>
-                                    </div>
-                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-primary w-0 group-hover:w-1/6 transition-all duration-700 rounded-full" />
-                                    </div>
+                                <div className="flex justify-between items-center text-sm text-naaya-green/70">
+                                    <span>Sans engagement</span>
+                                    <span className="material-icons-round text-base">check</span>
                                 </div>
                             </div>
+                            <button className="bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 px-10 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer mx-auto">
+                                En savoir plus
+                                <span className="material-icons-round text-sm">arrow_forward</span>
+                            </button>
                         </div>
-
-                        {/* Subscription Card */}
-                        <div className="lg:col-span-5">
-                            <div className="h-full bg-naaya-yellow rounded-lg p-8 relative overflow-hidden flex flex-col justify-center">
-                                <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white opacity-30 rounded-full" />
-                                <div className="relative z-10">
-                                    <div className="w-12 h-12 bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
-                                        <span className="material-icons-round">star</span>
-                                    </div>
-                                    <h3 className="text-2xl font-bold text-naaya-green mb-3">Abonnement découverte</h3>
-                                    <p className="text-naaya-green/80 mb-8 leading-relaxed">
-                                        Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
-                                    </p>
-                                    <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/20">
-                                        <div className="flex justify-between items-center mb-2">
-                                            <span className="text-naaya-green font-medium">Prix mensuel</span>
-                                            <span className="text-naaya-green font-bold">9,90€ / mois</span>
-                                        </div>
-                                        <div className="flex justify-between items-center text-sm text-naaya-green/70">
-                                            <span>Sans engagement</span>
-                                            <span className="material-icons-round text-base">check</span>
-                                        </div>
-                                    </div>
-                                    <button className="w-full bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                                        En savoir plus
-                                        <span className="material-icons-round text-sm">arrow_forward</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
             </section>
@@ -548,6 +564,35 @@ export default function ProductContent() {
                     </h2>
                 </div>
             </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* BOUTON STICKY MOBILE — Ajouter au panier */}
+            {/* ════════════════════════════════════════ */}
+            {isInStock && (
+                <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-col">
+                            <span className="text-lg font-bold text-naaya-green">{formatPrice(product.price)}</span>
+                            <span className="text-xs text-gray-500">Livraison offerte dès 100€</span>
+                        </div>
+                        <button
+                            onClick={handleAddToCart}
+                            className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm shadow-lg transition-all cursor-pointer ${addedToCart
+                                ? 'bg-green-500 text-white'
+                                : 'bg-primary text-white hover:bg-primary/90'
+                                }`}
+                        >
+                            <span className="material-icons-round text-lg">
+                                {addedToCart ? 'check' : 'shopping_cart'}
+                            </span>
+                            {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Spacer pour le bouton sticky mobile (évite que le contenu soit caché) */}
+            <div className="lg:hidden h-20" />
 
         </div>
     );
