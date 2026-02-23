@@ -236,6 +236,66 @@ export default function ProductContent() {
             </section>
 
             {/* ════════════════════════════════════════ */}
+            {/* Bénéfices — Section éditoriale           */}
+            {/* ════════════════════════════════════════ */}
+            <section className="py-20 lg:py-28 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {/* Titre de section */}
+                    <div className="text-center mb-12 lg:mb-16">
+                        <span className="inline-flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider mb-4">
+                            <span className="material-icons-round text-base">stars</span>
+                            Pourquoi choisir naaya
+                        </span>
+                        <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green">
+                            Les bénéfices pour votre enfant
+                        </h2>
+                    </div>
+
+                    {/* Grille 3 colonnes */}
+                    <div className="grid md:grid-cols-3 gap-8 lg:gap-10">
+                        {/* Bénéfice 1 — Éveil de l'imaginaire */}
+                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">auto_awesome</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Éveil de l&apos;imaginaire
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Stimule la créativité sans l&apos;addiction des écrans.
+                            </p>
+                        </div>
+
+                        {/* Bénéfice 2 — Compagnon du retour au calme */}
+                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">bedtime</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Compagnon du retour au calme
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Idéal pour le rituel du coucher ou les moments de pause.
+                            </p>
+                        </div>
+
+                        {/* Bénéfice 3 — Autonomie & Simplicité */}
+                        <div className="relative bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-8 lg:p-10 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <span className="material-icons-round text-3xl">touch_app</span>
+                            </div>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
+                                Autonomie &amp; Simplicité
+                            </h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Une interface pensée pour les petites mains, dès 3&nbsp;ans.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ════════════════════════════════════════ */}
             {/* Features dynamiques (pedagogical)       */}
             {/* ════════════════════════════════════════ */}
             <section className="py-20 bg-white">
@@ -311,6 +371,49 @@ export default function ProductContent() {
                                 <p className="font-quicksand italic text-naaya-green text-base md:text-lg leading-relaxed">
                                     &quot;Parce que l&apos;avenir de nos enfants s&apos;écrit aujourd&apos;hui, dans le respect de leur rythme et de leur planète.&quot;
                                 </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* Engagement — Section éditoriale          */}
+            {/* ════════════════════════════════════════ */}
+            <section className="py-16 lg:py-20 bg-naaya-green/5">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    {/* Badge doré */}
+                    <div className="inline-flex items-center gap-2 bg-naaya-yellow/30 text-naaya-green px-5 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-8">
+                        <span className="material-icons-round text-base">verified</span>
+                        Notre engagement
+                    </div>
+
+                    <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-6">
+                        Un engagement unique
+                    </h2>
+
+                    {/* Bloc de texte éditorial */}
+                    <div className="bg-white rounded-2xl p-8 lg:p-12 shadow-sm border border-naaya-cream/60 relative overflow-hidden">
+                        {/* Élément décoratif */}
+                        <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary via-naaya-yellow to-primary rounded-full" />
+
+                        <p className="text-base md:text-lg lg:text-xl text-naaya-green font-medium leading-relaxed pl-6">
+                            naaya est la seule boîte à histoires qui allie <span className="text-primary font-bold">exigence littéraire</span> et <span className="text-primary font-bold">éco-conception française</span>.
+                        </p>
+
+                        {/* Sous-texte */}
+                        <div className="mt-6 pt-6 border-t border-naaya-cream/60 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-naaya-green/70 pl-6">
+                            <div className="flex items-center gap-2">
+                                <span className="material-icons-round text-lg text-primary">eco</span>
+                                <span>Matériaux bio-sourcés</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="material-icons-round text-lg text-primary">flag</span>
+                                <span>Conçu en France</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="material-icons-round text-lg text-primary">auto_stories</span>
+                                <span>Contenu original</span>
                             </div>
                         </div>
                     </div>
