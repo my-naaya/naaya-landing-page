@@ -515,8 +515,8 @@ export default function CheckoutContent() {
                                     onClick={handlePayment}
                                     disabled={isLoading}
                                     className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isLoading
-                                            ? 'opacity-70 cursor-not-allowed'
-                                            : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
+                                        ? 'opacity-70 cursor-not-allowed'
+                                        : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
                                         }`}
                                 >
                                     {isLoading ? (
@@ -551,12 +551,16 @@ export default function CheckoutContent() {
                             </div>
 
                             {/* Logos de paiement */}
-                            <div className="mt-5 flex items-center justify-center gap-4">
+                            <div className="mt-5 flex flex-col items-center gap-2">
                                 <div className="flex items-center gap-4 opacity-40">
                                     <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Visa</span>
                                     <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Mastercard</span>
                                     <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Apple Pay</span>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Klarna</span>
                                 </div>
+                                <p className="text-xs text-naaya-terracotta/70 font-medium">
+                                    Payez en 3 fois avec Klarna disponible.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -575,8 +579,8 @@ export default function CheckoutContent() {
                     onClick={handlePayment}
                     disabled={isLoading}
                     className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isLoading
-                            ? 'opacity-70 cursor-not-allowed'
-                            : 'hover:bg-naaya-terracotta/90'
+                        ? 'opacity-70 cursor-not-allowed'
+                        : 'hover:bg-naaya-terracotta/90'
                         }`}
                 >
                     {isLoading ? (
@@ -594,6 +598,9 @@ export default function CheckoutContent() {
                         </>
                     )}
                 </button>
+                <p className="text-center text-[11px] text-naaya-terracotta/70 mt-1.5 font-medium">
+                    Payez en 3 fois avec Klarna disponible.
+                </p>
             </div>
 
             {/* Espace pour le bouton sticky mobile */}

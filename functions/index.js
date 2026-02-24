@@ -86,7 +86,7 @@ exports.createCheckoutSession = onRequest(
 
                 // Créer la session Stripe Checkout
                 const session = await stripe.checkout.sessions.create({
-                    payment_method_types: ["card"],
+                    payment_method_types: ["card", "klarna"],
                     line_items: lineItems,
                     mode: "payment",
                     // URL de redirection après paiement réussi
