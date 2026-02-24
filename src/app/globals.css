@@ -18,6 +18,20 @@
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-blob: blob 7s infinite;
+  --animate-soft-pulse: soft-pulse 3s ease-in-out infinite;
+}
+
+/* Micro-animation douce pour le bouton « Ajouter au panier » */
+@keyframes soft-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 @keyframes float {

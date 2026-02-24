@@ -181,7 +181,7 @@ export default function ProductContent() {
                                         onClick={handleAddToCart}
                                         className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-sm transition-all transform hover:-translate-y-1 cursor-pointer ${addedToCart
                                             ? 'bg-green-500 text-white shadow-green-500/30'
-                                            : 'bg-naaya-green hover:brightness-110 text-naaya-cream'
+                                            : 'bg-naaya-green hover:brightness-110 text-naaya-cream animate-soft-pulse'
                                             }`}
                                     >
                                         {addedToCart ? (
