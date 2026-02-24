@@ -208,6 +208,20 @@ export default function ProductContent() {
                                 )}
                             </div>
 
+                            {/* Badge Klarna — visible si prix ≥ 35 € */}
+                            {product.price >= 35 && (
+                                <div className="flex items-center gap-3 mt-4 px-4 py-3 rounded-xl border border-[#FFB3C7]/40 bg-[#FFB3C7]/5">
+                                    {/* Pastille logo Klarna (rose) */}
+                                    <div className="flex-shrink-0 bg-[#FFB3C7] text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-md">
+                                        Klarna
+                                    </div>
+                                    {/* Texte — taille 14px, casse correcte */}
+                                    <span className="text-sm text-naaya-green/70 leading-snug">
+                                        Payez en 3 fois sans frais avec Klarna.
+                                    </span>
+                                </div>
+                            )}
+
                             {/* Trust badges */}
                             <div className="pt-8 border-t border-gray-200/50 grid grid-cols-2 gap-6 text-sm text-naaya-green">
                                 <div className="flex items-center gap-3">
@@ -588,6 +602,12 @@ export default function ProductContent() {
                             {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
                         </button>
                     </div>
+                    {/* Badge Klarna mobile — visible si prix ≥ 35 € */}
+                    {product.price >= 35 && (
+                        <p className="text-center text-[12px] text-[#D1477A] mt-1.5 font-medium">
+                            Payez en 3 fois sans frais avec Klarna.
+                        </p>
+                    )}
                 </div>
             )}
 
