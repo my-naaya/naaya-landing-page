@@ -179,9 +179,9 @@ export default function ProductContent() {
                                 {isInStock ? (
                                     <button
                                         onClick={handleAddToCart}
-                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-lg transition-all transform hover:-translate-y-1 cursor-pointer ${addedToCart
+                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-sm transition-all transform hover:-translate-y-1 cursor-pointer ${addedToCart
                                             ? 'bg-green-500 text-white shadow-green-500/30'
-                                            : 'bg-primary hover:bg-primary/90 text-white shadow-primary/30'
+                                            : 'bg-naaya-green hover:brightness-110 text-naaya-cream'
                                             }`}
                                     >
                                         {addedToCart ? (
@@ -591,9 +591,9 @@ export default function ProductContent() {
                         </div>
                         <button
                             onClick={handleAddToCart}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm shadow-lg transition-all cursor-pointer ${addedToCart
+                            className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm shadow-sm transition-all cursor-pointer ${addedToCart
                                 ? 'bg-green-500 text-white'
-                                : 'bg-primary text-white hover:bg-primary/90'
+                                : 'bg-naaya-green text-naaya-cream hover:brightness-110'
                                 }`}
                         >
                             <span className="material-icons-round text-lg">
