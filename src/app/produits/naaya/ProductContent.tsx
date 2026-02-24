@@ -546,13 +546,9 @@ export default function ProductContent() {
                                 Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
                             </p>
                             <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/20 max-w-sm mx-auto">
-                                <div className="flex justify-between items-center mb-2">
+                                <div className="flex justify-between items-center">
                                     <span className="text-naaya-green font-medium">Prix mensuel</span>
                                     <span className="text-naaya-green font-bold">à partir de 10,99€ / mois</span>
-                                </div>
-                                <div className="flex justify-between items-center text-sm text-naaya-green/70">
-                                    <span>Sans engagement</span>
-                                    <span className="material-icons-round text-base">check</span>
                                 </div>
                             </div>
                             <button className="bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 px-10 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer mx-auto">
