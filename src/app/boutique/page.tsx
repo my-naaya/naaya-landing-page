@@ -19,7 +19,7 @@ export default function ShopPage() {
     const categories = ['Aventure', 'Épique', 'Féerique', 'Nature', 'Sommeil', 'Apprentissage'];
 
     return (
-        <div className="bg-background-light dark:bg-background-dark text-[#1a281f] dark:text-[#fffce8] min-h-screen transition-colors duration-300">
+        <div className="bg-background-light text-[#1a281f] min-h-screen">
             {/* Hero Section */}
             <section className="px-4 lg:px-20 py-8 pt-24 md:pt-32">
                 <div className="max-w-7xl mx-auto">
@@ -50,7 +50,7 @@ export default function ShopPage() {
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
                     {/* Age Filter Column */}
                     <div className="flex flex-col gap-4 flex-1">
-                        <h3 className="font-heading font-bold text-xl text-[#1a281f] dark:text-[#fffce8]">Quel âge a l&apos;explorateur ?</h3>
+                        <h3 className="font-heading font-bold text-xl text-[#1a281f]">Quel âge a l&apos;explorateur ?</h3>
                         <div className="flex flex-wrap gap-3">
                             {/* Mock functionality for buttons */}
                             <button onClick={() => setSelectedAge('3-6')} className={`px-6 py-2 rounded-full border-2 border-[#1a281f] font-heading font-bold transition-all ${selectedAge === '3-6' ? 'bg-[#1a281f] text-naaya-cream' : 'text-[#1a281f] hover:bg-[#1a281f] hover:text-naaya-cream'}`}>3-6 ans</button>
@@ -60,7 +60,7 @@ export default function ShopPage() {
                     </div>
                     {/* Universe Filter Column with Dropdown */}
                     <div className="flex flex-col gap-4 w-full md:w-64">
-                        <h3 className="font-heading font-bold text-xl text-[#1a281f] dark:text-[#fffce8]">Choisissez votre univers</h3>
+                        <h3 className="font-heading font-bold text-xl text-[#1a281f]">Choisissez votre univers</h3>
                         <div className="relative">
                             <select
                                 value={selectedCategory}
@@ -85,7 +85,7 @@ export default function ShopPage() {
                 <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {filteredStories.map((story) => (
                         <div key={story.id} className="group cursor-pointer">
-                            <div className="relative aspect-square rounded-xl overflow-hidden mb-4 shadow-md transition-shadow hover:shadow-xl bg-gray-100 dark:bg-white/5">
+                            <div className="relative aspect-square rounded-xl overflow-hidden mb-4 shadow-md transition-shadow hover:shadow-xl bg-gray-100">
                                 <Image
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                     src={story.image}
@@ -104,9 +104,9 @@ export default function ShopPage() {
                             </div>
                             <div className="flex justify-between items-start">
                                 <div className="space-y-1">
-                                    <h4 className="font-heading font-bold text-lg leading-tight text-[#1a281f] dark:text-[#fffce8] line-clamp-1">{story.title}</h4>
-                                    <p className="text-sm text-[#1a281f]/70 dark:text-[#fffce8]/70 font-sans">{story.duration}</p>
-                                    <div className="flex items-center gap-2 text-[#1a281f] dark:text-[#fffce8]">
+                                    <h4 className="font-heading font-bold text-lg leading-tight text-[#1a281f] line-clamp-1">{story.title}</h4>
+                                    <p className="text-sm text-[#1a281f]/70 font-sans">{story.duration}</p>
+                                    <div className="flex items-center gap-2 text-[#1a281f]">
                                         <span className="material-icons-round text-base">volume_up</span>
                                         <span className="font-heading font-bold">{story.price}</span>
                                     </div>
