@@ -59,23 +59,26 @@ interface AudioData {
 }
 
 // ── Formater le prix en euros (ex : 4.90 → "4,90 €") ──
-function formatPrice(price: number): string {
-    return price.toLocaleString('fr-FR', {
+function formatPrice(price?: number): string {
+    const numPrice = Number(price);
+    if (isNaN(numPrice)) return "0,00 €";
+    return numPrice.toLocaleString('fr-FR', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     }) + ' €';
 }
 
 // ── Formater le temps audio en minutes:secondes (42 → "0:42") ──
-function formatTime(seconds: number): string {
+function formatTime(seconds?: number): string {
+    if (!seconds || isNaN(seconds)) return "0:00";
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
 // ── Formater avec une seule majuscule en début de phrase ──
-function formatSentenceCase(text: string): string {
-    if (!text) return '';
+function formatSentenceCase(text?: string): string {
+    if (!text || typeof text !== 'string') return '';
     // Mettre en minuscules et ne capitaliser que la première lettre
     const lower = text.toLowerCase();
     return lower.charAt(0).toUpperCase() + lower.slice(1);
@@ -120,6 +123,7 @@ function AudioPageContent() {
 
                 if (docSnap.exists()) {
                     const currentData = docSnap.data() as AudioData;
+                    console.log('Données brutes Firestore:', currentData);
                     setAudio(currentData);
 
                     // Charger les recommandations (autres histoires intelligentes)
@@ -232,9 +236,9 @@ function AudioPageContent() {
         if (!audio) return;
         addItem({
             id: audio.id || audioId || 'audio-inconnu',
-            name: audio.titre,
-            price: audio.prix,
-            image: audio.image_url,
+            name: formatSentenceCase(audio.titre || (audio as any).title) || 'Histoire audio',
+            price: audio.prix ?? (audio as any).price ?? 0,
+            image: audio.image_url || (audio as any).cover_image || '',
             quantity: 1,
         });
         // Activation du feedback "Ajouté !" pendant 2 secondes
@@ -303,10 +307,10 @@ function AudioPageContent() {
         <div className="bg-naaya-cream text-naaya-green">
 
             {/* Élément audio HTML caché (lecteur d'extrait) */}
-            {audio.extrait_url && (
+            {(audio.extrait_url || (audio as any).preview_url) && (
                 <audio
                     ref={audioRef}
-                    src={audio.extrait_url}
+                    src={audio.extrait_url || (audio as any).preview_url}
                     preload="metadata"
                     onTimeUpdate={handleTimeUpdate}
                     onLoadedMetadata={handleLoadedMetadata}
@@ -327,7 +331,7 @@ function AudioPageContent() {
                     </Link>
                     <span className="font-medium">/</span>
                     <span className="text-naaya-green font-medium">
-                        {formatSentenceCase(audio.titre)}
+                        {formatSentenceCase(audio.titre || (audio as any).title)}
                     </span>
                 </div>
             </nav>
@@ -342,8 +346,8 @@ function AudioPageContent() {
                     <div className="md:col-span-5 lg:col-span-4 flex justify-center md:justify-end">
                         <div className="w-[260px] md:w-full max-w-[340px] aspect-[2/3] relative rounded-xl shadow-xl overflow-hidden group">
                             <img
-                                src={audio.image_url}
-                                alt={audio.titre}
+                                src={audio.image_url || (audio as any).cover_image || '/icon.png'}
+                                alt={audio.titre || (audio as any).title || 'Couverture'}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                         </div>
@@ -354,7 +358,7 @@ function AudioPageContent() {
 
                         {/* Titre de l'histoire */}
                         <h1 className="text-3xl md:text-4xl font-bold font-quicksand text-naaya-green leading-tight">
-                            {formatSentenceCase(audio.titre)}
+                            {formatSentenceCase(audio.titre || (audio as any).title)}
                         </h1>
 
                         {/* Auteur (si disponible) */}
@@ -372,7 +376,7 @@ function AudioPageContent() {
                                     schedule
                                 </span>
                                 <span className="text-sm font-semibold text-naaya-green">
-                                    {audio.duree}
+                                    {audio.duree || (audio as any).duration}
                                 </span>
                             </div>
                             {/* Badge âge conseillé */}
@@ -400,7 +404,7 @@ function AudioPageContent() {
                         {/* ── Prix ── */}
                         <div className="py-1">
                             <span className="text-3xl font-bold text-primary block mb-1">
-                                {formatPrice(audio.prix)}
+                                {formatPrice(audio.prix ?? (audio as any).price)}
                             </span>
                             <span className="text-sm text-text-muted">
                                 Achat unique, écoute à vie
@@ -410,7 +414,7 @@ function AudioPageContent() {
                         {/* ═══════════════════════════════════════ */}
                         {/* LECTEUR D'EXTRAIT AUDIO                */}
                         {/* ═══════════════════════════════════════ */}
-                        {audio.extrait_url && (
+                        {(audio.extrait_url || (audio as any).preview_url) && (
                             <div className="w-full md:max-w-md bg-white/70 border border-naaya-green/10 rounded-2xl p-4 space-y-3">
                                 <div className="flex items-center gap-4">
                                     {/* Bouton play / pause */}
@@ -505,7 +509,7 @@ function AudioPageContent() {
                         </h2>
                         <div className="space-y-4 text-naaya-green/80 leading-relaxed">
                             {/* On sépare la description en paragraphes si elle contient des \n */}
-                            {formatSentenceCase(audio.description).split('\n').map((paragraph, index) => (
+                            {formatSentenceCase(audio.description || '').split('\n').map((paragraph, index) => (
                                 <p key={index} className="text-base md:text-lg">
                                     {paragraph}
                                 </p>
@@ -541,7 +545,7 @@ function AudioPageContent() {
                                 <div className="flex justify-between items-center py-2 border-b border-dashed border-naaya-green/10">
                                     <span className="text-sm text-text-muted">Durée</span>
                                     <span className="text-sm font-semibold text-naaya-green">
-                                        {audio.duree}
+                                        {audio.duree || (audio as any).duration}
                                     </span>
                                 </div>
                                 {/* Âge conseillé */}
@@ -634,8 +638,8 @@ function AudioPageContent() {
                                 >
                                     <div className="w-full aspect-[2/3] relative rounded-xl shadow-md overflow-hidden mb-4 bg-naaya-cream">
                                         <img
-                                            src={rec.image_url}
-                                            alt={rec.titre}
+                                            src={rec.image_url || ((rec as any).cover_image) || '/icon.png'}
+                                            alt={rec.titre || ((rec as any).title) || 'Couverture'}
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     </div>
@@ -647,15 +651,15 @@ function AudioPageContent() {
                                             </span>
                                         )}
                                         <h3 className="text-base md:text-lg font-bold text-naaya-green font-quicksand leading-tight mb-2 group-hover:text-primary transition-colors">
-                                            {formatSentenceCase(rec.titre)}
+                                            {formatSentenceCase(rec.titre || (rec as any).title)}
                                         </h3>
                                         <div className="mt-auto flex items-center justify-between">
                                             <span className="text-base text-text-muted flex items-center gap-1">
                                                 <span className="material-icons-round text-sm">schedule</span>
-                                                {rec.duree}
+                                                {rec.duree || (rec as any).duration}
                                             </span>
                                             <span className="text-base md:text-lg font-bold text-primary">
-                                                {formatPrice(rec.prix)}
+                                                {formatPrice(rec.prix ?? (rec as any).price)}
                                             </span>
                                         </div>
                                     </div>
@@ -674,7 +678,7 @@ function AudioPageContent() {
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col">
                         <span className="text-lg font-bold text-naaya-green">
-                            {formatPrice(audio.prix)}
+                            {formatPrice(audio.prix ?? (audio as any).price)}
                         </span>
                         <span className="text-xs text-text-muted">
                             Achat unique
@@ -710,7 +714,7 @@ export default function AudioContent() {
             fallback={
                 <div className="bg-naaya-cream min-h-screen flex items-center justify-center">
                     <div className="animate-pulse text-text-muted text-base md:text-lg">
-                        Chargement…
+                        Chargement...
                     </div>
                 </div>
             }
