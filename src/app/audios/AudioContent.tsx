@@ -28,22 +28,24 @@ import Link from 'next/link';
 // Ces champs correspondent à la structure d'un document
 // dans la collection "audios" de Firestore
 interface AudioData {
-    /** Identifiant unique (slug) du produit */
-    slug: string;
+    /** Identifiant unique du produit (clé Firestore) */
+    id: string;
     /** Titre de l'histoire */
-    title: string;
+    titre: string;
     /** Prix en euros (ex : 4.90) */
-    price: number;
+    prix: number;
     /** Description longue de l'histoire */
     description: string;
     /** Durée lisible (ex : "15 minutes") */
-    duration: string;
+    duree: string;
     /** Âge conseillé (ex : "3 à 6 ans") */
     age: string;
     /** URL de l'image de couverture */
-    cover_image: string;
+    image_url: string;
     /** URL de l'extrait audio à écouter */
-    preview_url: string;
+    extrait_url: string;
+    /** Booléen indiquant si l'histoire est premium */
+    est_premium?: boolean;
     /** Nom de l'auteur (optionnel) */
     author?: string;
     /** Nom du narrateur (optionnel) */
@@ -53,7 +55,7 @@ interface AudioData {
     /** Univers de l'histoire pour les recommandations */
     univers?: string;
     /** Date de création pour trier les plus récents */
-    created_at?: any;
+    date_creation?: any;
 }
 
 // ── Formater le prix en euros (ex : 4.90 → "4,90 €") ──
@@ -124,8 +126,13 @@ function AudioPageContent() {
                     try {
                         const audiosSnapshot = await getDocs(collection(db, 'audios'));
                         const allAudios = audiosSnapshot.docs
-                            .map(d => d.data() as AudioData)
-                            .filter(a => a.slug !== audioId);
+                            .map(d => {
+                                const data = d.data() as AudioData;
+                                // Assurer que l'id est présent même s'il manque dans les données Firestore
+                                data.id = data.id || d.id;
+                                return data;
+                            })
+                            .filter(a => a.id !== audioId);
 
                         const currentUnivers = currentData.univers;
 
@@ -143,8 +150,8 @@ function AudioPageContent() {
                             // Trier les autres par date de création (du plus récent au plus ancien)
                             // En gérant les timestamps Firestore ou les strings ISO
                             otherAudios.sort((a, b) => {
-                                const dateA = a.created_at?.toMillis?.() || new Date(a.created_at || 0).getTime();
-                                const dateB = b.created_at?.toMillis?.() || new Date(b.created_at || 0).getTime();
+                                const dateA = a.date_creation?.toMillis?.() || new Date(a.date_creation || 0).getTime();
+                                const dateB = b.date_creation?.toMillis?.() || new Date(b.date_creation || 0).getTime();
                                 return dateB - dateA;
                             });
 
@@ -224,10 +231,10 @@ function AudioPageContent() {
     function handleAddToCart() {
         if (!audio) return;
         addItem({
-            id: audio.slug || audioId || 'audio-inconnu',
-            name: audio.title,
-            price: audio.price,
-            image: audio.cover_image,
+            id: audio.id || audioId || 'audio-inconnu',
+            name: audio.titre,
+            price: audio.prix,
+            image: audio.image_url,
             quantity: 1,
         });
         // Activation du feedback "Ajouté !" pendant 2 secondes
@@ -296,10 +303,10 @@ function AudioPageContent() {
         <div className="bg-naaya-cream text-naaya-green">
 
             {/* Élément audio HTML caché (lecteur d'extrait) */}
-            {audio.preview_url && (
+            {audio.extrait_url && (
                 <audio
                     ref={audioRef}
-                    src={audio.preview_url}
+                    src={audio.extrait_url}
                     preload="metadata"
                     onTimeUpdate={handleTimeUpdate}
                     onLoadedMetadata={handleLoadedMetadata}
@@ -320,7 +327,7 @@ function AudioPageContent() {
                     </Link>
                     <span className="font-medium">/</span>
                     <span className="text-naaya-green font-medium">
-                        {formatSentenceCase(audio.title)}
+                        {formatSentenceCase(audio.titre)}
                     </span>
                 </div>
             </nav>
@@ -335,8 +342,8 @@ function AudioPageContent() {
                     <div className="md:col-span-5 lg:col-span-4 flex justify-center md:justify-end">
                         <div className="w-[260px] md:w-full max-w-[340px] aspect-[2/3] relative rounded-xl shadow-xl overflow-hidden group">
                             <img
-                                src={audio.cover_image}
-                                alt={audio.title}
+                                src={audio.image_url}
+                                alt={audio.titre}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                         </div>
@@ -347,7 +354,7 @@ function AudioPageContent() {
 
                         {/* Titre de l'histoire */}
                         <h1 className="text-3xl md:text-4xl font-bold font-quicksand text-naaya-green leading-tight">
-                            {formatSentenceCase(audio.title)}
+                            {formatSentenceCase(audio.titre)}
                         </h1>
 
                         {/* Auteur (si disponible) */}
@@ -365,7 +372,7 @@ function AudioPageContent() {
                                     schedule
                                 </span>
                                 <span className="text-sm font-semibold text-naaya-green">
-                                    {audio.duration}
+                                    {audio.duree}
                                 </span>
                             </div>
                             {/* Badge âge conseillé */}
@@ -393,7 +400,7 @@ function AudioPageContent() {
                         {/* ── Prix ── */}
                         <div className="py-1">
                             <span className="text-3xl font-bold text-primary block mb-1">
-                                {formatPrice(audio.price)}
+                                {formatPrice(audio.prix)}
                             </span>
                             <span className="text-sm text-text-muted">
                                 Achat unique, écoute à vie
@@ -403,7 +410,7 @@ function AudioPageContent() {
                         {/* ═══════════════════════════════════════ */}
                         {/* LECTEUR D'EXTRAIT AUDIO                */}
                         {/* ═══════════════════════════════════════ */}
-                        {audio.preview_url && (
+                        {audio.extrait_url && (
                             <div className="w-full md:max-w-md bg-white/70 border border-naaya-green/10 rounded-2xl p-4 space-y-3">
                                 <div className="flex items-center gap-4">
                                     {/* Bouton play / pause */}
@@ -498,7 +505,7 @@ function AudioPageContent() {
                         </h2>
                         <div className="space-y-4 text-naaya-green/80 leading-relaxed">
                             {/* On sépare la description en paragraphes si elle contient des \n */}
-                            {audio.description.split('\n').map((paragraph, index) => (
+                            {formatSentenceCase(audio.description).split('\n').map((paragraph, index) => (
                                 <p key={index} className="text-base md:text-lg">
                                     {paragraph}
                                 </p>
@@ -534,7 +541,7 @@ function AudioPageContent() {
                                 <div className="flex justify-between items-center py-2 border-b border-dashed border-naaya-green/10">
                                     <span className="text-sm text-text-muted">Durée</span>
                                     <span className="text-sm font-semibold text-naaya-green">
-                                        {audio.duration}
+                                        {audio.duree}
                                     </span>
                                 </div>
                                 {/* Âge conseillé */}
@@ -621,14 +628,14 @@ function AudioPageContent() {
                             {recommendedAudios.map((rec, index) => (
                                 <Link
                                     key={index}
-                                    href={`/audios/?id=${rec.slug}`}
+                                    href={`/audios/?id=${rec.id}`}
                                     className="snap-start shrink-0 w-[240px] flex flex-col group cursor-pointer"
                                     prefetch={false}
                                 >
                                     <div className="w-full aspect-[2/3] relative rounded-xl shadow-md overflow-hidden mb-4 bg-naaya-cream">
                                         <img
-                                            src={rec.cover_image}
-                                            alt={rec.title}
+                                            src={rec.image_url}
+                                            alt={rec.titre}
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     </div>
@@ -640,15 +647,15 @@ function AudioPageContent() {
                                             </span>
                                         )}
                                         <h3 className="text-base md:text-lg font-bold text-naaya-green font-quicksand leading-tight mb-2 group-hover:text-primary transition-colors">
-                                            {formatSentenceCase(rec.title)}
+                                            {formatSentenceCase(rec.titre)}
                                         </h3>
                                         <div className="mt-auto flex items-center justify-between">
                                             <span className="text-base text-text-muted flex items-center gap-1">
                                                 <span className="material-icons-round text-sm">schedule</span>
-                                                {rec.duration}
+                                                {rec.duree}
                                             </span>
                                             <span className="text-base md:text-lg font-bold text-primary">
-                                                {formatPrice(rec.price)}
+                                                {formatPrice(rec.prix)}
                                             </span>
                                         </div>
                                     </div>
@@ -667,7 +674,7 @@ function AudioPageContent() {
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col">
                         <span className="text-lg font-bold text-naaya-green">
-                            {formatPrice(audio.price)}
+                            {formatPrice(audio.prix)}
                         </span>
                         <span className="text-xs text-text-muted">
                             Achat unique

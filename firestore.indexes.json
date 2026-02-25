@@ -13,6 +13,20 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "audios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "univers",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "date_creation",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []
