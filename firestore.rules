@@ -41,6 +41,16 @@ service cloud.firestore {
     }
 
     // ──────────────────────────────────────────
+    // Collection "audios" (Histoires audio)
+    // ──────────────────────────────────────────
+    // Lecture publique : tout le monde peut voir les histoires audio
+    // Écriture : Admin SDK uniquement (Cloud Functions, scripts)
+    match /audios/{audioId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ──────────────────────────────────────────
     // Collection "users" (Profils clients)
     // ──────────────────────────────────────────
     // Lecture/Écriture : uniquement l'utilisateur authentifié propriétaire
