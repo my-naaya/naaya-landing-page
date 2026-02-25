@@ -310,7 +310,7 @@ function AudioPageContent() {
             {/* ═══════════════════════════════════════ */}
             {/* BREADCRUMBS — Fil d'Ariane              */}
             {/* ═══════════════════════════════════════ */}
-            <nav className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+            <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
                 <div className="flex flex-wrap gap-2 text-sm text-text-muted">
                     <Link
                         href="/"
@@ -328,7 +328,7 @@ function AudioPageContent() {
             {/* ═══════════════════════════════════════ */}
             {/* SECTION HERO — Couverture + Infos       */}
             {/* ═══════════════════════════════════════ */}
-            <section className="max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-12">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
 
                     {/* ── Colonne gauche : image de couverture ── */}
@@ -480,14 +480,14 @@ function AudioPageContent() {
             {/* ═══════════════════════════════════════ */}
             {/* SÉPARATEUR                              */}
             {/* ═══════════════════════════════════════ */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="border-t border-naaya-green/10" />
             </div>
 
             {/* ═══════════════════════════════════════ */}
             {/* DESCRIPTION + DÉTAILS TECHNIQUES       */}
             {/* ═══════════════════════════════════════ */}
-            <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-16">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
 
                     {/* ── Colonne principale : description de l'histoire ── */}
@@ -611,7 +611,7 @@ function AudioPageContent() {
             {/* ═══════════════════════════════════════ */}
             {recommendedAudios.length > 0 && (
                 <section className="bg-white/70 py-12 md:py-16 border-t border-naaya-green/10">
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <h2 className="text-2xl font-bold font-quicksand text-naaya-green text-center mb-8">
                             Ces histoires audio pourraient vous plaire
                         </h2>
