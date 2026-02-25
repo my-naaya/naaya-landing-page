@@ -633,6 +633,12 @@ function AudioPageContent() {
                                         />
                                     </div>
                                     <div className="flex-1 flex flex-col">
+                                        {/* Badge Thème */}
+                                        {rec.univers && (
+                                            <span className="bg-naaya-green/10 text-naaya-green text-xs font-medium px-2 py-1 rounded w-fit mb-2">
+                                                {formatSentenceCase(`thème : ${rec.univers}`)}
+                                            </span>
+                                        )}
                                         <h3 className="text-base md:text-lg font-bold text-naaya-green font-quicksand leading-tight mb-2 group-hover:text-primary transition-colors">
                                             {formatSentenceCase(rec.title)}
                                         </h3>
