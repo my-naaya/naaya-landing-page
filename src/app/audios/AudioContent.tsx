@@ -19,7 +19,7 @@
 
 import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
 import Link from 'next/link';
@@ -50,6 +50,10 @@ interface AudioData {
     narrator?: string;
     /** Tags / catégories (optionnel) */
     tags?: string[];
+    /** Univers de l'histoire pour les recommandations */
+    univers?: string;
+    /** Date de création pour trier les plus récents */
+    created_at?: any;
 }
 
 // ── Formater le prix en euros (ex : 4.90 → "4,90 €") ──
@@ -67,6 +71,14 @@ function formatTime(seconds: number): string {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
+// ── Formater avec une seule majuscule en début de phrase ──
+function formatSentenceCase(text: string): string {
+    if (!text) return '';
+    // Mettre en minuscules et ne capitaliser que la première lettre
+    const lower = text.toLowerCase();
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
 // ── Composant interne qui utilise useSearchParams ──
 // Séparé dans un Suspense car useSearchParams nécessite un boundary
 function AudioPageContent() {
@@ -76,6 +88,7 @@ function AudioPageContent() {
 
     // ── États ──
     const [audio, setAudio] = useState<AudioData | null>(null);
+    const [recommendedAudios, setRecommendedAudios] = useState<AudioData[]>([]);
     const [loading, setLoading] = useState(true);
     const [addedToCart, setAddedToCart] = useState(false);
 
@@ -104,7 +117,48 @@ function AudioPageContent() {
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
-                    setAudio(docSnap.data() as AudioData);
+                    const currentData = docSnap.data() as AudioData;
+                    setAudio(currentData);
+
+                    // Charger les recommandations (autres histoires intelligentes)
+                    try {
+                        const audiosSnapshot = await getDocs(collection(db, 'audios'));
+                        const allAudios = audiosSnapshot.docs
+                            .map(d => d.data() as AudioData)
+                            .filter(a => a.slug !== audioId);
+
+                        const currentUnivers = currentData.univers;
+
+                        let recommendations: AudioData[] = [];
+                        let otherAudios = [...allAudios];
+
+                        // Si l'histoire a un univers, on privilégie les histoires du même univers
+                        if (currentUnivers) {
+                            recommendations = allAudios.filter(a => a.univers === currentUnivers);
+                            otherAudios = allAudios.filter(a => a.univers !== currentUnivers);
+                        }
+
+                        // S'il n'y a pas assez de recommandations dans le même univers (< 4)
+                        if (recommendations.length < 4) {
+                            // Trier les autres par date de création (du plus récent au plus ancien)
+                            // En gérant les timestamps Firestore ou les strings ISO
+                            otherAudios.sort((a, b) => {
+                                const dateA = a.created_at?.toMillis?.() || new Date(a.created_at || 0).getTime();
+                                const dateB = b.created_at?.toMillis?.() || new Date(b.created_at || 0).getTime();
+                                return dateB - dateA;
+                            });
+
+                            const missingCount = 4 - recommendations.length;
+                            recommendations = [...recommendations, ...otherAudios.slice(0, missingCount)];
+                        } else {
+                            // S'il y en a trop, on en garde 4 maximum
+                            recommendations = recommendations.slice(0, 4);
+                        }
+
+                        setRecommendedAudios(recommendations);
+                    } catch (recError) {
+                        console.error('Erreur suggestions Firestore :', recError);
+                    }
                 } else {
                     console.error('Histoire audio introuvable dans Firestore');
                 }
@@ -266,7 +320,7 @@ function AudioPageContent() {
                     </Link>
                     <span className="font-medium">/</span>
                     <span className="text-naaya-green font-medium">
-                        {audio.title}
+                        {formatSentenceCase(audio.title)}
                     </span>
                 </div>
             </nav>
@@ -293,7 +347,7 @@ function AudioPageContent() {
 
                         {/* Titre de l'histoire */}
                         <h1 className="text-3xl md:text-4xl font-bold font-quicksand text-naaya-green leading-tight">
-                            {audio.title}
+                            {formatSentenceCase(audio.title)}
                         </h1>
 
                         {/* Auteur (si disponible) */}
@@ -402,8 +456,8 @@ function AudioPageContent() {
                             <button
                                 onClick={handleAddToCart}
                                 className={`w-full flex items-center justify-center gap-3 py-4 px-8 rounded-full text-lg font-semibold shadow-md transition-all transform hover:-translate-y-0.5 cursor-pointer ${addedToCart
-                                        ? 'bg-green-500 text-white shadow-green-500/20'
-                                        : 'bg-naaya-green hover:brightness-110 text-naaya-cream'
+                                    ? 'bg-green-500 text-white shadow-green-500/20'
+                                    : 'bg-naaya-green hover:brightness-110 text-naaya-cream'
                                     }`}
                             >
                                 {addedToCart ? (
@@ -553,6 +607,53 @@ function AudioPageContent() {
             </section>
 
             {/* ═══════════════════════════════════════ */}
+            {/* SECTION RECOMMANDATIONS                 */}
+            {/* ═══════════════════════════════════════ */}
+            {recommendedAudios.length > 0 && (
+                <section className="bg-white/70 py-12 md:py-16 border-t border-naaya-green/10">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6">
+                        <h2 className="text-2xl font-bold font-quicksand text-naaya-green text-center mb-8">
+                            Ces histoires audio pourraient vous plaire
+                        </h2>
+
+                        {/* Carrousel avec scroll snap horizontal */}
+                        <div className="flex overflow-x-auto gap-6 pb-6 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0">
+                            {recommendedAudios.map((rec, index) => (
+                                <Link
+                                    key={index}
+                                    href={`/audios/?id=${rec.slug}`}
+                                    className="snap-start shrink-0 w-[240px] flex flex-col group cursor-pointer"
+                                    prefetch={false}
+                                >
+                                    <div className="w-full aspect-[2/3] relative rounded-xl shadow-md overflow-hidden mb-4 bg-naaya-cream">
+                                        <img
+                                            src={rec.cover_image}
+                                            alt={rec.title}
+                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+                                    </div>
+                                    <div className="flex-1 flex flex-col">
+                                        <h3 className="text-base md:text-lg font-bold text-naaya-green font-quicksand leading-tight mb-2 group-hover:text-primary transition-colors">
+                                            {formatSentenceCase(rec.title)}
+                                        </h3>
+                                        <div className="mt-auto flex items-center justify-between">
+                                            <span className="text-base text-text-muted flex items-center gap-1">
+                                                <span className="material-icons-round text-sm">schedule</span>
+                                                {rec.duration}
+                                            </span>
+                                            <span className="text-base md:text-lg font-bold text-primary">
+                                                {formatPrice(rec.price)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {/* ═══════════════════════════════════════ */}
             {/* BOUTON STICKY MOBILE (visible < lg)    */}
             {/* Reste fixe en bas pour faciliter l'achat */}
             {/* ═══════════════════════════════════════ */}
@@ -569,8 +670,8 @@ function AudioPageContent() {
                     <button
                         onClick={handleAddToCart}
                         className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm shadow-sm transition-all cursor-pointer ${addedToCart
-                                ? 'bg-green-500 text-white'
-                                : 'bg-naaya-green text-naaya-cream hover:brightness-110'
+                            ? 'bg-green-500 text-white'
+                            : 'bg-naaya-green text-naaya-cream hover:brightness-110'
                             }`}
                     >
                         <span className="material-icons-round text-lg">
