@@ -192,7 +192,7 @@ export default function RecordingStudioPage() {
                         {/* Contenu du Script */}
                         <div className="max-w-3xl text-center space-y-12 animate-fade-in-up">
                             {storyText.split('\n\n').filter(p => p.trim() !== '').map((paragraph, index) => (
-                                <p key={index} className="font-quicksand text-xl md:text-3xl lg:text-[32px] leading-relaxed text-[#fffce8] drop-shadow-sm font-medium">
+                                <p key={index} className="font-quicksand text-3xl md:text-4xl lg:text-[40px] leading-relaxed text-[#fffce8] drop-shadow-sm font-medium">
                                     {paragraph.replace(/\*\*/g, '') /* Supprimer le Markdown ** pour le prompteur */}
                                 </p>
                             ))}
@@ -252,8 +252,8 @@ export default function RecordingStudioPage() {
                                 onClick={handleRecordToggle}
                                 className="flex flex-col items-center justify-center gap-1 group"
                             >
-                                <div className={`size-14 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer group-active:scale-95 ${isRecording ? 'bg-red-600 shadow-red-600/25' : 'bg-naaya-terracotta hover:bg-naaya-terracotta/90 shadow-naaya-terracotta/25'}`}>
-                                    <span className={`material-symbols-outlined text-white !text-3xl ${isRecording ? 'animate-pulse' : ''}`}>
+                                <div className={`size-20 md:size-16 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer group-active:scale-95 ${isRecording ? 'bg-red-600 shadow-red-600/25' : 'bg-naaya-terracotta hover:bg-naaya-terracotta/90 shadow-naaya-terracotta/25'}`}>
+                                    <span className={`material-symbols-outlined text-white !text-4xl md:!text-3xl ${isRecording ? 'animate-pulse' : ''}`}>
                                         {isRecording ? 'stop' : 'mic'}
                                     </span>
                                 </div>
