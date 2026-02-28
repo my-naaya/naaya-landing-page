@@ -75,6 +75,11 @@ export default function RecordingStudioPage() {
             setIsRecording(false);
         } else {
             // Démarrer l'enregistrement
+            if (!navigator.mediaDevices) {
+                alert("Votre navigateur ne supporte pas l'enregistrement audio ou vous n'êtes pas sur une connexion sécurisée (https).");
+                return;
+            }
+
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const mediaRecorder = new MediaRecorder(stream);
@@ -115,7 +120,14 @@ export default function RecordingStudioPage() {
 
             } catch (err) {
                 console.error("Erreur d'accès au microphone :", err);
-                alert("Impossible d'accéder au microphone. Veuillez vérifier les autorisations de votre navigateur.");
+                const error = err as Error;
+                if (error.name === "NotAllowedError" || error.message?.includes("Permission denied")) {
+                    alert("L'accès au microphone a été refusé, veuillez l'autoriser dans les paramètres de votre navigateur.");
+                } else if (error.name === "NotFoundError" || error.message?.includes("Requested device not found")) {
+                    alert("Aucun microphone n'a été détecté, veuillez en brancher un pour continuer.");
+                } else {
+                    alert("Impossible d'accéder au microphone, veuillez vérifier les autorisations de votre navigateur.");
+                }
             }
         }
     };
