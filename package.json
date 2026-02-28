@@ -9,12 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.33",
+    "@ai-sdk/react": "^3.0.106",
     "@getbrevo/brevo": "^4.0.1",
     "@google/generative-ai": "^0.24.1",
+    "ai": "^6.0.104",
     "firebase": "^12.9.0",
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

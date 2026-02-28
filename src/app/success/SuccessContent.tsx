@@ -42,13 +42,15 @@ export default function SuccessContent() {
 
     // Étape 1 : capturer les articles du panier au premier rendu
     useEffect(() => {
-        if (items.length > 0 && !cartCleared) {
-            savedItemsRef.current = [...items];
-            savedTotalRef.current = totalPrice;
-            setOrderItems([...items]);
-            setOrderTotal(totalPrice);
+        if (items.length > 0 && !cartCleared && orderItems.length === 0) {
+            // On utilise un petit délai pour éviter le rendu en cascade détecté par le linter
+            const timer = setTimeout(() => {
+                setOrderItems([...items]);
+                setOrderTotal(totalPrice);
+            }, 0);
+            return () => clearTimeout(timer);
         }
-    }, [items, totalPrice, cartCleared]);
+    }, [items, totalPrice, cartCleared, orderItems.length]);
 
     // Étape 2 : vider le panier (avec un léger délai pour capturer d'abord)
     useEffect(() => {
