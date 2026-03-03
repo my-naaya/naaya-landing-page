@@ -1,13 +1,16 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
-const { defineString } = require("firebase-functions/params");
+const { defineString, defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const functions = require("firebase-functions/v1");
 const { BrevoClient } = require("@getbrevo/brevo");
 const cors = require("cors")({ origin: true });
 
-// Configuration Stripe via variable d'environnement
-const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
+// ── Secrets Stripe via Firebase Secret Manager ──
+// Ces valeurs sont stockées chiffrées dans Google Cloud Secret Manager.
+// Ne jamais les mettre en dur dans le code.
+const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
+const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 
 admin.initializeApp();
 
@@ -19,7 +22,7 @@ admin.initializeApp();
 // vers /success ou /checkout selon le résultat.
 // =============================================
 exports.createCheckoutSession = onRequest(
-    { region: "europe-west1", invoker: "public" },
+    { region: "europe-west1", invoker: "public", secrets: [stripeSecretKey] },
     (req, res) => {
         cors(req, res, async () => {
             // Seules les requêtes POST sont acceptées
@@ -110,6 +113,114 @@ exports.createCheckoutSession = onRequest(
                 });
             }
         });
+    }
+);
+
+// =============================================
+// Cloud Function — Webhook Stripe
+// =============================================
+// Écoute les événements Stripe et met à jour
+// la base de données en conséquence.
+//
+// Sécurité : valide la signature du webhook pour
+// s'assurer que la requête vient bien de Stripe.
+//
+// Événements gérés :
+//   - checkout.session.completed → isPremium: true
+// =============================================
+exports.handleStripeWebhook = onRequest(
+    {
+        region: "europe-west1",
+        invoker: "public",
+        secrets: [stripeSecretKey, stripeWebhookSecret],
+        // Stripe exige le body brut (non parsé) pour vérifier la signature
+        rawBody: true,
+    },
+    async (req, res) => {
+        // Seules les requêtes POST sont acceptées
+        if (req.method !== "POST") {
+            return res.status(405).send("Méthode non autorisée");
+        }
+
+        const sig = req.headers["stripe-signature"];
+
+        // Si la signature est manquante, on rejette
+        if (!sig) {
+            console.error("Webhook: en-tête stripe-signature manquant");
+            return res.status(400).send("Signature manquante");
+        }
+
+        let event;
+
+        try {
+            // Initialiser Stripe avec la clé secrète
+            const stripe = require("stripe")(stripeSecretKey.value());
+
+            // Vérifier la signature du webhook pour s'assurer
+            // que la requête vient bien de Stripe (anti-fraude)
+            event = stripe.webhooks.constructEvent(
+                req.rawBody,
+                sig,
+                stripeWebhookSecret.value()
+            );
+        } catch (err) {
+            console.error("Webhook: signature invalide :", err.message);
+            return res.status(400).send(`Webhook Error: ${err.message}`);
+        }
+
+        // ── Traitement de l'événement ──
+        if (event.type === "checkout.session.completed") {
+            const session = event.data.object;
+
+            // L'email du client (disponible si le client a renseigné son email)
+            const customerEmail = session.customer_details?.email;
+            const stripeCustomerId = session.customer;
+
+            // Tenter de mettre à jour le document utilisateur dans Firestore
+            // On cherche l'utilisateur par son email via Firebase Auth
+            if (customerEmail) {
+                try {
+                    // Récupérer l'UID Firebase à partir de l'email
+                    const userRecord = await admin.auth().getUserByEmail(customerEmail);
+                    const uid = userRecord.uid;
+
+                    // Mettre à jour le document /users/{uid} dans Firestore
+                    await admin.firestore().collection("users").doc(uid).set(
+                        {
+                            isPremium: true,
+                            stripeCustomerId: stripeCustomerId || null,
+                            premiumSince: admin.firestore.FieldValue.serverTimestamp(),
+                        },
+                        { merge: true } // merge: true pour ne pas écraser les autres champs
+                    );
+
+                    console.log(`Utilisateur ${uid} (${customerEmail}) marqué comme premium.`);
+                } catch (err) {
+                    // L'utilisateur n'existe pas encore dans Firebase Auth
+                    // (achat en tant qu'invité) — on enregistre dans une collection dédiée
+                    if (err.code === "auth/user-not-found") {
+                        console.log(`Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
+                        await admin.firestore().collection("guest_orders").add({
+                            email: customerEmail,
+                            stripeCustomerId: stripeCustomerId || null,
+                            stripeSessionId: session.id,
+                            amount: session.amount_total,
+                            currency: session.currency,
+                            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                        });
+                    } else {
+                        // Erreur inattendue — on la remonte
+                        console.error("Webhook: erreur mise à jour Firestore :", err);
+                        return res.status(500).send("Erreur interne");
+                    }
+                }
+            } else {
+                console.warn("Webhook: email client manquant dans la session Stripe.");
+            }
+        }
+
+        // Confirmer la réception à Stripe (obligatoire sous 30s)
+        return res.status(200).json({ received: true });
     }
 );
 

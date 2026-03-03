@@ -20,6 +20,11 @@
         "source": "/api/create-checkout-session",
         "function": "createCheckoutSession",
         "region": "europe-west1"
+      },
+      {
+        "source": "/api/stripe-webhook",
+        "function": "handleStripeWebhook",
+        "region": "europe-west1"
       }
     ],
     "ignore": [
