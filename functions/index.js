@@ -307,12 +307,12 @@ exports.onUserCreated = functions
         const lastName = displayName.split(' ').slice(1).join(' ') || "";
 
         // ── Logique de tagging Auth (Google vs Email) ──
-        // Par défaut 'email_auth', mais si le fournisseur est google.com, on bascule
-        let signupMethod = 'email_auth';
+        // Par défaut 'email', mais si le fournisseur est google.com, on bascule
+        let signupMethod = 'email';
         if (user.providerData && user.providerData.length > 0) {
             const hasGoogle = user.providerData.some(provider => provider.providerId === 'google.com');
             if (hasGoogle) {
-                signupMethod = 'google_auth';
+                signupMethod = 'google';
             }
         }
 
