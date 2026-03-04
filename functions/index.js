@@ -11,6 +11,7 @@ const cors = require("cors")({ origin: true });
 // Ne jamais les mettre en dur dans le code.
 const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
+const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
 
 admin.initializeApp();
 
@@ -132,7 +133,7 @@ exports.handleStripeWebhook = onRequest(
     {
         region: "europe-west1",
         invoker: "public",
-        secrets: [stripeSecretKey, stripeWebhookSecret],
+        secrets: [stripeSecretKey, stripeWebhookSecret, brevoApiKey],
         // Stripe exige le body brut (non parsé) pour vérifier la signature
         rawBody: true,
     },
@@ -214,6 +215,36 @@ exports.handleStripeWebhook = onRequest(
                         return res.status(500).send("Erreur interne");
                     }
                 }
+
+                // ── Mise à jour de l'utilisateur dans Brevo ──
+                try {
+                    const response = await fetch("https://api.brevo.com/v3/contacts", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "api-key": brevoApiKey.value(),
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: customerEmail,
+                            attributes: {
+                                PLAN_STATUS: "premium",
+                                TAGS: "client_premium"
+                            },
+                            updateEnabled: true
+                        })
+                    });
+
+                    if (response.ok) {
+                        console.log(`Webhook: Contact ${customerEmail} mis à jour en premium sur Brevo.`);
+                    } else {
+                        const errorData = await response.json();
+                        console.error("Webhook: Erreur mise à jour de Brevo en premium:", errorData);
+                    }
+                } catch (error) {
+                    console.error("Webhook: Erreur critique sync Brevo premium:", error);
+                }
+
             } else {
                 console.warn("Webhook: email client manquant dans la session Stripe.");
             }
@@ -225,7 +256,6 @@ exports.handleStripeWebhook = onRequest(
 );
 
 // Configuration Brevo via variables d'environnement
-const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
 const brevoListId = defineString("BREVO_LIST_ID", { default: "7" });
 
 /**
