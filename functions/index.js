@@ -35,7 +35,7 @@ exports.createCheckoutSession = onRequest(
             }
 
             try {
-                const { items } = req.body;
+                const { items, newsletter } = req.body;
 
                 // Validation des articles reçus
                 if (!items || !Array.isArray(items) || items.length === 0) {
@@ -99,6 +99,9 @@ exports.createCheckoutSession = onRequest(
                     // URL en cas d'annulation (retour au checkout)
                     cancel_url: "https://my-naaya.com/checkout",
                     locale: "fr",
+                    metadata: {
+                         newsletter: newsletter ? 'true' : 'false'
+                    }
                 });
 
                 // Renvoyer l'URL de la page Stripe Checkout
@@ -218,6 +221,17 @@ exports.handleStripeWebhook = onRequest(
 
                 // ── Mise à jour de l'utilisateur dans Brevo ──
                 try {
+                    // Préparer les attributs Brevo
+                    const brevoAttributes = {
+                        PLAN_STATUS: "premium",
+                        TAGS: "client_premium"
+                    };
+
+                    // Ajouter l'opt-in newsletter si l'utilisateur a coché la case lors du checkout
+                    if (session.metadata && session.metadata.newsletter === 'true') {
+                        brevoAttributes.NEWSLETTER_OPT_IN = true;
+                    }
+
                     const response = await fetch("https://api.brevo.com/v3/contacts", {
                         method: "POST",
                         headers: {
@@ -227,10 +241,7 @@ exports.handleStripeWebhook = onRequest(
                         },
                         body: JSON.stringify({
                             email: customerEmail,
-                            attributes: {
-                                PLAN_STATUS: "premium",
-                                TAGS: "client_premium"
-                            },
+                            attributes: brevoAttributes,
                             updateEnabled: true
                         })
                     });

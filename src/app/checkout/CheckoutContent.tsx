@@ -116,7 +116,7 @@ export default function CheckoutContent() {
             const response = await fetch('/api/create-checkout-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: stripeItems }),
+                body: JSON.stringify({ items: stripeItems, newsletter }),
             });
 
             const data = await response.json();
@@ -236,8 +236,8 @@ export default function CheckoutContent() {
                                             onClick={handleGoogleLogin}
                                             disabled={socialLoading !== null}
                                             className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'google'
-                                                    ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
-                                                    : 'hover:bg-naaya-cream/50'
+                                                ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
+                                                : 'hover:bg-naaya-cream/50'
                                                 }`}
                                         >
                                             {socialLoading === 'google' ? (
@@ -261,8 +261,8 @@ export default function CheckoutContent() {
                                             onClick={handleFacebookLogin}
                                             disabled={socialLoading !== null}
                                             className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'facebook'
-                                                    ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
-                                                    : 'hover:bg-naaya-cream/50'
+                                                ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
+                                                : 'hover:bg-naaya-cream/50'
                                                 }`}
                                         >
                                             {socialLoading === 'facebook' ? (
