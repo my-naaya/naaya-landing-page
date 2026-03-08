@@ -11,12 +11,25 @@
 // Connecté au CartContext pour les prix dynamiques.
 // =============================================
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
+
+// ── Types stricts pour l'API Stripe Checkout ──
+interface StripeCheckoutItem {
+    name: string;
+    price: number;
+    quantity: number;
+    image: string;
+}
+
+interface CheckoutSessionRequest {
+    items: StripeCheckoutItem[];
+    newsletter: boolean;
+}
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -24,10 +37,10 @@ export default function CheckoutContent() {
     // ── Case newsletter ──
     const [newsletter, setNewsletter] = useState(false);
 
-    // ── État du paiement ──
-    // isLoading : empêche le double-clic et affiche un spinner
-    // error : message d'erreur affiché sous le bouton
-    const [isLoading, setIsLoading] = useState(false);
+    // ── État du paiement (React 19) ──
+    // isPending : Géré automatiquement par React 19 pour les transitions asynchrones.
+    // Cela rend l'interface plus réactive qu'un simple setState bloquant.
+    const [isPending, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
 
     // ── État pour les connexions sociales ──
@@ -79,10 +92,28 @@ export default function CheckoutContent() {
         }
     }
 
-    // ── Calculs dynamiques ──
-    const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
-    const shippingCost = isFreeShipping ? 0 : SHIPPING_COST;
-    const orderTotal = totalPrice + shippingCost;
+    // ── Calculs dynamiques (mémoïsés) ──
+    // Évite le recalcul des frais de port et du total lors d'autres changements d'état (ex: newsletter)
+    const { isFreeShipping, shippingCost, orderTotal } = useMemo(() => {
+        const free = totalPrice >= FREE_SHIPPING_THRESHOLD;
+        const cost = free ? 0 : SHIPPING_COST;
+        return {
+            isFreeShipping: free,
+            shippingCost: cost,
+            orderTotal: totalPrice + cost,
+        };
+    }, [totalPrice]);
+
+    // ── Articles formatés pour Stripe (mémoïsés) ──
+    // Prévient un re-mapping inutile à chaque rendu (optimisation React)
+    const stripeItems: StripeCheckoutItem[] = useMemo(() => {
+        return items.map((item) => ({
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+            image: item.image,
+        }));
+    }, [items]);
 
     // ── Formatage prix en euros (format français) ──
     function formatPrice(price: number): string {
@@ -96,48 +127,48 @@ export default function CheckoutContent() {
     // 2. Reçoit l'URL de la page Stripe Checkout
     // 3. Redirige le navigateur vers Stripe
     // ═══════════════════════════════════════════════════
-    async function handlePayment() {
-        // Empêcher le double-clic
-        if (isLoading) return;
+    function handlePayment() {
+        // Empêcher le double-clic géré par React 19 isPending
+        if (isPending) return;
 
-        setIsLoading(true);
         setError(null);
 
-        try {
-            // Préparer les articles pour Stripe
-            const stripeItems = items.map((item) => ({
-                name: item.name,
-                price: item.price,
-                quantity: item.quantity,
-                image: item.image,
-            }));
+        // ⚡ OPTIMISATION: React 19 startTransition supporte l'asynchrone.
+        // Cela lance la redirection Stripe tout en gardant l'interface interactive.
+        startTransition(async () => {
+            try {
+                // Préparer la payload de la requête avec le type strict défini en haut
+                const requestPayload: CheckoutSessionRequest = {
+                    items: stripeItems,
+                    newsletter,
+                };
 
-            // Appeler la Cloud Function pour créer la session Stripe
-            const response = await fetch('/api/create-checkout-session', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: stripeItems, newsletter }),
-            });
+                // Appeler la Cloud Function pour créer la session Stripe
+                const response = await fetch('/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestPayload),
+                });
 
-            const data = await response.json();
+                const data = await response.json();
 
-            if (!response.ok || !data.success) {
-                throw new Error(
-                    data.error || 'Une erreur est survenue lors de la création du paiement.'
-                );
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || 'Une erreur est survenue lors de la création du paiement.'
+                    );
+                }
+
+                // Rediriger vers la page Stripe Checkout
+                window.location.href = data.url;
+            } catch (err) {
+                // Afficher le message d'erreur (casse correcte : majuscule en début de phrase)
+                const message =
+                    err instanceof Error
+                        ? err.message
+                        : 'Une erreur inattendue est survenue. Veuillez réessayer.';
+                setError(message);
             }
-
-            // Rediriger vers la page Stripe Checkout
-            window.location.href = data.url;
-        } catch (err) {
-            // Afficher le message d'erreur (casse correcte : majuscule en début de phrase)
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Une erreur inattendue est survenue. Veuillez réessayer.';
-            setError(message);
-            setIsLoading(false);
-        }
+        });
     }
 
     // ── Redirection si panier vide (après montage client) ──
@@ -394,16 +425,18 @@ export default function CheckoutContent() {
 
                                 {/* Liste des articles */}
                                 <div className="flex flex-col gap-5 mb-6">
-                                    {items.map((item) => (
+                                    {items.map((item, index) => (
                                         <div key={item.id} className="flex gap-4">
                                             {/* Image du produit */}
                                             <div className="w-20 h-20 flex-shrink-0 bg-naaya-cream rounded-xl overflow-hidden relative">
+                                                {/* ⚡ OPTIMISATION LCP: Ajout de 'priority' pour les premières images au-dessus de la ligne de flottaison */}
                                                 <Image
                                                     src={item.image}
                                                     alt={item.name}
                                                     fill
                                                     className="object-cover"
                                                     sizes="80px"
+                                                    priority={index < 2}
                                                 />
                                             </div>
                                             {/* Détails */}
@@ -500,13 +533,13 @@ export default function CheckoutContent() {
                                 {/* ── Bouton principal (CTA) ── */}
                                 <button
                                     onClick={handlePayment}
-                                    disabled={isLoading}
-                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isLoading
+                                    disabled={isPending}
+                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isPending
                                         ? 'opacity-70 cursor-not-allowed'
                                         : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
                                         }`}
                                 >
-                                    {isLoading ? (
+                                    {isPending ? (
                                         <>
                                             {/* Spinner de chargement */}
                                             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -564,13 +597,13 @@ export default function CheckoutContent() {
                 </div>
                 <button
                     onClick={handlePayment}
-                    disabled={isLoading}
-                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isLoading
+                    disabled={isPending}
+                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isPending
                         ? 'opacity-70 cursor-not-allowed'
                         : 'hover:bg-naaya-terracotta/90'
                         }`}
                 >
-                    {isLoading ? (
+                    {isPending ? (
                         <>
                             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
