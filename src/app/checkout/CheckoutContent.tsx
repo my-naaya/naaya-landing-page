@@ -11,7 +11,7 @@
 // Connecté au CartContext pour les prix dynamiques.
 // =============================================
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
@@ -37,10 +37,10 @@ export default function CheckoutContent() {
     // ── Case newsletter ──
     const [newsletter, setNewsletter] = useState(false);
 
-    // ── État du paiement ──
-    // isLoading : empêche le double-clic et affiche un spinner
-    // error : message d'erreur affiché sous le bouton
-    const [isLoading, setIsLoading] = useState(false);
+    // ── État du paiement (React 19) ──
+    // isPending : Géré automatiquement par React 19 pour les transitions asynchrones.
+    // Cela rend l'interface plus réactive qu'un simple setState bloquant.
+    const [isPending, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
 
     // ── État pour les connexions sociales ──
@@ -127,13 +127,9 @@ export default function CheckoutContent() {
     // 2. Reçoit l'URL de la page Stripe Checkout
     // 3. Redirige le navigateur vers Stripe
     // ═══════════════════════════════════════════════════
-    async function handlePayment() {
-        // Empêcher le double-clic
-        if (isLoading) return;
 
-        setIsLoading(true);
-        setError(null);
-
+    // Fonction asynchrone isolée pour la logique de paiement (compatibilité stricte TypeScript / Turbopack)
+    async function executePayment() {
         try {
             // Préparer la payload de la requête avec le type strict défini en haut
             const requestPayload: CheckoutSessionRequest = {
@@ -165,8 +161,19 @@ export default function CheckoutContent() {
                     ? err.message
                     : 'Une erreur inattendue est survenue. Veuillez réessayer.';
             setError(message);
-            setIsLoading(false);
         }
+    }
+
+    // Handler rattaché au bouton, gérant la transition React 19
+    function handlePayment() {
+        // Empêcher le double-clic géré par React 19 isPending
+        if (isPending) return;
+        setError(null);
+
+        // ⚡ OPTIMISATION: On wrap l'appel asynchrone existant dans startTransition
+        startTransition(async () => {
+            await executePayment();
+        });
     }
 
     // ── Redirection si panier vide (après montage client) ──
@@ -531,13 +538,13 @@ export default function CheckoutContent() {
                                 {/* ── Bouton principal (CTA) ── */}
                                 <button
                                     onClick={handlePayment}
-                                    disabled={isLoading}
-                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isLoading
+                                    disabled={isPending}
+                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isPending
                                         ? 'opacity-70 cursor-not-allowed'
                                         : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
                                         }`}
                                 >
-                                    {isLoading ? (
+                                    {isPending ? (
                                         <>
                                             {/* Spinner de chargement */}
                                             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -595,13 +602,13 @@ export default function CheckoutContent() {
                 </div>
                 <button
                     onClick={handlePayment}
-                    disabled={isLoading}
-                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isLoading
+                    disabled={isPending}
+                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isPending
                         ? 'opacity-70 cursor-not-allowed'
                         : 'hover:bg-naaya-terracotta/90'
                         }`}
                 >
-                    {isLoading ? (
+                    {isPending ? (
                         <>
                             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
