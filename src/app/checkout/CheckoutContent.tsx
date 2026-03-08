@@ -11,7 +11,7 @@
 // Connecté au CartContext pour les prix dynamiques.
 // =============================================
 
-import { useEffect, useState, useMemo, useTransition } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
@@ -133,40 +133,26 @@ export default function CheckoutContent() {
 
         setError(null);
 
-        // ⚡ OPTIMISATION: React 19 startTransition supporte l'asynchrone.
-        // Cela lance la redirection Stripe tout en gardant l'interface interactive.
-        startTransition(async () => {
-            try {
-                // Préparer la payload de la requête avec le type strict défini en haut
-                const requestPayload: CheckoutSessionRequest = {
-                    items: stripeItems,
-                    newsletter,
-                };
+        try {
+            // Préparer la payload de la requête avec le type strict défini en haut
+            const requestPayload: CheckoutSessionRequest = {
+                items: stripeItems,
+                newsletter,
+            };
 
-                // Appeler la Cloud Function pour créer la session Stripe
-                const response = await fetch('/api/create-checkout-session', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestPayload),
-                });
+            // Appeler la Cloud Function pour créer la session Stripe
+            const response = await fetch('/api/create-checkout-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestPayload),
+            });
 
-                const data = await response.json();
+            const data = await response.json();
 
-                if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.error || 'Une erreur est survenue lors de la création du paiement.'
-                    );
-                }
-
-                // Rediriger vers la page Stripe Checkout
-                window.location.href = data.url;
-            } catch (err) {
-                // Afficher le message d'erreur (casse correcte : majuscule en début de phrase)
-                const message =
-                    err instanceof Error
-                        ? err.message
-                        : 'Une erreur inattendue est survenue. Veuillez réessayer.';
-                setError(message);
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.error || 'Une erreur est survenue lors de la création du paiement.'
+                );
             }
         });
     }
