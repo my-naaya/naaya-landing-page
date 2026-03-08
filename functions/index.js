@@ -269,9 +269,10 @@ exports.handleStripeWebhook = onRequest(
                     }
                 });
 
-            } else {
-                console.warn("Webhook: email client manquant dans la session Stripe.");
-            }
+        } else {
+            console.warn("Webhook: email client manquant dans la session Stripe.");
+        }
+
         // Confirmer la réception à Stripe (obligatoire sous 30s)
         return res.status(200).json({ received: true });
     }
