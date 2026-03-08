@@ -8,10 +8,10 @@
 // pour éviter les doubles commandes.
 // =============================================
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useCart } from '@/contexts/CartContext';
+import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
 
 // ── Formater un prix en euros ──
@@ -29,6 +29,13 @@ export default function SuccessContent() {
     const [orderItems, setOrderItems] = useState<CartItem[]>([]);
     const [orderTotal, setOrderTotal] = useState<number>(0);
     const [cartCleared, setCartCleared] = useState(false);
+
+    // Calcul du total final (sous-total + frais de port) avec useMemo pour éviter les recalculs inutiles
+    const finalOrderTotal = useMemo(() => {
+        const subtotal = orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+        const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+        return subtotal + shipping;
+    }, [orderItems]);
 
     // Générer un numéro de commande fictif basé sur la date
     const [orderNumber] = useState(() => {
