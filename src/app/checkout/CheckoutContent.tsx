@@ -423,16 +423,18 @@ export default function CheckoutContent() {
 
                                 {/* Liste des articles */}
                                 <div className="flex flex-col gap-5 mb-6">
-                                    {items.map((item) => (
+                                    {items.map((item, index) => (
                                         <div key={item.id} className="flex gap-4">
                                             {/* Image du produit */}
                                             <div className="w-20 h-20 flex-shrink-0 bg-naaya-cream rounded-xl overflow-hidden relative">
+                                                {/* ⚡ OPTIMISATION LCP: Ajout de 'priority' pour les premières images au-dessus de la ligne de flottaison */}
                                                 <Image
                                                     src={item.image}
                                                     alt={item.name}
                                                     fill
                                                     className="object-cover"
                                                     sizes="80px"
+                                                    priority={index < 2}
                                                 />
                                             </div>
                                             {/* Détails */}
