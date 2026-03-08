@@ -15,6 +15,25 @@ const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
 
 admin.initializeApp();
 
+// ── ⚡ OPTIMISATION COLD STARTS: Lazy-loading & Global Caching ──
+// Les instances lourdes (Stripe, Brevo) sont initialisées uniquement
+// à la première requête et réutilisées sur toutes les requêtes chaudes.
+let stripeInstance = null;
+function getStripe() {
+    if (!stripeInstance) {
+        stripeInstance = require("stripe")(stripeSecretKey.value());
+    }
+    return stripeInstance;
+}
+
+let brevoClientInstance = null;
+function getBrevoClient() {
+    if (!brevoClientInstance) {
+        brevoClientInstance = new BrevoClient({ apiKey: brevoApiKey.value() });
+    }
+    return brevoClientInstance;
+}
+
 // =============================================
 // Cloud Function — Création de session Stripe
 // =============================================
@@ -45,8 +64,8 @@ exports.createCheckoutSession = onRequest(
                     });
                 }
 
-                // Initialiser Stripe avec la clé secrète
-                const stripe = require("stripe")(stripeSecretKey.value());
+                // Utiliser l'instance globale de Stripe (cached)
+                const stripe = getStripe();
 
                 // Convertir les articles du panier en "line_items" Stripe
                 // Chaque article doit avoir : name, price (en euros), quantity
@@ -157,8 +176,8 @@ exports.handleStripeWebhook = onRequest(
         let event;
 
         try {
-            // Initialiser Stripe avec la clé secrète
-            const stripe = require("stripe")(stripeSecretKey.value());
+            // Utiliser l'instance globale de Stripe (cached)
+            const stripe = getStripe();
 
             // Vérifier la signature du webhook pour s'assurer
             // que la requête vient bien de Stripe (anti-fraude)
@@ -172,62 +191,67 @@ exports.handleStripeWebhook = onRequest(
             return res.status(400).send(`Webhook Error: ${err.message}`);
         }
 
-        // ── Traitement de l'événement ──
-        if (event.type === "checkout.session.completed") {
-            const session = event.data.object;
+        // ── ⚡ OPTIMISATION: Early Return (Retours anticipés) ──
+        // Si l'événement n'est pas celui attendu, on stoppe l'exécution immédiatement
+        // pour libérer le CPU et le temps d'exécution (réduit les coûts Firebase).
+        if (event.type !== "checkout.session.completed") {
+            return res.status(200).json({ received: true });
+        }
 
-            // L'email du client (disponible si le client a renseigné son email)
-            const customerEmail = session.customer_details?.email;
-            const stripeCustomerId = session.customer;
+        // ── Traitement de l'événement (checkout.session.completed uniquement) ──
+        const session = event.data.object;
 
-            // Tenter de mettre à jour le document utilisateur dans Firestore
-            // On cherche l'utilisateur par son email via Firebase Auth
+        // Tracer le montant total payé (livraison incluse) côté serveur
+        console.log("Stripe Session Total:", { amount_total: session.amount_total });
+
+        // L'email du client (disponible si le client a renseigné son email)
+        const customerEmail = session.customer_details?.email;
+        const stripeCustomerId = session.customer;
+
             if (customerEmail) {
-                try {
-                    // Récupérer l'UID Firebase à partir de l'email
-                    const userRecord = await admin.auth().getUserByEmail(customerEmail);
-                    const uid = userRecord.uid;
+                // ── ⚡ OPTIMISATION: Parallélisme des tâches réseau ──
+                // Les mises à jour Firestore et Brevo sont indépendantes.
+                // Promise.allSettled les lance en parallèle sans qu'un échec bloque l'autre.
 
-                    // Mettre à jour le document /users/{uid} dans Firestore
-                    await admin.firestore().collection("users").doc(uid).set(
-                        {
-                            isPremium: true,
-                            stripeCustomerId: stripeCustomerId || null,
-                            premiumSince: admin.firestore.FieldValue.serverTimestamp(),
-                        },
-                        { merge: true } // merge: true pour ne pas écraser les autres champs
-                    );
+                // 1. Tâche Firestore (Base de données)
+                const firestoreTask = async () => {
+                    try {
+                        const userRecord = await admin.auth().getUserByEmail(customerEmail);
+                        const uid = userRecord.uid;
 
-                    console.log(`Utilisateur ${uid} (${customerEmail}) marqué comme premium.`);
-                } catch (err) {
-                    // L'utilisateur n'existe pas encore dans Firebase Auth
-                    // (achat en tant qu'invité) — on enregistre dans une collection dédiée
-                    if (err.code === "auth/user-not-found") {
-                        console.log(`Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
-                        await admin.firestore().collection("guest_orders").add({
-                            email: customerEmail,
-                            stripeCustomerId: stripeCustomerId || null,
-                            stripeSessionId: session.id,
-                            amount: session.amount_total,
-                            currency: session.currency,
-                            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                        });
-                    } else {
-                        // Erreur inattendue — on la remonte
-                        console.error("Webhook: erreur mise à jour Firestore :", err);
-                        return res.status(500).send("Erreur interne");
+                        await admin.firestore().collection("users").doc(uid).set(
+                            {
+                                isPremium: true,
+                                stripeCustomerId: stripeCustomerId || null,
+                                premiumSince: admin.firestore.FieldValue.serverTimestamp(),
+                            },
+                            { merge: true }
+                        );
+                        console.log(`Utilisateur ${uid} (${customerEmail}) marqué comme premium.`);
+                    } catch (err) {
+                        if (err.code === "auth/user-not-found") {
+                            console.log(`Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
+                            await admin.firestore().collection("guest_orders").add({
+                                email: customerEmail,
+                                stripeCustomerId: stripeCustomerId || null,
+                                stripeSessionId: session.id,
+                                amount: session.amount_total,
+                                currency: session.currency,
+                                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                            });
+                        } else {
+                            throw err; // Remonter l'erreur pour que allSettled la capture
+                        }
                     }
-                }
+                };
 
-                // ── Mise à jour de l'utilisateur dans Brevo ──
-                try {
-                    // Préparer les attributs Brevo
+                // 2. Tâche Brevo (CRM / Emailing)
+                const brevoTask = async () => {
                     const brevoAttributes = {
                         PLAN_STATUS: "premium",
                         TAGS: "client_premium"
                     };
 
-                    // Ajouter l'opt-in newsletter si l'utilisateur a coché la case lors du checkout
                     if (session.metadata && session.metadata.newsletter === 'true') {
                         brevoAttributes.NEWSLETTER_OPT_IN = true;
                     }
@@ -250,17 +274,26 @@ exports.handleStripeWebhook = onRequest(
                         console.log(`Webhook: Contact ${customerEmail} mis à jour en premium sur Brevo.`);
                     } else {
                         const errorData = await response.json();
-                        console.error("Webhook: Erreur mise à jour de Brevo en premium:", errorData);
+                        throw new Error(`Erreur Brevo API: ${JSON.stringify(errorData)}`);
                     }
-                } catch (error) {
-                    console.error("Webhook: Erreur critique sync Brevo premium:", error);
-                }
+                };
+
+                // Exécuter Firestore et Brevo en même temps
+                const results = await Promise.allSettled([firestoreTask(), brevoTask()]);
+
+                // Analyser les résultats pour loguer les erreurs potentielles
+                results.forEach((result, index) => {
+                    if (result.status === "rejected") {
+                        const taskName = index === 0 ? "Firestore" : "Brevo";
+                        console.error(`Webhook: La tâche ${taskName} a échoué:`, result.reason);
+                        // Note: On ne renvoie pas d'erreur 500 à Stripe si Brevo échoue
+                        // car le paiement est bien passé.
+                    }
+                });
 
             } else {
                 console.warn("Webhook: email client manquant dans la session Stripe.");
             }
-        }
-
         // Confirmer la réception à Stripe (obligatoire sous 30s)
         return res.status(200).json({ received: true });
     }
@@ -410,7 +443,7 @@ exports.sendContactEmail = onRequest({ region: "europe-west1", invoker: "public"
                 return res.status(400).json({ success: false, error: "Tous les champs sont requis." });
             }
 
-            const brevo = new BrevoClient({ apiKey: brevoApiKey.value() });
+            const brevo = getBrevoClient();
 
             await brevo.transactionalEmails.sendTransacEmail({
                 subject: `[naaya] Nouveau message de ${name}`,

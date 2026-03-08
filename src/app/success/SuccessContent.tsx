@@ -8,9 +8,10 @@
 // pour éviter les doubles commandes.
 // =============================================
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useCart } from '@/contexts/CartContext';
+import Image from 'next/image';
+import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
 
 // ── Formater un prix en euros ──
@@ -25,9 +26,6 @@ export default function SuccessContent() {
     const { items, totalPrice, clearCart } = useCart();
 
     // Sauvegarder les articles AVANT le vidage du panier
-    // On utilise un ref pour capturer les valeurs initiales une seule fois
-    const savedItemsRef = useRef<CartItem[]>([]);
-    const savedTotalRef = useRef<number>(0);
     const [orderItems, setOrderItems] = useState<CartItem[]>([]);
     const [orderTotal, setOrderTotal] = useState<number>(0);
     const [cartCleared, setCartCleared] = useState(false);
@@ -40,17 +38,24 @@ export default function SuccessContent() {
         return `NAA-${datePart}-${randomPart}`;
     });
 
+    // Calcul sécurisé du total final incluant les frais de livraison (comme dans le Checkout)
+    const finalOrderTotal = useMemo(() => {
+        const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
+        const shippingCost = isFreeShipping ? 0 : SHIPPING_COST;
+        return totalPrice + shippingCost;
+    }, [totalPrice]);
+
     // Étape 1 : capturer les articles du panier au premier rendu
     useEffect(() => {
         if (items.length > 0 && !cartCleared && orderItems.length === 0) {
             // On utilise un petit délai pour éviter le rendu en cascade détecté par le linter
             const timer = setTimeout(() => {
                 setOrderItems([...items]);
-                setOrderTotal(totalPrice);
+                setOrderTotal(finalOrderTotal);
             }, 0);
             return () => clearTimeout(timer);
         }
-    }, [items, totalPrice, cartCleared, orderItems.length]);
+    }, [items, finalOrderTotal, cartCleared, orderItems.length]);
 
     // Étape 2 : vider le panier (avec un léger délai pour capturer d'abord)
     useEffect(() => {
@@ -108,48 +113,62 @@ export default function SuccessContent() {
                         </div>
 
                         {/* Liste des articles */}
-                        {orderItems.length > 0 ? (
-                            <div className="space-y-4 mb-6">
-                                {orderItems.map((item) => (
-                                    <div key={item.id} className="flex justify-between items-center">
-                                        <div className="flex items-center gap-3">
-                                            {/* Miniature si disponible */}
-                                            {item.image && (
-                                                <div className="w-12 h-12 bg-naaya-cream rounded-lg overflow-hidden shrink-0">
-                                                    <img
-                                                        src={item.image}
-                                                        alt={item.name}
-                                                        className="w-full h-full object-cover"
-                                                    />
+                        {/* ⚡ OPTIMISATION: Espace minimum (min-h-[150px]) réservé pour prévenir le Cumulative Layout Shift (CLS)
+                           lors du délai de chargement des articles de commande. */}
+                        <div className="min-h-[150px]">
+                            {orderItems.length > 0 ? (
+                                <div className="space-y-4 mb-6">
+                                    {orderItems.map((item) => (
+                                        <div key={item.id} className="flex justify-between items-center">
+                                            <div className="flex items-center gap-3">
+                                                {/* Miniature si disponible */}
+                                                {/* ⚡ OPTIMISATION LCP: Utilisation de next/image avec dimensions fixes pour éviter le CLS */}
+                                                {item.image ? (
+                                                    <div className="w-12 h-12 relative bg-naaya-cream rounded-lg overflow-hidden shrink-0">
+                                                        <Image
+                                                            src={item.image}
+                                                            alt={item.name}
+                                                            fill
+                                                            className="object-cover"
+                                                            sizes="48px"
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-12 h-12 bg-naaya-cream rounded-lg flex items-center justify-center shrink-0">
+                                                        <span className="material-icons-round text-naaya-green/20 text-xl">inventory_2</span>
+                                                    </div>
+                                                )}
+                                                <div>
+                                                    <p className="text-base md:text-lg font-medium text-naaya-green leading-relaxed">
+                                                        {item.name}
+                                                    </p>
+                                                    <p className="text-sm text-gray-400">
+                                                        Quantité : {item.quantity}
+                                                    </p>
                                                 </div>
-                                            )}
-                                            <div>
-                                                <p className="text-base md:text-lg font-medium text-naaya-green leading-relaxed">
-                                                    {item.name}
-                                                </p>
-                                                <p className="text-sm text-gray-400">
-                                                    Quantité : {item.quantity}
-                                                </p>
                                             </div>
+                                            <span className="text-base md:text-lg font-semibold text-naaya-green whitespace-nowrap">
+                                                {formatPrice(item.price * item.quantity)}
+                                            </span>
                                         </div>
-                                        <span className="text-base md:text-lg font-semibold text-naaya-green whitespace-nowrap">
-                                            {formatPrice(item.price * item.quantity)}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-6 text-gray-400 mb-6">
-                                <span className="material-icons-round text-3xl mb-2 block">inventory_2</span>
-                                <p className="text-base md:text-lg leading-relaxed">Détails de la commande non disponibles.</p>
-                            </div>
-                        )}
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-6 text-gray-400 mb-6 flex flex-col items-center justify-center h-full">
+                                    <span className="material-icons-round text-3xl mb-2 block">inventory_2</span>
+                                    <p className="text-base md:text-lg leading-relaxed">Détails de la commande non disponibles.</p>
+                                </div>
+                            )}
+                        </div>
 
                         {/* Séparateur */}
                         <div className="border-t border-gray-100 pt-4">
                             {/* Total */}
-                            <div className="flex justify-between items-center">
-                                <span className="text-lg font-bold text-naaya-green">Total payé</span>
+                            <div className="flex justify-between items-center flex-wrap gap-2">
+                                <div className="flex flex-col">
+                                    <span className="text-lg font-bold text-naaya-green">Total payé</span>
+                                    <span className="text-sm text-gray-500">(livraison incluse)</span>
+                                </div>
                                 <span className="text-2xl font-bold text-naaya-green">
                                     {orderTotal > 0 ? formatPrice(orderTotal) : '—'}
                                 </span>
