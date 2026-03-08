@@ -11,12 +11,25 @@
 // Connecté au CartContext pour les prix dynamiques.
 // =============================================
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
+
+// ── Types stricts pour l'API Stripe Checkout ──
+interface StripeCheckoutItem {
+    name: string;
+    price: number;
+    quantity: number;
+    image: string;
+}
+
+interface CheckoutSessionRequest {
+    items: StripeCheckoutItem[];
+    newsletter: boolean;
+}
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -79,10 +92,28 @@ export default function CheckoutContent() {
         }
     }
 
-    // ── Calculs dynamiques ──
-    const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
-    const shippingCost = isFreeShipping ? 0 : SHIPPING_COST;
-    const orderTotal = totalPrice + shippingCost;
+    // ── Calculs dynamiques (mémoïsés) ──
+    // Évite le recalcul des frais de port et du total lors d'autres changements d'état (ex: newsletter)
+    const { isFreeShipping, shippingCost, orderTotal } = useMemo(() => {
+        const free = totalPrice >= FREE_SHIPPING_THRESHOLD;
+        const cost = free ? 0 : SHIPPING_COST;
+        return {
+            isFreeShipping: free,
+            shippingCost: cost,
+            orderTotal: totalPrice + cost,
+        };
+    }, [totalPrice]);
+
+    // ── Articles formatés pour Stripe (mémoïsés) ──
+    // Prévient un re-mapping inutile à chaque rendu (optimisation React)
+    const stripeItems: StripeCheckoutItem[] = useMemo(() => {
+        return items.map((item) => ({
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+            image: item.image,
+        }));
+    }, [items]);
 
     // ── Formatage prix en euros (format français) ──
     function formatPrice(price: number): string {
@@ -104,19 +135,17 @@ export default function CheckoutContent() {
         setError(null);
 
         try {
-            // Préparer les articles pour Stripe
-            const stripeItems = items.map((item) => ({
-                name: item.name,
-                price: item.price,
-                quantity: item.quantity,
-                image: item.image,
-            }));
+            // Préparer la payload de la requête avec le type strict défini en haut
+            const requestPayload: CheckoutSessionRequest = {
+                items: stripeItems,
+                newsletter,
+            };
 
             // Appeler la Cloud Function pour créer la session Stripe
             const response = await fetch('/api/create-checkout-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: stripeItems, newsletter }),
+                body: JSON.stringify(requestPayload),
             });
 
             const data = await response.json();
@@ -394,16 +423,18 @@ export default function CheckoutContent() {
 
                                 {/* Liste des articles */}
                                 <div className="flex flex-col gap-5 mb-6">
-                                    {items.map((item) => (
+                                    {items.map((item, index) => (
                                         <div key={item.id} className="flex gap-4">
                                             {/* Image du produit */}
                                             <div className="w-20 h-20 flex-shrink-0 bg-naaya-cream rounded-xl overflow-hidden relative">
+                                                {/* ⚡ OPTIMISATION LCP: Ajout de 'priority' pour les premières images au-dessus de la ligne de flottaison */}
                                                 <Image
                                                     src={item.image}
                                                     alt={item.name}
                                                     fill
                                                     className="object-cover"
                                                     sizes="80px"
+                                                    priority={index < 2}
                                                 />
                                             </div>
                                             {/* Détails */}
