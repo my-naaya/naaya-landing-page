@@ -11,7 +11,7 @@
 // Connecté au CartContext pour les prix dynamiques.
 // =============================================
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
@@ -127,12 +127,9 @@ export default function CheckoutContent() {
     // 2. Reçoit l'URL de la page Stripe Checkout
     // 3. Redirige le navigateur vers Stripe
     // ═══════════════════════════════════════════════════
-    function handlePayment() {
-        // Empêcher le double-clic géré par React 19 isPending
-        if (isPending) return;
 
-        setError(null);
-
+    // Fonction asynchrone isolée pour la logique de paiement (compatibilité stricte TypeScript / Turbopack)
+    async function executePayment() {
         try {
             // Préparer la payload de la requête avec le type strict défini en haut
             const requestPayload: CheckoutSessionRequest = {
@@ -154,6 +151,28 @@ export default function CheckoutContent() {
                     data.error || 'Une erreur est survenue lors de la création du paiement.'
                 );
             }
+
+            // Rediriger vers la page Stripe Checkout
+            window.location.href = data.url;
+        } catch (err) {
+            // Afficher le message d'erreur (casse correcte : majuscule en début de phrase)
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : 'Une erreur inattendue est survenue. Veuillez réessayer.';
+            setError(message);
+        }
+    }
+
+    // Handler rattaché au bouton, gérant la transition React 19
+    function handlePayment() {
+        // Empêcher le double-clic géré par React 19 isPending
+        if (isPending) return;
+        setError(null);
+
+        // ⚡ OPTIMISATION: On wrap l'appel asynchrone existant dans startTransition
+        startTransition(async () => {
+            await executePayment();
         });
     }
 
