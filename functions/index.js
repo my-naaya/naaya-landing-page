@@ -15,6 +15,25 @@ const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
 
 admin.initializeApp();
 
+// ── ⚡ OPTIMISATION COLD STARTS: Lazy-loading & Global Caching ──
+// Les instances lourdes (Stripe, Brevo) sont initialisées uniquement
+// à la première requête et réutilisées sur toutes les requêtes chaudes.
+let stripeInstance = null;
+function getStripe() {
+    if (!stripeInstance) {
+        stripeInstance = require("stripe")(stripeSecretKey.value());
+    }
+    return stripeInstance;
+}
+
+let brevoClientInstance = null;
+function getBrevoClient() {
+    if (!brevoClientInstance) {
+        brevoClientInstance = new BrevoClient({ apiKey: brevoApiKey.value() });
+    }
+    return brevoClientInstance;
+}
+
 // =============================================
 // Cloud Function — Création de session Stripe
 // =============================================
@@ -45,8 +64,8 @@ exports.createCheckoutSession = onRequest(
                     });
                 }
 
-                // Initialiser Stripe avec la clé secrète
-                const stripe = require("stripe")(stripeSecretKey.value());
+                // Utiliser l'instance globale de Stripe (cached)
+                const stripe = getStripe();
 
                 // Convertir les articles du panier en "line_items" Stripe
                 // Chaque article doit avoir : name, price (en euros), quantity
@@ -157,8 +176,8 @@ exports.handleStripeWebhook = onRequest(
         let event;
 
         try {
-            // Initialiser Stripe avec la clé secrète
-            const stripe = require("stripe")(stripeSecretKey.value());
+            // Utiliser l'instance globale de Stripe (cached)
+            const stripe = getStripe();
 
             // Vérifier la signature du webhook pour s'assurer
             // que la requête vient bien de Stripe (anti-fraude)
@@ -421,7 +440,7 @@ exports.sendContactEmail = onRequest({ region: "europe-west1", invoker: "public"
                 return res.status(400).json({ success: false, error: "Tous les champs sont requis." });
             }
 
-            const brevo = new BrevoClient({ apiKey: brevoApiKey.value() });
+            const brevo = getBrevoClient();
 
             await brevo.transactionalEmails.sendTransacEmail({
                 subject: `[naaya] Nouveau message de ${name}`,
