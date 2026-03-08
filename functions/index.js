@@ -201,9 +201,6 @@ exports.handleStripeWebhook = onRequest(
         // ── Traitement de l'événement (checkout.session.completed uniquement) ──
         const session = event.data.object;
 
-        // Tracer le montant total payé (livraison incluse) côté serveur
-        console.log("Stripe Session Total:", { amount_total: session.amount_total });
-
         // L'email du client (disponible si le client a renseigné son email)
         const customerEmail = session.customer_details?.email;
         const stripeCustomerId = session.customer;
