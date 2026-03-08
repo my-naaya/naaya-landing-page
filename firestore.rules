@@ -55,8 +55,18 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Lecture/Écriture : uniquement l'utilisateur authentifié propriétaire
     match /users/{userId} {
-      allow read, update: if request.auth != null
-                          && request.auth.uid == userId;
+      // Lecture : le client peut lire son propre profil
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // Mise à jour (Patch Faille) : Bloque toute tentative de modification côté client
+      // du statut d'abonnement ou des identifiants de paiement (Stripe/Brevo).
+      // Seules les Cloud Functions (Admin SDK) peuvent modifier ces champs.
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                         'isPremium', 'stripeCustomerId', 'premiumSince', 'brevoSynced', 'brevoSyncedAt'
+                       ]));
 
       // Création : l'utilisateur peut créer son propre profil
       allow create: if request.auth != null
