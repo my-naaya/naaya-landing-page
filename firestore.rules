@@ -69,10 +69,19 @@ service cloud.firestore {
                        ]));
 
       // Création : l'utilisateur peut créer son propre profil
+      // Champs autorisés : informations de base du profil
+      // Les champs sensibles (isPremium, stripeCustomerId…) sont gérés
+      // uniquement par les Cloud Functions via l'Admin SDK.
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly([
-                         'email', 'display_name', 'created_at'
+                         'email', 'firstName', 'lastName',
+                         'newsletter', 'notifications', 'updatedAt'
+                       ])
+                    // Bloquer les champs sensibles même à la création
+                    && !request.resource.data.keys().hasAny([
+                         'isPremium', 'stripeCustomerId', 'premiumSince',
+                         'brevoSynced', 'brevoSyncedAt'
                        ]);
 
       allow delete: if false;
