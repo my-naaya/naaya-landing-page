@@ -191,7 +191,7 @@ export default function StoriesGrid() {
                 </div>
                 {/* Bouton vers la boutique */}
                 <Link
-                    href="/shop"
+                    href="https://my-naaya.com/boutique"
                     className="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-bold text-sm hover:brightness-110 transition-all"
                 >
                     <span className="material-symbols-outlined text-base">storefront</span>
