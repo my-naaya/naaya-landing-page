@@ -10,6 +10,18 @@
   },
   "hosting": {
     "public": "out",
+    "redirects": [
+      {
+        "source": "/test-auth",
+        "destination": "/connexion",
+        "type": 301
+      },
+      {
+        "source": "/test-auth/",
+        "destination": "/connexion",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/api/send-contact",
