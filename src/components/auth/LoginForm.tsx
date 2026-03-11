@@ -1,18 +1,34 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User } from 'firebase/auth';
+import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signInWithRedirect,
+    getRedirectResult,
+    GoogleAuthProvider,
+    User
+} from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
+// ────────────────────────────────────────────────────────────────────────────
+// Utilitaires
+// ────────────────────────────────────────────────────────────────────────────
+
+// Instanciation du provider Google UNE SEULE FOIS, hors du cycle de rendu
+const googleProvider = new GoogleAuthProvider();
+
+/** Crée ou met à jour le document utilisateur dans Firestore */
 const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => {
     try {
         const userRef = doc(db, 'users', user.uid);
         const snap = await getDoc(userRef);
 
         if (!snap.exists()) {
+            // Première connexion : créer le document complet
             const firstName = user.displayName?.split(' ')[0] ?? '';
             const lastName = user.displayName?.split(' ').slice(1).join(' ') ?? '';
 
@@ -26,7 +42,7 @@ const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => 
                 createdAt: serverTimestamp()
             }, { merge: true });
         } else if (provider === 'google') {
-            // MAJ en cas de reconnexion Google
+            // Reconnexion Google : mettre à jour uniquement email et photo
             await setDoc(userRef, {
                 email: user.email ?? '',
                 photo: user.photoURL ?? '',
@@ -35,12 +51,13 @@ const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => 
         }
     } catch (error) {
         console.error("Erreur critique lors de l'enregistrement Firestore:", error);
-        throw error; // On relance l'erreur pour qu'elle soit attrapée par le bloc catch principal
+        throw error;
     }
 };
 
-// Instanciation de GoogleAuthProvider hors de la rander-loop
-const googleProvider = new GoogleAuthProvider();
+// ────────────────────────────────────────────────────────────────────────────
+// Composant LoginForm
+// ────────────────────────────────────────────────────────────────────────────
 
 const LoginForm: React.FC = () => {
     const [isLogin, setIsLogin] = useState(true);
@@ -49,6 +66,27 @@ const LoginForm: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+
+    // Capture le résultat du signInWithRedirect après le retour de Google
+    useEffect(() => {
+        const handleRedirectResult = async () => {
+            try {
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    // L'utilisateur revient d'un redirect Google réussi
+                    await saveUserToFirestore(result.user, 'google');
+                    router.push('/client');
+                }
+            } catch (err: any) {
+                console.error("Erreur getRedirectResult:", err.code, err.message);
+                setError("La connexion avec Google a échoué. Réessayez.");
+            }
+        };
+
+        handleRedirectResult();
+    }, [router]);
+
+    // ── Connexion / Inscription par email ──────────────────────────────────
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -80,24 +118,25 @@ const LoginForm: React.FC = () => {
         }
     };
 
+    // ── Connexion via Google (Redirect — plus fiable que Popup en production) ──
+
     const handleGoogleLogin = async () => {
         setError(null);
         setLoading(true);
-
         try {
-            const userCredential = await signInWithPopup(auth, googleProvider);
-            await saveUserToFirestore(userCredential.user, 'google');
-            // Redirection vers l'espace client unifié après connexion Google
-            router.push('/client');
-        } catch (error: any) {
-            console.error("CODE:", error.code);
-            console.error("MESSAGE:", error.message);
-            console.error("FULL ERROR:", error);
-            setError("Une erreur est survenue avec Google. Réessayez.");
+            // La page sera redirigée vers Google, puis recharge sur /connexion
+            // getRedirectResult() dans le useEffect capturera le résultat
+            await signInWithRedirect(auth, googleProvider);
+        } catch (err: any) {
+            console.error("Erreur signInWithRedirect:", err.code, err.message);
+            setError("La connexion avec Google a échoué. Réessayez.");
             setLoading(false);
-            throw error;
         }
     };
+
+    // ────────────────────────────────────────────────────────────────────────
+    // Rendu
+    // ────────────────────────────────────────────────────────────────────────
 
     return (
         <div className="w-full max-w-[480px] font-body bg-naaya-cream text-naaya-dark">
@@ -150,9 +189,9 @@ const LoginForm: React.FC = () => {
                 </div>
 
                 {/* Social Auth */}
-                <button 
-                    type="button" 
-                    onClick={handleGoogleLogin} 
+                <button
+                    type="button"
+                    onClick={handleGoogleLogin}
                     disabled={loading}
                     className="w-full flex items-center justify-center gap-3 py-3.5 px-6 bg-white border border-zinc-200 rounded-full text-naaya-dark font-bold text-sm transition-all hover:bg-zinc-50 mb-6 disabled:opacity-70 disabled:cursor-not-allowed"
                 >
@@ -172,7 +211,7 @@ const LoginForm: React.FC = () => {
                     <div className="flex-1 h-px bg-zinc-200"></div>
                 </div>
 
-                {/* Add Error Message Display */}
+                {/* Error Message */}
                 {error && (
                     <div className="mb-4 p-3 rounded-lg bg-red-100 text-red-600 text-sm text-center font-bold">
                         {error}
@@ -204,7 +243,6 @@ const LoginForm: React.FC = () => {
                                 required
                             />
                             <button className="absolute right-3 top-1/2 -translate-y-1/2 text-naaya-dark/40 hover:text-naaya-terracotta transition-colors" type="button">
-                                {/* Simple eye icon replacement since Material Symbols are not loaded via CDN */}
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
