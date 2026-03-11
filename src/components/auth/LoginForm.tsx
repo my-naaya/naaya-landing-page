@@ -8,34 +8,34 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
 const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => {
-    const userRef = doc(db, 'users', user.uid);
-    const snap = await getDoc(userRef);
+    try {
+        const userRef = doc(db, 'users', user.uid);
+        const snap = await getDoc(userRef);
 
-    if (!snap.exists()) {
-        let firstName = '';
-        let lastName = '';
-        if (user.displayName) {
-            const parts = user.displayName.split(' ');
-            firstName = parts[0] || '';
-            lastName = parts.slice(1).join(' ') || '';
+        if (!snap.exists()) {
+            const firstName = user.displayName?.split(' ')[0] ?? '';
+            const lastName = user.displayName?.split(' ').slice(1).join(' ') ?? '';
+
+            await setDoc(userRef, {
+                uid: user.uid,
+                email: user.email ?? '',
+                firstName,
+                lastName,
+                photo: user.photoURL ?? '',
+                authProvider: provider,
+                createdAt: serverTimestamp()
+            }, { merge: true });
+        } else if (provider === 'google') {
+            // MAJ en cas de reconnexion Google
+            await setDoc(userRef, {
+                email: user.email ?? '',
+                photo: user.photoURL ?? '',
+                updatedAt: serverTimestamp()
+            }, { merge: true });
         }
-
-        await setDoc(userRef, {
-            uid: user.uid,
-            email: user.email,
-            firstName,
-            lastName,
-            photo: user.photoURL || null,
-            authProvider: provider,
-            createdAt: serverTimestamp()
-        }, { merge: true });
-    } else if (provider === 'google') {
-        // MAJ en cas de reconnexion Google
-        await setDoc(userRef, {
-            email: user.email,
-            photo: user.photoURL || null,
-            updatedAt: serverTimestamp()
-        }, { merge: true });
+    } catch (error) {
+        console.error("Erreur critique lors de l'enregistrement Firestore:", error);
+        throw error; // On relance l'erreur pour qu'elle soit attrapée par le bloc catch principal
     }
 };
 

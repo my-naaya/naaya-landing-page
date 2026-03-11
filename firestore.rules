@@ -75,7 +75,8 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly([
-                         'email', 'firstName', 'lastName',
+                         'uid', 'email', 'firstName', 'lastName',
+                         'photo', 'authProvider', 'createdAt',
                          'newsletter', 'notifications', 'updatedAt'
                        ])
                     // Bloquer les champs sensibles même à la création
