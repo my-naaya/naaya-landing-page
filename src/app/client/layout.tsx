@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import AuthGuard from '@/components/auth/AuthGuard';
 
 export const metadata: Metadata = {
     robots: {
@@ -18,8 +19,8 @@ export default function ClientLayout({
     children: React.ReactNode;
 }) {
     return (
-        <>
+        <AuthGuard>
             {children}
-        </>
+        </AuthGuard>
     );
 }

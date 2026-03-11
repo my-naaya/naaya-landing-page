@@ -18,7 +18,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const handleLogout = async () => {
         try {
             await signOut(auth);
-            router.push('/test-auth');
+            router.push('/connexion');
         } catch (error) {
             console.error("Erreur déconnexion:", error);
         }

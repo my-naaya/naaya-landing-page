@@ -3,8 +3,41 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User } from 'firebase/auth';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+
+const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => {
+    const userRef = doc(db, 'users', user.uid);
+    const snap = await getDoc(userRef);
+
+    if (!snap.exists()) {
+        let firstName = '';
+        let lastName = '';
+        if (user.displayName) {
+            const parts = user.displayName.split(' ');
+            firstName = parts[0] || '';
+            lastName = parts.slice(1).join(' ') || '';
+        }
+
+        await setDoc(userRef, {
+            uid: user.uid,
+            email: user.email,
+            firstName,
+            lastName,
+            photo: user.photoURL || null,
+            authProvider: provider,
+            createdAt: serverTimestamp()
+        }, { merge: true });
+    } else if (provider === 'google') {
+        // MAJ en cas de reconnexion Google
+        await setDoc(userRef, {
+            email: user.email,
+            photo: user.photoURL || null,
+            updatedAt: serverTimestamp()
+        }, { merge: true });
+    }
+};
 
 const LoginForm: React.FC = () => {
     const [isLogin, setIsLogin] = useState(true);
@@ -20,11 +53,13 @@ const LoginForm: React.FC = () => {
         setLoading(true);
 
         try {
+            let userCredential;
             if (isLogin) {
-                await signInWithEmailAndPassword(auth, email, password);
+                userCredential = await signInWithEmailAndPassword(auth, email, password);
             } else {
-                await createUserWithEmailAndPassword(auth, email, password);
+                userCredential = await createUserWithEmailAndPassword(auth, email, password);
             }
+            await saveUserToFirestore(userCredential.user, 'email');
             router.push('/client');
         } catch (err: any) {
             console.error(err);
@@ -48,9 +83,10 @@ const LoginForm: React.FC = () => {
 
         try {
             const provider = new GoogleAuthProvider();
-            await signInWithPopup(auth, provider);
-            // La consigne demande explicitement vers /dashboard après connexion Google
-            router.push('/dashboard');
+            const userCredential = await signInWithPopup(auth, provider);
+            await saveUserToFirestore(userCredential.user, 'google');
+            // Redirection vers l'espace client unifié après connexion Google
+            router.push('/client');
         } catch (err: any) {
             console.error("Erreur connexion Google:", err);
             // Si l'utilisateur ferme la popup sans choisir de compte
