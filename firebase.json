@@ -126,5 +126,14 @@
         ]
       }
     ]
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "naaya",
+        "supportEmail": "naayabox@gmail.com"
+      }
+    }
   }
 }
