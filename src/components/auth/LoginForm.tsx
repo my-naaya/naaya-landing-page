@@ -39,6 +39,9 @@ const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => 
     }
 };
 
+// Instanciation de GoogleAuthProvider hors de la rander-loop
+const googleProvider = new GoogleAuthProvider();
+
 const LoginForm: React.FC = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
@@ -82,21 +85,17 @@ const LoginForm: React.FC = () => {
         setLoading(true);
 
         try {
-            const provider = new GoogleAuthProvider();
-            const userCredential = await signInWithPopup(auth, provider);
+            const userCredential = await signInWithPopup(auth, googleProvider);
             await saveUserToFirestore(userCredential.user, 'google');
             // Redirection vers l'espace client unifié après connexion Google
             router.push('/client');
-        } catch (err: any) {
-            console.error("Erreur connexion Google:", err);
-            // Si l'utilisateur ferme la popup sans choisir de compte
-            if (err.code === 'auth/popup-closed-by-user') {
-                setError("La connexion a été annulée.");
-            } else {
-                setError("Une erreur est survenue avec Google. Réessayez.");
-            }
-        } finally {
+        } catch (error: any) {
+            console.error("CODE:", error.code);
+            console.error("MESSAGE:", error.message);
+            console.error("FULL ERROR:", error);
+            setError("Une erreur est survenue avec Google. Réessayez.");
             setLoading(false);
+            throw error;
         }
     };
 
