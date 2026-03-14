@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // ─────────────────────────────────────────────
 // Page publique de connexion / inscription
 // Accessible via /connexion (sans authentification requise)
-// Le formulaire redirige vers /client après connexion réussie
+// Le formulaire redirige vers /dashboard après connexion réussie
 // ATTENTION : Cette page n'est PAS listée dans la Nav ni la Sidebar
 // ─────────────────────────────────────────────
 export default function ConnexionPage() {

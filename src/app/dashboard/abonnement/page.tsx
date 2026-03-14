@@ -34,7 +34,7 @@ export default function AbonnementPage() {
             <main className="flex-1 transition-all duration-300 bg-[#fdfdfd] flex justify-center">
                 <div className="w-full max-w-[72rem] mx-auto px-6 py-8">
 
-                    {/* Mobile Header (same as client/page.tsx) */}
+                    {/* Mobile Header (same as dashboard/page.tsx) */}
                     <div className="md:hidden flex justify-between items-center mb-6">
                         <div className="flex items-center gap-2">
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">

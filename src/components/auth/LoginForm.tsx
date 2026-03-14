@@ -29,23 +29,21 @@ const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => 
 
         if (!snap.exists()) {
             // Première connexion : créer le document complet
-            const firstName = user.displayName?.split(' ')[0] ?? '';
-            const lastName = user.displayName?.split(' ').slice(1).join(' ') ?? '';
-
+            // On stocke displayName et photoURL tels quels (fournis par Google)
             await setDoc(userRef, {
                 uid: user.uid,
                 email: user.email ?? '',
-                firstName,
-                lastName,
-                photo: user.photoURL ?? '',
+                displayName: user.displayName ?? '',
+                photoURL: user.photoURL ?? '',
                 authProvider: provider,
                 createdAt: serverTimestamp()
             }, { merge: true });
         } else if (provider === 'google') {
-            // Reconnexion Google : mettre à jour uniquement email et photo
+            // Reconnexion Google : mettre à jour email, displayName et photoURL
             await setDoc(userRef, {
                 email: user.email ?? '',
-                photo: user.photoURL ?? '',
+                displayName: user.displayName ?? '',
+                photoURL: user.photoURL ?? '',
                 updatedAt: serverTimestamp()
             }, { merge: true });
         }
@@ -75,7 +73,7 @@ const LoginForm: React.FC = () => {
                 if (result) {
                     // L'utilisateur revient d'un redirect Google réussi
                     await saveUserToFirestore(result.user, 'google');
-                    router.push('/client');
+                    router.push('/dashboard');
                 }
             } catch (err: any) {
                 console.error("Erreur getRedirectResult:", err.code, err.message);
@@ -101,7 +99,7 @@ const LoginForm: React.FC = () => {
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
             }
             await saveUserToFirestore(userCredential.user, 'email');
-            router.push('/client');
+            router.push('/dashboard');
         } catch (err: any) {
             console.error(err);
             if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {

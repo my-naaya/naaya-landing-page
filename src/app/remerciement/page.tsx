@@ -152,7 +152,7 @@ export default function ThankYouPage() {
 
                 {/* Direct Access Link */}
                 <div className="text-center mt-10 mb-20">
-                    <Link href="/client" className="inline-flex items-center gap-2 text-primary font-bold underline underline-offset-4 decoration-2 hover:opacity-80 transition-opacity">
+                    <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary font-bold underline underline-offset-4 decoration-2 hover:opacity-80 transition-opacity">
                         <span className="material-symbols-outlined">auto_stories</span>
                         Accéder à ma bibliothèque d&apos;histoires maintenant
                     </Link>
