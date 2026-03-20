@@ -54,6 +54,9 @@ export const metadata: Metadata = {
   }
 };
 
+import RouteTracker from "@/components/analytics/RouteTracker";
+import { Toaster } from "sonner";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -133,6 +136,10 @@ export default function RootLayout({
             style={{ display: 'none', visibility: 'hidden' }}
           ></iframe>
         </noscript>
+
+        <RouteTracker />
+        <Toaster position="bottom-right" richColors closeButton />
+
         <CartProvider>
           <Nav />
           <main className="flex-grow pt-16 md:pt-20 flex flex-col">

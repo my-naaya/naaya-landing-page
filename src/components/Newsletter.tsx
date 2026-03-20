@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { IconHeart } from './Icons';
 
+import { toast } from 'sonner';
+
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
     const [firstName, setFirstName] = useState('');
@@ -22,13 +24,17 @@ const Newsletter: React.FC = () => {
 
         if (!firstName.trim()) {
             setStatus('error');
-            setErrorMessage('Veuillez entrer votre prénom.');
+            const msg = 'Veuillez entrer votre prénom.';
+            setErrorMessage(msg);
+            toast.error(msg);
             return;
         }
 
         if (!validateEmail(email)) {
             setStatus('error');
-            setErrorMessage('Veuillez entrer une adresse email valide.');
+            const msg = 'Veuillez entrer une adresse email valide.';
+            setErrorMessage(msg);
+            toast.error(msg);
             return;
         }
 
@@ -71,6 +77,7 @@ const Newsletter: React.FC = () => {
             
             // 2. Succès ! La synchronisation Brevo est gérée par Firebase Functions
             setStatus('success');
+            toast.success("Génial ! Vous êtes bien inscrit à la newsletter.");
             
             if (typeof (window as any).dataLayer !== 'undefined') {
                 (window as any).dataLayer.push({
@@ -81,7 +88,9 @@ const Newsletter: React.FC = () => {
         } catch (error: any) {
             console.error("Erreur lors de l'inscription:", error);
             setStatus('error');
-            setErrorMessage(error.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
+            const msg = error.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.";
+            setErrorMessage(msg);
+            toast.error(msg);
         }
     };
 

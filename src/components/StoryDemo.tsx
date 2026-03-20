@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { CultureOption, ThemeOption } from '../types';
 import { IconSparkles, IconPlay } from './Icons';
 
+import { toast } from 'sonner';
+
 const StoryDemo: React.FC = () => {
     const [culture, setCulture] = useState<CultureOption>(CultureOption.JAPAN);
     const [theme, setTheme] = useState<ThemeOption>(ThemeOption.LEGENDS);
@@ -46,13 +48,16 @@ const StoryDemo: React.FC = () => {
                     speakStory(result);
                     localStorage.setItem('naaya_story_generated', 'true');
                     setHasGenerated(true);
+                    toast.success("Magie en cours... Votre histoire est prête !");
                 }
             } else {
                 throw new Error(data.error || "Generation error");
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Erreur de génération :", error);
-            setStory("Désolé, une erreur est survenue lors de la création de l'histoire.");
+            const msg = "Désolé, une erreur est survenue lors de la création de l'histoire.";
+            setStory(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }

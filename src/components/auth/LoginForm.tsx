@@ -57,6 +57,8 @@ const saveUserToFirestore = async (user: User, provider: 'email' | 'google') => 
 // Composant LoginForm
 // ────────────────────────────────────────────────────────────────────────────
 
+import { toast } from 'sonner';
+
 const LoginForm: React.FC = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
@@ -73,11 +75,14 @@ const LoginForm: React.FC = () => {
                 if (result) {
                     // L'utilisateur revient d'un redirect Google réussi
                     await saveUserToFirestore(result.user, 'google');
+                    toast.success("Heureux de vous revoir !");
                     router.push('/dashboard');
                 }
             } catch (err: any) {
                 console.error("Erreur getRedirectResult:", err.code, err.message);
-                setError("La connexion avec Google a échoué. Réessayez.");
+                const msg = "La connexion avec Google a échoué. Réessayez.";
+                setError(msg);
+                toast.error(msg);
             }
         };
 
@@ -95,22 +100,25 @@ const LoginForm: React.FC = () => {
             let userCredential;
             if (isLogin) {
                 userCredential = await signInWithEmailAndPassword(auth, email, password);
+                toast.success("Authentification réussie !");
             } else {
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                toast.success("Bienvenue parmi nous !");
             }
             await saveUserToFirestore(userCredential.user, 'email');
             router.push('/dashboard');
         } catch (err: any) {
             console.error(err);
+            let msg = "Une erreur est survenue. Réessayez.";
             if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-                setError("Email ou mot de passe incorrect.");
+                msg = "Email ou mot de passe incorrect.";
             } else if (err.code === 'auth/email-already-in-use') {
-                setError("Cet email est déjà utilisé.");
+                msg = "Cet email est déjà utilisé.";
             } else if (err.code === 'auth/weak-password') {
-                setError("Le mot de passe doit contenir au moins 6 caractères.");
-            } else {
-                setError("Une erreur est survenue. Réessayez.");
+                msg = "Le mot de passe doit contenir au moins 6 caractères.";
             }
+            setError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }
@@ -127,7 +135,9 @@ const LoginForm: React.FC = () => {
             await signInWithRedirect(auth, googleProvider);
         } catch (err: any) {
             console.error("Erreur signInWithRedirect:", err.code, err.message);
-            setError("La connexion avec Google a échoué. Réessayez.");
+            const msg = "La connexion avec Google a échoué. Réessayez.";
+            setError(msg);
+            toast.error(msg);
             setLoading(false);
         }
     };
