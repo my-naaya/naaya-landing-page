@@ -2,7 +2,7 @@ const { onRequest } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
-const functions = require("firebase-functions/v1");
+const { auth } = require("firebase-functions/v1");
 const { BrevoClient } = require("@getbrevo/brevo");
 const cors = require("cors")({ origin: true });
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -389,9 +389,7 @@ exports.syncToBrevo = onDocumentCreated(
  * Trigger Auth: Déclenché à la création d'un compte utilisateur (Firebase Auth)
  * Ajoute l'utilisateur à la liste CLIENTS (ID: 9) sur Brevo avec le taggue d'authentification
  */
-exports.onUserCreated = functions
-    .runWith({ secrets: ["BREVO_SECRET_KEY"] })
-    .auth.user().onCreate(async (user) => {
+exports.onUserCreated = auth.user().onCreate(async (user) => {
         const email = user.email;
         const displayName = user.displayName || "";
         // On peut tenter de parser le prénom si displayName est "Prenom Nom"
