@@ -16,6 +16,7 @@
   "type": "commonjs",
   "dependencies": {
     "@getbrevo/brevo": "^4.0.1",
+    "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.6",
     "firebase-admin": "^13.0.3",
     "firebase-functions": "^6.3.2",

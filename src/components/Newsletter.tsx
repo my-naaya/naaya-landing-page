@@ -2,8 +2,6 @@
 
 import React, { useState } from 'react';
 import { IconHeart } from './Icons';
-import { db } from '@/services/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -49,15 +47,27 @@ const Newsletter: React.FC = () => {
                 }
             }
 
-            // 1. Enregistrement dans Firebase Firestore
-            await addDoc(collection(db, 'registrations'), {
-                email: email.trim(),
-                firstName: firstName.trim(),
-                createdAt: serverTimestamp(),
-                source: 'website_v2'
+            // Appel à l'API backend (Cloud Function) pour validation sécurisée
+            const response = await fetch(`${process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL}/subscribeNewsletter`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: email.trim(),
+                    firstName: firstName.trim(),
+                    consent: true,
+                    recaptchaToken,
+                }),
             });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Erreur serveur");
+            }
             
-            console.log("Inscription enregistrée dans Firestore");
+            console.log("Inscription validée côté serveur");
             
             // 2. Succès ! La synchronisation Brevo est gérée par Firebase Functions
             setStatus('success');
@@ -68,10 +78,10 @@ const Newsletter: React.FC = () => {
                     method: 'email'
                 });
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Erreur lors de l'inscription:", error);
             setStatus('error');
-            setErrorMessage("Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
+            setErrorMessage(error.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
         }
     };
 

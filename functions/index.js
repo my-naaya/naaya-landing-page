@@ -5,6 +5,27 @@ const admin = require("firebase-admin");
 const functions = require("firebase-functions/v1");
 const { BrevoClient } = require("@getbrevo/brevo");
 const cors = require("cors")({ origin: true });
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+const strictCors = require("cors")({
+    origin: function (origin, callback) {
+        if (!origin) return callback(null, true);
+        
+        const allowedOrigins = [
+            "https://my-naaya.com",
+            "https://naaya-landing-page-v37b8.firebaseapp.com",
+            "https://naaya-landing-page-v37b8.web.app",
+            "http://localhost:3000"
+        ];
+        
+        if (allowedOrigins.includes(origin) || origin.match(/^https:\/\/naaya-landing-page-v37b8--preview-.*\.web\.app$/)) {
+            callback(null, true);
+        } else {
+            console.warn(`Origine bloquée par CORS: ${origin}`);
+            callback(new Error("Origine non autorisée"));
+        }
+    }
+});
 
 // ── Secrets Stripe via Firebase Secret Manager ──
 // Ces valeurs sont stockées chiffrées dans Google Cloud Secret Manager.
@@ -12,6 +33,8 @@ const cors = require("cors")({ origin: true });
 const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
+const geminiApiKey = defineSecret("GEMINI_API_KEY");
+const recaptchaSecretKey = defineSecret("RECAPTCHA_SECRET_KEY");
 
 admin.initializeApp();
 
@@ -466,3 +489,102 @@ exports.sendContactEmail = onRequest({ region: "europe-west1", invoker: "public"
         }
     });
 });
+
+// =============================================
+// Cloud Function — generateStoryPreview (Gemini)
+// =============================================
+exports.generateStoryPreview = onRequest(
+    { region: "europe-west1", invoker: "public", secrets: [geminiApiKey] },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method === 'OPTIONS') {
+                return res.status(204).send('');
+            }
+            if (req.method !== "POST") {
+                return res.status(405).json({ success: false, error: "Méthode non autorisée" });
+            }
+
+            try {
+                const { culture, theme } = req.body;
+
+                if (!culture || !theme) {
+                    return res.status(400).json({ success: false, error: "Paramètres manquants (culture, theme)." });
+                }
+
+                const genAI = new GoogleGenerativeAI(geminiApiKey.value());
+                const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+                const prompt = `Génère un court extrait d'histoire (environ 3-4 phrases, max 60 mots) qui se déroule dans la culture "${culture}" 
+avec pour thème "${theme}". L'histoire doit être douce, bienveillante et inviter à l'imagination. 
+Utilise un ton adapté aux enfants de 3 à 8 ans. Format texte simple sans Markdown.`;
+
+                const result = await model.generateContent(prompt);
+                const response = await result.response;
+                const text = response.text();
+
+                return res.status(200).json({ success: true, text });
+            } catch (error) {
+                console.error("Erreur Gemini:", error);
+                return res.status(500).json({ success: false, error: "Erreur lors de la génération de l'histoire." });
+            }
+        });
+    }
+);
+
+// =============================================
+// Cloud Function — subscribeNewsletter (reCAPTCHA)
+// =============================================
+exports.subscribeNewsletter = onRequest(
+    { region: "europe-west1", invoker: "public", secrets: [recaptchaSecretKey] },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method === 'OPTIONS') {
+                return res.status(204).send('');
+            }
+            if (req.method !== "POST") {
+                return res.status(405).json({ success: false, error: "Méthode non autorisée" });
+            }
+
+            try {
+                const { email, firstName, childAge, parentStatus, consent, recaptchaToken } = req.body;
+
+                // Validation basique
+                if (!email || !consent || !recaptchaToken) {
+                    return res.status(400).json({ success: false, error: "Données invalides ou incomplètes." });
+                }
+
+                // 1. Validation reCAPTCHA auprès de Google
+                const recaptchaResponse = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: `secret=${recaptchaSecretKey.value()}&response=${recaptchaToken}`
+                });
+
+                const recaptchaData = await recaptchaResponse.json();
+
+                if (!recaptchaData.success || recaptchaData.score < 0.5) {
+                    console.warn(`reCAPTCHA échoué pour l'email ${email}. Score: ${recaptchaData.score}`);
+                    return res.status(403).json({ success: false, error: "Validation de sécurité échouée. Veuillez réessayer." });
+                }
+
+                // 2. Enregistrement dans Firestore
+                const registrationData = {
+                    email,
+                    firstName: firstName || "",
+                    childAge: childAge || "",
+                    parentStatus: parentStatus || "",
+                    consent,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                    source: "newsletter_form",
+                };
+
+                await admin.firestore().collection("registrations").add(registrationData);
+
+                return res.status(200).json({ success: true, message: "Inscription réussie." });
+            } catch (error) {
+                console.error("Erreur Newsletter:", error);
+                return res.status(500).json({ success: false, error: "Une erreur est survenue lors de l'inscription." });
+            }
+        });
+    }
+);

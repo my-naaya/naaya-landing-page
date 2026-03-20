@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { generateStoryPreview } from '../services/geminiService';
 import { CultureOption, ThemeOption } from '../types';
 import { IconSparkles, IconPlay } from './Icons';
 
@@ -25,13 +24,31 @@ const StoryDemo: React.FC = () => {
         setLoading(true);
         setStory(null);
         try {
-            const result = await generateStoryPreview({ culture, theme });
-            setStory(result);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL}/generateStoryPreview`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ culture, theme }),
+            });
 
-            if (result && !result.startsWith("Oups") && !result.startsWith("La clé")) {
-                speakStory(result);
-                localStorage.setItem('naaya_story_generated', 'true');
-                setHasGenerated(true);
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.success && data.text) {
+                const result = data.text;
+                setStory(result);
+
+                if (result && !result.startsWith("Oups") && !result.startsWith("La clé")) {
+                    speakStory(result);
+                    localStorage.setItem('naaya_story_generated', 'true');
+                    setHasGenerated(true);
+                }
+            } else {
+                throw new Error(data.error || "Generation error");
             }
         } catch (error) {
             console.error("Erreur de génération :", error);

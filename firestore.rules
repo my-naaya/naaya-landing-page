@@ -20,13 +20,7 @@ service cloud.firestore {
     // Écriture publique autorisée (formulaire d'inscription)
     // Lecture publique interdite (emails = données privées)
     match /registrations/{docId} {
-      allow create: if
-        request.resource.data.email is string &&
-        request.resource.data.email.size() > 5 &&
-        request.resource.data.firstName is string &&
-        request.resource.data.firstName.size() > 0 &&
-        request.resource.data.keys().hasOnly(['email', 'firstName', 'createdAt', 'source']);
-
+      allow create: if false; // Admin SDK (backend) uniquement
       allow read, update, delete: if false;
     }
 
