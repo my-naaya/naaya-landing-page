@@ -10,29 +10,7 @@
   },
   "hosting": {
     "public": "out",
-    "redirects": [
-      {
-        "source": "/test-auth",
-        "destination": "/connexion",
-        "type": 301
-      },
-      {
-        "source": "/test-auth/",
-        "destination": "/connexion",
-        "type": 301
-      }
-    ],
     "rewrites": [
-      {
-        "source": "/api/send-contact",
-        "function": "sendContactEmail",
-        "region": "europe-west1"
-      },
-      {
-        "source": "/api/create-checkout-session",
-        "function": "createCheckoutSession",
-        "region": "europe-west1"
-      },
       {
         "source": "/api/stripe-webhook",
         "function": "handleStripeWebhook",

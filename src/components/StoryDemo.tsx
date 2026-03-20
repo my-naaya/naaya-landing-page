@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { CultureOption, ThemeOption } from '../types';
 import { IconSparkles, IconPlay } from './Icons';
-
 import { toast } from 'sonner';
+import { generateStoryPreview } from '@/services/storyGenerator';
+import { trackEvent } from '@/utils/analytics';
 
 const StoryDemo: React.FC = () => {
     const [culture, setCulture] = useState<CultureOption>(CultureOption.JAPAN);
@@ -23,38 +24,24 @@ const StoryDemo: React.FC = () => {
     const handleGenerate = async () => {
         if (hasGenerated) return;
 
+        // Tracking GTM : l'utilisateur clique sur "Générer une histoire"
+        trackEvent('generate_story_click', { culture, theme });
+
         setLoading(true);
         setStory(null);
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL}/generateStoryPreview`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ culture, theme }),
-            });
+            // Appel via le service centralisé (plus de fetch direct ici)
+            const { text } = await generateStoryPreview({ culture, theme });
 
-            if (!response.ok) {
-                throw new Error(`Erreur HTTP: ${response.status}`);
-            }
+            setStory(text);
 
-            const data = await response.json();
-            
-            if (data.success && data.text) {
-                const result = data.text;
-                setStory(result);
-
-                if (result && !result.startsWith("Oups") && !result.startsWith("La clé")) {
-                    speakStory(result);
-                    localStorage.setItem('naaya_story_generated', 'true');
-                    setHasGenerated(true);
-                    toast.success("Magie en cours... Votre histoire est prête !");
-                }
-            } else {
-                throw new Error(data.error || "Generation error");
+            if (text && !text.startsWith("Oups") && !text.startsWith("La clé")) {
+                speakStory(text);
+                localStorage.setItem('naaya_story_generated', 'true');
+                setHasGenerated(true);
+                toast.success("Magie en cours... Votre histoire est prête !");
             }
         } catch (error: any) {
-            console.error("Erreur de génération :", error);
             const msg = "Désolé, une erreur est survenue lors de la création de l'histoire.";
             setStory(msg);
             toast.error(msg);

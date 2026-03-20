@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { IconHeart } from './Icons';
-
 import { toast } from 'sonner';
+import { subscribeToNewsletter } from '@/services/newsletter';
+import { trackEvent } from '@/utils/analytics';
 
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -53,38 +54,18 @@ const Newsletter: React.FC = () => {
                 }
             }
 
-            // Appel à l'API backend (Cloud Function) pour validation sécurisée
-            const response = await fetch(`${process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL}/subscribeNewsletter`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: email.trim(),
-                    firstName: firstName.trim(),
-                    consent: true,
-                    recaptchaToken,
-                }),
+            // Appel via le service centralisé (plus de fetch direct ici)
+            await subscribeToNewsletter({
+                email: email.trim(),
+                firstName: firstName.trim(),
+                recaptchaToken,
+                consent: true,
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Erreur serveur");
-            }
-            
-            console.log("Inscription validée côté serveur");
-            
-            // 2. Succès ! La synchronisation Brevo est gérée par Firebase Functions
+            // Succès : mise à jour de l'interface + tracking GTM
             setStatus('success');
             toast.success("Génial ! Vous êtes bien inscrit à la newsletter.");
-            
-            if (typeof (window as any).dataLayer !== 'undefined') {
-                (window as any).dataLayer.push({
-                    event: 'newsletter_signup',
-                    method: 'email'
-                });
-            }
+            trackEvent('newsletter_signup', { method: 'email' });
         } catch (error: any) {
             console.error("Erreur lors de l'inscription:", error);
             setStatus('error');

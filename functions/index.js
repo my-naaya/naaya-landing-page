@@ -319,8 +319,10 @@ exports.handleStripeWebhook = onRequest(
     }
 );
 
-// Configuration Brevo via variables d'environnement
-const brevoListId = defineString("BREVO_LIST_ID", { default: "7" });
+// ── Configuration Brevo centralisée ──
+// Toutes les constantes Brevo (listes, templates) viennent de config/brevo.js
+const { brevoListId, brevoListNewsletterId } = require("./config/brevo.js");
+
 
 /**
  * Cloud Function déclenchée lorsqu'un nouveau document est créé dans la collection "registrations"
@@ -331,15 +333,12 @@ exports.syncToBrevo = onDocumentCreated(
     async (event) => {
         const snap = event.data;
         if (!snap) {
-            console.log("Pas de données dans l'événement");
             return null;
         }
 
         const data = snap.data();
         const email = data.email;
         const firstName = data.firstName || "";
-
-        console.log(`Synchronisation Brevo pour: ${email}`);
 
         try {
             // Utilisation de fetch natif (Node 18+)
@@ -362,8 +361,7 @@ exports.syncToBrevo = onDocumentCreated(
             });
 
             if (response.ok) {
-                console.log(`Contact ${email} synchronisé avec Brevo`);
-                // Mettre à jour le document pour indiquer la synchronisation
+                // Mise à jour du document pour confirmer la synchronisation
                 await snap.ref.update({
                     brevoSynced: true,
                     brevoSyncedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -434,7 +432,7 @@ exports.onUserCreated = functions
             });
 
             if (response.ok) {
-                console.log(`Utilisateur ${email} ajouté à la liste Brevo #9`);
+                // OK
             } else {
                 const errorData = await response.json();
                 console.error("Erreur Brevo Auth Sync:", errorData);

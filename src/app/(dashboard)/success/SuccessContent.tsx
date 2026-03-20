@@ -13,6 +13,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
+import { trackEvent } from '@/utils/analytics';
 
 // ── Formater un prix en euros ──
 function formatPrice(price: number): string {
@@ -67,6 +68,21 @@ export default function SuccessContent() {
             return () => clearTimeout(timer);
         }
     }, [items, clearCart, cartCleared]);
+
+    // Étape 3 : tracking GA4/GTM — déclenché une seule fois après la capture du panier
+    useEffect(() => {
+        // On attend que les articles soient capturés avant de tracker
+        if (orderItems.length > 0 && finalOrderTotal > 0) {
+            trackEvent('purchase_complete', {
+                value: finalOrderTotal,
+                currency: 'EUR',
+                items_count: orderItems.length,
+                order_id: orderNumber,
+            });
+        }
+        // dépendances volontairement limitées : on veut déclencher UNE seule fois
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [orderItems.length]);
 
     return (
         <div className="bg-naaya-cream text-naaya-green min-h-screen">

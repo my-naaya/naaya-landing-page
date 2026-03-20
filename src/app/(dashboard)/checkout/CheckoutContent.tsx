@@ -17,19 +17,8 @@ import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
-
-// ── Types stricts pour l'API Stripe Checkout ──
-interface StripeCheckoutItem {
-    name: string;
-    price: number;
-    quantity: number;
-    image: string;
-}
-
-interface CheckoutSessionRequest {
-    items: StripeCheckoutItem[];
-    newsletter: boolean;
-}
+import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
+import { trackEvent } from '@/utils/analytics';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -121,58 +110,38 @@ export default function CheckoutContent() {
     }
 
     // ═══════════════════════════════════════════════════
-    // handlePayment — Appel Stripe Checkout
+    // handlePayment — Appel Stripe Checkout via service centralisé
     // ═══════════════════════════════════════════════════
-    // 1. Envoie les articles du panier à la Cloud Function
-    // 2. Reçoit l'URL de la page Stripe Checkout
-    // 3. Redirige le navigateur vers Stripe
+    // Utilise src/services/stripe.ts pour appeler la Cloud Function.
+    // Plus aucun fetch() direct dans ce composant.
     // ═══════════════════════════════════════════════════
-
-    // Fonction asynchrone isolée pour la logique de paiement (compatibilité stricte TypeScript / Turbopack)
-    async function executePayment() {
-        try {
-            // Préparer la payload de la requête avec le type strict défini en haut
-            const requestPayload: CheckoutSessionRequest = {
-                items: stripeItems,
-                newsletter,
-            };
-
-            // Appeler la Cloud Function pour créer la session Stripe
-            const response = await fetch('/api/create-checkout-session', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestPayload),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok || !data.success) {
-                throw new Error(
-                    data.error || 'Une erreur est survenue lors de la création du paiement.'
-                );
-            }
-
-            // Rediriger vers la page Stripe Checkout
-            window.location.href = data.url;
-        } catch (err) {
-            // Afficher le message d'erreur (casse correcte : majuscule en début de phrase)
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : 'Une erreur inattendue est survenue. Veuillez réessayer.';
-            setError(message);
-        }
-    }
-
-    // Handler rattaché au bouton, gérant la transition React 19
     function handlePayment() {
-        // Empêcher le double-clic géré par React 19 isPending
         if (isPending) return;
         setError(null);
 
-        // ⚡ OPTIMISATION: On wrap l'appel asynchrone existant dans startTransition
+        // Tracking GTM : l'utilisateur clique sur "Payer"
+        trackEvent('begin_checkout', {
+            value: orderTotal,
+            currency: 'EUR',
+            items_count: stripeItems.length,
+        });
+
         startTransition(async () => {
-            await executePayment();
+            try {
+                // Appel via le service centralisé (plus de fetch direct ici)
+                const { url } = await createCheckoutSession({
+                    items: stripeItems,
+                    newsletter,
+                });
+                // Rediriger vers la page Stripe Checkout
+                window.location.href = url;
+            } catch (err) {
+                const message =
+                    err instanceof Error
+                        ? err.message
+                        : 'Une erreur inattendue est survenue. Veuillez réessayer.';
+                setError(message);
+            }
         });
     }
 
