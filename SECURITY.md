@@ -7,7 +7,7 @@
 
 ## 2. API Security
 - [ ] Verify CORS headers are strict (whitelist domains).
-- [ ] Verify input validation (e.g., `productSlug` in `create-checkout-session.php`).
+- [ ] Validation des entrées (ex: types Firestore, reCAPTCHA, format emails).
 - [ ] Ensure HTTPS is enforced in production.
 
 ## 3. Frontend Security

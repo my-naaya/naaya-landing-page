@@ -49,53 +49,24 @@ const Newsletter: React.FC = () => {
                 }
             }
 
-            // 1. Enregistrement dans Firebase Firestore (toujours gratuit)
-            try {
-                await addDoc(collection(db, 'registrations'), {
-                    email: email.trim(),
-                    firstName: firstName.trim(),
-                    createdAt: serverTimestamp(),
-                    source: 'website_v2'
-                });
-                console.log("Inscription enregistrée dans Firestore");
-            } catch (fsError) {
-                console.error("Erreur Firestore (non bloquante):", fsError);
-                // On continue même si Firestore échoue, pour tenter la sync Brevo
-            }
-
-            // 2. Appel à l'API Hostinger pour synchronisation Brevo (évite Blaze)
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.my-naaya.com';
-            const response = await fetch(`${apiUrl}/subscribe.php`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: email.trim(),
-                    firstName: firstName.trim(),
-                    recaptchaToken: recaptchaToken
-                }),
+            // 1. Enregistrement dans Firebase Firestore
+            await addDoc(collection(db, 'registrations'), {
+                email: email.trim(),
+                firstName: firstName.trim(),
+                createdAt: serverTimestamp(),
+                source: 'website_v2'
             });
-
-            // On tente de lire le JSON, mais on gère si le serveur renvoie autre chose
-            let result;
-            try {
-                result = await response.json();
-            } catch (e) {
-                result = { success: response.ok, message: "Réponse du serveur invalide" };
-            }
-
-            if (response.ok && result.success) {
-                setStatus('success');
-                if (typeof (window as any).dataLayer !== 'undefined') {
-                    (window as any).dataLayer.push({
-                        event: 'newsletter_signup',
-                        method: 'email'
-                    });
-                }
-            } else {
-                setStatus('error');
-                setErrorMessage(result.message || "Une erreur est survenue lors de l'inscription. Veuillez réessayer.");
+            
+            console.log("Inscription enregistrée dans Firestore");
+            
+            // 2. Succès ! La synchronisation Brevo est gérée par Firebase Functions
+            setStatus('success');
+            
+            if (typeof (window as any).dataLayer !== 'undefined') {
+                (window as any).dataLayer.push({
+                    event: 'newsletter_signup',
+                    method: 'email'
+                });
             }
         } catch (error) {
             console.error("Erreur lors de l'inscription:", error);

@@ -11,7 +11,7 @@
 ## 3. Manual Verification (Critical Paths)
 - [ ] **Product Page Loading**: The "infinite loading" bug (caused by importmap conflict) must be fixed.
 - [ ] **Stripe Checkout**: Click "Je commande" -> Redirects to Stripe Checkout.
-- [ ] **Newsletter Signup**: Form submission works and calls /api/subscribe.php.
+- [ ] **Inscription Newsletter** : L'inscription fonctionne (feedback vert) et les données sont enregistrées dans la collection `registrations` de **Firestore**.
 - [ ] **Responsive Design**: Check mobile vs desktop views.
 
 ## 4. Environment
