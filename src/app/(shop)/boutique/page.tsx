@@ -27,6 +27,7 @@ export default function ShopPage() {
                         <div className="flex-1 space-y-6 z-10">
                             <h1 className="font-heading text-4xl md:text-6xl font-bold leading-tight text-[#1a281f]">L&apos;objet magique :<br />La boîte naaya</h1>
                             <p className="font-sans text-lg text-[#1a281f]/80 max-w-md">L&apos;aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.</p>
+                            {/* Lien vers la page produit dynamique — /produits/[slug] */}
                             <Link href="/produits/naaya" className="inline-block bg-naaya-green text-naaya-cream font-heading font-bold px-8 py-4 rounded-full hover:brightness-110 transition-all shadow-sm">
                                 Découvrir la boîte
                             </Link>

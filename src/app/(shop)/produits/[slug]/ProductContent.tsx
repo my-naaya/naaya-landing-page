@@ -2,19 +2,16 @@
 
 // =============================================
 // ProductContent — Page de vente haute conversion
-// =============================================
-// Ce composant client récupère les données du produit
-// depuis Firestore et affiche une page de vente optimisée
-// pour la conversion : Hero, Audio, Bénéfices, Tutoriel,
-// Promesse, Engagement, Abonnement + bouton sticky mobile.
+// Client Component : fetche Firestore au runtime (navigateur)
+// Reçoit "slug" en prop depuis le Server Component page.tsx
 // =============================================
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
 
-// Type simplifié pour les données produit Firestore
+// Type des données produit Firestore
 interface ProductData {
     slug: string;
     name: string;
@@ -28,6 +25,11 @@ interface ProductData {
     characteristics: Record<string, string>;
 }
 
+// Interface des props du composant
+interface ProductContentProps {
+    slug: string;
+}
+
 // Formater le prix en euros (ex: 69.99 → "69,99€")
 function formatPrice(price: number): string {
     return price.toLocaleString('fr-FR', {
@@ -36,7 +38,7 @@ function formatPrice(price: number): string {
     }) + '€';
 }
 
-export default function ProductContent() {
+export default function ProductContent({ slug }: ProductContentProps) {
     // État du produit (null = pas encore chargé)
     const [product, setProduct] = useState<ProductData | null>(null);
     // État de chargement
@@ -47,16 +49,30 @@ export default function ProductContent() {
     const { addItem } = useCart();
 
     // Récupérer le produit depuis Firestore au chargement
+    // Stratégie : cherche d'abord par champ slug, puis par ID de document
     useEffect(() => {
         async function fetchProduct() {
             try {
-                const docRef = doc(db, 'products', 'boite-histoire-naaya');
-                const docSnap = await getDoc(docRef);
+                // 1. Chercher par champ "slug" dans la collection products
+                const q = query(
+                    collection(db, 'products'),
+                    where('slug', '==', slug)
+                );
+                const querySnap = await getDocs(q);
 
-                if (docSnap.exists()) {
-                    setProduct(docSnap.data() as ProductData);
+                if (!querySnap.empty) {
+                    // Trouvé via le champ slug
+                    setProduct(querySnap.docs[0].data() as ProductData);
                 } else {
-                    console.error('Produit introuvable dans Firestore');
+                    // 2. Fallback : essayer l'ID du document directement
+                    // Utile si le champ slug n'existe pas encore sur certains docs
+                    const docRef = doc(db, 'products', slug);
+                    const docSnap = await getDoc(docRef);
+
+                    if (docSnap.exists()) {
+                        setProduct(docSnap.data() as ProductData);
+                    }
+                    // Si toujours pas trouvé, product reste null → message d'erreur affiché
                 }
             } catch (error) {
                 console.error('Erreur Firestore :', error);
@@ -66,13 +82,13 @@ export default function ProductContent() {
         }
 
         fetchProduct();
-    }, []);
+    }, [slug]); // Re-fetch si le slug change
 
     // Fonction d'ajout au panier avec feedback visuel
     function handleAddToCart() {
         if (!product) return;
         addItem({
-            id: product.slug || 'boite-histoire-naaya',
+            id: product.slug || slug,
             name: product.name || 'Boîte à histoires naaya',
             price: product.price,
             image: product.main_image,
@@ -105,7 +121,7 @@ export default function ProductContent() {
         );
     }
 
-    // Si le produit n'a pas été trouvé
+    // Si le produit n'a pas été trouvé après chargement
     if (!product) {
         return (
             <div className="bg-background-light text-naaya-green min-h-[50vh] flex items-center justify-center">
@@ -160,7 +176,7 @@ export default function ProductContent() {
                                     La boîte à histoires qui fait grandir l&apos;imaginaire.
                                 </h1>
 
-                                {/* Description dynamique */}
+                                {/* Description dynamique depuis Firestore */}
                                 <p className="text-base md:text-lg text-gray-600 max-w-lg leading-relaxed">
                                     {product.description}
                                 </p>
@@ -211,11 +227,9 @@ export default function ProductContent() {
                             {/* Badge Klarna — visible si prix ≥ 35 € */}
                             {product.price >= 35 && (
                                 <div className="flex items-center gap-3 mt-4 px-4 py-3 rounded-xl border border-[#FFB3C7]/40 bg-[#FFB3C7]/5">
-                                    {/* Pastille logo Klarna (rose) */}
                                     <div className="flex-shrink-0 bg-[#FFB3C7] text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-md">
                                         Klarna
                                     </div>
-                                    {/* Texte — taille 14px, casse correcte */}
                                     <span className="text-sm text-naaya-green/70 leading-snug">
                                         Payez en 3 fois sans frais avec Klarna.
                                     </span>
@@ -255,7 +269,6 @@ export default function ProductContent() {
             {/* ════════════════════════════════════════ */}
             <section className="py-20 lg:py-28 bg-white">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Titre de section */}
                     <div className="text-center mb-12 lg:mb-16">
                         <span className="inline-flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider mb-4">
                             <span className="material-icons-round text-base">headphones</span>
@@ -266,7 +279,6 @@ export default function ProductContent() {
                         </h2>
                     </div>
 
-                    {/* 3 déclencheurs audio */}
                     <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
                         {/* Audio 1 — La forêt enchantée */}
                         <div className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300">
@@ -331,43 +343,28 @@ export default function ProductContent() {
                     </div>
 
                     <div className="grid md:grid-cols-3 gap-8 lg:gap-10">
-                        {/* Bénéfice 1 — Zéro écran, zéro onde */}
                         <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                             <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
                                 <span className="material-icons-round text-3xl">wifi_off</span>
                             </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Zéro écran, zéro onde
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Pour un sommeil préservé et une santé protégée.
-                            </p>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">Zéro écran, zéro onde</h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">Pour un sommeil préservé et une santé protégée.</p>
                         </div>
 
-                        {/* Bénéfice 2 — Développement de l'écoute */}
                         <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                             <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
                                 <span className="material-icons-round text-3xl">psychology</span>
                             </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Développement de l&apos;écoute
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Stimule la concentration et la mémoire auditive.
-                            </p>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">Développement de l&apos;écoute</h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">Stimule la concentration et la mémoire auditive.</p>
                         </div>
 
-                        {/* Bénéfice 3 — Engagement responsable */}
                         <div className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                             <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
                                 <span className="material-icons-round text-3xl">eco</span>
                             </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">
-                                Engagement responsable
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Fabrication française et matériaux durables.
-                            </p>
+                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">Engagement responsable</h3>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">Fabrication française et matériaux durables.</p>
                         </div>
                     </div>
                 </div>
@@ -384,58 +381,23 @@ export default function ProductContent() {
                         </h2>
                     </div>
 
-                    {/* Ligne visuelle 3 étapes */}
                     <div className="grid md:grid-cols-3 gap-0 relative">
-                        {/* Ligne de connexion (visible uniquement sur desktop) */}
                         <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
-                        {/* Étape 1 — Choisissez */}
-                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
-                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
-                                <span className="material-icons-round text-4xl text-primary">touch_app</span>
+                        {[
+                            { icon: 'touch_app', step: 1, title: 'Choisissez', text: 'Sélectionnez les histoires qui plairont à votre enfant.' },
+                            { icon: 'library_add', step: 2, title: 'Combinez', text: 'Composez une bibliothèque audio sur mesure.' },
+                            { icon: 'headphones', step: 3, title: 'Écoutez', text: 'Laissez la magie opérer, sans écran et sans onde.' },
+                        ].map(({ icon, step, title, text }) => (
+                            <div key={step} className="relative flex flex-col items-center text-center p-6 lg:p-8">
+                                <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
+                                    <span className="material-icons-round text-4xl text-primary">{icon}</span>
+                                </div>
+                                <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">{step}</div>
+                                <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
+                                <p className="text-base md:text-lg text-gray-600 leading-relaxed">{text}</p>
                             </div>
-                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
-                                1
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
-                                Choisissez
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Sélectionnez les histoires qui plairont à votre enfant.
-                            </p>
-                        </div>
-
-                        {/* Étape 2 — Combinez */}
-                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
-                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
-                                <span className="material-icons-round text-4xl text-primary">library_add</span>
-                            </div>
-                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
-                                2
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
-                                Combinez
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Composez une bibliothèque audio sur mesure.
-                            </p>
-                        </div>
-
-                        {/* Étape 3 — Écoutez */}
-                        <div className="relative flex flex-col items-center text-center p-6 lg:p-8">
-                            <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
-                                <span className="material-icons-round text-4xl text-primary">headphones</span>
-                            </div>
-                            <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">
-                                3
-                            </div>
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">
-                                Écoutez
-                            </h3>
-                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-                                Laissez la magie opérer, sans écran et sans onde.
-                            </p>
-                        </div>
+                        ))}
                     </div>
                 </div>
             </section>
@@ -452,33 +414,19 @@ export default function ProductContent() {
                                 La promesse naaya
                             </h2>
                             <div className="grid md:grid-cols-3 gap-8 lg:gap-12 text-left md:text-center">
-                                <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
-                                        <span className="material-icons-round text-3xl">psychology</span>
+                                {[
+                                    { icon: 'psychology', title: 'Éducation positive', text: "Nous accompagnons l'éveil de l'enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans." },
+                                    { icon: 'recycling', title: 'Écologie', text: 'Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.' },
+                                    { icon: 'handshake', title: 'Héritage durable', text: "Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre." },
+                                ].map(({ icon, title, text }) => (
+                                    <div key={title} className="flex flex-col items-center">
+                                        <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
+                                            <span className="material-icons-round text-3xl">{icon}</span>
+                                        </div>
+                                        <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
+                                        <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">{text}</p>
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Éducation positive</h3>
-                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
-                                        Nous accompagnons l&apos;éveil de l&apos;enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans.
-                                    </p>
-                                </div>
-                                <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
-                                        <span className="material-icons-round text-3xl">recycling</span>
-                                    </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Écologie</h3>
-                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
-                                        Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.
-                                    </p>
-                                </div>
-                                <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
-                                        <span className="material-icons-round text-3xl">handshake</span>
-                                    </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">Héritage durable</h3>
-                                    <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">
-                                        Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre.
-                                    </p>
-                                </div>
+                                ))}
                             </div>
                             <div className="mt-10 pt-8 border-t border-naaya-green/10">
                                 <p className="font-quicksand italic text-naaya-green text-base md:text-lg leading-relaxed">
@@ -499,29 +447,23 @@ export default function ProductContent() {
                         <span className="material-icons-round text-base">verified</span>
                         Notre engagement
                     </div>
-
-                    <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-6">
-                        Un engagement unique
-                    </h2>
-
+                    <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-6">Un engagement unique</h2>
                     <div className="bg-white rounded-2xl p-8 lg:p-12 shadow-sm border border-naaya-cream/60 relative overflow-hidden">
                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary via-naaya-yellow to-primary rounded-full" />
                         <p className="text-base md:text-lg lg:text-xl text-naaya-green font-medium leading-relaxed pl-6">
                             naaya est la seule boîte à histoires qui allie <span className="text-primary font-bold">exigence littéraire</span> et <span className="text-primary font-bold">éco-conception française</span>.
                         </p>
                         <div className="mt-6 pt-6 border-t border-naaya-cream/60 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-naaya-green/70 pl-6">
-                            <div className="flex items-center gap-2">
-                                <span className="material-icons-round text-lg text-primary">eco</span>
-                                <span>Matériaux bio-sourcés</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="material-icons-round text-lg text-primary">flag</span>
-                                <span>Conçu en France</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="material-icons-round text-lg text-primary">auto_stories</span>
-                                <span>Contenu original</span>
-                            </div>
+                            {[
+                                { icon: 'eco', label: 'Matériaux bio-sourcés' },
+                                { icon: 'flag', label: 'Conçu en France' },
+                                { icon: 'auto_stories', label: 'Contenu original' },
+                            ].map(({ icon, label }) => (
+                                <div key={label} className="flex items-center gap-2">
+                                    <span className="material-icons-round text-lg text-primary">{icon}</span>
+                                    <span>{label}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
@@ -539,9 +481,7 @@ export default function ProductContent() {
                             <div className="w-14 h-14 mx-auto bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
                                 <span className="material-icons-round text-2xl">star</span>
                             </div>
-                            <h3 className="text-2xl lg:text-3xl font-quicksand font-bold text-naaya-green mb-3">
-                                Abonnement découverte
-                            </h3>
+                            <h3 className="text-2xl lg:text-3xl font-quicksand font-bold text-naaya-green mb-3">Abonnement découverte</h3>
                             <p className="text-naaya-green/80 mb-8 leading-relaxed max-w-lg mx-auto text-base md:text-lg">
                                 Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
                             </p>
@@ -598,7 +538,7 @@ export default function ProductContent() {
                             {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
                         </button>
                     </div>
-                    {/* Badge Klarna mobile — visible si prix ≥ 35 € */}
+                    {/* Badge Klarna mobile */}
                     {product.price >= 35 && (
                         <p className="text-center text-[12px] text-[#D1477A] mt-1.5 font-medium">
                             Payez en 3 fois sans frais avec Klarna.
@@ -607,7 +547,7 @@ export default function ProductContent() {
                 </div>
             )}
 
-            {/* Spacer pour le bouton sticky mobile (évite que le contenu soit caché) */}
+            {/* Spacer pour le bouton sticky mobile */}
             <div className="lg:hidden h-20" />
 
         </div>
