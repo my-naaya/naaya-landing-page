@@ -2,27 +2,18 @@
 
 Ce fichier sert de référence unique pour tous les agents (IA) travaillant sur le projet. Il contient la mission, la stack technique, la structure du projet et les règles d'or à respecter.
 
-## 1. Mission du Projet
+## Mission du Projet
 **Nom** : Naaya - La boîte à histoires qui fait voyager les enfants.
 **Objectif** : Développer et maintenir le site vitrine (Landing Page) pour "Naaya", une conteuse audio sans écran et éco-conçue pour les enfants de 3 à 8 ans.
 **Valeurs Clés** : Diversité culturelle, sans écran, sans ondes, éco-conception, éducation.
 **Cibles** : Parents soucieux de l'éveil culturel et de la santé numérique de leurs enfants.
 
-## 2. Stack Technique
-- **Framework** : Next.js 16 (App Router).
-- **Langage** : TypeScript.
-- **Style** : Tailwind CSS v4 (via `@tailwindcss/postcss`).
-  - *Note* : Configuration via CSS variables dans `src/app/globals.css`. Pas de fichier `tailwind.config.js` classique pour v4.
-- **Hébergement** : Firebase Hosting (Export statique dans le dossier `out`).
-- **Base de Données** : Firebase Firestore (pour les inscriptions newsletter/précommandes).
-- **Outils Tiers** :
-  - **Analytics** : Google Tag Manager (GTM), Google Analytics 4 (GA4).
-  - **Consentement** : Axeptio.
-  - **Emailing** : Brevo (via API).
-  - **Sécurité** : Google reCAPTCHA v3.
-- **Polices** : Open Sans (corps), Quicksand (titres).
+## Profil Utilisateur
+- **Niveau** : Débutant.
+- **Langue** : Français uniquement.
+- **Approche** : Pédagogique, pas à pas, exemples concrets.
 
-## 3. Structure du Projet
+## Structure du Projet
 ```bash
 /naaya-landing-page-v2
 ├── src/
@@ -41,36 +32,58 @@ Ce fichier sert de référence unique pour tous les agents (IA) travaillant sur 
 └── package.json        # Dépendances et scripts
 ```
 
-## 4. Règles d'Or pour l'Agent (Toi)
-
-### Profil Utilisateur
-- **Niveau** : Débutant.
-- **Langue** : Français uniquement.
-- **Approche** : Pédagogique, pas à pas, exemples concrets.
-
-### Convention de Code (Vibe-Coding)
-- **Complet** : Toujours fournir le code entier des fichiers modifiés, prêt à copier-coller.
-- **Commenté** : Expliquer les sections complexes.
-- **Autonome** : Ne jamais demander à l'utilisateur de coder lui-même des parties logiques.
-- **Explication** : Toujours résumer ce qui a été fait et *comment tester* à la fin de la réponse.
-
-### Règles Tailwind CSS (Strictes)
+## Règles Tailwind CSS (Strictes)
 - **Jamais de CDN** : Interdiction totale de `cdn.tailwindcss.com`.
 - **Version 4** : Utiliser la syntaxe v4. Les variables de thème sont définies dans `src/app/globals.css` sous `@theme inline`.
 - **Design** : Respecter la charte "Naaya" (couleurs terracotta, cream, green) définie dans le CSS. Viser un design "Premium" et "Wow".
 
-### Workflow de Développement
-1. **Planifier** : Analyser la demande, vérifier `AGENTS.md`.
-2. **Implémenter** : Coder en respectant les conventions.
-3. **Tester** : Suivre `TESTING.md`.
-4. **Sécuriser** : Suivre `SECURITY.md`.
-5. **Déployer** : `npm run build` puis `firebase deploy` (si demandé).
+## 1. STACK TECHNIQUE (Modern & AI-Ready)
+- Framework: Next.js 16.1.6 (App Router)
+- UI: React 19.2.3
+- Database: Firestore 12.9.0 (Région eur3)
+- Style: Tailwind CSS v4.0 (Configuration via CSS Variables dans globals.css)
+- AI: AI SDK (@ai-sdk/google, @ai-sdk/react)
+- Utils: Sonner (Toasts), Brevo (Emails), Firebase Admin (Server-side)
+
+## 2. DESIGN SYSTEM & TOKENS (@theme)
+- Terracotta: #e94e16 (Action/Vibrant)
+- Cream: #fffce8 (Background doux)
+- Dark Green: #1a281f (Texte & Footer)
+- Naaya Yellow: #f6deae (Accents)
+- Typography: Headers: 'Quicksand' | Body: 'Spline Sans'
+- Spacing Buttons: sm (px-4 py-2), md (px-6 py-3), lg (px-8 py-4)
+
+## 3. COMPONENT PATTERNS
+- Border Radius: Buttons (rounded-full), Cards (rounded-2xl).
+- Shadows: Interactive (shadow-naaya-terracotta/20), Elevated (shadow-naaya-dark/10).
+- Micro-interactions: transition-all duration-200, active:scale-[0.98], hover:-translate-y-0.5.
+- Specific Animations: Use 'float', 'blob', or 'soft-pulse' classes.
+
+## 4. INFRASTRUCTURE & RULES
+- Hosting: Firebase (Static export path: /out).
+- Config: Variables via NEXT_PUBLIC_. Init in src/lib/firebase.ts.
+- Deployment: Cloud Functions in europe-west1.
+- GTM & Axeptio: Respect strict CSP defined in firebase.json.
 
 ## 5. Commandes Utiles
-- `npm run dev` : Lancer le serveur de développement.
-- `npm run build` : Construire le projet pour la production.
-- `firebase deploy` : Déployer sur Firebase Hosting.
-- `git pull` : Récupérer les dernières modifications.
+- npm run dev : Lancer le serveur de développement.
+- npm run build : Construire le projet pour la production.
+- firebase deploy : Déployer sur Firebase Hosting.
+- git pull : Récupérer les dernières modifications.
+
+## 6. Workflow de Développement
+1. Planifier : Analyser la demande, vérifier AGENTS.md.
+2. Implémenter : Coder en respectant les conventions.
+3. Tester : Suivre TESTING.md.
+4. Sécuriser : Suivre SECURITY.md.
+5. Déployer : npm run build puis firebase deploy (si demandé).
+
+## 7. Convention de Code (Vibe-Coding)
+- Complet : Toujours fournir le code entier des fichiers modifiés, prêt à copier-coller.
+- Commenté : Expliquer les sections complexes.
+- Autonome : Ne jamais demander à l'utilisateur de coder lui-même des parties logiques.
+- Explication : Toujours résumer ce qui a été fait et comment tester à la fin de la réponse.
 
 ---
-*Ce fichier doit être consulté au début de chaque nouvelle session pour s'aligner sur le contexte du projet.*
+**RÈGLE D'OR**
+Ce fichier doit être consulté au début de chaque nouvelle session pour s'aligner sur le contexte du projet.
