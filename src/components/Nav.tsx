@@ -7,7 +7,8 @@ import { usePathname } from 'next/navigation';
 const Nav: React.FC = () => {
     const pathname = usePathname();
 
-    if (pathname?.startsWith('/feedback')) {
+    // Kiosk Mode: Hide Nav on specific routes (feedback, quiz)
+    if (pathname?.match(/^\/(feedback|quiz)/)) {
         return null;
     }
 

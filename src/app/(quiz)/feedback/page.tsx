@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { toast } from 'sonner';
 
 export default function FeedbackPage() {
     const router = useRouter();
@@ -22,17 +25,42 @@ export default function FeedbackPage() {
         setFormData((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
+        toast.loading("Envoi de votre avis...");
         
-        // Sauvegarde locale pour la page de succès
-        if (typeof window !== 'undefined') {
-            window.localStorage.setItem('naaya_feedback', JSON.stringify(formData));
-        }
+        try {
+            // Sauvegarde Cloud (Firestore) avec tri alphabétique pour la console Firebase
+            await addDoc(collection(db, 'salon_feedback_2026'), {
+                '01_prenom': formData.firstname,
+                '02_email': formData.email,
+                '03_concept': formData.concept,
+                '04_facilite_utilisation': formData.easeOfUse,
+                '05_frequence_utilisation': formData.usageFrequency,
+                '06_choix_histoire': formData.reason,
+                '07_amelioration': formData.improvement,
+                '08_premiere_reaction': formData.firstReaction,
+                source: 'feedback_page',
+                submittedAt: serverTimestamp(),
+            });
 
-        // Redirection instantanée
-        router.push('/feedback/success');
+            // Sauvegarde locale (optionnelle/cache)
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('naaya_feedback', JSON.stringify(formData));
+            }
+
+            toast.dismiss();
+            toast.success("Tout est bon ! Merci 💛");
+
+            // Redirection instantanée au succès
+            router.push('/feedback/success');
+        } catch (error) {
+            console.error("Erreur Firestore :", error);
+            toast.dismiss();
+            toast.error("Oups... l'envoi a échoué. Vérifie ta connexion.");
+            setIsSubmitting(false);
+        }
     };
 
     // Progression simple basée sur le remplissage des champs
