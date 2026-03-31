@@ -133,6 +133,15 @@ service cloud.firestore {
     }
 
     // ──────────────────────────────────────────
+    // Collection "produits" (E-Commerce)
+    // ──────────────────────────────────────────
+    // Lecture publique autorisée (catalogue, pages produits)
+    match /produits/{produitId} {
+      allow read: if true;
+      allow write: if false; // Seulement via Cloud Functions / Admin SDK
+    }
+
+    // ──────────────────────────────────────────
     // Toutes les autres collections
     // ──────────────────────────────────────────
     // Accès interdit par défaut (principe du moindre privilège)

@@ -43,18 +43,23 @@ function getFirestoreForBuild() {
 // ──────────────────────────────────────────────
 export async function generateStaticParams() {
     try {
+        // Récupère l'instance Firestore (qui lit bien les variables via process.env)
         const db = getFirestoreForBuild();
-        const productsSnap = await getDocs(collection(db, "products"));
+        
+        // Récupère tous les documents de la collection 'produits'
+        const querySnapshot = await getDocs(collection(db, "produits"));
 
-        return productsSnap.docs.map((doc) => ({
-            // Utilise le champ "slug" du document, ou l'ID comme fallback
+        // Retourne un tableau d'objets contenant le slug
+        return querySnapshot.docs.map((doc) => ({
             slug: doc.data().slug || doc.id,
         }));
     } catch (error) {
-        console.error("generateStaticParams — impossible de lire Firestore :", error);
-        // En cas d'erreur, on pré-génère au moins la page "naaya"
-        // pour éviter un build cassé
-        return [{ slug: "naaya" }];
+        // En cas d'échec (ex: pas de réseau, variables d'env manquantes au build)
+        console.warn("⚠️ WARNING: Impossible de récupérer la collection 'produits' depuis Firestore durant le build. Un fallback par défaut est retourné car Next.js 14+ avec output: export crashe si le tableau est vide.", error);
+        
+        // On retourne au moins le produit principal pour ne pas bloquer totalement le build
+        // L'instruction du fallback vide `return []` générait l'erreur : Page "/produits/[slug]" is missing "generateStaticParams()"
+        return [{ slug: "boite-histoire-naaya" }];
     }
 }
 
