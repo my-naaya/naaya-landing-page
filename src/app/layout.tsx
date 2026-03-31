@@ -56,6 +56,7 @@ export const metadata: Metadata = {
 
 import RouteTracker from "@/components/analytics/RouteTracker";
 import { Toaster } from "sonner";
+import MainWrapper from "@/components/layout/MainWrapper";
 
 export default function RootLayout({
   children,
@@ -142,9 +143,9 @@ export default function RootLayout({
 
         <CartProvider>
           <Nav />
-          <main className="flex-grow pt-16 md:pt-20 flex flex-col">
+          <MainWrapper>
             {children}
-          </main>
+          </MainWrapper>
           <Footer />
         </CartProvider>
       </body>

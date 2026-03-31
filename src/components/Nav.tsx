@@ -2,11 +2,18 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const Nav: React.FC = () => {
+    const pathname = usePathname();
+
+    if (pathname?.startsWith('/feedback')) {
+        return null;
+    }
+
     const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
         // If we are on the home page, scroll normally
-        if (window.location.pathname === '/') {
+        if (pathname === '/') {
             e.preventDefault();
             const element = document.getElementById(id);
             if (element) {

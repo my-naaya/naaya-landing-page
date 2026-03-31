@@ -123,6 +123,16 @@ service cloud.firestore {
     }
 
     // ──────────────────────────────────────────
+    // Collection "salon_feedback_2026" (Formulaire de Feedback)
+    // ──────────────────────────────────────────
+    // Écriture publique autorisée (tout le monde peut soumettre son avis)
+    // Lecture, modification et suppression interdites
+    match /salon_feedback_2026/{feedbackId} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // ──────────────────────────────────────────
     // Toutes les autres collections
     // ──────────────────────────────────────────
     // Accès interdit par défaut (principe du moindre privilège)
