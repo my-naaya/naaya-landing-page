@@ -1,18 +1,30 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { CultureOption, ThemeOption } from '../types';
+// ThemeOption toujours utilisé pour le menu déroulant "Thème"
+// CultureOption retiré (n'est plus utilisé depuis la migration vers firstName)
+import { ThemeOption } from '../types';
 import { IconSparkles, IconPlay } from './Icons';
 import { toast } from 'sonner';
-import { generateStoryPreview } from '@/services/storyGenerator';
+// Import Firestore : db = instance de la base de données
+import { db } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { trackEvent } from '@/utils/analytics';
 
+// Ancienne Cloud Function — désactivée et remplacée par l'écriture Firestore directe
+// import { generateStoryPreview } from '@/services/storyGenerator';
+
 const StoryDemo: React.FC = () => {
-    const [culture, setCulture] = useState<CultureOption>(CultureOption.JAPAN);
+    // État local : prénom de l'enfant (champ texte)
+    const [firstName, setFirstName] = useState("");
+    // État local : thème de l'histoire (menu déroulant)
     const [theme, setTheme] = useState<ThemeOption>(ThemeOption.LEGENDS);
-    const [story, setStory] = useState<string | null>(null);
+    // État de chargement pendant l'écriture Firestore
     const [loading, setLoading] = useState(false);
+    // Verrou : un seul essai autorisé par session (anti-spam)
     const [hasGenerated, setHasGenerated] = useState(false);
+    // Message de confirmation affiché après succès
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
     useEffect(() => {
         const generated = localStorage.getItem('naaya_story_generated');
@@ -24,53 +36,44 @@ const StoryDemo: React.FC = () => {
     const handleGenerate = async () => {
         if (hasGenerated) return;
 
+        // Validation légère : le prénom doit être renseigné
+        if (!firstName.trim()) {
+            toast.error("Entrez le prénom de votre enfant pour continuer ✨");
+            return;
+        }
+
         // Tracking GTM : l'utilisateur clique sur "Générer une histoire"
-        trackEvent('generate_story_click', { culture, theme });
+        trackEvent('generate_story_click', { firstName, theme });
 
         setLoading(true);
-        setStory(null);
+        setSuccessMessage(null);
+
         try {
-            // Appel via le service centralisé (plus de fetch direct ici)
-            const { text } = await generateStoryPreview({ culture, theme });
+            // ─────────────────────────────────────────────────────────
+            // Enregistrement dans Firestore — collection "Home_stories"
+            // Règle Firestore : allow create: if true (écriture publique)
+            // Aucune authentification requise pour ce formulaire de démo
+            // ─────────────────────────────────────────────────────────
+            await addDoc(collection(db, 'Home_stories'), {
+                firstName: firstName.trim(),   // Prénom de l'enfant
+                theme: theme,                  // Thème choisi
+                createdAt: serverTimestamp(),  // Date/heure côté serveur
+                source: 'storydemo',           // Origine de l'entrée
+            });
 
-            setStory(text);
+            console.log(`[Home_stories] Entrée créée : ${firstName} / ${theme}`);
 
-            if (text && !text.startsWith("Oups") && !text.startsWith("La clé")) {
-                speakStory(text);
-                localStorage.setItem('naaya_story_generated', 'true');
-                setHasGenerated(true);
-                toast.success("Magie en cours... Votre histoire est prête !");
-            }
+            // Verrou + feedback visuel
+            localStorage.setItem('naaya_story_generated', 'true');
+            setHasGenerated(true);
+            setSuccessMessage(`Histoire prête pour ${firstName.trim()} ! 🎉`);
+            toast.success(`Histoire prête pour ${firstName.trim()} ! 🎉`);
+
         } catch (error: any) {
-            const msg = "Désolé, une erreur est survenue lors de la création de l'histoire.";
-            setStory(msg);
-            toast.error(msg);
+            console.error("[Home_stories] Erreur Firestore :", error);
+            toast.error("Désolé, une erreur est survenue. Vérifie ta connexion.");
         } finally {
             setLoading(false);
-        }
-    };
-
-    const speakStory = (text: string) => {
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'fr-FR';
-
-            const voices = window.speechSynthesis.getVoices();
-            const preferredVoice = voices.find(v =>
-                (v.name.includes('Google') && v.name.includes('français')) ||
-                v.name.includes('Flo') ||
-                v.name.includes('Amélie') ||
-                (v.lang === 'fr-FR' && v.name.includes('Female'))
-            );
-
-            if (preferredVoice) {
-                utterance.voice = preferredVoice;
-            }
-
-            utterance.rate = 0.9;
-            utterance.pitch = 1.1;
-            window.speechSynthesis.speak(utterance);
         }
     };
 
@@ -87,31 +90,30 @@ const StoryDemo: React.FC = () => {
                     </span>
                     <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 font-heading">La magie des mots</h2>
                     <p className="text-lg md:text-2xl text-naaya-cream/70 max-w-2xl md:mx-auto leading-relaxed font-sans">
-                        Choisissez une destination, un thème, et laissez naaya tisser un début d'histoire unique pour votre enfant.
+                        Entrez un prénom, choisissez un thème, et laissez naaya tisser un début d'histoire unique pour votre enfant.
                     </p>
                 </div>
 
                 <div className="bg-naaya-cream/5 backdrop-blur-xl rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-12 border border-naaya-cream/10 shadow-2xl relative">
                     <div className="absolute -top-4 -right-4 w-16 h-16 md:w-24 md:h-24 bg-naaya-terracotta/20 rounded-full blur-xl"></div>
 
+                    {/* Grille des deux champs */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 mb-8 md:mb-10">
+                        {/* Champ Prénom */}
                         <div className="space-y-2 md:space-y-3">
-                            <label className="text-xs md:text-sm font-bold text-naaya-sage uppercase tracking-wider ml-1">Destination</label>
+                            <label className="text-xs md:text-sm font-bold text-naaya-sage uppercase tracking-wider ml-1">Prénom de l'enfant</label>
                             <div className="relative">
-                                <select
-                                    value={culture}
-                                    onChange={(e) => setCulture(e.target.value as CultureOption)}
-                                    className="w-full appearance-none bg-naaya-dark/50 border-2 border-naaya-cream/20 hover:border-naaya-terracotta/50 text-naaya-cream text-base md:text-lg rounded-2xl p-4 md:p-5 focus:outline-none focus:ring-4 focus:ring-naaya-terracotta/20 transition-all cursor-pointer"
-                                >
-                                    {Object.values(CultureOption).map((c) => (
-                                        <option key={c} value={c} className="text-naaya-dark bg-naaya-cream">{c}</option>
-                                    ))}
-                                </select>
-                                <div className="absolute right-5 top-1/2 transform -translate-y-1/2 pointer-events-none text-naaya-cream/50">
-                                    ▼
-                                </div>
+                                <input
+                                    type="text"
+                                    placeholder="Ex: Léo, Amina..."
+                                    value={firstName}
+                                    onChange={(e) => setFirstName(e.target.value)}
+                                    className="w-full bg-naaya-dark/50 border-2 border-naaya-cream/20 hover:border-naaya-terracotta/50 text-naaya-cream text-base md:text-lg rounded-2xl p-4 md:p-5 focus:outline-none focus:ring-4 focus:ring-naaya-terracotta/20 transition-all"
+                                />
                             </div>
                         </div>
+
+                        {/* Champ Thème — inchangé */}
                         <div className="space-y-2 md:space-y-3">
                             <label className="text-xs md:text-sm font-bold text-naaya-sage uppercase tracking-wider ml-1">Thème de l'histoire</label>
                             <div className="relative">
@@ -131,6 +133,7 @@ const StoryDemo: React.FC = () => {
                         </div>
                     </div>
 
+                    {/* Bouton de soumission */}
                     <div className="text-left md:text-center">
                         <button
                             onClick={handleGenerate}
@@ -138,11 +141,12 @@ const StoryDemo: React.FC = () => {
                             className={`w-full md:w-auto group relative inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta hover:bg-naaya-terracotta-light text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] transition-all hover:-translate-y-1 transform font-heading disabled:opacity-50 disabled:cursor-not-allowed`}
                         >
                             <IconSparkles className={`w-5 h-5 ${loading ? 'animate-spin' : 'animate-pulse'}`} />
-                            <span>{loading ? 'Création en cours...' : hasGenerated ? 'Extrait utilisé' : 'Générer un extrait magique'}</span>
+                            <span>{loading ? 'Enregistrement...' : hasGenerated ? 'Extrait enregistré ✓' : 'Générer un extrait magique'}</span>
                         </button>
                     </div>
 
-                    {story && (
+                    {/* Message de succès affiché après l'écriture Firestore */}
+                    {successMessage && (
                         <div className="mt-8 md:mt-10 p-6 md:p-8 bg-naaya-cream/95 rounded-3xl text-naaya-dark shadow-lg animate-fade-in relative overflow-hidden text-left">
                             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-naaya-terracotta to-naaya-sage"></div>
                             <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6 text-left">
@@ -151,8 +155,8 @@ const StoryDemo: React.FC = () => {
                                 </div>
                                 <div>
                                     <h4 className="font-bold text-base md:text-lg mb-2 md:mb-3 text-naaya-terracotta uppercase tracking-wide font-heading">Votre histoire commence ici</h4>
-                                    <p className="text-lg md:text-2xl leading-relaxed font-sans italic text-naaya-dark">
-                                        "{story}"
+                                    <p className="text-lg md:text-2xl leading-relaxed font-sans text-naaya-dark">
+                                        {successMessage}
                                     </p>
                                 </div>
                             </div>

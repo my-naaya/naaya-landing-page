@@ -141,6 +141,17 @@ service cloud.firestore {
       allow write: if false; // Seulement via Cloud Functions / Admin SDK
     }
 
+
+    // ──────────────────────────────────────────
+    // Collection "Home_stories" (Atelier des Rêves — Démonstration IA)
+    // ──────────────────────────────────────────
+    // Écriture publique autorisée : tout visiteur peut déclencher une génération
+    // Lecture, modification et suppression interdites (données analytiques privées)
+    match /Home_stories/{story} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
     // ──────────────────────────────────────────
     // Toutes les autres collections
     // ──────────────────────────────────────────
