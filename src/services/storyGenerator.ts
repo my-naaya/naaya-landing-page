@@ -10,7 +10,7 @@ import type { CultureOption, ThemeOption } from "@/types";
 
 /** Paramètres de génération d'histoire */
 interface GenerateStoryParams {
-    culture: CultureOption;
+    firstName: string;
     theme: ThemeOption;
 }
 
