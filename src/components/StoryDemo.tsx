@@ -21,11 +21,9 @@ const StoryDemo: React.FC = () => {
         if (generated) setHasGenerated(true);
     }, []);
 
-    // Validation email — true si le format est correct (ex: test@example.com)
-    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    // Validation très simple comme demandé
+    const isFormValid = Boolean(firstName.trim() && email.trim() && theme) && !hasGenerated && !loading;
 
-    // Le bouton est actif uniquement si prénom + email valide + pas déjà soumis + pas en chargement
-    const isFormValid = firstName.trim().length > 0 && isEmailValid && !hasGenerated && !loading;
 
     const handleGenerate = async () => {
         if (!isFormValid) return;
@@ -187,7 +185,7 @@ const StoryDemo: React.FC = () => {
                                     disabled={!isFormValid}
                                     className="w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 md:px-10 md:py-5 bg-naaya-terracotta text-white font-bold text-lg rounded-2xl shadow-[0_0_20px_rgba(233,78,22,0.4)] transition-all font-heading
                                         enabled:hover:shadow-[0_0_30px_rgba(233,78,22,0.6)] enabled:hover:-translate-y-1
-                                        disabled:opacity-50 disabled:cursor-not-allowed"
+                                        disabled:opacity-20 disabled:grayscale disabled:cursor-not-allowed"
                                 >
                                     <IconSparkles className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
                                     <span>{loading ? 'Enregistrement...' : 'Générer un extrait magique'}</span>
