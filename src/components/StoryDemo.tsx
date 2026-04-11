@@ -17,12 +17,12 @@ const StoryDemo: React.FC = () => {
     const [showSuccess, setShowSuccess] = useState(false);
 
     useEffect(() => {
-        const generated = localStorage.getItem('naaya_story_generated');
-        if (generated) setHasGenerated(true);
+        // Pour les tests, on ne bloque plus l'utilisateur s'il a déjà généré une histoire
+        // Ainsi le bouton ne restera pas grisé s'il recharge la page
     }, []);
 
     // Validation très simple comme demandé
-    const isFormValid = Boolean(firstName.trim() && email.trim() && theme) && !hasGenerated && !loading;
+    const isFormValid = Boolean(firstName.trim() && email.trim() && theme) && !loading;
 
 
     const handleGenerate = async () => {
