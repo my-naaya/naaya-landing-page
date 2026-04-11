@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Open_Sans, Quicksand, Spline_Sans } from "next/font/google";
+import { Open_Sans, Quicksand, Spline_Sans, Geist } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Nav from "@/components/Nav";
@@ -57,6 +57,10 @@ export const metadata: Metadata = {
 import RouteTracker from "@/components/analytics/RouteTracker";
 import { Toaster } from "sonner";
 import MainWrapper from "@/components/layout/MainWrapper";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+
 
 export default function RootLayout({
   children,
@@ -64,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="fr" className={cn("scroll-smooth", "font-sans", geist.variable)} suppressHydrationWarning>
       <head>
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
