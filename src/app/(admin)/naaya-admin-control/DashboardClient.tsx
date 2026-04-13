@@ -58,9 +58,9 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         {!adminPasswordHash && (
                             <Alert variant="destructive" className="mb-4">
                                 <AlertTriangle className="h-4 w-4" />
-                                <AlertTitle>Attention</AlertTitle>
+                                <AlertTitle>Configuration Incomplète</AlertTitle>
                                 <AlertDescription>
-                                    La variable ADMIN_PASSWORD n'est pas configurée dans .env.local. L'accès sera impossible.
+                                    La clé de sécurité administrateur n'a pas été injectée lors de la compilation du site. L'accès est verrouillé par sécurité.
                                 </AlertDescription>
                             </Alert>
                         )}
