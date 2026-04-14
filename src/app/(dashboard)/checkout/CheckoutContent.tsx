@@ -18,7 +18,6 @@ import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/Cart
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
-import { trackEvent } from '@/utils/analytics';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -118,13 +117,6 @@ export default function CheckoutContent() {
     function handlePayment() {
         if (isPending) return;
         setError(null);
-
-        // Tracking GTM : l'utilisateur clique sur "Payer"
-        trackEvent('begin_checkout', {
-            value: orderTotal,
-            currency: 'EUR',
-            items_count: stripeItems.length,
-        });
 
         startTransition(async () => {
             try {

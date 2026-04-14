@@ -54,7 +54,6 @@ export const metadata: Metadata = {
   }
 };
 
-import RouteTracker from "@/components/analytics/RouteTracker";
 import { Toaster } from "sonner";
 import MainWrapper from "@/components/layout/MainWrapper";
 import { cn } from "@/lib/utils";
@@ -142,7 +141,6 @@ export default function RootLayout({
           ></iframe>
         </noscript>
 
-        <RouteTracker />
         <Toaster position="bottom-right" richColors closeButton />
 
         <CartProvider>

@@ -13,7 +13,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
-import { trackEvent } from '@/utils/analytics';
 
 // ── Formater un prix en euros ──
 function formatPrice(price: number): string {

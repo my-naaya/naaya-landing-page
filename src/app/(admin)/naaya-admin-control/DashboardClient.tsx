@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Lock, LayoutDashboard, Wand2, Package, ShoppingBag, Users, BarChart3, AlertTriangle, TrendingUp, TrendingDown, Coins, Activity, Headphones } from 'lucide-react';
 import StoryFactory from './StoryFactory';
+import OrdersTab from './OrdersTab';
+import InventoryTab from './InventoryTab';
+import CustomersTab from './CustomersTab';
 import { useDashboardStats } from '@/lib/firebase/admin-stats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PieChart, Pie, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
@@ -18,7 +21,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [activeTab, setActiveTab] = useState<'dashboard' | 'storyFactory'>('dashboard');
+    const [activeTab, setActiveTab] = useState<'dashboard' | 'storyFactory' | 'orders' | 'inventory' | 'customers'>('dashboard');
     const stats = useDashboardStats();
     const hashPassword = async (pwd: string) => {
         const encoder = new TextEncoder();
@@ -117,21 +120,32 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         Story Factory
                     </button>
                     
-                    <button disabled className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 opacity-50 cursor-not-allowed font-medium text-sm mt-4">
+                    <button
+                        onClick={() => setActiveTab('orders')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-sm mt-4 ${
+                            activeTab === 'orders' ? 'bg-[#FFF2EE] text-naaya-terracotta' : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                    >
                         <ShoppingBag className="w-5 h-5" />
                         Orders
                     </button>
-                    <button disabled className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 opacity-50 cursor-not-allowed font-medium text-sm">
+                    <button
+                        onClick={() => setActiveTab('inventory')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-sm ${
+                            activeTab === 'inventory' ? 'bg-[#FFF2EE] text-naaya-terracotta' : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                    >
                         <Package className="w-5 h-5" />
                         Inventory
                     </button>
-                    <button disabled className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 opacity-50 cursor-not-allowed font-medium text-sm">
+                    <button
+                        onClick={() => setActiveTab('customers')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-sm ${
+                            activeTab === 'customers' ? 'bg-[#FFF2EE] text-naaya-terracotta' : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                    >
                         <Users className="w-5 h-5" />
                         Customers
-                    </button>
-                    <button disabled className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 opacity-50 cursor-not-allowed font-medium text-sm">
-                        <BarChart3 className="w-5 h-5" />
-                        Analytics
                     </button>
                 </nav>
             </aside>
@@ -140,7 +154,11 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
             <main className="flex-1 overflow-auto p-8 lg:p-10">
                 <header className="flex justify-between items-center mb-8">
                     <h1 className="text-3xl font-heading font-bold text-gray-800 tracking-tight">
-                        {activeTab === 'dashboard' ? 'Good morning, Naaya Team' : 'Story Factory'}
+                        {activeTab === 'dashboard' ? 'Good morning, Naaya Team' :
+                         activeTab === 'storyFactory' ? 'Story Factory' :
+                         activeTab === 'orders' ? 'Orders' :
+                         activeTab === 'inventory' ? 'Inventory' :
+                         'Customers'}
                     </h1>
                     <div className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 font-medium shadow-sm flex items-center gap-2">
                         📅 {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
@@ -270,8 +288,14 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         </div>
 
                     </div>
-                ) : (
+                ) : activeTab === 'storyFactory' ? (
                     <StoryFactory />
+                ) : activeTab === 'orders' ? (
+                    <OrdersTab />
+                ) : activeTab === 'inventory' ? (
+                    <InventoryTab />
+                ) : (
+                    <CustomersTab />
                 )}
             </main>
         </div>
