@@ -6,7 +6,6 @@ import { IconSparkles } from './Icons';
 import { toast } from 'sonner';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { trackEvent } from '@/utils/analytics';
 
 const StoryDemo: React.FC = () => {
     const [firstName, setFirstName] = useState("");
@@ -30,7 +29,6 @@ const StoryDemo: React.FC = () => {
 
         console.log("[StoryDemo] Envoi vers Firestore...", { firstName, email, theme });
 
-        trackEvent('generate_story_click', { firstName, theme });
         setLoading(true);
 
         try {

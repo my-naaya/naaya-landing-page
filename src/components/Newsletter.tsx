@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { IconHeart } from './Icons';
 import { toast } from 'sonner';
 import { subscribeToNewsletter } from '@/services/newsletter';
-import { trackEvent } from '@/utils/analytics';
 
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -65,7 +64,6 @@ const Newsletter: React.FC = () => {
             // Succès : mise à jour de l'interface + tracking GTM
             setStatus('success');
             toast.success("Génial ! Vous êtes bien inscrit à la newsletter.");
-            trackEvent('newsletter_signup', { method: 'email' });
         } catch (error: any) {
             console.error("Erreur lors de l'inscription:", error);
             setStatus('error');
