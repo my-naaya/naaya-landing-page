@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Hero from '@/components/Hero';
 import Partners from '@/components/Partners';
 import WhyNaaya from '@/components/WhyNaaya';
-import StoryDemo from '@/components/StoryDemo';
 import HowItWorks from '@/components/HowItWorks';
 import Founder from '@/components/Founder';
 import Reassurance from '@/components/Reassurance';
@@ -38,7 +37,6 @@ export default function SalonPage() {
       <Hero />
       <Partners />
       <WhyNaaya />
-      <StoryDemo />
       <HowItWorks />
       <Founder />
       <Reassurance />
