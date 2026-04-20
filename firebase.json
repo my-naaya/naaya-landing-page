@@ -15,6 +15,11 @@
         "source": "/api/stripe-webhook",
         "function": "handleStripeWebhook",
         "region": "europe-west1"
+      },
+      {
+        "source": "/api/generate-story",
+        "function": "generateStoryPreview",
+        "region": "europe-west1"
       }
     ],
     "ignore": [

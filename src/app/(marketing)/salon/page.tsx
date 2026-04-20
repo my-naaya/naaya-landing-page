@@ -7,6 +7,7 @@ import HowItWorks from '@/components/HowItWorks';
 import Founder from '@/components/Founder';
 import Reassurance from '@/components/Reassurance';
 import Newsletter from '@/components/Newsletter';
+import MagicSnippet from '@/components/MagicSnippet';
 
 export const metadata: Metadata = {
   title: "Salon Naaya",
@@ -38,6 +39,7 @@ export default function SalonPage() {
       <Partners />
       <WhyNaaya />
       <HowItWorks />
+      <MagicSnippet />
       <Founder />
       <Reassurance />
       <Newsletter />

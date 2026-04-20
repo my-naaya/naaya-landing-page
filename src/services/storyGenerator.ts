@@ -10,13 +10,34 @@ import type { CultureOption, ThemeOption } from "@/types";
 
 /** Paramètres de génération d'histoire */
 interface GenerateStoryParams {
+    theme: string;
+    culture: string;
+}
+
+export interface SaveStoryRequestParams {
     firstName: string;
-    theme: ThemeOption;
+    email: string;
+    theme: string;
+    culture: string;
+    source: string;
 }
 
 /** Résultat retourné par la Cloud Function */
 interface GenerateStoryResult {
     text: string;
+}
+
+/**
+ * Enregistre la demande d'histoire dans Firestore.
+ */
+export async function saveStoryRequest(params: SaveStoryRequestParams): Promise<void> {
+    const { db } = await import('@/lib/firebase');
+    const { collection, addDoc, serverTimestamp } = await import('firebase/firestore');
+    
+    await addDoc(collection(db, 'Home_stories'), {
+        ...params,
+        createdAt: serverTimestamp(),
+    });
 }
 
 /**
