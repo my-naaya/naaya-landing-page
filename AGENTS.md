@@ -2,6 +2,10 @@
 
 Ce fichier sert de référence unique pour tous les agents (IA) travaillant sur le projet. Il contient la mission, la stack technique, la structure du projet et les règles d'or à respecter.
 
+## Maintenance des compétences
+L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si nécessaire, suggérer à l'utilisateur d'exécuter la commande suivante dans le terminal :
+`npx skills update --all`
+
 ## Mission du Projet
 **Nom** : Naaya - La boîte à histoires qui fait voyager les enfants.
 **Objectif** : Développer et maintenir le site vitrine (Landing Page) pour "Naaya", une conteuse audio sans écran et éco-conçue pour les enfants de 3 à 8 ans.
@@ -90,6 +94,7 @@ Les compétences suivantes sont installées dans `skills/` et doivent être util
 - **Contenu & Marketing**: `copywriting`, `content-creator`, `marketing-psychology`, `email-sequence`, `page-cro`, `ab-test-setup`.
 - **SEO**: `seo-audit`, `seo-expert`, `seo-content-writer`.
 - **Développement**: `nextjs-best-practices`, `react-components`.
+- **Firebase**: `firebase-basics`, `firebase-hosting-basics`, `firebase-firestore-standard`, `firestore-security-rules-auditor`.
 - **Workflow AI**: `concise-planning`, `lint-and-validate`, `kaizen`, `analytics-tracking`.
 
 ---
