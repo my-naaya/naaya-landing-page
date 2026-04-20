@@ -84,6 +84,14 @@ Ce fichier sert de référence unique pour tous les agents (IA) travaillant sur 
 - Autonome : Ne jamais demander à l'utilisateur de coder lui-même des parties logiques.
 - Explication : Toujours résumer ce qui a été fait et comment tester à la fin de la réponse.
 
+## 8. COMPÉTENCES ACTIVES (@skills)
+Les compétences suivantes sont installées dans `skills/` et doivent être utilisées par les agents pour garantir la qualité :
+- **Design & UI**: `frontend-design`, `mobile-design`, `ui-ux-pro-max`, `shadcn-ui`.
+- **Contenu & Marketing**: `copywriting`, `content-creator`, `marketing-psychology`, `email-sequence`, `page-cro`, `ab-test-setup`.
+- **SEO**: `seo-audit`, `seo-expert`, `seo-content-writer`.
+- **Développement**: `nextjs-best-practices`, `react-components`.
+- **Workflow AI**: `concise-planning`, `lint-and-validate`, `kaizen`, `analytics-tracking`.
+
 ---
 **RÈGLE D'OR**
 Ce fichier doit être consulté au début de chaque nouvelle session pour s'aligner sur le contexte du projet.

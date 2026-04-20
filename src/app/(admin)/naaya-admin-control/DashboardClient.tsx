@@ -108,7 +108,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         }`}
                     >
                         <LayoutDashboard className="w-5 h-5" />
-                        Dashboard
+                        Tableau de bord
                     </button>
                     <button
                         onClick={() => setActiveTab('storyFactory')}
@@ -117,7 +117,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         }`}
                     >
                         <Wand2 className="w-5 h-5" />
-                        Story Factory
+                        Atelier des histoires
                     </button>
                     
                     <button
@@ -127,7 +127,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         }`}
                     >
                         <ShoppingBag className="w-5 h-5" />
-                        Orders
+                        Commandes
                     </button>
                     <button
                         onClick={() => setActiveTab('inventory')}
@@ -136,7 +136,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         }`}
                     >
                         <Package className="w-5 h-5" />
-                        Inventory
+                        Inventaire
                     </button>
                     <button
                         onClick={() => setActiveTab('customers')}
@@ -145,7 +145,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         }`}
                     >
                         <Users className="w-5 h-5" />
-                        Customers
+                        Clients
                     </button>
                 </nav>
             </aside>
@@ -154,14 +154,14 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
             <main className="flex-1 overflow-auto p-8 lg:p-10">
                 <header className="flex justify-between items-center mb-8">
                     <h1 className="text-3xl font-heading font-bold text-gray-800 tracking-tight">
-                        {activeTab === 'dashboard' ? 'Good morning, Naaya Team' :
-                         activeTab === 'storyFactory' ? 'Story Factory' :
-                         activeTab === 'orders' ? 'Orders' :
-                         activeTab === 'inventory' ? 'Inventory' :
-                         'Customers'}
+                        {activeTab === 'dashboard' ? 'Bonjour, Équipe Naaya' :
+                         activeTab === 'storyFactory' ? 'Atelier des histoires' :
+                         activeTab === 'orders' ? 'Commandes' :
+                         activeTab === 'inventory' ? 'Inventaire' :
+                         'Clients'}
                     </h1>
                     <div className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 font-medium shadow-sm flex items-center gap-2">
-                        📅 {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                        📅 {new Date().toLocaleDateString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })}
                     </div>
                 </header>
 
@@ -215,7 +215,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                                         <div className="text-3xl font-bold font-heading text-gray-900">{stats.volumeByProduct.box + stats.volumeByProduct.audio} <span className="text-sm font-sans font-normal text-gray-600">unités</span></div>
                                     )}
                                     <p className="text-[10px] text-blue-700/80 font-bold mt-1 truncate">
-                                        📦 Box: {stats.volumeByProduct.box} • 🎧 Audio: {stats.volumeByProduct.audio}
+                                        📦 Boîtes: {stats.volumeByProduct.box} • 🎧 Audio: {stats.volumeByProduct.audio}
                                     </p>
                                 </CardContent>
                             </Card>
