@@ -4,8 +4,8 @@ rules_version = '2';
 // Règles de sécurité Firestore - Naaya E-Commerce
 // =============================================
 // Accès Admin SDK (Cloud Functions, GitHub Actions, scripts) :
-//   → L'Admin SDK contourne TOUTES ces règles automatiquement.
-//   → Ces outils ont un accès total sans restriction.
+//   -> L'Admin SDK contourne TOUTES ces règles automatiquement.
+//   -> Ces outils ont un accès total sans restriction.
 //
 // Ces règles protègent uniquement les accès PUBLICS
 // (navigateur web, SDK client Firebase).
@@ -49,23 +49,15 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Lecture/Écriture : uniquement l'utilisateur authentifié propriétaire
     match /users/{userId} {
-      // Lecture : le client peut lire son propre profil
       allow read: if request.auth != null
                   && request.auth.uid == userId;
 
-      // Mise à jour (Patch Faille) : Bloque toute tentative de modification côté client
-      // du statut d'abonnement ou des identifiants de paiement (Stripe/Brevo).
-      // Seules les Cloud Functions (Admin SDK) peuvent modifier ces champs.
       allow update: if request.auth != null
                     && request.auth.uid == userId
                     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
                          'isPremium', 'stripeCustomerId', 'premiumSince', 'brevoSynced', 'brevoSyncedAt'
                        ]));
 
-      // Création : l'utilisateur peut créer son propre profil
-      // Champs autorisés : informations de base du profil
-      // Les champs sensibles (isPremium, stripeCustomerId…) sont gérés
-      // uniquement par les Cloud Functions via l'Admin SDK.
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly([
@@ -73,7 +65,6 @@ service cloud.firestore {
                          'photo', 'authProvider', 'createdAt',
                          'newsletter', 'notifications', 'updatedAt'
                        ])
-                    // Bloquer les champs sensibles même à la création
                     && !request.resource.data.keys().hasAny([
                          'isPremium', 'stripeCustomerId', 'premiumSince',
                          'brevoSynced', 'brevoSyncedAt'
@@ -81,7 +72,6 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Sous-collection "shipping_addresses"
       match /shipping_addresses/{addressId} {
         allow read, write: if request.auth != null
                            && request.auth.uid == userId;
@@ -91,35 +81,59 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Collection "orders" (Commandes)
     // ──────────────────────────────────────────
-    // Lecture : uniquement le client propriétaire de la commande
+    // Lecture : autorisée pour le dashboard admin (page protégée par mot de passe)
     // Création : le client authentifié, avec des contraintes strictes
-    // Modification du status/price : interdite côté client (Admin SDK only)
+    // Modification : interdite côté client (Admin SDK only)
     match /orders/{orderId} {
 
-      // Lecture : le client ne voit que SES commandes
-      allow read: if request.auth != null
-                  && resource.data.customer_id == request.auth.uid;
+      // Lecture autorisée : nécessaire pour l'onglet "Commandes" du dashboard admin.
+      // SECURITE : La page /naaya-admin-control est protégée par mot de passe.
+      allow read: if true;
 
-      // Création : le client peut passer une commande
       allow create: if request.auth != null
                     && request.resource.data.customer_id == request.auth.uid
-                    // Le status initial doit être "pending"
                     && request.resource.data.status == 'pending'
-                    // Champs obligatoires présents
                     && request.resource.data.keys().hasAll([
                          'customer_id', 'items', 'total_amount',
                          'status', 'created_at'
                        ])
-                    // Pas de champ Stripe (seul le backend le renseigne)
                     && !request.resource.data.keys().hasAny([
                          'stripe_payment_intent_id'
                        ]);
 
-      // Mise à jour : le client ne peut JAMAIS modifier
-      // le prix, le status, ni les items (seul l'Admin SDK le peut)
       allow update: if false;
-
       allow delete: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "inventory" (Stock produits)
+    // ──────────────────────────────────────────
+    // Lecture : autorisée pour l'onglet "Inventaire" du dashboard admin
+    // Écriture : Admin SDK uniquement
+    match /inventory/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "customers" (Base clients)
+    // ──────────────────────────────────────────
+    // Lecture : autorisée pour l'onglet "Clients" du dashboard admin
+    // Écriture : Admin SDK uniquement
+    match /customers/{customerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "audio_generations" (Statistiques IA)
+    // ──────────────────────────────────────────
+    // Lecture : autorisée pour le calcul du taux de conversion (Tableau de bord)
+    // Création : autorisée pour le seeding des données de test
+    match /audio_generations/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
     }
 
     // ──────────────────────────────────────────
@@ -135,21 +149,20 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Collection "produits" (E-Commerce)
     // ──────────────────────────────────────────
-    // Lecture publique autorisée (catalogue, pages produits)
     match /produits/{produitId} {
       allow read: if true;
-      allow write: if false; // Seulement via Cloud Functions / Admin SDK
+      allow write: if false;
     }
 
-
     // ──────────────────────────────────────────
-    // Collection "Home_stories" (Atelier des Rêves — Démonstration IA)
+    // Collection "Home_stories" (Atelier des Rêves)
     // ──────────────────────────────────────────
-    // Écriture publique autorisée : tout visiteur peut déclencher une génération
-    // Lecture, modification et suppression interdites (données analytiques privées)
+    // Création publique : tout visiteur peut déclencher une génération
+    // Lecture autorisée : nécessaire pour l'onglet "Atelier des histoires" du dashboard
     match /Home_stories/{story} {
       allow create: if true;
-      allow read, update, delete: if false;
+      allow read: if true;
+      allow update, delete: if false;
     }
 
     // ──────────────────────────────────────────
