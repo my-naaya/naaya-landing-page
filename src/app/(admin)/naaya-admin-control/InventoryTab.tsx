@@ -13,14 +13,34 @@ export default function InventoryTab() {
         const fetchInventory = async () => {
             setLoading(true);
             try {
-                // If there's an 'order' or similar field for sorting we'd use it. For now simple fetch.
-                const q = query(collection(db, 'inventory'));
-                const querySnapshot = await getDocs(q);
-                const fetchedInventory = querySnapshot.docs.map(doc => ({
+                // On récupère les deux collections en parallèle
+                const [inventorySnap, audiosSnap] = await Promise.all([
+                    getDocs(query(collection(db, 'inventory'), orderBy('type', 'desc'))),
+                    getDocs(collection(db, 'audios'))
+                ]);
+
+                // Produits physiques (Box)
+                const inventoryItems = inventorySnap.docs.map(doc => ({
                     id: doc.id,
-                    ...doc.data()
+                    ...doc.data(),
+                    isAudio: false
                 }));
-                setInventory(fetchedInventory);
+
+                // Produits numériques (Histoires Audio)
+                const audioItems = audiosSnap.docs.map(doc => {
+                    const data = doc.data();
+                    return {
+                        id: doc.id,
+                        name: data.title || 'Audio sans titre',
+                        stock: Infinity, // Valeur spéciale pour "Illimité"
+                        isAudio: true,
+                        sku: data.slug || doc.id,
+                        ...data
+                    };
+                });
+
+                // Fusion et tri (on met les Box en premier puis les Audios)
+                setInventory([...inventoryItems, ...audioItems]);
             } catch (error) {
                 console.error("Error fetching inventory:", error);
             }
@@ -34,11 +54,11 @@ export default function InventoryTab() {
         <div className="space-y-6">
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
                 <div>
-                    <h2 className="text-lg font-semibold text-gray-800">Gestion des Stocks</h2>
-                    <p className="text-sm text-gray-500">Vue en lecture seule de l'inventaire actuel.</p>
+                    <h2 className="text-lg font-semibold text-gray-800">Gestion des Stocks & Catalogue</h2>
+                    <p className="text-sm text-gray-500">Vue consolidée des produits physiques et numériques.</p>
                 </div>
                 <div className="text-sm font-medium text-gray-600 bg-gray-50 px-3 py-1 rounded-full">
-                    Mode Consultation
+                    {inventory.length} produits référencés
                 </div>
             </div>
 
@@ -55,8 +75,9 @@ export default function InventoryTab() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>ID Produit</TableHead>
+                                        <TableHead>Type</TableHead>
                                         <TableHead>Nom du Produit</TableHead>
+                                        <TableHead>SKU / Slug</TableHead>
                                         <TableHead>Stock Actuel</TableHead>
                                         <TableHead>Statut</TableHead>
                                     </TableRow>
@@ -64,27 +85,38 @@ export default function InventoryTab() {
                                 <TableBody>
                                     {inventory.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="text-center py-8 text-gray-500">
+                                            <TableCell colSpan={5} className="text-center py-8 text-gray-500">
                                                 Aucun produit trouvé dans l'inventaire.
                                             </TableCell>
                                         </TableRow>
                                     ) : (
                                         inventory.map(item => (
                                             <TableRow key={item.id}>
-                                                <TableCell className="font-medium text-sm text-gray-900">{item.id}</TableCell>
-                                                <TableCell className="text-sm">{item.name || item.title || 'N/A'}</TableCell>
-                                                <TableCell className="text-sm font-medium">{item.stock ?? 'N/A'}</TableCell>
                                                 <TableCell>
-                                                    {item.stock !== undefined ? (
-                                                        item.stock > 10 ? (
-                                                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">En stock</span>
-                                                        ) : item.stock > 0 ? (
-                                                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Stock faible</span>
-                                                        ) : (
-                                                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Rupture</span>
-                                                        )
+                                                    {item.isAudio ? (
+                                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-100 text-purple-700">Audio</span>
                                                     ) : (
-                                                        <span className="text-gray-400">N/A</span>
+                                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-orange-100 text-orange-700">Box</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-sm font-medium text-gray-900">{item.name}</TableCell>
+                                                <TableCell className="text-sm text-gray-500 font-mono">{item.sku || '-'}</TableCell>
+                                                <TableCell className="text-sm">
+                                                    {item.stock === Infinity ? (
+                                                        <span className="text-gray-400 italic">Illimité</span>
+                                                    ) : (
+                                                        <span className="font-semibold">{item.stock ?? 0}</span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {item.stock === Infinity ? (
+                                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Numérique</span>
+                                                    ) : item.stock > 10 ? (
+                                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">En stock</span>
+                                                    ) : item.stock > 0 ? (
+                                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Stock faible</span>
+                                                    ) : (
+                                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Rupture</span>
                                                     )}
                                                 </TableCell>
                                             </TableRow>
@@ -99,3 +131,4 @@ export default function InventoryTab() {
         </div>
     );
 }
+
