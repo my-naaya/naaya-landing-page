@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getStorage } from "firebase-admin/storage";
+// getFirestore permet d'écrire dans la base de données Firestore côté serveur
+import { getFirestore } from "firebase-admin/firestore";
 import { generateText } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
@@ -136,9 +138,39 @@ export async function POST(req: NextRequest) {
         });
 
         // ─────────────────────────────────────────────
-        // ÉTAPE 4 : Envoyer l'email via Brevo
+        // ÉTAPE 4 : Sauvegarder les métadonnées dans Firestore
+        //           Collection : gift_generations
+        //           Cette étape crée une trace permanente de chaque génération.
         // ─────────────────────────────────────────────
-        console.log("[generate-gift] Étape 4 : Envoi email Brevo...");
+        console.log("[generate-gift] Étape 4 : Sauvegarde dans Firestore...");
+
+        const firestore = getFirestore(adminApp);
+        const giftDocRef = await firestore.collection("gift_generations").add({
+            // Informations sur le destinataire
+            recipientName: firstName,
+            recipientEmail: email,
+            // Paramètres de génération
+            culture,
+            theme,
+            // Contenu généré
+            storyText,
+            // Lien vers le fichier audio dans Firebase Storage
+            audioUrl: signedUrl,
+            // Chemin du fichier dans le bucket Storage (utile pour retrouver le fichier)
+            storagePath: fileName,
+            // Statut de la génération
+            status: "completed",
+            // Horodatages
+            createdAt: new Date().toISOString(),
+            generatedAt: new Date(),
+        });
+
+        console.log("[generate-gift] ✅ Document Firestore créé :", giftDocRef.id);
+
+        // ─────────────────────────────────────────────
+        // ÉTAPE 5 : Envoyer l'email via Brevo
+        // ─────────────────────────────────────────────
+        console.log("[generate-gift] Étape 5 : Envoi email Brevo...");
 
         const htmlContent = `
 <!DOCTYPE html>
@@ -193,7 +225,13 @@ export async function POST(req: NextRequest) {
 
         console.log("[generate-gift] ✅ Pipeline terminé avec succès.");
 
-        return NextResponse.json({ success: true, audioUrl: signedUrl, storyText });
+        return NextResponse.json({
+            success: true,
+            audioUrl: signedUrl,
+            storyText,
+            // ID du document créé dans Firestore (utile pour débogage)
+            giftId: giftDocRef.id,
+        });
 
     } catch (error: any) {
         console.error("[generate-gift] ❌ Erreur:", error.message);

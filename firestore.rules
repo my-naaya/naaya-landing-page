@@ -147,6 +147,16 @@ service cloud.firestore {
     }
 
     // ──────────────────────────────────────────
+    // Collection "gift_generations" (Cadeaux Salon - Histoires personnalisées)
+    // ──────────────────────────────────────────
+    // Écriture : Admin SDK uniquement (route /api/generate-gift côté serveur)
+    // Lecture : autorisée pour le dashboard admin (statistiques des générations)
+    match /gift_generations/{docId} {
+      allow read: if true;
+      allow create, update, delete: if false; // Admin SDK contourne cette règle
+    }
+
+    // ──────────────────────────────────────────
     // Collection "produits" (E-Commerce)
     // ──────────────────────────────────────────
     match /produits/{produitId} {
