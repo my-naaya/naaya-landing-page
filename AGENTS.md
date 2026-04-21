@@ -97,6 +97,9 @@ Les compétences suivantes sont installées dans `skills/` et doivent être util
 - **Firebase**: `firebase-basics`, `firebase-hosting-basics`, `firebase-firestore-standard`, `firestore-security-rules-auditor`.
 - **Workflow AI**: `concise-planning`, `lint-and-validate`, `kaizen`, `analytics-tracking`.
 
+## 9. RÈGLES DE SÉCURITÉ CRITIQUES
+- **PROTECTION DU .ENV.LOCAL** : Il est strictement INTERDIT de modifier, d'écraser ou de réinitialiser le fichier `.env.local` de manière automatique. Ce fichier contient des clés privées (Brevo, Firebase, Gemini) saisies manuellement par l'utilisateur. Toute modification doit être validée explicitement ou faite par petits morceaux (chunks) sans toucher aux valeurs existantes.
+
 ---
 **RÈGLE D'OR**
 Ce fichier doit être consulté au début de chaque nouvelle session pour s'aligner sur le contexte du projet.

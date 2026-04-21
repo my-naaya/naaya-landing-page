@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { IconSparkles } from './Icons';
 import { toast } from 'sonner';
-import { generateStoryPreview, saveStoryRequest } from '@/services/storyGenerator';
 
 const CULTURES = [
     "Afrique",
@@ -63,21 +62,25 @@ const MagicSnippet: React.FC = () => {
         setGeneratedText('');
 
         try {
-            // 1. Génération de l'histoire
-            const result = await generateStoryPreview({ culture, theme });
-            
-            // 2. Sauvegarde dans Firestore pour le Dashboard (afin de pouvoir l'envoyer)
-            await saveStoryRequest({
-                firstName: firstName.trim(),
-                email: email.trim(),
-                culture,
-                theme,
-                source: 'salon'
+            // Appel à la nouvelle API qui fait TOUT (Texte -> Audio -> Firebase -> Brevo)
+            const response = await fetch('/api/generate-gift', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstName: firstName.trim(),
+                    email: email.trim(),
+                    culture,
+                    theme
+                })
             });
 
-            setGeneratedText(result.text);
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.error || "Erreur lors de la génération");
+            }
+
             setStatus('success');
-            toast.success("L'histoire magique est prête !");
+            toast.success("Magie envoyée ! Vérifiez vos emails.");
             
         } catch (error: any) {
             console.error("Erreur de génération :", error);
@@ -204,23 +207,24 @@ const MagicSnippet: React.FC = () => {
                                         <div className="w-3 h-3 bg-naaya-terracotta rounded-full animate-bounce delay-100"></div>
                                         <div className="w-3 h-3 bg-naaya-terracotta rounded-full animate-bounce delay-200"></div>
                                     </div>
-                                    <p className="font-medium animate-pulse">La Plume Magique rédige votre histoire...</p>
+                                    <p className="font-medium animate-pulse text-center">
+                                        Naaya prépare votre surprise...<br/>
+                                        vous recevrez un email sous peu !
+                                    </p>
                                 </div>
                             )}
 
                             {status === 'success' && (
-                                <div className="relative z-10 flex flex-col h-full">
-                                    <h3 className="text-xl font-heading font-bold text-naaya-terracotta mb-4">
-                                        Pour {firstName} 🌟
+                                <div className="relative z-10 flex flex-col items-center justify-center h-full text-center">
+                                    <h3 className="text-2xl font-heading font-bold text-naaya-terracotta mb-4">
+                                        C'est envoyé ! 🌟
                                     </h3>
-                                    <div className="prose prose-stone">
-                                        <p className="text-lg leading-relaxed italic text-stone-700">
-                                            "{generatedText}"
-                                        </p>
-                                    </div>
-                                    <div className="mt-8 pt-6 border-t border-stone-100 text-sm text-stone-500 bg-stone-50 p-4 rounded-xl">
-                                        <p><strong>C'est noté !</strong> Vous recevrez bientôt la version audio racontée avec passion sur l'adresse <strong>{email}</strong>.</p>
-                                    </div>
+                                    <p className="text-lg leading-relaxed text-stone-700">
+                                        Surveillez la boîte de réception de <strong>{email}</strong> !
+                                    </p>
+                                    <p className="text-md text-stone-500 mt-2">
+                                        L'histoire magique de {firstName} devrait arriver dans quelques instants.
+                                    </p>
                                 </div>
                             )}
                         </div>

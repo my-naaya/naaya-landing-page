@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { generateAudioAndSendEmail } from "@/services/audioService";
 
 export default function RecordingStudioPage() {
     const router = useRouter();
@@ -10,6 +12,13 @@ export default function RecordingStudioPage() {
     const [recordingTime, setRecordingTime] = useState(0);
     const [audioUrl, setAudioUrl] = useState<string | null>(null);
     const [audioExt, setAudioExt] = useState(".webm");
+
+    // ── États pour le pipeline ElevenLabs → Firebase Storage → Brevo ──
+    const [recipientEmail, setRecipientEmail] = useState("");
+    const [recipientName, setRecipientName] = useState("");
+    const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+    const [aiAudioUrl, setAiAudioUrl] = useState<string | null>(null);
+    const [showElevenLabsPanel, setShowElevenLabsPanel] = useState(false);
 
     // Configuration statique pour le visualiseur audio (évite Math.random au render)
     const VISUALIZER_BARS = [
@@ -149,6 +158,46 @@ export default function RecordingStudioPage() {
 
     const downloadLabel = `Télécharger (${audioExt})`;
 
+    // ─────────────────────────────────────────────
+    // Handler : déclencher ElevenLabs + Firebase Storage + Brevo
+    // ─────────────────────────────────────────────
+    const handleGenerateWithAI = async () => {
+        // Validation : l'email et le prénom sont obligatoires
+        if (!recipientEmail.trim() || !recipientName.trim()) {
+            toast.error("Veuillez entrer le prénom et l'email du destinataire.");
+            return;
+        }
+        if (!storyText.trim()) {
+            toast.error("Le texte de l'histoire est vide.");
+            return;
+        }
+
+        setIsGeneratingAI(true);
+        setAiAudioUrl(null);
+
+        try {
+            toast.loading("Génération en cours... (ElevenLabs → Firebase → Email)");
+
+            const result = await generateAudioAndSendEmail({
+                storyText,
+                recipientEmail: recipientEmail.trim(),
+                recipientName: recipientName.trim(),
+                storyTitle: "Histoire Naaya",
+            });
+
+            setAiAudioUrl(result.audioUrl);
+            toast.dismiss();
+            toast.success(`✅ Audio envoyé à ${recipientEmail} !`);
+
+        } catch (error: any) {
+            toast.dismiss();
+            toast.error(error.message || "Une erreur est survenue.");
+            console.error("[ElevenLabs pipeline] Erreur:", error);
+        } finally {
+            setIsGeneratingAI(false);
+        }
+    };
+
     return (
         <div className="flex-grow flex flex-col items-center justify-center relative w-full h-full pb-32 pt-8 px-4 bg-naaya-cream text-slate-900 overflow-hidden font-display">
             {/* Style pour la scrollbar custom du prompteur */}
@@ -284,6 +333,87 @@ export default function RecordingStudioPage() {
                             </div>
                         )}
                     </div>
+
+                    {/* ── Panneau ElevenLabs (accordéon) ── */}
+                    <div className="w-full mt-4 border-t border-slate-100 pt-4">
+                        <button
+                            type="button"
+                            onClick={() => setShowElevenLabsPanel(!showElevenLabsPanel)}
+                            className="flex items-center gap-2 text-sm font-bold text-naaya-terracotta hover:text-naaya-terracotta/80 transition-colors w-full"
+                        >
+                            <span className="material-symbols-outlined text-lg">voice_selection</span>
+                            {showElevenLabsPanel ? "▲" : "▼"}
+                            Générer avec ElevenLabs &amp; envoyer par email
+                        </button>
+
+                        {showElevenLabsPanel && (
+                            <div className="mt-4 p-4 bg-naaya-cream/60 rounded-xl border border-naaya-terracotta/20 flex flex-col md:flex-row gap-4 items-end">
+                                {/* Champ Prénom */}
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                                        Prénom du destinataire
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="Ex : Léo"
+                                        value={recipientName}
+                                        onChange={(e) => setRecipientName(e.target.value)}
+                                        disabled={isGeneratingAI}
+                                        className="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-50"
+                                    />
+                                </div>
+
+                                {/* Champ Email */}
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                                        Email destinataire
+                                    </label>
+                                    <input
+                                        type="email"
+                                        placeholder="Ex : parent@exemple.com"
+                                        value={recipientEmail}
+                                        onChange={(e) => setRecipientEmail(e.target.value)}
+                                        disabled={isGeneratingAI}
+                                        className="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-50"
+                                    />
+                                </div>
+
+                                {/* Bouton Générer */}
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateWithAI}
+                                    disabled={isGeneratingAI || !storyText.trim()}
+                                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white text-sm font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                >
+                                    {isGeneratingAI ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            Génération...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="material-symbols-outlined text-lg">send</span>
+                                            Générer &amp; Envoyer
+                                        </>
+                                    )}
+                                </button>
+
+                                {/* Confirmation : lien audio généré */}
+                                {aiAudioUrl && (
+                                    <a
+                                        href={aiAudioUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-medium hover:bg-green-100 transition-colors whitespace-nowrap"
+                                    >
+                                        <span className="material-symbols-outlined text-lg">check_circle</span>
+                                        Écouter l&apos;audio
+                                    </a>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
                 </div>
             </footer>
         </div>
