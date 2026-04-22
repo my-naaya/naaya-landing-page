@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -16,27 +14,33 @@ export default function CustomersTab() {
         const fetchCustomers = async () => {
             setLoading(true);
             try {
-                // If possible, ordering by created_at. Without an index this might fail if not present on all docs,
-                // but we will do a standard fetch.
-                const q = query(collection(db, 'customers'));
-                const querySnapshot = await getDocs(q);
-                const fetchedCustomers = querySnapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
+                const response = await fetch('/api/admin/customers', { method: 'POST' });
+                if (!response.ok) throw new Error('Erreur lors de la récupération');
+                const data = await response.json();
 
-                // Sort by date locally if ordering by query fails
-                fetchedCustomers.sort((a, b) => {
-                    const dateA = a.created_at?.toDate ? a.created_at.toDate().getTime() : new Date(a.created_at || 0).getTime();
-                    const dateB = b.created_at?.toDate ? b.created_at.toDate().getTime() : new Date(b.created_at || 0).getTime();
+                let fetchedCustomers = data.customers;
+
+                // Sort by date locally
+                fetchedCustomers.sort((a: any, b: any) => {
+                    const dateA = (a.created_at && a.created_at._seconds) ? a.created_at._seconds * 1000 : 0;
+                    const dateB = (b.created_at && b.created_at._seconds) ? b.created_at._seconds * 1000 : 0;
                     return dateB - dateA;
+                });
+
+                // Polyfill toMillis for the UI component rendering logic if it uses it directly
+                fetchedCustomers = fetchedCustomers.map((c: any) => {
+                    if (c.created_at && c.created_at._seconds) {
+                         c.created_at.toMillis = () => c.created_at._seconds * 1000;
+                    }
+                    return c;
                 });
 
                 setCustomers(fetchedCustomers);
             } catch (error) {
-                console.error("Error fetching customers:", error);
+                console.error("Erreur lors de la récupération des clients:", error);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         };
 
         fetchCustomers();

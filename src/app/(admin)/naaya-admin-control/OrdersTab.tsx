@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,12 +14,20 @@ export default function OrdersTab() {
         const fetchOrders = async () => {
             setLoading(true);
             try {
-                const q = query(collection(db, 'orders'), orderBy('created_at', 'desc'));
-                const querySnapshot = await getDocs(q);
-                const fetchedOrders = querySnapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                }));
+                const response = await fetch('/api/admin/orders', { method: 'POST' });
+                if (!response.ok) throw new Error('Erreur lors de la récupération');
+                const data = await response.json();
+
+                // Convert timestamp objects to match what UI expects if necessary
+                const fetchedOrders = data.orders.map((order: any) => {
+                    if (order.created_at && order.created_at._seconds) {
+                        order.created_at = {
+                            toDate: () => new Date(order.created_at._seconds * 1000)
+                        };
+                    }
+                    return order;
+                });
+
                 setOrders(fetchedOrders);
             } catch (error) {
                 console.error("Error fetching orders:", error);
