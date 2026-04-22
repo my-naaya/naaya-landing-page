@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -13,29 +11,25 @@ export default function InventoryTab() {
         const fetchInventory = async () => {
             setLoading(true);
             try {
-                // On récupère les deux collections en parallèle
-                const [inventorySnap, audiosSnap] = await Promise.all([
-                    getDocs(query(collection(db, 'inventory'), orderBy('type', 'desc'))),
-                    getDocs(collection(db, 'audios'))
-                ]);
+                const response = await fetch('/api/admin/inventory', { method: 'POST' });
+                if (!response.ok) throw new Error('Erreur lors de la récupération');
+                const data = await response.json();
 
                 // Produits physiques (Box)
-                const inventoryItems = inventorySnap.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data(),
+                const inventoryItems = data.inventory.map((item: any) => ({
+                    ...item,
                     isAudio: false
                 }));
 
                 // Produits numériques (Histoires Audio)
-                const audioItems = audiosSnap.docs.map(doc => {
-                    const data = doc.data();
+                const audioItems = data.audios.map((audio: any) => {
                     return {
-                        id: doc.id,
-                        name: data.title || 'Audio sans titre',
+                        id: audio.id,
+                        name: audio.title || audio.titre || 'Audio sans titre',
                         stock: Infinity, // Valeur spéciale pour "Illimité"
                         isAudio: true,
-                        sku: data.slug || doc.id,
-                        ...data
+                        sku: audio.slug || audio.id,
+                        ...audio
                     };
                 });
 

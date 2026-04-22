@@ -81,14 +81,12 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Collection "orders" (Commandes)
     // ──────────────────────────────────────────
-    // Lecture : autorisée pour le dashboard admin (page protégée par mot de passe)
+    // Lecture : protégée, via Admin SDK / Backend (faille critique résolue)
     // Création : le client authentifié, avec des contraintes strictes
     // Modification : interdite côté client (Admin SDK only)
     match /orders/{orderId} {
 
-      // Lecture autorisée : nécessaire pour l'onglet "Commandes" du dashboard admin.
-      // SECURITE : La page /naaya-admin-control est protégée par mot de passe.
-      allow read: if true;
+      allow read: if false;
 
       allow create: if request.auth != null
                     && request.resource.data.customer_id == request.auth.uid
@@ -108,21 +106,28 @@ service cloud.firestore {
     // ──────────────────────────────────────────
     // Collection "inventory" (Stock produits)
     // ──────────────────────────────────────────
-    // Lecture : autorisée pour l'onglet "Inventaire" du dashboard admin
+    // Lecture : via Admin SDK / Backend uniquement
     // Écriture : Admin SDK uniquement
     match /inventory/{itemId} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
     }
 
     // ──────────────────────────────────────────
     // Collection "customers" (Base clients)
     // ──────────────────────────────────────────
-    // Lecture : autorisée pour l'onglet "Clients" du dashboard admin
+    // Lecture : via Admin SDK / Backend uniquement
     // Écriture : Admin SDK uniquement
     match /customers/{customerId} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
+    }
+
+    // ──────────────────────────────────────────
+    // Collection "guest_orders" (Commandes invités)
+    // ──────────────────────────────────────────
+    match /guest_orders/{orderId} {
+      allow read, write: if false;
     }
 
     // ──────────────────────────────────────────
@@ -150,19 +155,20 @@ service cloud.firestore {
     // Collection "gift_generations" (Cadeaux Salon - Histoires personnalisées)
     // ──────────────────────────────────────────
     // Écriture : Admin SDK uniquement (route /api/generate-gift côté serveur)
-    // Lecture : autorisée pour le dashboard admin (statistiques des générations)
+    // Lecture : Admin SDK uniquement
     match /gift_generations/{docId} {
-      allow read: if true;
+      allow read: if false;
       allow create, update, delete: if false; // Admin SDK contourne cette règle
     }
 
     // ──────────────────────────────────────────
     // Collection "produits" (E-Commerce)
     // ──────────────────────────────────────────
-    match /produits/{produitId} {
-      allow read: if true;
-      allow write: if false;
-    }
+    // (Ancienne collection non utilisée, remplacée par products)
+    // match /produits/{produitId} {
+    //   allow read: if true;
+    //   allow write: if false;
+    // }
 
     // ──────────────────────────────────────────
     // Collection "Home_stories" (Atelier des Rêves)
