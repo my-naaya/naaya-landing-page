@@ -6,9 +6,18 @@ import readline from "readline";
 function initAdmin() {
     if (getApps().length > 0) return getApps()[0];
 
-    // On s'attend à ce que FIREBASE_ADMIN_CLIENT_EMAIL, etc. soient définies ou
-    // que GOOGLE_APPLICATION_CREDENTIALS pointe vers le serviceAccountKey.json
-    return initializeApp();
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
+
+    if (!projectId || !clientEmail || !privateKey) {
+        console.warn("⚠️ Variables d'environnement Firebase manquantes.");
+        return initializeApp();
+    }
+
+    return initializeApp({
+        credential: cert({ projectId, clientEmail, privateKey }),
+    });
 }
 
 initAdmin();
