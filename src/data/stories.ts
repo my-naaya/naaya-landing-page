@@ -1,5 +1,6 @@
 export interface Story {
     id: string;
+    slug: string;
     title: string;
     category: 'Aventure' | 'Épique' | 'Féerique' | 'Nature' | 'Sommeil' | 'Apprentissage';
     duration: string;
@@ -10,6 +11,7 @@ export interface Story {
 export const stories: Story[] = [
     {
         id: '1',
+        slug: 'le-chevalier-de-naaya',
         title: "Le Chevalier de naaya",
         category: 'Épique',
         duration: "12 min",
@@ -18,6 +20,7 @@ export const stories: Story[] = [
     },
     {
         id: '2',
+        slug: 'la-foret-des-songes',
         title: "La Forêt des Songes",
         category: 'Féerique',
         duration: "10 min",
@@ -26,6 +29,7 @@ export const stories: Story[] = [
     },
     {
         id: '3',
+        slug: 'l-ecureuil-voyageur',
         title: "L'Écureuil Voyageur",
         category: 'Nature',
         duration: "8 min",
@@ -34,6 +38,7 @@ export const stories: Story[] = [
     },
     {
         id: '4',
+        slug: 'voyage-intergalactique',
         title: "Voyage Intergalactique",
         category: 'Sommeil',
         duration: "15 min",
@@ -42,6 +47,7 @@ export const stories: Story[] = [
     },
     {
         id: '5',
+        slug: 'le-secret-des-dunes',
         title: "Le Secret des Dunes",
         category: 'Aventure',
         duration: "14 min",
@@ -50,6 +56,7 @@ export const stories: Story[] = [
     },
     {
         id: '6',
+        slug: 'l-oiseau-de-cristal',
         title: "L’Oiseau de Cristal",
         category: 'Féerique',
         duration: "9 min",
@@ -58,6 +65,7 @@ export const stories: Story[] = [
     },
     {
         id: '7',
+        slug: 'la-cite-des-nuages',
         title: "La Cité des Nuages",
         category: 'Épique',
         duration: "11 min",
@@ -66,6 +74,7 @@ export const stories: Story[] = [
     },
     {
         id: '8',
+        slug: 'le-petit-robot',
         title: "Le Petit Robot",
         category: 'Apprentissage',
         duration: "7 min",
@@ -74,6 +83,7 @@ export const stories: Story[] = [
     },
     {
         id: '9',
+        slug: 'le-gardien-du-phare',
         title: "Le Gardien du Phare",
         category: 'Nature',
         duration: "13 min",
@@ -82,6 +92,7 @@ export const stories: Story[] = [
     },
     {
         id: '10',
+        slug: 'le-mystere-de-l-espace',
         title: "Le Mystère de l'Espace",
         category: 'Sommeil',
         duration: "16 min",
@@ -90,6 +101,7 @@ export const stories: Story[] = [
     },
     {
         id: '11',
+        slug: 'la-licorne-d-argent',
         title: "La Licorne d'Argent",
         category: 'Féerique',
         duration: "10 min",
@@ -98,6 +110,7 @@ export const stories: Story[] = [
     },
     {
         id: '12',
+        slug: 'l-eveil-de-la-foret',
         title: "L'Éveil de la Forêt",
         category: 'Nature',
         duration: "8 min",
@@ -106,6 +119,7 @@ export const stories: Story[] = [
     },
     {
         id: '13',
+        slug: 'le-tresor-oublie',
         title: "Le Trésor Oublié",
         category: 'Aventure',
         duration: "15 min",
@@ -114,6 +128,7 @@ export const stories: Story[] = [
     },
     {
         id: '14',
+        slug: 'l-epee-du-destin',
         title: "L’Épée du Destin",
         category: 'Épique',
         duration: "12 min",
@@ -122,6 +137,7 @@ export const stories: Story[] = [
     },
     {
         id: '15',
+        slug: 'les-chiffres-rigolos',
         title: "Les Chiffres Rigolos",
         category: 'Apprentissage',
         duration: "6 min",
@@ -130,6 +146,7 @@ export const stories: Story[] = [
     },
     {
         id: '16',
+        slug: 'douce-nuit-fleurie',
         title: "Douce Nuit Fleurie",
         category: 'Sommeil',
         duration: "20 min",
