@@ -34,6 +34,7 @@ interface Props {
 
 export default function AudioProductContent({ slug }: Props) {
     const [audio, setAudio] = useState<AudioData | null>(null);
+    const [otherAudios, setOtherAudios] = useState<AudioData[]>([]);
     const [loading, setLoading] = useState(true);
     const [isPlaying, setIsPlaying] = useState(false);
     const [addedToCart, setAddedToCart] = useState(false);
@@ -47,16 +48,27 @@ export default function AudioProductContent({ slug }: Props) {
                 const q = query(collection(db, 'audios'), where('slug', '==', slug));
                 const querySnap = await getDocs(q);
 
+                let fetchedAudio: AudioData | null = null;
                 if (!querySnap.empty) {
-                    setAudio(querySnap.docs[0].data() as AudioData);
+                    fetchedAudio = querySnap.docs[0].data() as AudioData;
+                    setAudio(fetchedAudio);
                 } else {
                     // Fallback par ID
                     const docRef = doc(db, 'audios', slug);
                     const docSnap = await getDoc(docRef);
                     if (docSnap.exists()) {
-                        setAudio(docSnap.data() as AudioData);
+                        fetchedAudio = docSnap.data() as AudioData;
+                        setAudio(fetchedAudio);
                     }
                 }
+
+                // Fetch other audios for the marquee
+                const allAudiosSnap = await getDocs(collection(db, 'audios'));
+                const allAudios = allAudiosSnap.docs
+                    .map(doc => doc.data() as AudioData)
+                    .filter(a => a.slug !== slug);
+                setOtherAudios(allAudios);
+
             } catch (error) {
                 console.error('Erreur :', error);
                 toast.error("Impossible de charger l'histoire.");
@@ -135,7 +147,7 @@ export default function AudioProductContent({ slug }: Props) {
             </div>
 
             {/* HEADER / NAVIGATION BREADCRUMB */}
-            <nav className="relative z-20 max-w-7xl mx-auto px-6 pt-24 lg:pt-32">
+            <nav className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 lg:pt-32">
                 <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-naaya-terracotta/60">
                     <a href="/boutique" className="hover:text-naaya-terracotta transition-colors">Boutique</a>
                     <span className="material-icons-round text-xs">chevron_right</span>
@@ -144,18 +156,18 @@ export default function AudioProductContent({ slug }: Props) {
             </nav>
 
             {/* MAIN CONTENT */}
-            <main className="relative z-10 max-w-7xl mx-auto px-6 py-12 lg:py-20">
-                <div className="grid lg:grid-cols-12 gap-16 lg:gap-24 items-start">
+            <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+                <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
                     
                     {/* LEFT COLUMN: VISUAL ANCHOR */}
-                    <div className="lg:col-span-5 relative">
+                    <div className="lg:col-span-5 relative w-full max-w-md mx-auto lg:max-w-none">
                         <div className="sticky top-32">
                             {/* Floating Cover Card */}
                             <div className="relative group perspective-1000">
                                 {/* Glow effect */}
                                 <div className={`absolute -inset-8 bg-gradient-to-tr from-naaya-terracotta/20 to-naaya-yellow/20 rounded-[60px] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000 ${isPlaying ? 'opacity-100 scale-110' : ''}`} />
                                 
-                                <div className={`relative aspect-[4/5] rounded-[48px] overflow-hidden shadow-[0_32px_64px_-16px_rgba(233,78,22,0.15)] bg-white border-8 border-white transform-gpu transition-all duration-1000 group-hover:rotate-y-6 group-hover:rotate-x-2 group-hover:scale-[1.02] ${isPlaying ? 'animate-float' : ''}`}>
+                                <div className={`relative aspect-[4/5] rounded-[32px] md:rounded-[48px] overflow-hidden shadow-[0_32px_64px_-16px_rgba(233,78,22,0.15)] bg-white border-8 border-white transform-gpu transition-all duration-1000 group-hover:rotate-y-6 group-hover:rotate-x-2 group-hover:scale-[1.02] ${isPlaying ? 'animate-float' : ''}`}>
                                     <Image 
                                         src={audio.cover_image} 
                                         alt={audio.title}
@@ -168,28 +180,28 @@ export default function AudioProductContent({ slug }: Props) {
                                     <div className="absolute inset-0 bg-naaya-green/20 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                                         <button 
                                             onClick={togglePlay}
-                                            className="w-24 h-24 rounded-full bg-white text-naaya-terracotta flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all"
+                                            className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white text-naaya-terracotta flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all"
                                         >
-                                            <span className="material-icons-round text-6xl">
+                                            <span className="material-icons-round text-5xl md:text-6xl">
                                                 {isPlaying ? 'pause' : 'play_arrow'}
                                             </span>
                                         </button>
                                     </div>
 
                                     {/* Price Badge on Cover */}
-                                    <div className="absolute top-8 right-8 bg-naaya-yellow text-naaya-green px-6 py-2 rounded-full font-quicksand font-bold shadow-lg transform rotate-6">
+                                    <div className="absolute top-6 right-6 bg-naaya-yellow text-naaya-green px-5 py-2 rounded-full font-quicksand font-bold shadow-lg transform rotate-6">
                                         {audio.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                                     </div>
                                 </div>
 
                                 {/* Floating Tags */}
-                                <div className="absolute -bottom-10 -left-6 bg-white p-6 rounded-3xl shadow-xl border border-naaya-cream flex items-center gap-4 animate-float delay-700">
-                                    <div className="w-12 h-12 rounded-2xl bg-naaya-yellow/20 flex items-center justify-center text-naaya-terracotta">
-                                        <span className="material-icons-round">face</span>
+                                <div className="absolute -bottom-8 -left-4 md:-bottom-10 md:-left-6 bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl border border-naaya-cream flex items-center gap-3 animate-float delay-700">
+                                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-naaya-yellow/20 flex items-center justify-center text-naaya-terracotta">
+                                        <span className="material-icons-round text-xl">face</span>
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold opacity-40 uppercase">Âge conseillé</p>
-                                        <p className="font-quicksand font-bold text-lg">{audio.age}</p>
+                                        <p className="text-[10px] md:text-xs font-bold opacity-40 uppercase">Âge conseillé</p>
+                                        <p className="font-quicksand font-bold text-base md:text-lg">{audio.age}</p>
                                     </div>
                                 </div>
                             </div>
@@ -197,11 +209,11 @@ export default function AudioProductContent({ slug }: Props) {
                     </div>
 
                     {/* RIGHT COLUMN: EDITORIAL CONTENT */}
-                    <div className="lg:col-span-7 space-y-12">
+                    <div className="lg:col-span-7 space-y-8 lg:space-y-12 mt-12 lg:mt-0 w-full">
                         {/* Title & Category */}
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                             <div className="flex items-center gap-4">
-                                <span className="px-4 py-1 rounded-full bg-naaya-green text-white text-xs font-bold uppercase tracking-widest">
+                                <span className="px-4 py-1.5 rounded-full bg-naaya-green text-white text-xs font-bold uppercase tracking-widest">
                                     {audio.univers || 'Aventure'}
                                 </span>
                                 <span className="flex items-center gap-2 text-sm font-bold text-gray-500">
@@ -209,14 +221,14 @@ export default function AudioProductContent({ slug }: Props) {
                                     {audio.duration}
                                 </span>
                             </div>
-                            <h1 className="text-6xl lg:text-8xl font-quicksand font-bold leading-[0.9] tracking-tight">
+                            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
                                 {audio.title}
                             </h1>
                         </div>
 
                         {/* Description Section */}
-                        <div className="space-y-8">
-                            <p className="text-2xl lg:text-3xl text-naaya-green/80 font-light leading-relaxed">
+                        <div className="space-y-6">
+                            <p className="text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed">
                                 {audio.description}
                             </p>
                             
@@ -224,7 +236,7 @@ export default function AudioProductContent({ slug }: Props) {
                             {audio.tags && audio.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                     {audio.tags.map(tag => (
-                                        <span key={tag} className="px-4 py-2 rounded-xl bg-white border border-naaya-cream text-naaya-green/60 text-sm font-medium hover:border-naaya-terracotta hover:text-naaya-terracotta transition-colors cursor-default">
+                                        <span key={tag} className="px-3 py-1.5 rounded-full bg-white border border-naaya-cream text-naaya-green/60 text-xs font-bold uppercase tracking-wider hover:border-naaya-terracotta hover:text-naaya-terracotta transition-colors cursor-default">
                                             #{tag}
                                         </span>
                                     ))}
@@ -233,47 +245,44 @@ export default function AudioProductContent({ slug }: Props) {
                         </div>
 
                         {/* Narrator Card */}
-                        <div className="p-8 bg-white/60 backdrop-blur-md rounded-[40px] border border-white flex flex-col md:flex-row items-center gap-8 shadow-sm">
-                            <div className="w-20 h-20 rounded-full bg-naaya-yellow flex items-center justify-center text-naaya-green overflow-hidden border-4 border-white shadow-md">
-                                <span className="material-icons-round text-4xl">record_voice_over</span>
+                        <div className="p-6 md:p-8 bg-white/60 backdrop-blur-md rounded-[32px] border border-white flex flex-col sm:flex-row items-center gap-6 shadow-sm">
+                            <div className="w-16 h-16 rounded-full bg-naaya-yellow flex items-center justify-center text-naaya-green overflow-hidden border-4 border-white shadow-md flex-shrink-0">
+                                <span className="material-icons-round text-3xl">record_voice_over</span>
                             </div>
-                            <div className="flex-1 text-center md:text-left">
+                            <div className="flex-1 text-center sm:text-left">
                                 <h3 className="text-xs font-bold uppercase tracking-widest text-naaya-terracotta mb-1">Une voix unique</h3>
-                                <p className="text-2xl font-quicksand font-bold">Narré par {audio.narrator}</p>
-                                <p className="text-sm text-gray-500 mt-2">Plongez dans l&apos;univers de cette histoire grâce à une interprétation magistrale.</p>
+                                <p className="text-xl font-quicksand font-bold">Narré par {audio.narrator}</p>
+                                <p className="text-sm text-gray-500 mt-1">Plongez dans l&apos;univers de cette histoire grâce à une interprétation magistrale.</p>
                             </div>
                             <button 
                                 onClick={togglePlay}
-                                className="px-6 py-3 rounded-full bg-naaya-green text-white font-bold flex items-center gap-3 hover:bg-naaya-terracotta transition-colors shadow-lg active:scale-95"
+                                className="px-6 py-3 rounded-full bg-naaya-green text-white font-semibold flex items-center gap-2 hover:bg-naaya-terracotta transition-colors shadow-md active:scale-95 whitespace-nowrap"
                             >
-                                <span className="material-icons-round">{isPlaying ? 'pause' : 'play_circle'}</span>
-                                {isPlaying ? 'En lecture' : 'Écouter l\'extrait'}
+                                <span className="material-icons-round text-xl">{isPlaying ? 'pause' : 'play_circle'}</span>
+                                {isPlaying ? 'En lecture' : 'Extrait'}
                             </button>
                         </div>
 
                         {/* CTA Section */}
-                        <div className="flex flex-col sm:flex-row items-center gap-6 pt-6">
+                        <div className="flex flex-col sm:flex-row items-center gap-6 pt-4">
                             <button 
                                 onClick={handleAddToCart}
-                                className={`group relative overflow-hidden flex-1 w-full sm:w-auto px-12 py-6 rounded-full text-2xl font-bold transition-all duration-500 shadow-xl hover:shadow-2xl hover:-translate-y-1 active:scale-95 ${
+                                className={`group relative overflow-hidden w-full sm:w-auto px-8 py-4 rounded-full text-lg font-bold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
                                     addedToCart 
                                     ? 'bg-green-600 text-white' 
-                                    : 'bg-naaya-terracotta text-white'
+                                    : 'bg-naaya-terracotta text-white hover:brightness-110'
                                 }`}
                             >
-                                <div className="relative z-10 flex items-center justify-center gap-4">
-                                    <span className="material-icons-round text-3xl">
+                                <div className="relative z-10 flex items-center justify-center gap-3">
+                                    <span className="material-icons-round">
                                         {addedToCart ? 'check' : 'shopping_bag'}
                                     </span>
                                     {addedToCart ? 'Déjà au panier !' : 'Ajouter à ma bibliothèque'}
                                 </div>
-                                {!addedToCart && (
-                                    <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
-                                )}
                             </button>
                             
                             <div className="flex flex-col items-center sm:items-start">
-                                <span className="text-3xl font-bold">{audio.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span>
+                                <span className="text-2xl font-bold">{audio.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span>
                                 <span className="text-xs font-bold uppercase opacity-40">TVA incluse</span>
                             </div>
                         </div>
@@ -282,39 +291,73 @@ export default function AudioProductContent({ slug }: Props) {
             </main>
 
             {/* SECTION: L'EXPÉRIENCE AUDIO */}
-            <section className="py-24 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="grid md:grid-cols-3 gap-8">
+            <section className="py-16 md:py-20 relative overflow-hidden">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
                         {[
                             { icon: 'auto_awesome', title: 'Imaginaire sans ondes', text: 'Une histoire conçue pour être écoutée sur la boîte Naaya, loin des écrans.' },
                             { icon: 'spatial_audio', title: 'Immersion totale', text: 'Un design sonore 3D qui transporte l\'enfant au cœur de l\'action.' },
                             { icon: 'cloud_download', title: 'Accès instantané', text: 'Disponible immédiatement dans votre application après l\'achat.' }
                         ].map((item, i) => (
-                            <div key={i} className="p-10 bg-white rounded-[40px] shadow-sm hover:shadow-md transition-shadow group">
-                                <div className="w-16 h-16 rounded-3xl bg-naaya-cream flex items-center justify-center text-naaya-terracotta mb-8 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                                    <span className="material-icons-round text-3xl">{item.icon}</span>
+                            <div key={i} className="p-8 bg-white rounded-3xl shadow-sm hover:shadow-md transition-shadow group text-center md:text-left">
+                                <div className="w-14 h-14 mx-auto md:mx-0 rounded-2xl bg-naaya-cream flex items-center justify-center text-naaya-terracotta mb-6 group-hover:scale-110 transition-transform">
+                                    <span className="material-icons-round text-2xl">{item.icon}</span>
                                 </div>
-                                <h3 className="text-2xl font-quicksand font-bold mb-4">{item.title}</h3>
-                                <p className="text-gray-500 leading-relaxed">{item.text}</p>
+                                <h3 className="text-xl font-quicksand font-bold mb-3 text-naaya-green">{item.title}</h3>
+                                <p className="text-sm md:text-base text-gray-500 leading-relaxed">{item.text}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
+            {/* SECTION: AUTRES HISTOIRES (Marquee) */}
+            {otherAudios.length > 0 && (
+                <section className="py-16 bg-naaya-terracotta/5 overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-6 mb-8 text-center flex flex-col items-center gap-4">
+                        <h2 className="text-3xl font-quicksand font-bold text-naaya-green">Explorez d&apos;autres univers</h2>
+                        <a href="/boutique" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-naaya-terracotta hover:text-naaya-terracotta/80 transition-colors">
+                            Voir toute la boutique
+                            <span className="material-icons-round text-lg">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div className="relative flex overflow-x-hidden group">
+                        <div className="flex animate-marquee space-x-6 px-3 hover:pause-animation">
+                            {/* On duplique la liste plusieurs fois pour créer l'effet infini */}
+                            {[...otherAudios, ...otherAudios, ...otherAudios].map((item, idx) => (
+                                <a 
+                                    href={`/audios/${item.slug}`} 
+                                    key={`${item.slug}-${idx}`} 
+                                    className="flex-shrink-0 w-64 bg-white rounded-3xl p-4 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 block border border-transparent hover:border-naaya-terracotta/20"
+                                >
+                                    <div className="relative aspect-square rounded-2xl overflow-hidden mb-4">
+                                        <Image src={item.cover_image} alt={item.title} fill className="object-cover" sizes="256px" />
+                                    </div>
+                                    <h3 className="font-quicksand font-bold text-naaya-green truncate mb-1">{item.title}</h3>
+                                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-500">
+                                        <span>{item.univers}</span>
+                                        <span className="text-naaya-terracotta">{item.age}</span>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
             {/* STICKY MINI PLAYER (Mobile) */}
             {isPlaying && (
-                <div className="fixed bottom-6 left-6 right-6 z-50 md:hidden animate-in fade-in slide-in-from-bottom-8">
-                    <div className="bg-white p-4 rounded-3xl shadow-2xl border border-naaya-terracotta/20 flex items-center gap-4">
+                <div className="fixed bottom-6 left-4 right-4 z-50 md:hidden animate-in fade-in slide-in-from-bottom-8">
+                    <div className="bg-white p-3 rounded-2xl shadow-2xl border border-naaya-terracotta/20 flex items-center gap-3">
                         <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 relative">
                             <Image src={audio.cover_image} alt="" fill className="object-cover" />
                         </div>
                         <div className="flex-1 overflow-hidden">
-                            <p className="text-xs font-bold uppercase text-naaya-terracotta">Lecture en cours</p>
-                            <p className="font-bold truncate">{audio.title}</p>
+                            <p className="text-[10px] font-bold uppercase text-naaya-terracotta tracking-wider">Lecture en cours</p>
+                            <p className="font-bold text-sm truncate">{audio.title}</p>
                         </div>
-                        <button onClick={togglePlay} className="w-12 h-12 rounded-full bg-naaya-terracotta text-white flex items-center justify-center">
-                            <span className="material-icons-round">pause</span>
+                        <button onClick={togglePlay} className="w-10 h-10 rounded-full bg-naaya-terracotta text-white flex items-center justify-center">
+                            <span className="material-icons-round text-lg">pause</span>
                         </button>
                     </div>
                 </div>
@@ -323,7 +366,7 @@ export default function AudioProductContent({ slug }: Props) {
             <style jsx>{`
                 @keyframes float {
                     0%, 100% { transform: translateY(0) rotate(0); }
-                    50% { transform: translateY(-20px) rotate(2deg); }
+                    50% { transform: translateY(-15px) rotate(2deg); }
                 }
                 .animate-float {
                     animation: float 6s ease-in-out infinite;
@@ -336,6 +379,17 @@ export default function AudioProductContent({ slug }: Props) {
                 }
                 .rotate-x-2 {
                     transform: rotateX(2deg);
+                }
+                @keyframes marquee {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-33.333333%); }
+                }
+                .animate-marquee {
+                    animation: marquee 30s linear infinite;
+                    width: max-content;
+                }
+                .hover\\:pause-animation:hover {
+                    animation-play-state: paused;
                 }
             `}</style>
         </div>
