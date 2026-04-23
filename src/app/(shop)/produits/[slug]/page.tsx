@@ -10,7 +10,7 @@
 // =============================================
 
 import { initializeApp, getApps } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
+import { getFirestore, collection, getDocs, query, where } from "firebase/firestore";
 import ProductContent from "./ProductContent";
 import ProductJsonLd from "@/components/seo/ProductJsonLd";
 import { notFound } from "next/navigation";
@@ -48,8 +48,22 @@ export const dynamicParams = false;
 // et retourne la liste des pages à pré-générer.
 // ──────────────────────────────────────────────
 export async function generateStaticParams() {
-    // Retour temporaire statique pour débloquer le build
-    return [{ slug: "boite-histoire-naaya" }];
+    const db = getFirestoreForBuild();
+    const querySnapshot = await getDocs(collection(db, "products"));
+    const paths: { slug: string }[] = [];
+    querySnapshot.forEach((doc) => {
+        const slug = doc.data().slug;
+        if (slug) {
+            paths.push({ slug });
+        }
+    });
+    
+    // Fallback au cas où la base de données est vide au build
+    if (paths.length === 0) {
+        return [{ slug: "boite-histoire-naaya" }];
+    }
+    
+    return paths;
 }
 
 // ──────────────────────────────────────────────
@@ -62,23 +76,34 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { slug } = await params;
 
-    // Mapping slug → metadata (évite un appel Firestore supplémentaire)
-    const metaBySlug: Record<string, Metadata> = {
-        naaya: {
-            title: "Boîte à histoires naaya - Boutique",
-            description:
-                "Conteuse audio sans écran et éco-conçue pour enfants de 3 à 10 ans. Fabriquée en France.",
-            robots: { index: false, follow: false },
-        },
-    };
+    const db = getFirestoreForBuild();
+    const q = query(collection(db, "products"), where("slug", "==", slug));
+    const querySnapshot = await getDocs(q);
 
-    return (
-        metaBySlug[slug] ?? {
-            title: "Produit naaya",
-            description: "Découvrez nos produits naaya.",
-            robots: { index: false, follow: false },
+    if (!querySnapshot.empty) {
+        const product = querySnapshot.docs[0].data();
+        if (product.seo) {
+            return {
+                title: product.seo.title || product.name,
+                description: product.seo.description || product.description,
+                openGraph: {
+                    title: product.seo.title || product.name,
+                    description: product.seo.description || product.description,
+                    images: product.seo.image ? [{ url: product.seo.image }] : [],
+                },
+                robots: {
+                    index: product.seo.index !== false,
+                    follow: product.seo.index !== false,
+                }
+            };
         }
-    );
+    }
+
+    return {
+        title: "Produit naaya",
+        description: "Découvrez nos produits naaya.",
+        robots: { index: false, follow: false },
+    };
 }
 
 // ──────────────────────────────────────────────

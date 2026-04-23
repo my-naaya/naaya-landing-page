@@ -164,3 +164,31 @@ Voici le plan d'action recommandé pour corriger ces anomalies :
 
 5. **Prévenir le spam d'écriture**
    - Pour les collections ouvertes en écriture (`salon_feedback_2026`, `Home_stories`, `audio_generations`), valider les données entrantes dans les règles (ex: imposer une structure stricte avec `.hasOnly()`, limiter la taille des chaînes de caractères).
+
+---
+
+## 8. Audit : Page Produit vs Firestore (`products/boite-histoire-naaya`)
+
+### Éléments statiques identifiés sur la page (`ProductContent.tsx` / `page.tsx`) :
+1. **SEO** : Titre, description, indexation (codés en dur dans `metaBySlug`).
+2. **Audio** : 3 pistes de démonstration ("La forêt enchantée", "Le voyage interstellaire", "Les secrets de l'océan") avec titre, catégorie et durée.
+3. **Bénéfices (Pourquoi choisir naaya ?)** : 3 items avec icône, titre et description.
+4. **Tutoriel (Trois étapes)** : 3 étapes avec icône, titre et texte.
+5. **Promesse naaya** : Texte d'introduction, 3 promesses (icône, titre, texte) et citation.
+6. **Engagement** : Texte principal et 3 labels.
+7. **Abonnement découverte** : Titre, description et prix mensuel.
+8. **Médias** : Image de fin ("Cultivez leur imagination").
+
+### Champs manquants dans Firestore pour refléter 100% de la page :
+- `type` : `'storybox' | 'audio_story'` (Pour gérer les affichages conditionnels).
+- `seo` : Objet contenant `title`, `description`, `image`, `index`.
+- `videoUrl` : URL de la vidéo de présentation.
+- `audio_samples` : Tableau d'objets `{ title, category, duration, url }`.
+- `benefits` : Tableau d'objets `{ icon, title, text }`.
+- `tutorial_steps` : Tableau d'objets `{ icon, step, title, text }`.
+- `promises` : Tableau d'objets `{ icon, title, text }` (et potentiellement la citation associée).
+- `engagements` : Objet `{ text, labels: [{ icon, label }] }`.
+- `subscription_info` : Objet `{ title, description, price }`.
+- `end_image` : Objet `{ url, title }`.
+
+*Note : Le champ `gallery` existe dans Firestore sous forme de tableau vide, mais devra être peuplé. Le champ `videoUrl` a été demandé pour la flexibilité.*
