@@ -209,34 +209,60 @@ export default function AudioProductContent({ slug }: Props) {
                     </div>
 
                     {/* RIGHT COLUMN: EDITORIAL CONTENT */}
-                    <div className="lg:col-span-7 space-y-8 lg:space-y-12 mt-12 lg:mt-0 w-full">
-                        {/* Title & Category */}
+                    <div className="lg:col-span-7 space-y-8 lg:space-y-10 mt-12 lg:mt-0 w-full">
+                        {/* Title & Author */}
                         <div className="space-y-4">
-                            <div className="flex items-center gap-4">
-                                <span className="px-4 py-1.5 rounded-full bg-naaya-green text-white text-xs font-bold uppercase tracking-widest">
+                            <div className="flex items-center gap-3">
+                                <span className="px-4 py-1.5 rounded-full bg-naaya-green text-white text-[10px] font-bold uppercase tracking-widest">
                                     {audio.univers || 'Aventure'}
                                 </span>
-                                <span className="flex items-center gap-2 text-sm font-bold text-gray-500">
-                                    <span className="material-icons-round text-lg text-naaya-terracotta">schedule</span>
-                                    {audio.duration}
-                                </span>
                             </div>
-                            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
-                                {audio.title}
-                            </h1>
+                            <div className="space-y-2">
+                                <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
+                                    {audio.title}
+                                </h1>
+                                <p className="text-xl font-medium text-naaya-terracotta/80 font-quicksand">
+                                    Par {audio.author}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Quick Characteristics Grid */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 bg-white/40 backdrop-blur-sm rounded-[24px] border border-white/60">
+                            {[
+                                { icon: 'face', label: 'Âge', value: audio.age },
+                                { icon: 'schedule', label: 'Durée', value: audio.duration },
+                                { icon: 'menu_book', label: 'Auteur', value: audio.author.split(' ')[0] },
+                                { icon: 'record_voice_over', label: 'Voix', value: audio.narrator.split(' ')[0] }
+                            ].map((item, i) => (
+                                <div key={i} className="flex flex-col items-center sm:items-start gap-1">
+                                    <div className="flex items-center gap-2 text-naaya-terracotta/60">
+                                        <span className="material-icons-round text-lg">{item.icon}</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
+                                    </div>
+                                    <p className="font-quicksand font-bold text-naaya-green text-sm sm:text-base truncate w-full text-center sm:text-left">
+                                        {item.value}
+                                    </p>
+                                </div>
+                            ))}
                         </div>
 
                         {/* Description Section */}
                         <div className="space-y-6">
-                            <p className="text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed">
-                                {audio.description}
+                            <div className="flex items-center gap-2 text-naaya-green/40">
+                                <div className="h-px flex-1 bg-current opacity-20"></div>
+                                <span className="text-[10px] font-bold uppercase tracking-widest">Le résumé</span>
+                                <div className="h-px flex-1 bg-current opacity-20"></div>
+                            </div>
+                            <p className="text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed italic font-serif">
+                                &ldquo;{audio.description}&rdquo;
                             </p>
                             
                             {/* Tags Cloud */}
                             {audio.tags && audio.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap gap-2 pt-2">
                                     {audio.tags.map(tag => (
-                                        <span key={tag} className="px-3 py-1.5 rounded-full bg-white border border-naaya-cream text-naaya-green/60 text-xs font-bold uppercase tracking-wider hover:border-naaya-terracotta hover:text-naaya-terracotta transition-colors cursor-default">
+                                        <span key={tag} className="px-3 py-1 rounded-full bg-white/50 text-naaya-green/50 text-[10px] font-bold uppercase tracking-wider border border-transparent hover:border-naaya-terracotta/20 transition-colors">
                                             #{tag}
                                         </span>
                                     ))}
@@ -244,47 +270,39 @@ export default function AudioProductContent({ slug }: Props) {
                             )}
                         </div>
 
-                        {/* Narrator Card */}
-                        <div className="p-6 md:p-8 bg-white/60 backdrop-blur-md rounded-[32px] border border-white flex flex-col sm:flex-row items-center gap-6 shadow-sm">
-                            <div className="w-16 h-16 rounded-full bg-naaya-yellow flex items-center justify-center text-naaya-green overflow-hidden border-4 border-white shadow-md flex-shrink-0">
-                                <span className="material-icons-round text-3xl">record_voice_over</span>
+                        {/* Premium CTA Section */}
+                        <div className="flex flex-col sm:flex-row items-center gap-8 pt-6">
+                            <div className="flex flex-col items-center sm:items-start bg-white/60 px-6 py-3 rounded-2xl border border-white">
+                                <span className="text-3xl font-bold text-naaya-green">{audio.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span>
+                                <span className="text-[10px] font-bold uppercase opacity-40 tracking-tighter">Paiement unique · Accès à vie</span>
                             </div>
-                            <div className="flex-1 text-center sm:text-left">
-                                <h3 className="text-xs font-bold uppercase tracking-widest text-naaya-terracotta mb-1">Une voix unique</h3>
-                                <p className="text-xl font-quicksand font-bold">Narré par {audio.narrator}</p>
-                                <p className="text-sm text-gray-500 mt-1">Plongez dans l&apos;univers de cette histoire grâce à une interprétation magistrale.</p>
-                            </div>
-                            <button 
-                                onClick={togglePlay}
-                                className="px-6 py-3 rounded-full bg-naaya-green text-white font-semibold flex items-center gap-2 hover:bg-naaya-terracotta transition-colors shadow-md active:scale-95 whitespace-nowrap"
-                            >
-                                <span className="material-icons-round text-xl">{isPlaying ? 'pause' : 'play_circle'}</span>
-                                {isPlaying ? 'En lecture' : 'Extrait'}
-                            </button>
-                        </div>
 
-                        {/* CTA Section */}
-                        <div className="flex flex-col sm:flex-row items-center gap-6 pt-4">
                             <button 
                                 onClick={handleAddToCart}
-                                className={`group relative overflow-hidden w-full sm:w-auto px-8 py-4 rounded-full text-lg font-bold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
+                                className={`group relative overflow-hidden w-full sm:w-auto px-10 py-5 rounded-full text-lg font-bold transition-all duration-500 shadow-[0_20px_40px_-12px_rgba(233,78,22,0.3)] hover:shadow-[0_25px_50px_-12px_rgba(233,78,22,0.4)] hover:-translate-y-1 active:scale-95 ${
                                     addedToCart 
                                     ? 'bg-green-600 text-white' 
-                                    : 'bg-naaya-terracotta text-white hover:brightness-110'
+                                    : 'bg-naaya-terracotta text-white'
                                 }`}
                             >
                                 <div className="relative z-10 flex items-center justify-center gap-3">
-                                    <span className="material-icons-round">
-                                        {addedToCart ? 'check' : 'shopping_bag'}
+                                    <span className="material-icons-round text-2xl animate-pulse">
+                                        {addedToCart ? 'check_circle' : 'auto_awesome'}
                                     </span>
-                                    {addedToCart ? 'Déjà au panier !' : 'Ajouter à ma bibliothèque'}
+                                    {addedToCart ? 'Dans votre bibliothèque' : 'Adopter cette histoire'}
                                 </div>
+                                <div className="absolute inset-0 bg-white/20 transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000 skew-x-12" />
                             </button>
-                            
-                            <div className="flex flex-col items-center sm:items-start">
-                                <span className="text-2xl font-bold">{audio.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</span>
-                                <span className="text-xs font-bold uppercase opacity-40">TVA incluse</span>
+                        </div>
+
+                        {/* Narrator Subtle Mention */}
+                        <div className="flex items-center gap-4 pt-4 text-naaya-green/60">
+                            <div className="w-10 h-10 rounded-full bg-naaya-yellow/30 flex items-center justify-center">
+                                <span className="material-icons-round text-xl">mic_external_on</span>
                             </div>
+                            <p className="text-sm">
+                                <span className="font-bold">Interprétation :</span> Une voix magique portée par <span className="text-naaya-terracotta font-bold">{audio.narrator}</span>.
+                            </p>
                         </div>
                     </div>
                 </div>
