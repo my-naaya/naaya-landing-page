@@ -127,7 +127,46 @@ async function seedProduct() {
     end_image: {
       url: "https://lh3.googleusercontent.com/aida-public/AB6AXuA5jgZZ3MYwvY2ow86DruMOTotfA4jyDREQsam22oXomsq19sDUD9lrVDdPQa9PAwM0XAsCZovpm3X-RW3DdpcT4paYeUhCGlqT8C3FRu7dHpOS-kYtFl3VcndKSFCXpkvHLJrh2vFfm7iWq9ELFr_d_-G5lIqXfAvIX9zfBYZH1iUEwwcKuIoNNIF1spgAjArAxj6O685J_kJF_LplZXM8jhvG6pG3WbGs8tFx5slfoMfS-xvalu7qVLY8AulF09-ev9uQxUgRZoyo",
       title: "Cultivez leur imagination"
-    }
+    },
+
+    // ── Gestion du catalogue ──────────────────────
+    // 'published' = visible dans le catalogue et achetable
+    status: 'published',
+    // true = mis en avant sur la homepage et dans les recommandations
+    is_featured: true,
+
+    // ── Tarification ─────────────────────────────
+    // null = aucune promotion active (ne pas mettre 0)
+    compare_at_price: null,
+    // Devise ISO 4217 — "EUR" pour les euros
+    currency: 'EUR',
+
+    // ── Logistique & expédition ──────────────────
+    // SKU : référence interne unique pour la gestion des stocks
+    sku: 'NAAYA-BOX-001',
+    // GTIN / EAN-13 : code barre à EXACTEMENT 13 chiffres pour Google Shopping et Amazon
+    // IMPORTANT : à remplacer avec le vrai EAN-13 du produit avant la mise en production
+    gtin: '',
+    // Poids en grammes
+    weight: 850,
+    // Dimensions du colis en centimètres
+    dimensions: {
+      length: 30,
+      width: 25,
+      height: 12,
+      unit: 'cm',
+    },
+
+    // ── Avis clients (dénormalisé pour performance NoSQL) ──
+    // Mis à jour automatiquement par la Cloud Function onReviewCreated
+    reviews_summary: {
+      average_rating: 0,  // Recalculé à chaque nouvel avis
+      total_count: 0,     // Incrémenté à chaque nouvel avis
+    },
+
+    // ── Variantes produit ────────────────────────
+    // Tableau vide = pas de variantes pour l'instant
+    variants: [],
   };
 
   try {

@@ -584,3 +584,117 @@ exports.subscribeNewsletter = onRequest(
         });
     }
 );
+
+// =============================================
+// Cloud Function — onReviewCreated
+// =============================================
+// Déclenchée automatiquement dès qu'un nouveau document
+// est créé dans la sous-collection : reviews/{productId}/items/{reviewId}
+//
+// Structure attendue d'un document d'avis :
+//   rating     : number  (entier de 1 à 5)
+//   comment    : string  (texte de l'avis)
+//   authorId   : string  (UID Firebase de l'auteur)
+//   createdAt  : Timestamp Firestore natif
+//
+// Ce qu'elle fait :
+//   1. Lit tous les avis existants pour ce produit
+//   2. Recalcule average_rating et total_count
+//   3. Met à jour reviews_summary dans products/{productId}
+//      via une transaction atomique (tout ou rien)
+// =============================================
+exports.onReviewCreated = onDocumentCreated(
+    {
+        // Écoute la création dans la sous-collection reviews de chaque produit
+        document: "reviews/{productId}/items/{reviewId}",
+        region: "europe-west1",
+    },
+    async (event) => {
+        const snap = event.data;
+        if (!snap) {
+            console.warn("onReviewCreated: document vide, abandon.");
+            return null;
+        }
+
+        // Récupérer l'ID du produit depuis le chemin du document
+        const { productId } = event.params;
+
+        // Vérifier que le nouvel avis contient une note valide (entre 1 et 5)
+        const newReviewData = snap.data();
+        if (
+            typeof newReviewData.rating !== "number" ||
+            newReviewData.rating < 1 ||
+            newReviewData.rating > 5
+        ) {
+            console.error(
+                `onReviewCreated: rating invalide pour le produit ${productId}:`,
+                newReviewData.rating
+            );
+            return null;
+        }
+
+        const db = admin.firestore();
+        // Référence vers tous les avis de ce produit
+        const reviewsCollectionRef = db
+            .collection("reviews")
+            .doc(productId)
+            .collection("items");
+        // Référence vers le document produit à mettre à jour
+        const productRef = db.collection("products").doc(productId);
+
+        try {
+            // Transaction Firestore : garantit que le calcul est atomique.
+            // Si deux avis sont créés en même temps, Firestore recommence
+            // automatiquement la transaction (jusqu'à 5 tentatives) pour éviter
+            // les conditions de concurrence (race conditions).
+            await db.runTransaction(async (transaction) => {
+                // 1. Lire TOUS les avis existants pour ce produit dans la transaction
+                const reviewsSnap = await transaction.get(reviewsCollectionRef);
+
+                if (reviewsSnap.empty) {
+                    // Cas de sécurité (normalement impossible car on vient de créer un avis)
+                    console.warn(`onReviewCreated: aucun avis trouvé pour le produit ${productId}`);
+                    return;
+                }
+
+                // 2. Compter le nombre total d'avis
+                const total_count = reviewsSnap.size;
+
+                // 3. Calculer la somme de toutes les notes
+                let ratingSum = 0;
+                reviewsSnap.forEach((doc) => {
+                    const r = doc.data().rating;
+                    if (typeof r === "number") {
+                        ratingSum += r;
+                    }
+                });
+
+                // 4. Calculer la moyenne (arrondie à 1 décimale, ex: 4.8)
+                const average_rating = Math.round((ratingSum / total_count) * 10) / 10;
+
+                console.log(
+                    `onReviewCreated: produit ${productId} → ${total_count} avis, moyenne: ${average_rating}`
+                );
+
+                // 5. Mettre à jour reviews_summary dans le document produit
+                transaction.update(productRef, {
+                    "reviews_summary.average_rating": average_rating,
+                    "reviews_summary.total_count": total_count,
+                    // Met aussi à jour updated_at pour traçabilité
+                    updated_at: admin.firestore.FieldValue.serverTimestamp(),
+                });
+            });
+
+            console.log(
+                `onReviewCreated: reviews_summary mis à jour avec succès pour le produit ${productId}`
+            );
+        } catch (error) {
+            console.error(
+                `onReviewCreated: erreur lors de la mise à jour du produit ${productId}:`,
+                error
+            );
+        }
+
+        return null;
+    }
+);

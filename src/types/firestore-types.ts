@@ -27,6 +27,57 @@ export interface PedagogicalFeatures {
     digital_detox: boolean;
 }
 
+// ── Sous-interfaces pour les nouveaux champs ────
+
+/**
+ * Dimensions du colis en centimètres.
+ */
+export interface ProductDimensions {
+    length: number;
+    width: number;
+    height: number;
+    /** Unité toujours en centimètres */
+    unit: 'cm';
+}
+
+/**
+ * Résumé dénormalisé des avis clients.
+ * Dénormalisé dans le document produit pour éviter
+ * des lectures coûteuses à chaque affichage.
+ */
+export interface ReviewsSummary {
+    /** Moyenne des notes (ex: 4.8) */
+    average_rating: number;
+    /** Nombre total d'avis */
+    total_count: number;
+}
+
+/**
+ * Une variante de produit (ex: couleur, tranche d'âge).
+ */
+export interface ProductVariant {
+    /** Identifiant unique de la variante */
+    id: string;
+    /** Libellé affiché (ex: "Tranche d'âge 3-5 ans") */
+    name: string;
+    /**
+     * SKU (Stock Keeping Unit) de la variante.
+     * Référence interne unique pour la gestion des stocks.
+     */
+    sku: string;
+    /** Prix de la variante en euros */
+    price: number;
+    /**
+     * Prix barré pour la promo — null si aucune promotion active.
+     * Ne pas utiliser 0 : utiliser null.
+     */
+    compare_at_price: number | null;
+    /** Quantité en stock pour cette variante */
+    stock_quantity: number;
+    /** URL de l'image spécifique à cette variante (optionnel) */
+    image?: string;
+}
+
 /**
  * Un produit du catalogue naaya.
  * Collection Firestore : `products`
@@ -49,10 +100,75 @@ export interface Product {
     gallery: string[];
     /** Caractéristiques pédagogiques */
     pedagogical_features: PedagogicalFeatures;
-    /** Date de création du document */
+    /** Date de création du document — doit être un Timestamp Firestore natif, pas une string ISO */
     created_at: Timestamp;
-    /** Date de dernière mise à jour */
+    /** Date de dernière mise à jour — doit être un Timestamp Firestore natif, pas une string ISO */
     updated_at: Timestamp;
+
+    // ── Gestion du catalogue ─────────────────────
+
+    /**
+     * Statut de publication du produit.
+     * - 'draft' : brouillon, non visible dans le catalogue.
+     * - 'published' : visible et achetable.
+     * - 'archived' : retiré du catalogue mais conservé en historique.
+     */
+    status: 'draft' | 'published' | 'archived';
+
+    /** Si true, le produit est mis en avant (homepage, recommandations) */
+    is_featured: boolean;
+
+    // ── Tarification ─────────────────────────────
+
+    /**
+     * Prix barré utilisé pour afficher les promotions.
+     * Exemple : compare_at_price: 59.99 + price: 49.99 → affiché "~~59,99€~~ 49,99€".
+     * Utiliser null (et NON 0) quand aucune promotion n'est active.
+     */
+    compare_at_price: number | null;
+
+    /**
+     * Devise ISO 4217 (ex: "EUR", "USD").
+     * Permet le support multi-devises futur.
+     */
+    currency: string;
+
+    // ── Logistique & expédition ──────────────────
+
+    /**
+     * SKU (Stock Keeping Unit) — référence interne unique du produit.
+     * Utilisé pour la gestion des stocks et les intégrations ERP.
+     */
+    sku: string;
+
+    /**
+     * GTIN / EAN-13 — code barre à 13 chiffres.
+     * Obligatoire pour les flux Google Shopping et Amazon.
+     * IMPORTANT : doit être une string de EXACTEMENT 13 chiffres (ex: "3760123456789").
+     */
+    gtin: string;
+
+    /** Poids du colis en grammes (utilisé pour le calcul des frais de port) */
+    weight: number;
+
+    /** Dimensions du colis en centimètres */
+    dimensions: ProductDimensions;
+
+    // ── Avis clients ─────────────────────────────
+
+    /**
+     * Résumé dénormalisé des avis clients.
+     * Mis à jour via Cloud Function à chaque nouvel avis.
+     */
+    reviews_summary: ReviewsSummary;
+
+    // ── Variantes produit ────────────────────────
+
+    /**
+     * Liste des variantes du produit.
+     * Tableau vide [] si le produit n'a pas de variantes.
+     */
+    variants: ProductVariant[];
 }
 
 // ── Collection: orders ────────────────────────
