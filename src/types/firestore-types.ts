@@ -245,3 +245,199 @@ export interface User {
     /** Date de création du compte */
     created_at: Timestamp;
 }
+
+// ── Collection: audios ────────────────────────
+
+/**
+ * Données SEO spécifiques à une histoire audio.
+ * Permet de définir des balises <title> et meta description
+ * différentes du titre/description principal du produit.
+ */
+export interface AudioSeo {
+    /** Balise <title> de la page (60 caractères max recommandés) */
+    title: string;
+    /** Meta description (160 caractères max recommandés) */
+    description: string;
+    /** Mots-clés associés pour le référencement interne */
+    keywords: string[];
+}
+
+/**
+ * Résumé dénormalisé des avis pour une histoire audio.
+ * Ce champ est mis à jour automatiquement par une Cloud Function
+ * à chaque fois qu'un avis est soumis ou modifié.
+ * NE JAMAIS mettre à jour ce champ directement côté client.
+ */
+export interface AudioReviewsSummary {
+    /** Moyenne des notes (ex: 4.8 sur 5) */
+    average_rating: number;
+    /** Nombre total d'avis reçus */
+    total_count: number;
+}
+
+/**
+ * Une histoire audio du catalogue Naaya.
+ * Collection Firestore : `audios`
+ * ID du document : basé sur le slug (ex: "mystere-foret-enchantee")
+ *
+ * IMPORTANT — Sécurité du champ `full_audio_url` :
+ * Ce champ contient l'URL Firebase Storage vers le fichier audio complet.
+ * Il ne doit JAMAIS être exposé côté client sans vérification préalable.
+ * L'accès doit être protégé par les Firebase Storage Rules ou une
+ * Cloud Function qui génère une URL signée temporaire après avoir
+ * confirmé que l'utilisateur a bien acheté l'histoire.
+ */
+export interface AudioStory {
+    // ── Identité ─────────────────────────────────
+
+    /** Identifiant URL-friendly (ex: "mystere-foret-enchantee") */
+    slug: string;
+    /** Titre de l'histoire affiché dans le catalogue */
+    title: string;
+    /** Description courte de l'histoire (affichée dans les listings) */
+    description: string;
+    /** Date de création du document */
+    created_at: Timestamp;
+    /** Date de dernière mise à jour */
+    updated_at: Timestamp;
+
+    // ── Auteur & Production ───────────────────────
+
+    /** Auteur / scénariste de l'histoire */
+    author: string;
+    /** Nom du narrateur (voix de l'histoire) */
+    narrator: string;
+
+    // ── Média ────────────────────────────────────
+
+    /** URL de l'image de couverture (affichée dans le catalogue et sur la page produit) */
+    cover_image: string;
+    /** URL d'un extrait audio public (30 à 60 secondes) pour la prévisualisation */
+    preview_url?: string;
+
+    // ── Métadonnées produit ───────────────────────
+
+    /** Durée totale de l'histoire (ex: "15 minutes") */
+    duration: string;
+    /** Tranche d'âge conseillée (ex: "3 à 6 ans") */
+    age: string;
+    /** Univers thématique (ex: "Féerie", "Aventure", "Science-Fiction") */
+    univers: string;
+
+    // ── Catalogue & CMS ──────────────────────────
+
+    /**
+     * Statut de publication de l'histoire.
+     * - 'draft'    : brouillon, non visible dans le catalogue.
+     * - 'published': visible et achetable par les clients.
+     * - 'archived' : retirée du catalogue mais conservée en base.
+     */
+    status: 'draft' | 'published' | 'archived';
+
+    /** Si true, l'histoire est mise en avant (homepage, carrousels) */
+    is_featured: boolean;
+
+    /**
+     * Si true, l'histoire est accessible gratuitement.
+     * Utiliser pour les lead magnets et l'acquisition de nouveaux utilisateurs.
+     */
+    is_free: boolean;
+
+    // ── SEO ──────────────────────────────────────
+
+    /** Balises SEO spécifiques à la page de cette histoire */
+    seo: AudioSeo;
+
+    // ── E-commerce & Modèle économique ───────────
+
+    /** Prix de vente en euros */
+    price: number;
+
+    /**
+     * Prix barré pour les promotions.
+     * Exemple : compare_at_price: 7.99 + price: 4.99 → "~~7,99€~~ 4,99€"
+     * Utiliser null (et NON 0) quand aucune promotion n'est active.
+     */
+    compare_at_price: number | null;
+
+    /** Devise ISO 4217 (ex: "EUR") */
+    currency: string;
+
+    /**
+     * Modèle d'accès au contenu.
+     * - 'buy_once'          : achat unique, accès permanent.
+     * - 'subscription_only' : accessible uniquement aux abonnés.
+     * - 'both'              : achetable à l'unité ou inclus dans l'abonnement.
+     */
+    purchase_type: 'buy_once' | 'subscription_only' | 'both';
+
+    // ── Contenu audio (produit numérique) ────────
+
+    /** Langue de l'histoire (code BCP 47 — ex: "fr", "en") */
+    language: string;
+
+    /** Format du fichier audio (ex: "mp3", "aac") */
+    audio_format: string;
+
+    /** Taille du fichier audio complet en kilooctets */
+    file_size_kb: number;
+
+    /**
+     * URL Firebase Storage vers le fichier audio complet.
+     * ⚠️ SÉCURITÉ CRITIQUE : Ce champ ne doit JAMAIS être
+     * exposé directement côté client. L'accès doit être
+     * contrôlé via une Cloud Function qui génère une URL
+     * signée temporaire après vérification de l'achat.
+     */
+    full_audio_url: string;
+
+    // ── Taxonomie & Découverte ────────────────────
+
+    /** Catégorie principale (ex: "conte", "aventure", "fantastique", "éducatif") */
+    category: string;
+
+    /** Mots-clés pour la recherche interne (ex: ["forêt", "animaux", "nuit"]) */
+    tags: string[];
+
+    /** Valeurs transmises aux enfants (ex: ["courage", "amitié", "famille", "diversité"]) */
+    themes: string[];
+
+    // ── Identifiant standard ──────────────────────
+
+    /**
+     * ISRC — International Standard Recording Code (norme ISO 3901).
+     * Format : "CC-XXX-YY-NNNNN" (ex: "FR-NA1-26-00001").
+     * Indispensable si les histoires sont distribuées sur
+     * des plateformes tierces (Spotify, Apple Music, Deezer).
+     */
+    isrc: string;
+
+    // ── Performance NoSQL (dénormalisé) ──────────
+
+    /**
+     * Résumé des avis clients, dénormalisé dans le document
+     * pour éviter des lectures de sous-collections à chaque affichage.
+     * Mis à jour automatiquement par une Cloud Function.
+     */
+    reviews_summary: AudioReviewsSummary;
+
+    /**
+     * Nombre total de lectures de cette histoire.
+     * MIS À JOUR UNIQUEMENT VIA CLOUD FUNCTION — jamais côté client.
+     */
+    play_count: number;
+
+    // ── Relations Cross-sell ──────────────────────
+
+    /**
+     * IDs d'histoires du même univers ou de la même tranche d'âge.
+     * Utilisé pour la section "Vous aimerez aussi" sur la page produit.
+     */
+    related_stories: string[];
+
+    /**
+     * IDs des boîtes à histoires Naaya qui contiennent cette histoire.
+     * Permet de faire le lien entre le catalogue audio et le produit physique.
+     */
+    box_ids: string[];
+}
