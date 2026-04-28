@@ -46,26 +46,30 @@ const saveUserToFirestore = async (user: User, provider: "email" | "google") => 
 
         if (!snap.exists()) {
             // Première connexion : créer le document complet
+            // Les champs doivent correspondre aux règles Firestore (firestore.rules)
             await setDoc(
                 userRef,
                 {
                     uid: user.uid,
                     email: user.email ?? "",
                     displayName: user.displayName ?? "",
-                    photoURL: user.photoURL ?? "",
+                    photo: user.photoURL ?? "",          // "photo" (pas "photoURL")
                     authProvider: provider,
                     createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    newsletter: false,                  // champs requis par les règles
+                    notifications: false,
                 },
                 { merge: true }
             );
         } else if (provider === "google") {
-            // Reconnexion Google : mettre à jour les infos
+            // Reconnexion Google : mettre à jour uniquement les infos de profil
             await setDoc(
                 userRef,
                 {
                     email: user.email ?? "",
                     displayName: user.displayName ?? "",
-                    photoURL: user.photoURL ?? "",
+                    photo: user.photoURL ?? "",          // "photo" (pas "photoURL")
                     updatedAt: serverTimestamp(),
                 },
                 { merge: true }
@@ -101,14 +105,25 @@ function getFirebaseErrorMessage(code: string): string {
         case "auth/network-request-failed":
             return "Problème de connexion. Vérifie ta connexion internet et réessaie.";
 
-        // ── Erreurs Google (redirect) ──
+        // ── Erreurs Google (popup) ──
         case "auth/popup-closed-by-user":
+        case "auth/cancelled-popup-request":
             // Action volontaire → pas de message intrusif
             return "";
+        case "auth/popup-blocked":
+            return "La fenêtre Google a été bloquée par ton navigateur. Autorise les popups pour my-naaya.com et réessaie.";
+        case "auth/operation-not-allowed":
+            return "La connexion Google n'est pas activée. Contacte le support.";
+        case "auth/unauthorized-domain":
+            return "Ce domaine n'est pas autorisé pour la connexion Google. Contacte le support.";
+        case "auth/internal-error":
+            return "Erreur interne Firebase. Réessaie dans quelques instants.";
+        case "auth/too-many-requests":
+            return "Trop de tentatives. Attends quelques minutes avant de réessayer.";
 
         // ── Cas par défaut ──
         default:
-            return "Une erreur est survenue. Réessaie dans quelques instants.";
+            return `Une erreur est survenue (${code}). Réessaie dans quelques instants.`;
     }
 }
 
@@ -212,7 +227,10 @@ function LoginFormContent() {
             toast.success("Heureux de vous revoir !");
             router.push(redirectTo);
         } catch (err: unknown) {
-            const firebaseErr = err as { code?: string };
+            const firebaseErr = err as { code?: string; message?: string };
+            // Log complet pour diagnostic — visible dans la console du navigateur (F12)
+            console.error("[Auth Google] Code d'erreur Firebase:", firebaseErr.code);
+            console.error("[Auth Google] Message complet:", firebaseErr.message);
             const msg = getFirebaseErrorMessage(firebaseErr.code || "");
             if (msg) {
                 setError(msg);

@@ -61,7 +61,7 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly([
-                         'uid', 'email', 'firstName', 'lastName',
+                         'uid', 'email', 'displayName', 'firstName', 'lastName',
                          'photo', 'authProvider', 'createdAt',
                          'newsletter', 'notifications', 'updatedAt'
                        ])
