@@ -124,6 +124,7 @@ export default function CheckoutContent() {
                 const { url } = await createCheckoutSession({
                     items: stripeItems,
                     newsletter,
+                    firebaseUID: auth.currentUser?.uid,
                 });
                 // Rediriger vers la page Stripe Checkout
                 window.location.href = url;

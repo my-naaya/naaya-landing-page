@@ -18,6 +18,7 @@ export interface StripeCheckoutItem {
 interface CreateCheckoutParams {
     items: StripeCheckoutItem[];
     newsletter: boolean;
+    firebaseUID?: string;
 }
 
 /** Résultat retourné par la Cloud Function */

@@ -41,6 +41,27 @@ export interface UserProfile {
         languageLevel?: "beginner" | "intermediate" | "advanced";
         lastActivityAt: string | null;  // Dernière histoire écoutée (ISO Date)
     } | null;
+
+    // --- Abonnement (Source de vérité Stripe) ---
+    subscription: {
+        isActive: boolean;
+        planName: string | null;
+        planKey: string | null;
+        stripeSubscriptionId: string | null;
+        stripeCustomerId: string | null;
+        stripePriceId: string | null;
+        stripeProductId: string | null;
+        status: string | null;
+        amount: number | null;
+        currency: string | null;
+        interval: 'month' | 'year' | null;
+        cancelAtPeriodEnd: boolean;
+        currentPeriodStart: any | null; // Firestore Timestamp
+        currentPeriodEnd: any | null;   // Firestore Timestamp
+        trialEnd: any | null;           // Firestore Timestamp
+        canceledAt: any | null;         // Firestore Timestamp
+        updatedAt: any | null;          // Firestore Timestamp
+    };
 }
 
 export interface UserAddress {

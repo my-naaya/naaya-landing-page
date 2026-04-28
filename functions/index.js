@@ -133,21 +133,31 @@ exports.createCheckoutSession = onRequest(
                     });
                 }
 
+                // Variables pour Stripe
+                const { items, newsletter, firebaseUID } = req.body;
+
                 // Créer la session Stripe Checkout
-                const session = await stripe.checkout.sessions.create({
+                const sessionParams = {
                     payment_method_types: ["card", "klarna"],
                     line_items: lineItems,
                     mode: "payment",
                     // URL de redirection après paiement réussi
-                    success_url:
-                        "https://my-naaya.com/success?session_id={CHECKOUT_SESSION_ID}",
+                    success_url: "https://my-naaya.com/success?session_id={CHECKOUT_SESSION_ID}",
                     // URL en cas d'annulation (retour au checkout)
                     cancel_url: "https://my-naaya.com/checkout",
                     locale: "fr",
                     metadata: {
-                         newsletter: newsletter ? 'true' : 'false'
+                         newsletter: newsletter ? 'true' : 'false',
                     }
-                });
+                };
+
+                // Ajout du lien déterministe Firebase <-> Stripe
+                if (firebaseUID) {
+                    sessionParams.client_reference_id = firebaseUID;
+                    sessionParams.metadata.firebaseUID = firebaseUID;
+                }
+
+                const session = await stripe.checkout.sessions.create(sessionParams);
 
                 // Renvoyer l'URL de la page Stripe Checkout
                 return res.status(200).json({
@@ -217,68 +227,136 @@ exports.handleStripeWebhook = onRequest(
             return res.status(400).send(`Webhook Error: ${err.message}`);
         }
 
-        // ── ⚡ OPTIMISATION: Early Return (Retours anticipés) ──
-        // Si l'événement n'est pas celui attendu, on stoppe l'exécution immédiatement
-        // pour libérer le CPU et le temps d'exécution (réduit les coûts Firebase).
-        if (event.type !== "checkout.session.completed") {
+        const db = admin.firestore();
+
+        // ── Vérification d'idempotence ──
+        // On s'assure de ne pas traiter le même événement plusieurs fois (doublons Stripe)
+        const eventId = event.id;
+        const eventRef = db.collection("stripe_events").doc(eventId);
+        const eventDoc = await eventRef.get();
+        
+        if (eventDoc.exists) {
+            console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
+            return res.status(200).json({ received: true });
+        }
+        
+        // Enregistre l'événement pour marquer comme traité
+        await eventRef.set({
+            processedAt: admin.firestore.FieldValue.serverTimestamp(),
+            type: event.type
+        });
+
+        // ── ⚡ OPTIMISATION: Early Return ──
+        const allowedEvents = [
+            "checkout.session.completed",
+            "customer.subscription.created",
+            "customer.subscription.updated",
+            "customer.subscription.deleted"
+        ];
+
+        if (!allowedEvents.includes(event.type)) {
             return res.status(200).json({ received: true });
         }
 
-        // ── Traitement de l'événement (checkout.session.completed uniquement) ──
-        const session = event.data.object;
+        // ── Identification de l'utilisateur (Rattachement) ──
+        const dataObj = event.data.object;
+        
+        // La stratégie de rattachement suit un ordre de priorité
+        // 1. firebaseUID via client_reference_id ou metadata
+        let firebaseUID = dataObj.client_reference_id || (dataObj.metadata && dataObj.metadata.firebaseUID);
+        
+        // Si c'est un événement de souscription, on vérifie aussi les metadata de la souscription
+        if (!firebaseUID && event.type.startsWith("customer.subscription")) {
+            // Pour un abonnement, Stripe transmet parfois le firebaseUID via un metadata custom
+            firebaseUID = dataObj.metadata?.firebaseUID;
+        }
 
-        // L'email du client (disponible si le client a renseigné son email)
-        const customerEmail = session.customer_details?.email;
-        const stripeCustomerId = session.customer;
+        let stripeCustomerId = dataObj.customer;
+        // customer_email est pour checkout session, customer_details.email aussi
+        let customerEmail = dataObj.customer_details?.email || dataObj.customer_email || dataObj.email;
+        
+        let uid = null;
 
+        // Étape 1 : Rattachement déterministe via firebaseUID
+        if (firebaseUID) {
+            try {
+                const userRecord = await admin.auth().getUser(firebaseUID);
+                uid = userRecord.uid;
+                console.log(`Webhook: Rattachement réussi via firebaseUID pour ${uid}`);
+            } catch (err) {
+                console.warn(`Webhook: firebaseUID ${firebaseUID} non trouvé dans Auth.`);
+            }
+        }
+
+        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
+        if (!uid && stripeCustomerId) {
+            // Recherche dans user.subscription.stripeCustomerId
+            const usersSnapshot = await db.collection("users")
+                .where("subscription.stripeCustomerId", "==", stripeCustomerId)
+                .limit(1)
+                .get();
+            
+            if (!usersSnapshot.empty) {
+                uid = usersSnapshot.docs[0].id;
+                console.log(`Webhook: Rattachement réussi via stripeCustomerId pour ${uid}`);
+            } else {
+                 // Fallback legacy (si enregistré directement à la racine)
+                 const legacySnapshot = await db.collection("users")
+                     .where("stripeCustomerId", "==", stripeCustomerId)
+                     .limit(1)
+                     .get();
+                 if (!legacySnapshot.empty) {
+                     uid = legacySnapshot.docs[0].id;
+                     console.log(`Webhook: Rattachement réussi via stripeCustomerId (legacy) pour ${uid}`);
+                 }
+            }
+        }
+
+        // Étape 3 : Rattachement de secours via l'email
+        if (!uid && customerEmail) {
+            try {
+                const userRecord = await admin.auth().getUserByEmail(customerEmail);
+                uid = userRecord.uid;
+                console.log(`Webhook: Rattachement réussi (secours) via Email pour ${uid}`);
+            } catch (err) {
+                // Not found
+            }
+        }
+
+        // ── Logique de traitement par type d'événement ──
+        if (event.type === "checkout.session.completed") {
+            const session = event.data.object;
+            // Si on ne trouve pas l'UID, c'est peut-être un invité (guest)
+            if (!uid && customerEmail) {
+                console.log(`Webhook (Session): Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
+                await db.collection("guest_orders").add({
+                    email: customerEmail,
+                    stripeCustomerId: stripeCustomerId || null,
+                    stripeSessionId: session.id,
+                    amount: session.amount_total,
+                    currency: session.currency,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                });
+            } else if (uid) {
+                // Utilisateur trouvé, on met à jour son statut
+                await db.collection("users").doc(uid).set({
+                    isPremium: true,
+                    stripeCustomerId: stripeCustomerId || null,
+                    premiumSince: admin.firestore.FieldValue.serverTimestamp(),
+                }, { merge: true });
+                console.log(`Webhook (Session): Utilisateur ${uid} mis à jour (isPremium=true).`);
+            }
+
+            // Sync avec Brevo (même logique que l'existant)
             if (customerEmail) {
-                // ── ⚡ OPTIMISATION: Parallélisme des tâches réseau ──
-                // Les mises à jour Firestore et Brevo sont indépendantes.
-                // Promise.allSettled les lance en parallèle sans qu'un échec bloque l'autre.
-
-                // 1. Tâche Firestore (Base de données)
-                const firestoreTask = async () => {
-                    try {
-                        const userRecord = await admin.auth().getUserByEmail(customerEmail);
-                        const uid = userRecord.uid;
-
-                        await admin.firestore().collection("users").doc(uid).set(
-                            {
-                                isPremium: true,
-                                stripeCustomerId: stripeCustomerId || null,
-                                premiumSince: admin.firestore.FieldValue.serverTimestamp(),
-                            },
-                            { merge: true }
-                        );
-                        console.log(`Utilisateur ${uid} (${customerEmail}) marqué comme premium.`);
-                    } catch (err) {
-                        if (err.code === "auth/user-not-found") {
-                            console.log(`Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
-                            await admin.firestore().collection("guest_orders").add({
-                                email: customerEmail,
-                                stripeCustomerId: stripeCustomerId || null,
-                                stripeSessionId: session.id,
-                                amount: session.amount_total,
-                                currency: session.currency,
-                                createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                            });
-                        } else {
-                            throw err; // Remonter l'erreur pour que allSettled la capture
-                        }
-                    }
-                };
-
-                // 2. Tâche Brevo (CRM / Emailing)
-                const brevoTask = async () => {
+                try {
                     const brevoAttributes = {
                         PLAN_STATUS: "premium",
                         TAGS: "client_premium"
                     };
-
-                    if (session.metadata && session.metadata.newsletter === 'true') {
+                    if (session.metadata && session.metadata.newsletter === "true") {
                         brevoAttributes.NEWSLETTER_OPT_IN = true;
                     }
-
                     const response = await fetch("https://api.brevo.com/v3/contacts", {
                         method: "POST",
                         headers: {
@@ -292,32 +370,52 @@ exports.handleStripeWebhook = onRequest(
                             updateEnabled: true
                         })
                     });
-
                     if (response.ok) {
-                        console.log(`Webhook: Contact ${customerEmail} mis à jour en premium sur Brevo.`);
-                    } else {
-                        const errorData = await response.json();
-                        throw new Error(`Erreur Brevo API: ${JSON.stringify(errorData)}`);
+                        console.log(`Webhook (Brevo): Contact ${customerEmail} mis à jour.`);
                     }
+                } catch (err) {
+                    console.error("Webhook: Erreur lors de la sync Brevo:", err);
+                }
+            }
+        } else if (event.type.startsWith("customer.subscription")) {
+            // Traitement d'un abonnement
+            const subscription = event.data.object;
+            
+            if (uid) {
+                // Construit l'objet d'abonnement pour Firestore (le bloc 'subscription')
+                const isActive = subscription.status === "active" || subscription.status === "trialing";
+                const priceItem = subscription.items?.data?.[0]?.price;
+                
+                const subscriptionData = {
+                    stripeSubscriptionId: subscription.id,
+                    stripeCustomerId: subscription.customer,
+                    status: subscription.status,
+                    isActive: isActive,
+                    stripePriceId: priceItem?.id || null,
+                    stripeProductId: priceItem?.product || null,
+                    amount: priceItem?.unit_amount || 0,
+                    currency: priceItem?.currency || "eur",
+                    interval: priceItem?.recurring?.interval || null,
+                    cancelAtPeriodEnd: subscription.cancel_at_period_end || false,
+                    currentPeriodStart: new Date(subscription.current_period_start * 1000),
+                    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
                 };
 
-                // Exécuter Firestore et Brevo en même temps
-                const results = await Promise.allSettled([firestoreTask(), brevoTask()]);
+                // Mise à jour de l'utilisateur avec ce bloc
+                // On met également à jour isPremium si on maintient ce champ.
+                await db.collection("users").doc(uid).set({
+                    isPremium: isActive,
+                    subscription: subscriptionData,
+                }, { merge: true });
 
-                // Analyser les résultats pour loguer les erreurs potentielles
-                results.forEach((result, index) => {
-                    if (result.status === "rejected") {
-                        const taskName = index === 0 ? "Firestore" : "Brevo";
-                        console.error(`Webhook: La tâche ${taskName} a échoué:`, result.reason);
-                        // Note: On ne renvoie pas d'erreur 500 à Stripe si Brevo échoue
-                        // car le paiement est bien passé.
-                    }
-                });
-
+                console.log(`Webhook (Abonnement): Utilisateur ${uid} mis à jour avec le nouvel abonnement (${subscription.status}).`);
             } else {
-                console.warn("Webhook: email client manquant dans la session Stripe.");
+                console.warn(`Webhook (Abonnement): Aucun utilisateur trouvé pour le client Stripe ${stripeCustomerId}.`);
             }
-        // Confirmer la réception à Stripe (obligatoire sous 30s)
+        }
+
+        // Confirmer la réception à Stripe
         return res.status(200).json({ received: true });
     }
 );
