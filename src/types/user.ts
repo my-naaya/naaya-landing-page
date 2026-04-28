@@ -33,6 +33,14 @@ export interface UserProfile {
     // --- Accès & Abonnements (Spécifique Naaya) ---
     activeSubscriptions: string[];    // IDs des abonnements Stripe actifs (ex: ['sub_123'])
     ownedAudioStories: string[];      // IDs des histoires audio débloquées ou achetées à l'unité
+
+    // --- Profil EdTech / Usage (Spécifique Naaya) ---
+    educationalProfile: {
+        childAge?: number;
+        interests?: string[];           // thèmes préférés (ex: ["espace", "animaux"])
+        languageLevel?: "beginner" | "intermediate" | "advanced";
+        lastActivityAt: string | null;  // Dernière histoire écoutée (ISO Date)
+    } | null;
 }
 
 export interface UserAddress {
