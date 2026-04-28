@@ -39,20 +39,37 @@ import { Input } from "@/components/ui/Input";
 const googleProvider = new GoogleAuthProvider();
 
 /** Crée ou met à jour le document utilisateur dans Firestore */
-const saveUserToFirestore = async (user: User, provider: "email" | "google") => {
+const saveUserToFirestore = async (
+    user: User,
+    provider: "email" | "google",
+    additionalData?: { firstName?: string; lastName?: string }
+) => {
     try {
         const userRef = doc(db, "users", user.uid);
         const snap = await getDoc(userRef);
 
         if (!snap.exists()) {
             // Première connexion : créer le document complet
-            // Les champs doivent correspondre aux règles Firestore (firestore.rules)
+            // Extraction du prénom/nom depuis Google si non fournis
+            let firstName = additionalData?.firstName || "";
+            let lastName = additionalData?.lastName || "";
+            
+            if (provider === "google" && user.displayName) {
+                const nameParts = user.displayName.split(" ");
+                if (!firstName) firstName = nameParts[0] || "";
+                if (!lastName && nameParts.length > 1) {
+                    lastName = nameParts.slice(1).join(" ");
+                }
+            }
+
             await setDoc(
                 userRef,
                 {
                     uid: user.uid,
                     email: user.email ?? "",
-                    displayName: user.displayName ?? "",
+                    displayName: user.displayName ?? `${firstName} ${lastName}`.trim(),
+                    firstName,
+                    lastName,
                     photo: user.photoURL ?? "",          // "photo" (pas "photoURL")
                     authProvider: provider,
                     createdAt: serverTimestamp(),
@@ -162,6 +179,8 @@ type FormMode = "login" | "register" | "forgot";
 function LoginFormContent() {
     // ── States ──
     const [formMode, setFormMode] = useState<FormMode>("login");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -203,7 +222,7 @@ function LoginFormContent() {
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 toast.success("Bienvenue parmi nous !");
             }
-            await saveUserToFirestore(userCredential.user, "email");
+            await saveUserToFirestore(userCredential.user, "email", { firstName, lastName });
             router.push(redirectTo);
         } catch (err: unknown) {
             const firebaseErr = err as { code?: string };
@@ -436,6 +455,33 @@ function LoginFormContent() {
 
                 {/* ── Formulaire Email / Mot de passe ── */}
                 <form className="space-y-4 mb-6" onSubmit={handleSubmit}>
+                    {!isLogin && (
+                        <div className="flex gap-4">
+                            <Input
+                                id="auth-firstname"
+                                label="Prénom"
+                                type="text"
+                                placeholder="Jean"
+                                value={firstName}
+                                onChange={(e) => setFirstName(e.target.value)}
+                                required
+                                disabled={isAnyLoading}
+                                className="flex-1"
+                            />
+                            <Input
+                                id="auth-lastname"
+                                label="Nom"
+                                type="text"
+                                placeholder="Dupont"
+                                value={lastName}
+                                onChange={(e) => setLastName(e.target.value)}
+                                required
+                                disabled={isAnyLoading}
+                                className="flex-1"
+                            />
+                        </div>
+                    )}
+
                     <Input
                         id="auth-email"
                         label="Email"

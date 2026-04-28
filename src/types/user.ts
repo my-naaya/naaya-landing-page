@@ -11,6 +11,28 @@ export interface UserProfile {
     avatarUrl?: string;
     createdAt: string; // ISO Date
     addresses: UserAddress[];
+
+    // --- E-commerce & Stripe ---
+    stripeCustomerId: string | null;  // ID du client chez Stripe (ex: "cus_12345")
+    shippingAddress: {
+        line1: string;
+        line2?: string;
+        city: string;
+        postalCode: string;
+        country: string;
+    } | null;
+    billingAddress: {                 // Peut être différent si cadeau
+        line1: string;
+        line2?: string;
+        city: string;
+        postalCode: string;
+        country: string;
+    } | null;
+    phoneNumber: string | null;       // Utile pour la livraison et SMS Brevo
+
+    // --- Accès & Abonnements (Spécifique Naaya) ---
+    activeSubscriptions: string[];    // IDs des abonnements Stripe actifs (ex: ['sub_123'])
+    ownedAudioStories: string[];      // IDs des histoires audio débloquées ou achetées à l'unité
 }
 
 export interface UserAddress {

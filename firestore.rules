@@ -55,7 +55,8 @@ service cloud.firestore {
       allow update: if request.auth != null
                     && request.auth.uid == userId
                     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
-                         'isPremium', 'stripeCustomerId', 'premiumSince', 'brevoSynced', 'brevoSyncedAt'
+                         'isPremium', 'stripeCustomerId', 'premiumSince', 'brevoSynced', 'brevoSyncedAt',
+                         'activeSubscriptions', 'ownedAudioStories'
                        ]));
 
       allow create: if request.auth != null
@@ -63,10 +64,12 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly([
                          'uid', 'email', 'displayName', 'firstName', 'lastName',
                          'photo', 'authProvider', 'createdAt',
-                         'newsletter', 'notifications', 'updatedAt'
+                         'newsletter', 'notifications', 'updatedAt',
+                         'stripeCustomerId', 'shippingAddress', 'billingAddress',
+                         'phoneNumber', 'activeSubscriptions', 'ownedAudioStories'
                        ])
                     && !request.resource.data.keys().hasAny([
-                         'isPremium', 'stripeCustomerId', 'premiumSince',
+                         'isPremium', 'premiumSince',
                          'brevoSynced', 'brevoSyncedAt'
                        ]);
 

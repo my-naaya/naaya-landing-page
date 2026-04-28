@@ -1,9 +1,9 @@
 const { onRequest } = require("firebase-functions/v2/https");
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const { auth } = require("firebase-functions/v1");
-const { BrevoClient } = require("@getbrevo/brevo");
+const SibApiV3Sdk = require("@getbrevo/brevo");
 const cors = require("cors")({ origin: true });
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
@@ -49,12 +49,15 @@ function getStripe() {
     return stripeInstance;
 }
 
-let brevoClientInstance = null;
-function getBrevoClient() {
-    if (!brevoClientInstance) {
-        brevoClientInstance = new BrevoClient({ apiKey: brevoApiKey.value() });
+let brevoContactsApiInstance = null;
+function getBrevoContactsApi() {
+    if (!brevoContactsApiInstance) {
+        const defaultClient = SibApiV3Sdk.ApiClient.instance;
+        const apiKey = defaultClient.authentications['api-key'];
+        apiKey.apiKey = brevoApiKey.value();
+        brevoContactsApiInstance = new SibApiV3Sdk.ContactsApi();
     }
-    return brevoClientInstance;
+    return brevoContactsApiInstance;
 }
 
 // =============================================
@@ -324,123 +327,6 @@ exports.handleStripeWebhook = onRequest(
 const { brevoListId, brevoListNewsletterId } = require("./config/brevo.js");
 
 
-/**
- * Cloud Function déclenchée lorsqu'un nouveau document est créé dans la collection "registrations"
- * Synchronise automatiquement le contact avec Brevo
- */
-exports.syncToBrevo = onDocumentCreated(
-    { document: "registrations/{docId}", secrets: [brevoApiKey] },
-    async (event) => {
-        const snap = event.data;
-        if (!snap) {
-            return null;
-        }
-
-        const data = snap.data();
-        const email = data.email;
-        const firstName = data.firstName || "";
-
-        try {
-            // Utilisation de fetch natif (Node 18+)
-            const response = await fetch("https://api.brevo.com/v3/contacts", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "api-key": brevoApiKey.value(),
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    attributes: {
-                        EMAIL: email,
-                        PRENOM: firstName
-                    },
-                    listIds: [parseInt(brevoListId.value())],
-                    updateEnabled: true
-                })
-            });
-
-            if (response.ok) {
-                // Mise à jour du document pour confirmer la synchronisation
-                await snap.ref.update({
-                    brevoSynced: true,
-                    brevoSyncedAt: admin.firestore.FieldValue.serverTimestamp()
-                });
-            } else {
-                const errorData = await response.json();
-                console.error("Erreur Brevo:", errorData);
-                await snap.ref.update({
-                    brevoSynced: false,
-                    brevoError: JSON.stringify(errorData)
-                });
-            }
-        } catch (error) {
-            console.error("Erreur lors de la synchronisation Brevo:", error);
-            await snap.ref.update({
-                brevoSynced: false,
-                brevoError: error.message
-            });
-        }
-
-        return null;
-    });
-
-/**
- * Trigger Auth: Déclenché à la création d'un compte utilisateur (Firebase Auth)
- * Ajoute l'utilisateur à la liste CLIENTS (ID: 9) sur Brevo avec le taggue d'authentification
- */
-exports.onUserCreated = auth.user().onCreate(async (user) => {
-        const email = user.email;
-        const displayName = user.displayName || "";
-        // On peut tenter de parser le prénom si displayName est "Prenom Nom"
-        const firstName = displayName.split(' ')[0] || "";
-        const lastName = displayName.split(' ').slice(1).join(' ') || "";
-
-        // ── Logique de tagging Auth (Google vs Email) ──
-        // Par défaut 'email', mais si le fournisseur est google.com, on bascule
-        let signupMethod = 'email';
-        if (user.providerData && user.providerData.length > 0) {
-            const hasGoogle = user.providerData.some(provider => provider.providerId === 'google.com');
-            if (hasGoogle) {
-                signupMethod = 'google';
-            }
-        }
-
-        console.log(`Nouvel utilisateur Auth détecté: ${email}. Sync vers Brevo Liste #9...`);
-
-        try {
-            const response = await fetch("https://api.brevo.com/v3/contacts", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "api-key": brevoApiKey.value(),
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    attributes: {
-                        EMAIL: email,
-                        PRENOM: firstName,
-                        NOM: lastName,
-                        SIGNUP_METHOD: signupMethod
-                    },
-                    listIds: [9], // ID 9 = Liste Clients Compte
-                    updateEnabled: true
-                })
-            });
-
-            if (response.ok) {
-                // OK
-            } else {
-                const errorData = await response.json();
-                console.error("Erreur Brevo Auth Sync:", errorData);
-            }
-        } catch (error) {
-            console.error("Erreur critique sync Brevo Auth:", error);
-        }
-
-        return null;
-    });
 
 /**
  * Cloud Function HTTP pour le formulaire de contact.
@@ -693,6 +579,95 @@ exports.onReviewCreated = onDocumentCreated(
                 `onReviewCreated: erreur lors de la mise à jour du produit ${productId}:`,
                 error
             );
+        }
+
+        return null;
+    }
+);
+
+/**
+ * Cloud Function déclenchée lors de la création ou modification d'un profil utilisateur
+ * Synchronise automatiquement le contact avec Brevo via le SDK officiel.
+ */
+exports.syncUserWithBrevo = onDocumentWritten(
+    { 
+        document: "users/{userId}", 
+        secrets: [brevoApiKey],
+        region: "europe-west1" 
+    },
+    async (event) => {
+        const userId = event.params.userId;
+        console.log(`[BrevoSync] Début de synchronisation pour l'utilisateur: ${userId}`);
+
+        const beforeData = event.data.before.exists ? event.data.before.data() : null;
+        const afterData = event.data.after.exists ? event.data.after.data() : null;
+
+        // Si le document est supprimé, on ne fait rien
+        if (!afterData) {
+            console.log(`[BrevoSync] Document supprimé pour ${userId}. Fin.`);
+            return null;
+        }
+
+        // On vérifie si les champs pertinents pour Brevo ont changé
+        const relevantFieldsChanged = !beforeData ||
+            beforeData.email !== afterData.email ||
+            beforeData.firstName !== afterData.firstName ||
+            beforeData.lastName !== afterData.lastName ||
+            beforeData.newsletter !== afterData.newsletter ||
+            beforeData.phoneNumber !== afterData.phoneNumber ||
+            JSON.stringify(beforeData.activeSubscriptions) !== JSON.stringify(afterData.activeSubscriptions);
+
+        if (!relevantFieldsChanged) {
+            console.log(`[BrevoSync] Aucun changement pertinent détecté pour ${userId}.`);
+            return null;
+        }
+
+        const email = afterData.email;
+        if (!email) {
+            console.warn(`[BrevoSync] Email manquant pour l'utilisateur ${userId}.`);
+            return null;
+        }
+
+        try {
+            const apiInstance = getBrevoContactsApi();
+            
+            // Préparation des attributs (doivent correspondre aux clés dans Brevo)
+            // Note: PRENOM, NOM, SMS, OPT_IN, SUBSCRIBED sont les clés cibles
+            const attributes = {};
+            if (afterData.firstName) attributes.PRENOM = afterData.firstName;
+            if (afterData.lastName) attributes.NOM = afterData.lastName;
+            if (afterData.newsletter !== undefined) attributes.OPT_IN = afterData.newsletter;
+            if (afterData.phoneNumber) attributes.SMS = afterData.phoneNumber;
+            
+            // SUBSCRIBED: vrai si l'utilisateur a au moins un abonnement actif
+            attributes.SUBSCRIBED = Array.isArray(afterData.activeSubscriptions) && afterData.activeSubscriptions.length > 0;
+
+            console.log(`[BrevoSync] Tentative de synchro pour ${email}...`);
+            console.log(`[BrevoSync] Attributs envoyés:`, JSON.stringify(attributes));
+            console.log(`[BrevoSync] Liste ID cible: ${brevoListId.value()}`);
+
+            // Objet de contact pour Brevo
+            const createContact = new SibApiV3Sdk.CreateContact();
+            createContact.email = email;
+            createContact.attributes = attributes;
+            createContact.listIds = [parseInt(brevoListId.value())];
+            createContact.updateEnabled = true; // Gère création ET mise à jour
+
+            // Appel API
+            await apiInstance.createContact(createContact);
+
+            console.log(`[BrevoSync] ✅ SUCCÈS: Utilisateur ${email} synchronisé avec Brevo.`);
+            
+        } catch (error) {
+            // Log d'erreur détaillé pour le débogage
+            let errorDetail = error.message;
+            if (error.response && error.response.body) {
+                errorDetail = JSON.stringify(error.response.body);
+            }
+            console.error(`[BrevoSync] ❌ ERREUR API Brevo pour ${email}:`, errorDetail);
+            
+            // Si l'erreur est "Contact already exists" (code 400), updateEnabled devrait l'avoir géré,
+            // mais on logue quand même le détail pour comprendre.
         }
 
         return null;
