@@ -14,14 +14,13 @@
 //   - Spinners indépendants pour email et Google
 // =============================================
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    signInWithRedirect,
-    getRedirectResult,
+    signInWithPopup,
     sendPasswordResetEmail,
     GoogleAuthProvider,
     User,
@@ -165,29 +164,8 @@ function LoginFormContent() {
     const redirectTo =
         rawRedirect && rawRedirect.startsWith("/") ? rawRedirect : "/dashboard";
 
-    // ── Capture le résultat du signInWithRedirect (retour Google) ──
-    useEffect(() => {
-        const handleRedirectResult = async () => {
-            try {
-                const result = await getRedirectResult(auth);
-                if (result) {
-                    await saveUserToFirestore(result.user, "google");
-                    toast.success("Heureux de vous revoir !");
-                    router.push(redirectTo);
-                }
-            } catch (err: unknown) {
-                const firebaseErr = err as { code?: string; message?: string };
-                console.error("Erreur getRedirectResult:", firebaseErr.code, firebaseErr.message);
-                const msg = getFirebaseErrorMessage(firebaseErr.code || "");
-                if (msg) {
-                    setError(msg);
-                    toast.error(msg);
-                }
-            }
-        };
-
-        handleRedirectResult();
-    }, [router, redirectTo]);
+    // ── Note : signInWithPopup ne nécessite pas de useEffect pour capturer le résultat.
+    // La réponse est traitée directement dans handleGoogleLogin ci-dessous.
 
     // ── Changement de mode (réinitialise l'erreur) ──
     const switchMode = (mode: FormMode) => {
@@ -222,14 +200,17 @@ function LoginFormContent() {
         }
     };
 
-    // ── Handler : Connexion via Google (Redirect) ──
+    // ── Handler : Connexion via Google (Popup) ──
+    // signInWithPopup ouvre une petite fenêtre Google sans quitter la page.
+    // C'est la méthode recommandée pour les sites statiques (pas de redirection complexe).
     const handleGoogleLogin = async () => {
         setError(null);
         setIsLoadingGoogle(true);
         try {
-            // La page est redirigée vers Google, puis recharge sur /connexion
-            // getRedirectResult() dans le useEffect capturera le résultat
-            await signInWithRedirect(auth, googleProvider);
+            const result = await signInWithPopup(auth, googleProvider);
+            await saveUserToFirestore(result.user, "google");
+            toast.success("Heureux de vous revoir !");
+            router.push(redirectTo);
         } catch (err: unknown) {
             const firebaseErr = err as { code?: string };
             const msg = getFirebaseErrorMessage(firebaseErr.code || "");
@@ -237,6 +218,7 @@ function LoginFormContent() {
                 setError(msg);
                 toast.error(msg);
             }
+        } finally {
             setIsLoadingGoogle(false);
         }
     };
