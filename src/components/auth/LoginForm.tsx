@@ -76,6 +76,12 @@ const saveUserToFirestore = async (
                     updatedAt: serverTimestamp(),
                     newsletter: false,                  // champs requis par les règles
                     notifications: false,
+                    stripeCustomerId: null,
+                    shippingAddress: null,
+                    billingAddress: null,
+                    phoneNumber: null,
+                    activeSubscriptions: [],
+                    ownedAudioStories: [],
                 },
                 { merge: true }
             );
