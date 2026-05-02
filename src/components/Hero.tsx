@@ -4,7 +4,15 @@ import React from 'react';
 import Image from 'next/image';
 import { IconSparkles, IconCheck } from './Icons';
 
-const Hero: React.FC = () => {
+interface HeroProps {
+    ctaId?: string;
+    ctaText?: string;
+}
+
+const Hero: React.FC<HeroProps> = ({ 
+    ctaId = "newsletter", 
+    ctaText = "Rejoindre l'aventure" 
+}) => {
     const arguments_marketing = [
         "Stimule l’imaginaire",
         "Crée des moments de partage",
@@ -56,12 +64,12 @@ const Hero: React.FC = () => {
 
                     <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto font-heading">
                         <a
-                            href="#newsletter"
-                            onClick={(e) => handleScroll(e, 'newsletter')}
+                            href={`#${ctaId}`}
+                            onClick={(e) => handleScroll(e, ctaId)}
                             className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center"
-                            aria-label="S'inscrire à la pré-vente"
+                            aria-label={ctaText}
                         >
-                            Rejoindre l'aventure
+                            {ctaText}
                         </a>
                         <a
                             href="#how-it-works"

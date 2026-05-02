@@ -1,10 +1,16 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Hero from '@/components/Hero';
+import Partners from '@/components/Partners';
+import WhyNaaya from '@/components/WhyNaaya';
+import HowItWorks from '@/components/HowItWorks';
 import MagicSnippet from '@/components/MagicSnippet';
+import Founder from '@/components/Founder';
+import Reassurance from '@/components/Reassurance';
 
 export const metadata: Metadata = {
-  title: "Salon Naaya",
-  description: "Découvrez l'expérience Naaya au salon : la conteuse audio multiculturelle et éco-conçue qui éveille l'imaginaire des enfants de 3 à 8 ans.",
+  title: "Salon Naaya - Expérience Interactive",
+  description: "Découvrez l'expérience Naaya au salon : générez une histoire magique personnalisée et découvrez notre conteuse audio multiculturelle.",
   robots: {
     index: false,
     follow: false,
@@ -23,11 +29,21 @@ export const metadata: Metadata = {
 export default function SalonPage() {
   return (
     <>
-      {/* 
-        Cette page est configurée pour être utilisée lors des salons.
-        Elle met l'accent uniquement sur la génération d'histoire.
-      */}
-      <MagicSnippet />
+      <Hero 
+        ctaId="generator" 
+        ctaText="Essayer maintenant" 
+      />
+      <Partners />
+      <WhyNaaya />
+      <HowItWorks />
+      
+      {/* Section Générateur avec ID pour l'ancrage et background d'accentuation */}
+      <MagicSnippet id="generator" variant="accent" />
+      
+      <Founder />
+      <Reassurance />
+      
+      {/* Note : Newsletter supprimée sur cette page car la collecte se fait via le générateur */}
     </>
   );
 }
