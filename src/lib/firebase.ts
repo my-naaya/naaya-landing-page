@@ -13,12 +13,20 @@ const firebaseConfig = {
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialise Firebase une seule fois (évite les doublons en Next.js)
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const auth = getAuth(app);
+// Initialise Firebase une seule fois et uniquement si l'API key est présente (évite les crashs au build)
+let app: any;
+let auth: any;
+let db: any;
 
-// Firestore : base de données e-commerce (products, orders, users)
-const db = getFirestore(app);
+if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
+    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+    auth = getAuth(app);
+    
+    // Firestore : base de données e-commerce (products, orders, users)
+    db = getFirestore(app);
+} else {
+    console.warn("Firebase non initialisé : NEXT_PUBLIC_FIREBASE_API_KEY manquant (comportement normal lors du build App Hosting sans secrets).");
+}
 
 export { app, auth, db };
 
