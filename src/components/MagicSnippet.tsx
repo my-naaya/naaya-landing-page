@@ -102,132 +102,107 @@ const MagicSnippet: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-8 items-start">
-                    {/* Formulaire */}
-                    <div className="w-full md:w-1/2 bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-stone-100">
-                        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                            <div className="flex flex-col text-left">
-                                <label htmlFor="firstName" className="font-semibold mb-1 text-sm text-stone-600">Prénom de l'enfant</label>
-                                <input
-                                    id="firstName"
-                                    type="text"
-                                    required
-                                    placeholder="Ex: Léo"
-                                    className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
-                                    value={firstName}
-                                    onChange={(e) => setFirstName(e.target.value)}
-                                    disabled={status === 'loading'}
-                                />
+                <div className="flex justify-center py-12">
+                    {/* Formulaire et États */}
+                    <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-stone-100">
+                        {status === 'success' ? (
+                            <div className="relative z-10 flex flex-col items-center justify-center py-12 text-center">
+                                <h3 className="text-2xl font-heading font-bold text-naaya-terracotta mb-4">
+                                    C'est envoyé ! 🌟
+                                </h3>
+                                <p className="text-lg leading-relaxed text-stone-700">
+                                    Surveillez la boîte de réception de <strong>{email}</strong> !
+                                </p>
+                                <p className="text-md text-stone-500 mt-2">
+                                    L'histoire magique de {firstName} devrait arriver dans quelques instants.
+                                </p>
+                                <button 
+                                    onClick={() => setStatus('idle')}
+                                    className="mt-8 text-naaya-terracotta font-semibold hover:underline"
+                                >
+                                    Générer une autre histoire
+                                </button>
                             </div>
-
-                            <div className="flex flex-col text-left">
-                                <label htmlFor="email" className="font-semibold mb-1 text-sm text-stone-600">Votre email (pour recevoir l'audio)</label>
-                                <input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    placeholder="Ex: parent@exemple.com"
-                                    className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    disabled={status === 'loading'}
-                                />
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row gap-4">
-                                <div className="flex-1 flex flex-col text-left">
-                                    <label htmlFor="culture" className="font-semibold mb-1 text-sm text-stone-600">Culture</label>
-                                    <select
-                                        id="culture"
-                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
-                                        value={culture}
-                                        onChange={(e) => setCulture(e.target.value)}
+                        ) : (
+                            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                                <div className="flex flex-col text-left">
+                                    <label htmlFor="firstName" className="font-semibold mb-1 text-sm text-stone-600">Prénom de l'enfant</label>
+                                    <input
+                                        id="firstName"
+                                        type="text"
+                                        required
+                                        placeholder="Ex: Léo"
+                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
+                                        value={firstName}
+                                        onChange={(e) => setFirstName(e.target.value)}
                                         disabled={status === 'loading'}
-                                    >
-                                        {CULTURES.map(c => <option key={c} value={c}>{c}</option>)}
-                                    </select>
+                                    />
                                 </div>
-                                <div className="flex-1 flex flex-col text-left">
-                                    <label htmlFor="theme" className="font-semibold mb-1 text-sm text-stone-600">Thème</label>
-                                    <select
-                                        id="theme"
-                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
-                                        value={theme}
-                                        onChange={(e) => setTheme(e.target.value)}
+
+                                <div className="flex flex-col text-left">
+                                    <label htmlFor="email" className="font-semibold mb-1 text-sm text-stone-600">Votre email (pour recevoir l'audio)</label>
+                                    <input
+                                        id="email"
+                                        type="email"
+                                        required
+                                        placeholder="Ex: parent@exemple.com"
+                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
                                         disabled={status === 'loading'}
-                                    >
-                                        {THEMES.map(t => <option key={t} value={t}>{t}</option>)}
-                                    </select>
+                                    />
                                 </div>
-                            </div>
 
-                            <button
-                                type="submit"
-                                disabled={status === 'loading'}
-                                className="w-full mt-2 px-6 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-400 text-white font-bold rounded-xl shadow-md transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none flex items-center justify-center gap-2"
-                            >
-                                {status === 'loading' ? (
-                                    <>
-                                        <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                        Création en cours...
-                                    </>
-                                ) : (
-                                    <>
-                                        <IconSparkles className="w-5 h-5" />
-                                        Générer l'histoire
-                                    </>
-                                )}
-                            </button>
-
-                            {status === 'error' && (
-                                <p className="text-red-500 text-sm mt-2 text-center">{errorMessage}</p>
-                            )}
-                        </form>
-                    </div>
-
-                    {/* Résultat */}
-                    <div className="w-full md:w-1/2 flex flex-col h-full">
-                        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-md border-2 border-naaya-terracotta/20 flex-grow min-h-[300px] flex flex-col relative">
-                            {/* Décoration */}
-                            <div className="absolute top-4 right-4 opacity-10">
-                                <IconSparkles className="w-24 h-24 text-naaya-terracotta" />
-                            </div>
-
-                            {status === 'idle' && (
-                                <div className="flex flex-col items-center justify-center text-center h-full flex-grow text-stone-400">
-                                    <IconSparkles className="w-12 h-12 mb-3 opacity-50" />
-                                    <p>Remplissez le formulaire à gauche pour voir apparaître la magie ici.</p>
-                                </div>
-                            )}
-
-                            {status === 'loading' && (
-                                <div className="flex flex-col items-center justify-center h-full flex-grow text-naaya-terracotta space-y-4">
-                                    <div className="flex gap-2">
-                                        <div className="w-3 h-3 bg-naaya-terracotta rounded-full animate-bounce"></div>
-                                        <div className="w-3 h-3 bg-naaya-terracotta rounded-full animate-bounce delay-100"></div>
-                                        <div className="w-3 h-3 bg-naaya-terracotta rounded-full animate-bounce delay-200"></div>
+                                <div className="flex flex-col sm:flex-row gap-4">
+                                    <div className="flex-1 flex flex-col text-left">
+                                        <label htmlFor="culture" className="font-semibold mb-1 text-sm text-stone-600">Culture</label>
+                                        <select
+                                            id="culture"
+                                            className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
+                                            value={culture}
+                                            onChange={(e) => setCulture(e.target.value)}
+                                            disabled={status === 'loading'}
+                                        >
+                                            {CULTURES.map(c => <option key={c} value={c}>{c}</option>)}
+                                        </select>
                                     </div>
-                                    <p className="font-medium animate-pulse text-center">
-                                        Naaya prépare votre surprise...<br/>
-                                        vous recevrez un email sous peu !
-                                    </p>
+                                    <div className="flex-1 flex flex-col text-left">
+                                        <label htmlFor="theme" className="font-semibold mb-1 text-sm text-stone-600">Thème</label>
+                                        <select
+                                            id="theme"
+                                            className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
+                                            value={theme}
+                                            onChange={(e) => setTheme(e.target.value)}
+                                            disabled={status === 'loading'}
+                                        >
+                                            {THEMES.map(t => <option key={t} value={t}>{t}</option>)}
+                                        </select>
+                                    </div>
                                 </div>
-                            )}
 
-                            {status === 'success' && (
-                                <div className="relative z-10 flex flex-col items-center justify-center h-full text-center">
-                                    <h3 className="text-2xl font-heading font-bold text-naaya-terracotta mb-4">
-                                        C'est envoyé ! 🌟
-                                    </h3>
-                                    <p className="text-lg leading-relaxed text-stone-700">
-                                        Surveillez la boîte de réception de <strong>{email}</strong> !
-                                    </p>
-                                    <p className="text-md text-stone-500 mt-2">
-                                        L'histoire magique de {firstName} devrait arriver dans quelques instants.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
+                                <button
+                                    type="submit"
+                                    disabled={status === 'loading'}
+                                    className="w-full mt-2 px-6 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-400 text-white font-bold rounded-xl shadow-md transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none flex items-center justify-center gap-2"
+                                >
+                                    {status === 'loading' ? (
+                                        <>
+                                            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                            Création en cours...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <IconSparkles className="w-5 h-5" />
+                                            Générer l'histoire
+                                        </>
+                                    )}
+                                </button>
+
+                                {status === 'error' && (
+                                    <p className="text-red-500 text-sm mt-2 text-center">{errorMessage}</p>
+                                )}
+                            </form>
+                        )}
                     </div>
                 </div>
             </div>

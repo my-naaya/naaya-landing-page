@@ -1,12 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Hero from '@/components/Hero';
-import Partners from '@/components/Partners';
-import WhyNaaya from '@/components/WhyNaaya';
-import HowItWorks from '@/components/HowItWorks';
-import Founder from '@/components/Founder';
-import Reassurance from '@/components/Reassurance';
-import Newsletter from '@/components/Newsletter';
 import MagicSnippet from '@/components/MagicSnippet';
 
 export const metadata: Metadata = {
@@ -31,18 +24,10 @@ export default function SalonPage() {
   return (
     <>
       {/* 
-        Cette page est une copie de la page d'accueil, 
-        spécifiquement configurée pour être utilisée lors des salons.
-        Elle n'est pas indexée par les moteurs de recherche.
+        Cette page est configurée pour être utilisée lors des salons.
+        Elle met l'accent uniquement sur la génération d'histoire.
       */}
-      <Hero />
-      <Partners />
-      <WhyNaaya />
-      <HowItWorks />
       <MagicSnippet />
-      <Founder />
-      <Reassurance />
-      <Newsletter />
     </>
   );
 }
