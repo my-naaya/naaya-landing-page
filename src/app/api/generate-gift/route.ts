@@ -59,14 +59,14 @@ export async function POST(req: NextRequest) {
         // ÉTAPE 1 : Générer le texte avec l'IA (Gemini)
         // ─────────────────────────────────────────────
         console.log("[generate-gift] Étape 1 : Génération du texte IA...");
-        // gemini-2.0-flash-lite est le modèle le plus rapide et léger disponible
-        // avec cette clé API. L'endpoint v1beta est le seul supporté.
+        // gemini-1.5-flash est le modèle le plus rapide et robuste disponible
+        // pour ce type de génération de texte court.
         const google = createGoogleGenerativeAI({ apiKey: geminiKey });
         
         const prompt = `Tu es Naaya, conteuse magique. Rédige un extrait court pour ${firstName}, culture ${culture}, thème ${theme}. Ton doux et bienveillant. Limite à 100 mots maximum.`;
 
         const { text: storyText } = await generateText({
-            model: google('gemini-2.0-flash-lite'),
+            model: google('gemini-2.5-flash'),
             prompt: prompt,
         });
 
