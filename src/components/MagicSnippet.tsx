@@ -299,13 +299,17 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                         onChange={(e) => setLeadEmail(e.target.value)}
                                         disabled={leadStatus === 'loading'}
                                     />
-                                        <button 
-                                            type="submit"
-                                            disabled={leadStatus === 'loading'}
-                                            className="w-full px-6 py-4 bg-naaya-yellow hover:bg-naaya-yellow/80 text-naaya-dark font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-                                        >
-                                            {leadStatus === 'loading' ? 'Enregistrement...' : 'Être averti du retour de la magie'}
-                                        </button>
+                                    <button 
+                                        type="submit"
+                                        disabled={leadStatus === 'loading'}
+                                        className="w-full px-6 py-4 bg-naaya-yellow hover:bg-naaya-yellow/80 text-naaya-dark font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                                    >
+                                        {leadStatus === 'loading' ? 'Enregistrement...' : 'Être averti du retour de la magie'}
+                                    </button>
+                                    <p className="text-[10px] text-stone-400 mt-2 text-center">
+                                        En vous inscrivant, vous acceptez de recevoir des nouvelles de Naaya. <br />
+                                        Vous pourrez vous désabonner à tout moment.
+                                    </p>
                                 </form>
                             )}
                         </div>
