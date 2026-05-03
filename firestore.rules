@@ -221,7 +221,7 @@ service cloud.firestore {
                     && request.resource.data.firstName is string
                     && request.resource.data.firstName.size() <= 100
                     && request.resource.data.source == 'salon_maintenance'
-                    && request.resource.data.createdAt == request.time;
+                    && request.resource.data.createdAt is timestamp;
       allow read, update, delete: if false;
     }
 

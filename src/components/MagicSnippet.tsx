@@ -116,13 +116,20 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             return;
         }
 
+        if (!db) {
+            console.error("Firebase Firestore (db) n'est pas initialisé. Vérifiez les variables d'environnement.");
+            toast.error("Connexion impossible au serveur. Veuillez réessayer plus tard.");
+            setLeadStatus('idle');
+            return;
+        }
+
         setLeadStatus('loading');
 
         try {
             // Enregistrement dans la collection leads_salon
             await addDoc(collection(db, 'leads_salon'), {
                 email: leadEmail,
-                firstName: firstName, // On garde le prénom saisi pour personnaliser plus tard
+                firstName: firstName || 'Inconnu', // Valeur par défaut si vide
                 source: 'salon_maintenance',
                 createdAt: serverTimestamp()
             });
@@ -136,9 +143,9 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                 setLeadStatus('idle');
             }, 2000);
 
-        } catch (error) {
-            console.error("Erreur lors de l'enregistrement du lead :", error);
-            toast.error("Une erreur est survenue. Réessayez plus tard.");
+        } catch (error: any) {
+            console.error("Erreur détaillée lors de l'enregistrement du lead :", error);
+            toast.error("Une erreur est survenue lors de l'enregistrement. Réessayez plus tard.");
             setLeadStatus('idle');
         }
     };
