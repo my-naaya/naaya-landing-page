@@ -38,7 +38,7 @@ export default function SalonPage() {
       <HowItWorks />
       
       {/* Section Générateur avec ID pour l'ancrage et background d'accentuation */}
-      <MagicSnippet id="generator" variant="accent" />
+      <MagicSnippet id="generator" variant="accent" maintenanceMode={true} />
       
       <Founder />
       <Reassurance />

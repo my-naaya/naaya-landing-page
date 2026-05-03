@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
-import { IconSparkles } from './Icons';
+import { IconSparkles, IconClose } from './Icons';
 import { toast } from 'sonner';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const CULTURES = [
     "Afrique",
@@ -29,9 +31,10 @@ const THEMES = [
 interface MagicSnippetProps {
     id?: string;
     variant?: 'default' | 'accent';
+    maintenanceMode?: boolean;
 }
 
-const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) => {
+const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', maintenanceMode = false }) => {
     const [firstName, setFirstName] = useState('');
     const [email, setEmail] = useState('');
     const [culture, setCulture] = useState(CULTURES[0]);
@@ -39,7 +42,11 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) 
     
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState('');
-    const [generatedText, setGeneratedText] = useState('');
+    
+    // États pour le plan de secours (Maintenance)
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [leadEmail, setLeadEmail] = useState('');
+    const [leadStatus, setLeadStatus] = useState<'idle' | 'loading' | 'success'>('idle');
 
     const validateEmail = (email: string) => {
         return String(email)
@@ -62,12 +69,17 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) 
             return;
         }
 
+        // Si le mode maintenance est activé, on intercepte ici
+        if (maintenanceMode) {
+            setLeadEmail(email); // On pré-remplit l'email de la modal avec celui du formulaire
+            setIsModalOpen(true);
+            return;
+        }
+
         setStatus('loading');
         setErrorMessage('');
-        setGeneratedText('');
 
         try {
-            // Appel à la nouvelle API qui fait TOUT (Texte -> Audio -> Firebase -> Brevo)
             const response = await fetch('/api/generate-gift', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -96,6 +108,41 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) 
         }
     };
 
+    const handleLeadSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (!validateEmail(leadEmail)) {
+            toast.error('Veuillez entrer une adresse email valide.');
+            return;
+        }
+
+        setLeadStatus('loading');
+
+        try {
+            // Enregistrement dans la collection leads_salon
+            await addDoc(collection(db, 'leads_salon'), {
+                email: leadEmail,
+                firstName: firstName, // On garde le prénom saisi pour personnaliser plus tard
+                source: 'salon_maintenance',
+                createdAt: serverTimestamp()
+            });
+
+            setLeadStatus('success');
+            toast.success("C'est noté ! Vous serez prévenu en priorité.");
+            
+            // Fermeture automatique après 2 secondes
+            setTimeout(() => {
+                setIsModalOpen(false);
+                setLeadStatus('idle');
+            }, 2000);
+
+        } catch (error) {
+            console.error("Erreur lors de l'enregistrement du lead :", error);
+            toast.error("Une erreur est survenue. Réessayez plus tard.");
+            setLeadStatus('idle');
+        }
+    };
+
     return (
         <section 
             id={id}
@@ -111,7 +158,6 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) 
                 </div>
 
                 <div className="flex justify-center py-12">
-                    {/* Formulaire et États */}
                     <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-stone-100">
                         {status === 'success' ? (
                             <div className="relative z-10 flex flex-col items-center justify-center py-12 text-center">
@@ -214,6 +260,58 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default' }) 
                     </div>
                 </div>
             </div>
+
+            {/* Modal du Plan de Secours (Maintenance) */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-naaya-dark/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden relative animate-float-slow">
+                        <button 
+                            onClick={() => setIsModalOpen(false)}
+                            className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 transition-colors"
+                        >
+                            <IconClose className="w-6 h-6" />
+                        </button>
+                        
+                        <div className="p-8 text-center">
+                            <div className="w-20 h-20 bg-naaya-yellow/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <IconSparkles className="w-10 h-10 text-naaya-terracotta" />
+                            </div>
+                            
+                            <h3 className="text-2xl font-bold text-naaya-dark mb-4 font-heading">Victime de son succès !</h3>
+                            
+                            <p className="text-stone-600 mb-8 leading-relaxed">
+                                100 histoires ont déjà été créées aujourd'hui. Nos lutins conteurs font une pause pour recharger leur magie. <br /><br />
+                                <strong>Revenez demain ou laissez votre email pour être prioritaire.</strong>
+                            </p>
+                            
+                            {leadStatus === 'success' ? (
+                                <div className="bg-naaya-sage/10 text-naaya-green p-4 rounded-xl font-bold">
+                                    ✨ C'est enregistré ! À très vite.
+                                </div>
+                            ) : (
+                                <form onSubmit={handleLeadSubmit} className="flex flex-col gap-3">
+                                    <input 
+                                        type="email"
+                                        placeholder="votre@email.com"
+                                        required
+                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
+                                        value={leadEmail}
+                                        onChange={(e) => setLeadEmail(e.target.value)}
+                                        disabled={leadStatus === 'loading'}
+                                    />
+                                        <button 
+                                            type="submit"
+                                            disabled={leadStatus === 'loading'}
+                                            className="w-full px-6 py-4 bg-naaya-yellow hover:bg-naaya-yellow/80 text-naaya-dark font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                                        >
+                                            {leadStatus === 'loading' ? 'Enregistrement...' : 'Être averti du retour de la magie'}
+                                        </button>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 };

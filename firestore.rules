@@ -212,6 +212,20 @@ service cloud.firestore {
     }
 
     // ──────────────────────────────────────────
+    // Collection "leads_salon" (Plan de Secours - Maintenance)
+    // ──────────────────────────────────────────
+    match /leads_salon/{leadId} {
+      allow create: if request.resource.data.keys().hasAll(['email', 'firstName', 'source', 'createdAt'])
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() <= 100
+                    && request.resource.data.firstName is string
+                    && request.resource.data.firstName.size() <= 100
+                    && request.resource.data.source == 'salon_maintenance'
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // ──────────────────────────────────────────
     // Toutes les autres collections
     // ──────────────────────────────────────────
     // Accès interdit par défaut (principe du moindre privilège)
