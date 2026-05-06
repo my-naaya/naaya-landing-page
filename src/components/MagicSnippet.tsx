@@ -79,6 +79,23 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
         setStatus('loading');
         setErrorMessage('');
 
+        // Sauvegarde de l'email dans Firestore (collection leads_salon)
+        if (db) {
+            try {
+                await addDoc(collection(db, 'leads_salon'), {
+                    email: email.trim(),
+                    firstName: firstName.trim() || 'Inconnu',
+                    source: 'salon_generation',
+                    createdAt: serverTimestamp()
+                });
+                console.log("Lead enregistré avec succès !");
+            } catch (firestoreError) {
+                console.error("Erreur lors de l'enregistrement dans Firestore (non bloquant) :", firestoreError);
+            }
+        } else {
+            console.warn("Firebase Firestore (db) n'est pas initialisé. Le lead n'a pas pu être enregistré.");
+        }
+
         try {
             const response = await fetch('/api/generate-gift', {
                 method: 'POST',
@@ -99,10 +116,10 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             setStatus('success');
             toast.success("Magie envoyée ! Vérifiez vos emails.");
             
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Erreur de génération :", error);
             setStatus('error');
-            const msg = error.message || "Une erreur est survenue lors de la création de l'histoire.";
+            const msg = error instanceof Error ? error.message : "Une erreur est survenue lors de la création de l'histoire.";
             setErrorMessage(msg);
             toast.error(msg);
         }
@@ -143,7 +160,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                 setLeadStatus('idle');
             }, 2000);
 
-        } catch (error: any) {
+        } catch (error) {
             console.error("Erreur détaillée lors de l'enregistrement du lead :", error);
             toast.error("Une erreur est survenue lors de l'enregistrement. Réessayez plus tard.");
             setLeadStatus('idle');
