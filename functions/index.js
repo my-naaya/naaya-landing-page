@@ -533,11 +533,18 @@ exports.subscribeNewsletter = onRequest(
                     return res.status(400).json({ success: false, error: "Données invalides ou incomplètes." });
                 }
 
-                // 1. Validation reCAPTCHA auprès de Google
+                // 1. Vérification de la configuration reCAPTCHA
+                const secret = recaptchaSecretKey.value();
+                if (!secret) {
+                    console.error("ERREUR CRITIQUE: RECAPTCHA_SECRET_KEY est manquante dans Secret Manager.");
+                    return res.status(500).json({ success: false, error: "Erreur de configuration serveur." });
+                }
+
+                // 2. Validation reCAPTCHA auprès de Google
                 const recaptchaResponse = await fetch("https://www.google.com/recaptcha/api/siteverify", {
                     method: "POST",
                     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: `secret=${recaptchaSecretKey.value()}&response=${recaptchaToken}`
+                    body: `secret=${secret}&response=${recaptchaToken}`
                 });
 
                 const recaptchaData = await recaptchaResponse.json();
