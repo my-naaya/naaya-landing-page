@@ -555,11 +555,13 @@ exports.subscribeNewsletter = onRequest(
                         Success: ${recaptchaData.success}, 
                         Score: ${recaptchaData.score}, 
                         Errors: ${JSON.stringify(recaptchaData['error-codes'] || [])},
-                        Hostname: ${recaptchaData.hostname}`);
+                        Hostname: ${recaptchaData.hostname},
+                        Full Response: ${JSON.stringify(recaptchaData)}`);
+                    
                     return res.status(403).json({ 
                         success: false, 
                         error: "Validation de sécurité échouée. Veuillez réessayer.",
-                        details: process.env.FUNCTIONS_EMULATOR ? recaptchaData : undefined // Infos de debug en local uniquement
+                        details: process.env.FUNCTIONS_EMULATOR ? recaptchaData : undefined
                     });
                 }
 
