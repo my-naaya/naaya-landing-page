@@ -80,7 +80,7 @@ exports.createCheckoutSession = onRequest(
             }
 
             try {
-                const { items, newsletter } = req.body;
+                const { items, newsletter, firebaseUID } = req.body;
 
                 // Validation des articles reçus
                 if (!items || !Array.isArray(items) || items.length === 0) {
@@ -134,7 +134,7 @@ exports.createCheckoutSession = onRequest(
                 }
 
                 // Variables pour Stripe
-                const { items, newsletter, firebaseUID } = req.body;
+
 
                 // Créer la session Stripe Checkout
                 const sessionParams = {
