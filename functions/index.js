@@ -13,6 +13,7 @@ const strictCors = require("cors")({
         
         const allowedOrigins = [
             "https://my-naaya.com",
+            "https://www.my-naaya.com",
             "https://naaya-landing-page-v37b8.firebaseapp.com",
             "https://naaya-landing-page-v37b8.web.app",
             "http://localhost:3000"
@@ -549,9 +550,17 @@ exports.subscribeNewsletter = onRequest(
 
                 const recaptchaData = await recaptchaResponse.json();
 
-                if (!recaptchaData.success || recaptchaData.score < 0.5) {
-                    console.warn(`reCAPTCHA échoué pour l'email ${email}. Score: ${recaptchaData.score}`);
-                    return res.status(403).json({ success: false, error: "Validation de sécurité échouée. Veuillez réessayer." });
+                if (!recaptchaData.success || (recaptchaData.score !== undefined && recaptchaData.score < 0.5)) {
+                    console.warn(`[Newsletter] reCAPTCHA échoué pour ${email}. 
+                        Success: ${recaptchaData.success}, 
+                        Score: ${recaptchaData.score}, 
+                        Errors: ${JSON.stringify(recaptchaData['error-codes'] || [])},
+                        Hostname: ${recaptchaData.hostname}`);
+                    return res.status(403).json({ 
+                        success: false, 
+                        error: "Validation de sécurité échouée. Veuillez réessayer.",
+                        details: process.env.FUNCTIONS_EMULATOR ? recaptchaData : undefined // Infos de debug en local uniquement
+                    });
                 }
 
                 // 2. Enregistrement dans Firestore

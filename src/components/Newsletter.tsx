@@ -48,9 +48,14 @@ const Newsletter: React.FC = () => {
             if (typeof (window as any).grecaptcha !== 'undefined' && siteKey) {
                 try {
                     recaptchaToken = await (window as any).grecaptcha.execute(siteKey, { action: 'newsletter_signup' });
+                    if (!recaptchaToken) {
+                        console.warn("reCAPTCHA execute a renvoyé un token vide.");
+                    }
                 } catch (err) {
                     console.warn("Erreur reCAPTCHA:", err);
                 }
+            } else {
+                console.warn("reCAPTCHA n'est pas disponible ou siteKey manquante.");
             }
 
             // Appel via le service centralisé (plus de fetch direct ici)
