@@ -28,12 +28,20 @@ function getFirestoreForBuild() {
         messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
         appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
     };
-    // Réutilise l'app existante ou en crée une nouvelle
-    const app =
-        getApps().length === 0
-            ? initializeApp(firebaseConfig)
-            : getApps()[0];
-    return getFirestore(app);
+    
+    // Si l'API key manque, on retourne null pour éviter un crash serveur (SSR/build)
+    if (!firebaseConfig.apiKey) {
+        console.warn("getFirestoreForBuild: API_KEY manquante, Firebase ignoré.");
+        return null;
+    }
+
+    try {
+        const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+        return getFirestore(app);
+    } catch (error) {
+        console.error("getFirestoreForBuild: Erreur initialisation Firebase", error);
+        return null;
+    }
 }
 
 // ──────────────────────────────────────────────
@@ -48,22 +56,28 @@ export const dynamicParams = false;
 // et retourne la liste des pages à pré-générer.
 // ──────────────────────────────────────────────
 export async function generateStaticParams() {
-    const db = getFirestoreForBuild();
-    const querySnapshot = await getDocs(collection(db, "products"));
-    const paths: { slug: string }[] = [];
-    querySnapshot.forEach((doc) => {
-        const slug = doc.data().slug;
-        if (slug) {
-            paths.push({ slug });
+    try {
+        const db = getFirestoreForBuild();
+        if (!db) return [{ slug: "boite-histoire-naaya" }];
+
+        const querySnapshot = await getDocs(collection(db, "products"));
+        const paths: { slug: string }[] = [];
+        querySnapshot.forEach((doc) => {
+            const slug = doc.data().slug;
+            if (slug) {
+                paths.push({ slug });
+            }
+        });
+        
+        if (paths.length === 0) {
+            return [{ slug: "boite-histoire-naaya" }];
         }
-    });
-    
-    // Fallback au cas où la base de données est vide au build
-    if (paths.length === 0) {
+        
+        return paths;
+    } catch (error) {
+        console.error("Erreur generateStaticParams:", error);
         return [{ slug: "boite-histoire-naaya" }];
     }
-    
-    return paths;
 }
 
 // ──────────────────────────────────────────────
@@ -76,27 +90,33 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { slug } = await params;
 
-    const db = getFirestoreForBuild();
-    const q = query(collection(db, "products"), where("slug", "==", slug));
-    const querySnapshot = await getDocs(q);
+    try {
+        const db = getFirestoreForBuild();
+        if (db) {
+            const q = query(collection(db, "products"), where("slug", "==", slug));
+            const querySnapshot = await getDocs(q);
 
-    if (!querySnapshot.empty) {
-        const product = querySnapshot.docs[0].data();
-        if (product.seo) {
-            return {
-                title: product.seo.title || product.name,
-                description: product.seo.description || product.description,
-                openGraph: {
-                    title: product.seo.title || product.name,
-                    description: product.seo.description || product.description,
-                    images: product.seo.image ? [{ url: product.seo.image }] : [],
-                },
-                robots: {
-                    index: product.seo.index !== false,
-                    follow: product.seo.index !== false,
+            if (!querySnapshot.empty) {
+                const product = querySnapshot.docs[0].data();
+                if (product.seo) {
+                    return {
+                        title: product.seo.title || product.name,
+                        description: product.seo.description || product.description,
+                        openGraph: {
+                            title: product.seo.title || product.name,
+                            description: product.seo.description || product.description,
+                            images: product.seo.image ? [{ url: product.seo.image }] : [],
+                        },
+                        robots: {
+                            index: product.seo.index !== false,
+                            follow: product.seo.index !== false,
+                        }
+                    };
                 }
-            };
+            }
         }
+    } catch (error) {
+        console.error("Erreur generateMetadata:", error);
     }
 
     return {

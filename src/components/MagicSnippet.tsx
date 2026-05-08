@@ -39,10 +39,10 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
     const [email, setEmail] = useState('');
     const [culture, setCulture] = useState(CULTURES[0]);
     const [theme, setTheme] = useState(THEMES[0]);
-    
+
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState('');
-    
+
     // États pour le plan de secours (Maintenance)
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [leadEmail, setLeadEmail] = useState('');
@@ -69,17 +69,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             return;
         }
 
-        // Si le mode maintenance est activé, on intercepte ici
-        if (maintenanceMode) {
-            setLeadEmail(email); // On pré-remplit l'email de la modal avec celui du formulaire
-            setIsModalOpen(true);
-            return;
-        }
-
-        setStatus('loading');
-        setErrorMessage('');
-
-        // Sauvegarde de l'email dans Firestore (collection leads_salon)
+        // 2. NOUVEAUTÉ : On sauvegarde immédiatement l'email dans la collection "leads_salon"
         if (db) {
             try {
                 await addDoc(collection(db, 'leads_salon'), {
@@ -95,6 +85,16 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
         } else {
             console.warn("Firebase Firestore (db) n'est pas initialisé. Le lead n'a pas pu être enregistré.");
         }
+
+        // Si le mode maintenance est activé, on intercepte ici
+        if (maintenanceMode) {
+            setLeadEmail(email); // On pré-remplit l'email de la modal avec celui du formulaire
+            setIsModalOpen(true);
+            return;
+        }
+
+        setStatus('loading');
+        setErrorMessage('');
 
         try {
             const response = await fetch('/api/generate-gift', {
@@ -115,7 +115,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
 
             setStatus('success');
             toast.success("Magie envoyée ! Vérifiez vos emails.");
-            
+
         } catch (error: unknown) {
             console.error("Erreur de génération :", error);
             setStatus('error');
@@ -127,7 +127,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
 
     const handleLeadSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (!validateEmail(leadEmail)) {
             toast.error('Veuillez entrer une adresse email valide.');
             return;
@@ -153,7 +153,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
 
             setLeadStatus('success');
             toast.success("C'est noté ! Vous serez prévenu en priorité.");
-            
+
             // Fermeture automatique après 2 secondes
             setTimeout(() => {
                 setIsModalOpen(false);
@@ -168,7 +168,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
     };
 
     return (
-        <section 
+        <section
             id={id}
             className={`py-16 md:py-24 ${variant === 'accent' ? 'bg-[#f6deae]' : 'bg-naaya-cream'} text-naaya-dark px-4 md:px-6 relative overflow-hidden`}
         >
@@ -194,7 +194,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                 <p className="text-md text-stone-500 mt-2">
                                     L'histoire magique de {firstName} devrait arriver dans quelques instants.
                                 </p>
-                                <button 
+                                <button
                                     onClick={() => setStatus('idle')}
                                     className="mt-8 text-naaya-terracotta font-semibold hover:underline"
                                 >
@@ -289,32 +289,32 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             {isModalOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-naaya-dark/60 backdrop-blur-sm animate-fade-in">
                     <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden relative animate-float-slow">
-                        <button 
+                        <button
                             onClick={() => setIsModalOpen(false)}
                             className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 transition-colors"
                         >
                             <IconClose className="w-6 h-6" />
                         </button>
-                        
+
                         <div className="p-8 text-center">
                             <div className="w-20 h-20 bg-naaya-yellow/20 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <IconSparkles className="w-10 h-10 text-naaya-terracotta" />
                             </div>
-                            
+
                             <h3 className="text-2xl font-bold text-naaya-dark mb-4 font-heading">Victime de son succès !</h3>
-                            
+
                             <p className="text-stone-600 mb-8 leading-relaxed">
                                 100 histoires ont déjà été créées aujourd'hui. Nos lutins conteurs font une pause pour recharger leur magie. <br /><br />
                                 <strong>Revenez demain ou laissez votre email pour être prioritaire.</strong>
                             </p>
-                            
+
                             {leadStatus === 'success' ? (
                                 <div className="bg-naaya-sage/10 text-naaya-green p-4 rounded-xl font-bold">
                                     ✨ C'est enregistré ! À très vite.
                                 </div>
                             ) : (
                                 <form onSubmit={handleLeadSubmit} className="flex flex-col gap-3">
-                                    <input 
+                                    <input
                                         type="email"
                                         placeholder="votre@email.com"
                                         required
@@ -323,7 +323,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                         onChange={(e) => setLeadEmail(e.target.value)}
                                         disabled={leadStatus === 'loading'}
                                     />
-                                    <button 
+                                    <button
                                         type="submit"
                                         disabled={leadStatus === 'loading'}
                                         className="w-full px-6 py-4 bg-naaya-yellow hover:bg-naaya-yellow/80 text-naaya-dark font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"

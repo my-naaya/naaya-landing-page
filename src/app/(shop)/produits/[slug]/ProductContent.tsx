@@ -85,7 +85,11 @@ export default function ProductContent({ slug }: ProductContentProps) {
                     // Si toujours pas trouvé, product reste null → message d'erreur affiché
                 }
             } catch (error) {
-                console.error('Erreur Firestore :', error);
+                console.error('Erreur Firestore (fetchProduct) :', error);
+                console.error('Détails env Firebase:', { 
+                    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+                    hasApiKey: !!process.env.NEXT_PUBLIC_FIREBASE_API_KEY
+                });
             } finally {
                 setLoading(false);
             }
@@ -336,7 +340,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-12 lg:mb-16">
                             <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
-                                Pourquoi choisir {product.name.toLowerCase()} ?
+                                Pourquoi choisir {product.name ? product.name.toLowerCase() : 'naaya'} ?
                             </h2>
                         </div>
 
