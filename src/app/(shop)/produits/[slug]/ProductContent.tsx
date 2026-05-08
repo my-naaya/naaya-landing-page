@@ -42,10 +42,10 @@ interface ProductContentProps {
 
 // Formater le prix en euros (ex: 69.99 → "69,99€")
 function formatPrice(price: number): string {
-    return price.toLocaleString('fr-FR', {
+    return (price?.toLocaleString('fr-FR', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-    }) + '€';
+    }) ?? '0,00') + '€';
 }
 
 export default function ProductContent({ slug }: ProductContentProps) {
@@ -201,9 +201,9 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                         {Object.entries(product.characteristics).map(([key, value], idx) => (
                                             <div key={idx} className="flex items-center gap-2 bg-naaya-cream/50 px-4 py-2 rounded-full border border-naaya-yellow/50 text-sm font-medium text-naaya-green/90 shadow-sm">
                                                 <span className="material-icons-round text-primary text-base">
-                                                    {key.toLowerCase().includes('âge') || key.toLowerCase().includes('age') ? 'child_care' :
-                                                     key.toLowerCase().includes('autonomie') || key.toLowerCase().includes('batterie') ? 'battery_charging_full' :
-                                                     key.toLowerCase().includes('histoire') ? 'library_music' : 'check_circle'}
+                                                    {(key?.toLowerCase() ?? '').includes('âge') || (key?.toLowerCase() ?? '').includes('age') ? 'child_care' :
+                                                     (key?.toLowerCase() ?? '').includes('autonomie') || (key?.toLowerCase() ?? '').includes('batterie') ? 'battery_charging_full' :
+                                                     (key?.toLowerCase() ?? '').includes('histoire') ? 'library_music' : 'check_circle'}
                                                 </span>
                                                 <span><span className="opacity-70">{key} :</span> <strong className="text-naaya-green">{value}</strong></span>
                                             </div>
@@ -312,14 +312,16 @@ export default function ProductContent({ slug }: ProductContentProps) {
 
                         <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
                             {product.audio_samples.map((sample, idx) => (
-                                <div key={idx} className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300">
+                                <div key={idx} className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300 h-full flex flex-col justify-between">
                                     <div className="flex items-center gap-4 mb-4">
                                         <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
                                             <span className="material-icons-round text-2xl">play_arrow</span>
                                         </button>
-                                        <div>
-                                            <h3 className="font-quicksand font-bold text-naaya-green md:whitespace-nowrap">{sample.title}</h3>
-                                            <span className="text-xs text-gray-500 uppercase tracking-wide">{sample.genre} · {sample.duration}</span>
+                                        <div className="min-w-0">
+                                            <h3 className="font-quicksand font-bold text-naaya-green line-clamp-2 overflow-hidden text-ellipsis leading-tight" title={sample.title}>
+                                                {sample.title}
+                                            </h3>
+                                            <span className="text-xs text-gray-500 uppercase tracking-wide block mt-1">{sample.genre} · {sample.duration}</span>
                                         </div>
                                     </div>
                                     <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -340,7 +342,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-12 lg:mb-16">
                             <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
-                                Pourquoi choisir {product.name ? product.name.toLowerCase() : 'naaya'} ?
+                                Pourquoi choisir {product.name?.toLowerCase() ?? 'naaya'} ?
                             </h2>
                         </div>
 
