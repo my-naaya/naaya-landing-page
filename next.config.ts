@@ -1,5 +1,69 @@
 import type { NextConfig } from "next";
 
+// --- VALIDATION DES VARIABLES D'ENVIRONNEMENT AU BUILD ---
+const checkEnvVariables = () => {
+  // Variables critiques : Le site (Firebase) ne peut pas fonctionner du tout sans elles.
+  const criticalVars = [
+    "NEXT_PUBLIC_FIREBASE_API_KEY",
+    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+    "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+    "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+    "NEXT_PUBLIC_FIREBASE_APP_ID",
+  ];
+
+  // Variables non-essentielles : Fonctionnalités spécifiques (API, backoffice, paiements).
+  // Le site peut s'afficher, mais avec des fonctionnalités dégradées.
+  const nonEssentialVars = [
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_RECAPTCHA_SITE_KEY",
+    "NEXT_PUBLIC_FUNCTIONS_BASE_URL",
+    "GEMINI_API_KEY",
+    "ELEVENLABS_API_KEY",
+    "ELEVENLABS_VOICE_ID",
+    "BREVO_API_KEY",
+    "FIREBASE_ADMIN_CLIENT_EMAIL",
+    "FIREBASE_ADMIN_PRIVATE_KEY",
+    "ADMIN_PASSWORD",
+  ];
+
+  // Sécurité : S'assurer qu'aucune clé privée n'est exposée au client par erreur
+  const exposedPrivateKeys = Object.keys(process.env).filter(
+    (key) => key.startsWith("NEXT_PUBLIC_") && (key.includes("SECRET") || key.includes("PRIVATE") || key === "NEXT_PUBLIC_BREVO_API_KEY" || key === "NEXT_PUBLIC_GEMINI_API_KEY")
+  );
+
+  if (exposedPrivateKeys.length > 0) {
+    console.error("❌ ERREUR DE SÉCURITÉ : Des clés privées sont exposées au client (NEXT_PUBLIC_) :");
+    exposedPrivateKeys.forEach((v) => console.error(`   - ${v}`));
+    console.error("Veuillez retirer le préfixe NEXT_PUBLIC_ de ces variables.");
+    process.exit(1);
+  }
+
+  // 1. Vérification des variables critiques
+  const missingCriticals = criticalVars.filter((v) => !process.env[v]);
+  if (missingCriticals.length > 0) {
+    console.error("❌ ERREUR FATALE : Variables d'environnement critiques manquantes :");
+    missingCriticals.forEach((v) => console.error(`   - ${v}`));
+    console.error("Le build ne peut pas continuer sans ces variables (nécessaires pour l'accès à Firebase).");
+    process.exit(1); // On arrête le build
+  }
+
+  // 2. Vérification des variables non-essentielles
+  const missingNonEssentials = nonEssentialVars.filter((v) => !process.env[v]);
+  if (missingNonEssentials.length > 0) {
+    console.warn("⚠️  ATTENTION : Variables d'environnement non-essentielles manquantes :");
+    missingNonEssentials.forEach((v) => console.warn(`   - ${v}`));
+    console.warn("Le build continue, mais certaines fonctionnalités (Stripe, Emails, IA) seront désactivées ou dégradées.");
+  } else {
+    console.log("✅ Toutes les variables d'environnement sont présentes.");
+  }
+};
+
+// Exécuter la vérification uniquement pendant le build ou au lancement du dev server
+if (process.env.NODE_ENV !== "test") {
+  checkEnvVariables();
+}
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
