@@ -29,5 +29,13 @@ env:
     secret: "FIREBASE_ADMIN_PRIVATE_KEY"
   - variable: "NEXT_PUBLIC_RECAPTCHA_SITE_KEY"
     value: "6LeJGGYsAAAAALy7PG_xvfwRSehzRIglzMUQv6AB"
+  - variable: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"
+    value: "pk_test_51SCip8GrykLpLMhQpQfiVpUHedfSJ83vrZlslLsiLAjwm3SGThww4TTqhMELKCVNZRdgkOgRFUq5Tp2OjlePzueX00J8DDGvVE"
+  - variable: "NEXT_PUBLIC_FUNCTIONS_BASE_URL"
+    value: "https://europe-west1-naaya-landing-page-v37b8.cloudfunctions.net"
+  - variable: "NEXT_PUBLIC_API_URL"
+    value: "https://api.my-naaya.com"
+  - variable: "ADMIN_PASSWORD"
+    value: "Madagate29@" # À déplacer en secret plus tard pour plus de sécurité
   - variable: "RECAPTCHA_SECRET_KEY"
     secret: "RECAPTCHA_SECRET_KEY"
