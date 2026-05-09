@@ -69,9 +69,6 @@ export default function RootLayout({
   return (
     <html lang="fr" className={cn("scroll-smooth", "font-sans", geist.variable)} suppressHydrationWarning>
       <head>
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
-
         {/* Google Tag Manager - Chargement optimisé */}
         <Script id="gtm-script" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -97,7 +94,7 @@ export default function RootLayout({
             }
           };`}
         </Script>
-        <Script src="//static.axept.io/sdk.js" strategy="afterInteractive" />
+        <Script src="https://static.axept.io/sdk.js" strategy="afterInteractive" />
 
         {/* Google reCAPTCHA v3 */}
         <Script
