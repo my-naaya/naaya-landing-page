@@ -2,7 +2,7 @@ kind: "AppStack"
 schemaVersion: "v1"
 env:
   - variable: "NODE_VERSION"
-    value: "24"
+    value: "22"
   - variable: "NEXT_PUBLIC_FIREBASE_PROJECT_ID"
     value: "naaya-landing-page-v37b8"
   - variable: "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"

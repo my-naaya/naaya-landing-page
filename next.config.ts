@@ -33,9 +33,14 @@ const checkEnvVariables = () => {
   );
 
   if (exposedPrivateKeys.length > 0) {
-    console.error("❌ ERREUR DE SÉCURITÉ : Des clés privées sont exposées au client (NEXT_PUBLIC_) :");
-    exposedPrivateKeys.forEach((v) => console.error(`   - ${v}`));
-    console.error("Veuillez retirer le préfixe NEXT_PUBLIC_ de ces variables.");
+    console.error("\n❌ ERREUR DE SÉCURITÉ CRITIQUE :");
+    console.error("Des clés privées sont exposées au client via le préfixe NEXT_PUBLIC_.");
+    console.error("Cela bloque le build pour protéger vos données :\n");
+    exposedPrivateKeys.forEach((v) => console.error(`   👉 Variable à supprimer/renommer : ${v}`));
+    console.error("\nACTION REQUISE :");
+    console.error("1. Allez dans la console Firebase > App Hosting > Votre Backend > Paramètres.");
+    console.error("2. Supprimez ces variables de la section 'Variables d'environnement' (Dashboard).");
+    console.error("3. Assurez-vous qu'elles ne sont utilisées que côté serveur (sans NEXT_PUBLIC_).\n");
     process.exit(1);
   }
 
