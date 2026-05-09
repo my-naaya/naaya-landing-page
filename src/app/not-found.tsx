@@ -1,80 +1,57 @@
-import Image from "next/image";
-import Link from "next/link";
-import Script from "next/script";
+"use client";
+
+import React from 'react';
+import Link from 'next/link';
+import { Home, ArrowLeft, Ghost } from 'lucide-react';
 
 export default function NotFound() {
-    return (
-        <>
-            {/* 
-        Tailwind config is strictly handled in globals.css with v4 @theme.
-        We don't need the script tag for Tailwind CDN.
-      */}
+  return (
+    <div className="min-h-screen bg-[#fffce8] flex flex-col items-center justify-center px-6 text-center">
+      {/* Animation de l'icône */}
+      <div className="mb-8 animate-bounce">
+        <div className="relative">
+          <Ghost className="w-24 h-24 text-[#e94e16] opacity-20" />
+          <div className="absolute inset-0 flex items-center justify-center">
+             <span className="text-6xl font-bold text-[#e94e16]">404</span>
+          </div>
+        </div>
+      </div>
 
-            <main className="bg-naaya-cream text-naaya-green min-h-screen flex flex-col items-center justify-center overflow-hidden relative selection:bg-primary/30 font-display">
-                {/* Background Elements */}
-                <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-                <div className="absolute bottom-0 right-0 w-96 h-96 bg-naaya-green/5 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+      {/* Texte principal */}
+      <h1 className="text-4xl md:text-5xl font-bold text-[#1a281f] mb-4 font-heading">
+        Oups ! Cette histoire n&apos;existe pas encore.
+      </h1>
+      
+      <p className="text-lg text-[#1a281f]/70 max-w-md mb-12 leading-relaxed">
+        Il semble que vous vous soyez perdu dans la forêt des contes. 
+        Ne vous inquiétez pas, le chemin du retour est juste ici.
+      </p>
 
-                <div className="container mx-auto px-4 py-8 relative z-10 max-w-4xl w-full flex flex-col items-center text-center">
-                    {/* Illustration Container */}
-                    <div className="relative mb-12 w-full max-w-md mx-auto aspect-square md:aspect-[4/3] flex items-center justify-center">
-                        {/* Image light mode (toujours visible) */}
-                        <div className="relative w-64 h-64 z-10">
-                            <Image
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_e1B-sqs4xdY6VncE5-P7AXGwBinCNB3a3uTP9g5X7fksxTiqH_uTHorn9xbgbSLRdWBbab6YxUXmYGCjXFawgw5VlpdJzD_Byi56xnSKA7_LTjKvR_Pbu2cW0ZbY-G6nOtOEqh-ckE9qNGt4f3U8Q-JBgoQns6XMlyQydMUDKSFVMtgEDL2jyFkeTWgTi-nHEeeeby0PyyPUZcd72eHtBakb9MnOt92Z0-RsfGhj29Pps8cDAgIIbbPo2lS6oLUZ_jLWQ4SlGB90"
-                                alt="Abstract illustration of a magical box with floating musical notes"
-                                fill
-                                className="object-cover rounded-3xl shadow-xl shadow-primary/10 rotate-3 transition-transform hover:rotate-0 duration-500"
-                                sizes="(max-width: 768px) 100vw, 300px"
-                            />
-                        </div>
+      {/* Boutons d'action */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <Link 
+          href="/"
+          className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#e94e16] text-white font-bold rounded-full hover:bg-[#d84513] transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:scale-95"
+        >
+          <Home className="w-5 h-5" />
+          Retour à l&apos;accueil
+        </Link>
+        
+        <button 
+          onClick={() => window.history.back()}
+          className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#1a281f] font-bold rounded-full border-2 border-[#1a281f]/10 hover:border-[#1a281f]/30 transition-all hover:bg-white/50"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          Page précédente
+        </button>
+      </div>
 
-                        {/* Floating Elements */}
-                        <div className="absolute top-10 right-20 text-4xl text-primary font-bold animate-float-1 select-none pointer-events-none">?</div>
-                        <div className="absolute top-4 right-32 text-2xl text-naaya-green animate-float-2 select-none pointer-events-none">♪</div>
-                        <div className="absolute top-16 left-24 text-3xl text-primary/60 animate-float-3 select-none pointer-events-none">?</div>
-
-                        {/* Background Circles */}
-                        <div className="absolute inset-0 m-auto w-80 h-80 border border-primary/10 rounded-full scale-110 -z-0"></div>
-                        <div className="absolute inset-0 m-auto w-96 h-96 border border-dashed border-naaya-green/10 rounded-full scale-125 -z-0 animate-[spin_60s_linear_infinite]"></div>
-                    </div>
-
-                    {/* Text Content */}
-                    <div className="max-w-2xl space-y-6">
-                        <h1 className="font-display font-bold text-4xl md:text-6xl text-naaya-green leading-tight tracking-tight">
-                            404. Chut… <br />
-                            <span className="text-primary">cette histoire s&apos;est égarée.</span>
-                        </h1>
-                        <p className="font-display font-normal text-lg md:text-xl text-naaya-green/80 leading-relaxed max-w-lg mx-auto">
-                            Il semblerait que la page que vous cherchez soit partie à l&apos;aventure sans nous. Nos conteurs explorent sûrement une nouvelle galaxie.
-                        </p>
-
-                        {/* Actions */}
-                        <div className="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <Link
-                                href="/boutique"
-                                className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary/90 text-white font-display font-semibold rounded-full shadow-lg shadow-primary/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-2 group"
-                            >
-                                <span>Découvrir d&apos;autres histoires</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1">
-                                    <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
-                                </svg>
-                            </Link>
-                            <Link
-                                href="/#contact"
-                                className="w-full sm:w-auto px-8 py-4 bg-transparent border-2 border-primary/20 hover:border-primary/50 text-primary hover:bg-primary/5 font-display font-semibold rounded-full transition-all duration-300 flex items-center justify-center gap-2"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 mr-2">
-                                    <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z" />
-                                </svg>
-                                <span>J&apos;ai besoin d&apos;aide</span>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-
-
-            </main>
-        </>
-    );
+      {/* Éléments décoratifs */}
+      <div className="mt-20 flex gap-4 opacity-10">
+        <div className="w-3 h-3 rounded-full bg-[#e94e16]"></div>
+        <div className="w-3 h-3 rounded-full bg-[#e94e16]"></div>
+        <div className="w-3 h-3 rounded-full bg-[#e94e16]"></div>
+      </div>
+    </div>
+  );
 }

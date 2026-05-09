@@ -80,6 +80,30 @@ const nextConfig: NextConfig = {
     // pour que l'export aboutisse même avec des typages incomplets.
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/client",
+        destination: "/dashboard/",
+        permanent: true,
+      },
+      {
+        source: "/client/:path*",
+        destination: "/dashboard/:path*/",
+        permanent: true,
+      },
+      {
+        source: "/audios",
+        destination: "/boutique/",
+        permanent: true,
+      },
+      {
+        source: "/audios/:path*",
+        destination: "/boutique/",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
