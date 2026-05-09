@@ -20,11 +20,11 @@ interface AudioData {
     price: number;
     cover_image: string;
     preview_url?: string;
-    duration: string;
-    age: string;
-    author: string;
-    narrator: string;
-    univers: string;
+    duration?: string;
+    age?: string;
+    author?: string;
+    narrator?: string;
+    univers?: string;
     tags?: string[];
 }
 
@@ -222,7 +222,7 @@ export default function AudioProductContent({ slug }: Props) {
                                     {audio.title}
                                 </h1>
                                 <p className="text-xl font-medium text-naaya-terracotta/80 font-quicksand">
-                                    Par {audio.author}
+                                    Par {audio.author || 'Inconnu'}
                                 </p>
                             </div>
                         </div>
@@ -230,10 +230,10 @@ export default function AudioProductContent({ slug }: Props) {
                         {/* Quick Characteristics Grid */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 bg-white/40 backdrop-blur-sm rounded-[24px] border border-white/60">
                             {[
-                                { icon: 'face', label: 'Âge', value: audio.age },
-                                { icon: 'schedule', label: 'Durée', value: audio.duration },
-                                { icon: 'menu_book', label: 'Auteur', value: audio.author.split(' ')[0] },
-                                { icon: 'record_voice_over', label: 'Voix', value: audio.narrator.split(' ')[0] }
+                                { icon: 'face', label: 'Âge', value: audio.age || 'Pour tous' },
+                                { icon: 'schedule', label: 'Durée', value: audio.duration || 'Non précisé' },
+                                { icon: 'menu_book', label: 'Auteur', value: (audio.author || 'Inconnu').split(' ')[0] },
+                                { icon: 'record_voice_over', label: 'Voix', value: (audio.narrator || 'Mystère').split(' ')[0] }
                             ].map((item, i) => (
                                 <div key={i} className="flex flex-col items-center sm:items-start gap-1">
                                     <div className="flex items-center gap-2 text-naaya-terracotta/60">
@@ -301,7 +301,7 @@ export default function AudioProductContent({ slug }: Props) {
                                 <span className="material-icons-round text-xl">mic_external_on</span>
                             </div>
                             <p className="text-sm">
-                                <span className="font-bold">Interprétation :</span> Une voix magique portée par <span className="text-naaya-terracotta font-bold">{audio.narrator}</span>.
+                                <span className="font-bold">Interprétation :</span> Une voix magique portée par <span className="text-naaya-terracotta font-bold">{audio.narrator || 'une voix mystère'}</span>.
                             </p>
                         </div>
                     </div>
