@@ -9,7 +9,7 @@
 - [ ] Verify core components render without error.
 
 ## 3. Manual Verification (Critical Paths)
-- [ ] **Product Page Loading**: The "infinite loading" bug (caused by importmap conflict) must be fixed.
+- [x] **Product Page Loading**: The "infinite loading" bug (caused by importmap conflict) must be fixed.
 - [ ] **Stripe Checkout**: Click "Je commande" -> Redirects to Stripe Checkout.
 - [ ] **Inscription Newsletter** : L'inscription fonctionne (feedback vert) et les données sont enregistrées dans la collection `registrations` de **Firestore**.
 - [ ] **Responsive Design**: Check mobile vs desktop views.
