@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
+// Remplacement des Material Icons par Lucide React
+import { Quote, Leaf, Radio, BookOpen, Sprout } from 'lucide-react';
 
 import type { Metadata } from 'next';
 
@@ -34,7 +36,7 @@ export default function NotreHistoirePage() {
             <section className="py-20 bg-white/30 w-full">
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full text-center">
                     <div className="max-w-5xl mx-auto">
-                        <span className="material-symbols-outlined text-[#e94e16] text-6xl opacity-30 mb-8">format_quote</span>
+                        <Quote className="text-[#e94e16] w-16 h-16 opacity-30 mb-8 mx-auto" />
                         <blockquote className="text-3xl md:text-5xl font-heading font-medium leading-tight mb-10">
                             « Je voulais laisser un héritage à mes enfants. naaya est né de ce désir de transmission. »
                         </blockquote>
@@ -130,27 +132,27 @@ export default function NotreHistoirePage() {
                             <p className="text-lg opacity-70 leading-relaxed">Nous ne concevons pas seulement des jouets. Nous bâtissons un futur conscient, respectueux de l&apos;environnement et de l&apos;humain.</p>
                         </div>
                         <div className="hidden md:block">
-                            <span className="material-symbols-outlined text-8xl text-[#e94e16]/10">eco</span>
+                             <Leaf className="w-20 h-20 text-[#e94e16]/10" />
                         </div>
                     </div>
                     <div className="grid md:grid-cols-3 gap-8">
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
-                                <span className="material-symbols-outlined text-4xl">vibration</span>
+                                 <Radio className="w-10 h-10" />
                             </div>
                             <h4 className="text-xl font-bold mb-4">Zéro écran</h4>
                             <p className="text-[#1a281f]/60">Reconnecter l&apos;enfant au tangible, au toucher et à l&apos;imagination pure sans interférences numériques.</p>
                         </div>
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
-                                <span className="material-symbols-outlined text-4xl">nest_eco_leaf</span>
+                                 <Sprout className="w-10 h-10" />
                             </div>
                             <h4 className="text-xl font-bold mb-4">Écologie</h4>
                             <p className="text-[#1a281f]/60">Des matériaux biosourcés, une production locale et une réflexion profonde sur notre empreinte carbone.</p>
                         </div>
                         <div className="bg-white p-10 rounded-xl border border-[#e94e16]/10 flex flex-col items-center text-center group hover:border-[#e94e16]/40 transition-colors">
                             <div className="w-20 h-20 bg-[#e94e16]/10 rounded-full flex items-center justify-center mb-8 group-hover:bg-[#e94e16] group-hover:text-white transition-all">
-                                <span className="material-symbols-outlined text-4xl">history_edu</span>
+                                 <BookOpen className="w-10 h-10" />
                             </div>
                             <h4 className="text-xl font-bold mb-4">Héritage durable</h4>
                             <p className="text-[#1a281f]/60">Créer des objets qui durent, qui se transmettent de génération en génération, chargés de sens.</p>

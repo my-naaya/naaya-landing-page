@@ -2,6 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import ContactForm from './ContactForm';
+// Remplacement des Material Icons par Lucide React
+import { Mail, MapPin, Headphones, ArrowRight, Newspaper, Handshake, Clock, HelpCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: 'Contactez naaya | Votre Boîte à Histoires Magique et Sans Écran',
@@ -47,8 +49,8 @@ export default function ContactPage() {
                     Que ce soit pour un suivi de commande, une demande de partenariat ou simplement pour nous dire à quel point vos enfants aiment s'évader avec nos contes, nous sommes à votre écoute.
                 </p>
                 <div className="mt-6 flex flex-col items-start md:items-center text-naaya-text/80 font-medium text-sm gap-1">
-                    <p className="flex items-center gap-2"><span className="material-symbols-outlined text-sm">mail</span> contact@my-naaya.com</p>
-                    <p className="flex items-center gap-2"><span className="material-symbols-outlined text-sm">location_on</span> Hauts-de-France</p>
+                    <p className="flex items-center gap-2"><Mail className="w-4 h-4" /> contact@my-naaya.com</p>
+                    <p className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Hauts-de-France</p>
                 </div>
             </section>
 
@@ -58,37 +60,37 @@ export default function ContactPage() {
                     {/* SAV Card */}
                     <div className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-[#f4f1f0] group">
                         <div className="bg-naaya-cream w-12 h-12 rounded-full flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
-                            <span className="material-symbols-outlined text-2xl">support_agent</span>
+                            <Headphones className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold mb-2 font-heading">Service client</h3>
                         <p className="text-[#896c61] text-sm mb-4">Une question sur votre commande ou un retour ?</p>
                         <a className="text-primary font-bold text-sm flex items-center gap-1 hover:gap-2 transition-all" href="mailto:contact@my-naaya.com?subject=[SAV]%20Demande%20assistance">
                             sav@my-naaya.com
-                            <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                            <ArrowRight className="w-4 h-4" />
                         </a>
                     </div>
                     {/* Presse Card */}
                     <div className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-[#f4f1f0] group">
                         <div className="bg-naaya-cream w-12 h-12 rounded-full flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
-                            <span className="material-symbols-outlined text-2xl">newspaper</span>
+                            <Newspaper className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold mb-2 font-heading">Presse</h3>
                         <p className="text-[#896c61] text-sm mb-4">Pour les demandes média, interviews et kits presse.</p>
                         <a className="text-primary font-bold text-sm flex items-center gap-1 hover:gap-2 transition-all" href="mailto:contact@my-naaya.com?subject=[Presse]%20Demande%20information">
                             presse@my-naaya.com
-                            <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                            <ArrowRight className="w-4 h-4" />
                         </a>
                     </div>
                     {/* Partenaires Card */}
                     <div className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-[#f4f1f0] group">
                         <div className="bg-naaya-cream w-12 h-12 rounded-full flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
-                            <span className="material-symbols-outlined text-2xl">handshake</span>
+                            <Handshake className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold mb-2 font-heading">Partenaires</h3>
                         <p className="text-[#896c61] text-sm mb-4">Collaborons ensemble pour créer de la magie.</p>
                         <a className="text-primary font-bold text-sm flex items-center gap-1 hover:gap-2 transition-all" href="mailto:contact@my-naaya.com?subject=[Partenaires]%20Proposition%20de%20collaboration">
                             hello@my-naaya.com
-                            <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                            <ArrowRight className="w-4 h-4" />
                         </a>
                     </div>
                 </div>
@@ -110,7 +112,7 @@ export default function ContactPage() {
                         <div className="relative z-10">
                             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-xl">
                                 <div className="flex items-center gap-2 mb-3 text-naaya-gold">
-                                    <span className="material-symbols-outlined">schedule</span>
+                                    <Clock className="w-5 h-5" />
                                     <span className="text-sm font-bold uppercase tracking-wider">Temps de réponse</span>
                                 </div>
                                 <p className="text-lg font-medium leading-relaxed">
@@ -138,7 +140,7 @@ export default function ContactPage() {
                 <div className="max-w-[1200px] mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6 text-left md:text-center">
                     <div className="flex items-center gap-4">
                         <div className="bg-white p-3 rounded-full text-primary shadow-sm hidden sm:block">
-                            <span className="material-symbols-outlined text-2xl">help</span>
+                            <HelpCircle className="w-6 h-6 text-primary" />
                         </div>
                         <div className="text-left">
                             <h3 className="text-lg font-bold text-naaya-text font-heading">Votre réponse est peut-être déjà ici</h3>

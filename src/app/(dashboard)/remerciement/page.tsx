@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Sparkles, Copy, Truck, BookOpen } from 'lucide-react';
 
 export default function ThankYouPage() {
     const [copySuccess, setCopySuccess] = useState(false);
@@ -52,7 +53,7 @@ export default function ThankYouPage() {
                 <div className="bg-naaya-yellow rounded-24 p-8 referral-card-shadow flex flex-col md:flex-row items-center gap-8 border border-primary/10">
                     <div className="flex-1 text-center md:text-left">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest mb-4">
-                            <span className="material-symbols-outlined text-sm">auto_awesome</span> Offre Spéciale
+                            <Sparkles className="w-4 h-4" /> Offre Spéciale
                         </div>
                         <h2 className="font-bold mb-3 text-naaya-dark">Partagez le secret naaya</h2>
                         <p className="text-naaya-green/70 leading-relaxed mb-6">
@@ -62,7 +63,7 @@ export default function ThankYouPage() {
                             onClick={handleCopy}
                             className="w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-bold shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all active:scale-95 flex items-center justify-center gap-2 relative overflow-hidden"
                         >
-                            <span className="material-symbols-outlined">content_copy</span>
+                            <Copy className="w-5 h-5" />
                             {copySuccess ? "Lien copié !" : "Copier mon lien magique"}
                         </button>
                     </div>
@@ -139,7 +140,7 @@ export default function ThankYouPage() {
                     {/* Shipping Address */}
                     <div className="bg-background-light/50 rounded-xl p-6 mt-4 border border-primary/5">
                         <h3 className="text-sm font-bold uppercase tracking-wider mb-3 flex items-center gap-2 opacity-60 text-naaya-green">
-                            <span className="material-symbols-outlined text-sm">local_shipping</span>
+                            <Truck className="w-4 h-4" />
                             Adresse de livraison
                         </h3>
                         <p className="text-naaya-green font-medium">
@@ -153,7 +154,7 @@ export default function ThankYouPage() {
                 {/* Direct Access Link */}
                 <div className="text-center mt-10 mb-20">
                     <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary font-bold underline underline-offset-4 decoration-2 hover:opacity-80 transition-opacity">
-                        <span className="material-symbols-outlined">auto_stories</span>
+                        <BookOpen className="w-5 h-5" />
                         Accéder à ma bibliothèque d&apos;histoires maintenant
                     </Link>
                 </div>

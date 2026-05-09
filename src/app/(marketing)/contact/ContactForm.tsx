@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
+// Remplacement des Material Icons par Lucide React
+import { AlertCircle, ChevronDown, Send, RefreshCw, X, CheckCircle } from 'lucide-react';
 
 export default function ContactForm() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -51,7 +53,7 @@ export default function ContactForm() {
             <h2 className="text-2xl font-bold mb-6 text-naaya-text font-heading text-left md:text-center">Envoyez-nous un message</h2>
             {error && (
                 <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg text-sm font-medium border border-red-100 flex items-center gap-2">
-                    <span className="material-symbols-outlined">error</span>
+                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     {error}
                 </div>
             )}
@@ -100,7 +102,7 @@ export default function ContactForm() {
                             <option value="autre">Autre chose</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">
-                            <span className="material-symbols-outlined">expand_more</span>
+                            <ChevronDown className="w-5 h-5" />
                         </div>
                     </div>
                 </div>
@@ -123,8 +125,8 @@ export default function ContactForm() {
                         disabled={isLoading}
                     >
                         <span>{isLoading ? "Envoi en cours..." : "Envoyer mon message"}</span>
-                        {!isLoading && <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>}
-                        {isLoading && <span className="material-symbols-outlined animate-spin">autorenew</span>}
+                        {!isLoading && <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
+                        {isLoading && <RefreshCw className="w-5 h-5 animate-spin" />}
                     </button>
                 </div>
             </form>
@@ -145,12 +147,12 @@ export default function ContactForm() {
                             onClick={() => setIsModalOpen(false)}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
                         >
-                            <span className="material-symbols-outlined">close</span>
+                            <X className="w-5 h-5" />
                         </button>
 
                         {/* Contenu */}
                         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600">
-                            <span className="material-symbols-outlined text-4xl">check_circle</span>
+                            <CheckCircle className="w-10 h-10" />
                         </div>
                         <h3 className="text-2xl font-bold font-heading text-naaya-text mb-4">
                             C'est dans la boîte !

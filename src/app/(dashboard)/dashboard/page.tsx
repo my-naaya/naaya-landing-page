@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import StoriesGrid from '@/components/dashboard/StoriesGrid';
 import SyncButton from '@/components/dashboard/SyncButton';
+import { BookOpen, Menu, Image as ImageIcon } from 'lucide-react';
 
 export default function ClientPage() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -30,12 +31,12 @@ export default function ClientPage() {
                     <div className="md:hidden flex justify-between items-center mb-6">
                         <div className="flex items-center gap-2">
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
-                                <span className="material-symbols-outlined text-white text-sm">auto_stories</span>
+                                <BookOpen className="w-4 h-4 text-white" />
                             </div>
                             <h1 className="text-lg font-bold font-quicksand">naaya</h1>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
-                            <span className="material-symbols-outlined text-3xl">menu</span>
+                            <Menu className="w-7 h-7" />
                         </button>
                     </div>
 
@@ -60,7 +61,7 @@ export default function ClientPage() {
                             </h3>
                             <div className="bg-white rounded-xl p-6 shadow-sm border border-primary/10 flex items-center gap-6 max-w-2xl">
                                 <div className="relative size-32 shrink-0 bg-gray-100 rounded-lg flex items-center justify-center">
-                                    <span className="material-symbols-outlined text-gray-400 text-4xl">image</span>
+                                    <ImageIcon className="w-10 h-10 text-gray-400" />
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex justify-between items-start mb-2">

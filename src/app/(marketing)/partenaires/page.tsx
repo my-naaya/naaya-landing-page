@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { Network } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: "Nos partenaires",
@@ -49,7 +50,7 @@ export default function PartnersPage() {
                         {/* Hero Abstract Visual */}
                         <div className="hidden md:flex flex-1 justify-end items-center">
                             <div className="relative w-64 h-64 md:w-96 md:h-96 rounded-full bg-gradient-to-tr from-[#e6e2d8] to-white flex items-center justify-center shadow-inner overflow-hidden">
-                                <span className="material-symbols-outlined text-9xl text-naaya-terracotta/20 scale-[2]">hub</span>
+                                <Network className="w-24 h-24 text-naaya-terracotta/20" />
                             </div>
                         </div>
                     </section>

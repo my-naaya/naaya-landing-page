@@ -13,6 +13,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
+import {
+    CheckCircle,
+    Receipt,
+    Package,
+    Truck,
+    Check,
+    Home,
+} from 'lucide-react';
 
 // ── Formater un prix en euros ──
 function formatPrice(price: number): string {
@@ -93,7 +101,7 @@ export default function SuccessContent() {
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Icône de succès animée */}
                     <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
-                        <span className="material-icons-round text-green-600 text-4xl">check_circle</span>
+                        <CheckCircle className="w-10 h-10 text-green-600" />
                     </div>
 
                     <h1 className="text-3xl lg:text-4xl xl:text-5xl font-quicksand font-bold text-naaya-green leading-tight mb-4">
@@ -115,7 +123,7 @@ export default function SuccessContent() {
 
                         {/* En-tête du bloc */}
                         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                            <span className="material-icons-round text-primary text-xl">receipt_long</span>
+                            <Receipt className="w-5 h-5 text-primary" />
                             <h2 className="text-xl font-quicksand font-bold text-naaya-green">
                                 Résumé de votre commande
                             </h2>
@@ -150,7 +158,7 @@ export default function SuccessContent() {
                                                     </div>
                                                 ) : (
                                                     <div className="w-12 h-12 bg-naaya-cream rounded-lg flex items-center justify-center shrink-0">
-                                                        <span className="material-icons-round text-naaya-green/20 text-xl">inventory_2</span>
+                                                        <Package className="w-5 h-5 text-naaya-green/20" />
                                                     </div>
                                                 )}
                                                 <div>
@@ -170,7 +178,7 @@ export default function SuccessContent() {
                                 </div>
                             ) : (
                                 <div className="text-center py-6 text-gray-400 mb-6 flex flex-col items-center justify-center h-full">
-                                    <span className="material-icons-round text-3xl mb-2 block">inventory_2</span>
+                                    <Package className="w-8 h-8 mb-2 block text-gray-400" />
                                     <p className="text-base md:text-lg leading-relaxed">Détails de la commande non disponibles.</p>
                                 </div>
                             )}
@@ -200,7 +208,7 @@ export default function SuccessContent() {
                         <div className="flex items-start gap-4">
                             {/* Icône */}
                             <div className="w-12 h-12 bg-naaya-yellow/20 rounded-xl flex items-center justify-center text-naaya-yellow shrink-0">
-                                <span className="material-icons-round text-2xl">local_shipping</span>
+                                <Truck className="w-6 h-6" />
                             </div>
 
                             {/* Texte */}
@@ -220,7 +228,7 @@ export default function SuccessContent() {
                             {/* Étape 1 — active */}
                             <div className="flex flex-col items-center text-center">
                                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                                    <span className="material-icons-round text-green-600 text-lg">check</span>
+                                    <Check className="w-5 h-5 text-green-600" />
                                 </div>
                                 <span className="text-xs md:text-sm font-medium text-naaya-green">Commande confirmée</span>
                             </div>
@@ -228,7 +236,7 @@ export default function SuccessContent() {
                             {/* Étape 2 — en cours */}
                             <div className="flex flex-col items-center text-center">
                                 <div className="w-10 h-10 bg-naaya-yellow/20 rounded-full flex items-center justify-center mb-2 animate-pulse">
-                                    <span className="material-icons-round text-naaya-yellow text-lg">inventory_2</span>
+                                    <Package className="w-5 h-5 text-naaya-yellow" />
                                 </div>
                                 <span className="text-xs md:text-sm font-medium text-gray-500">En préparation</span>
                             </div>
@@ -236,7 +244,7 @@ export default function SuccessContent() {
                             {/* Étape 3 — à venir */}
                             <div className="flex flex-col items-center text-center">
                                 <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-                                    <span className="material-icons-round text-gray-400 text-lg">local_shipping</span>
+                                    <Truck className="w-5 h-5 text-gray-400" />
                                 </div>
                                 <span className="text-xs md:text-sm font-medium text-gray-400">Expédié</span>
                             </div>
@@ -254,7 +262,7 @@ export default function SuccessContent() {
                         href="/"
                         className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-naaya-green text-white rounded-full text-lg font-semibold shadow-lg hover:bg-naaya-green/90 transition-all duration-300 hover:-translate-y-1"
                     >
-                        <span className="material-icons-round text-xl">home</span>
+                        <Home className="w-5 h-5" />
                         Retourner à l&apos;accueil
                     </Link>
                 </div>

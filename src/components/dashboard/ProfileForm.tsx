@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+// Remplacement des Material Icons par Lucide React
+import { User as UserIcon, Tag, Mail, Pencil, Shield, Settings2, AlertTriangle } from 'lucide-react';
 import { auth, db } from '@/lib/firebase';
 import {
     updateProfile,
@@ -287,7 +289,7 @@ export default function ProfileForm() {
             {/* ── Informations Personnelles ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
                 <h3 className="text-xl font-bold text-naaya-dark mb-6 font-quicksand flex justify-start md:justify-center items-center gap-2">
-                    <span className="material-symbols-outlined text-primary">person</span>
+                    <UserIcon className="w-5 h-5 text-primary" />
                     mes informations
                 </h3>
                 <form onSubmit={handleUpdateProfile} className="space-y-4 w-full flex flex-col items-start md:items-center">
@@ -296,7 +298,7 @@ export default function ProfileForm() {
                     <div className="w-full">
                         <label className="block text-sm font-medium text-naaya-dark/70 mb-1">Prénom</label>
                         <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-naaya-dark/30 text-[20px]">badge</span>
+                            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-naaya-dark/30" />
                             <input
                                 type="text"
                                 value={firstName}
@@ -311,7 +313,7 @@ export default function ProfileForm() {
                     <div className="w-full">
                         <label className="block text-sm font-medium text-naaya-dark/70 mb-1">Nom</label>
                         <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-naaya-dark/30 text-[20px]">badge</span>
+                            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-naaya-dark/30" />
                             <input
                                 type="text"
                                 value={lastName}
@@ -327,7 +329,7 @@ export default function ProfileForm() {
                         <label className="block text-sm font-medium text-naaya-dark/70 mb-1">Email</label>
                         <div className="relative flex items-center gap-3">
                             <div className="relative flex-1">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-naaya-dark/30 text-[20px]">mail</span>
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-naaya-dark/30" />
                                 <input
                                     type="email"
                                     value={email}
@@ -347,7 +349,7 @@ export default function ProfileForm() {
                                     className="p-2 text-naaya-dark/50 hover:text-primary hover:bg-primary/5 rounded-full transition-all"
                                     title="Modifier l'email"
                                 >
-                                    <span className="material-symbols-outlined">edit</span>
+                                    <Pencil className="w-4 h-4" />
                                 </button>
                             ) : (
                                 <div className="flex justify-start md:justify-center items-center gap-2 animate-fade-in w-full">
@@ -388,7 +390,7 @@ export default function ProfileForm() {
             {/* ── Sécurité ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
                 <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
-                    <span className="material-symbols-outlined text-primary">security</span>
+                    <Shield className="w-5 h-5 text-primary" />
                     sécurité
                 </h3>
                 <div className="flex flex-col items-start md:items-center justify-center gap-4 text-left md:text-center">
@@ -409,7 +411,7 @@ export default function ProfileForm() {
             {/* ── Préférences — connectées à Firestore ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
                 <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
-                    <span className="material-symbols-outlined text-primary">tune</span>
+                    <Settings2 className="w-5 h-5 text-primary" />
                     préférences
                 </h3>
                 <div className="space-y-6 w-full flex flex-col items-start md:items-center">
@@ -455,7 +457,7 @@ export default function ProfileForm() {
             {/* ── Zone de Danger ── */}
             <section className="p-6 rounded-xl border border-red-100 bg-red-50/50 w-full flex flex-col items-start md:items-center text-left md:text-center">
                 <h3 className="text-lg font-bold text-red-600 mb-2 font-quicksand flex justify-start md:justify-center items-center gap-2">
-                    <span className="material-symbols-outlined">warning</span>
+                    <AlertTriangle className="w-5 h-5" />
                     zone de danger
                 </h3>
                 <div className="flex flex-col items-start md:items-center justify-center gap-4">

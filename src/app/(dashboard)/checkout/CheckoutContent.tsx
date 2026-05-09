@@ -18,6 +18,7 @@ import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/Cart
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
+import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock } from 'lucide-react';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -151,9 +152,7 @@ export default function CheckoutContent() {
                     <div className="relative w-40 h-40 mx-auto mb-8">
                         <div className="absolute inset-0 bg-naaya-green/5 rounded-full animate-pulse" />
                         <div className="absolute inset-4 bg-naaya-green/10 rounded-full flex items-center justify-center">
-                            <span className="material-icons-round text-6xl text-naaya-green/30">
-                                shopping_cart
-                            </span>
+                            <ShoppingCart className="w-16 h-16 text-naaya-green/30" />
                         </div>
                     </div>
                     <h1 className="text-2xl md:text-3xl font-bold text-naaya-green font-quicksand mb-3">
@@ -166,7 +165,7 @@ export default function CheckoutContent() {
                         href="/panier"
                         className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide"
                     >
-                        <span className="material-icons-round text-lg">shopping_bag</span>
+                        <ShoppingBag className="w-5 h-5" />
                         Voir mon panier
                     </Link>
                 </div>
@@ -210,7 +209,7 @@ export default function CheckoutContent() {
                                     {/* Boutons invité / connexion */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <button className="flex items-center justify-center gap-3 w-full py-3 px-4 border border-naaya-dark/10 rounded-xl hover:bg-naaya-cream/50 transition-colors group">
-                                            <span className="material-symbols-outlined text-naaya-dark/60 group-hover:text-naaya-terracotta">person</span>
+                                            <User className="w-6 h-6 text-naaya-dark/60 group-hover:text-naaya-terracotta" />
                                             <span className="font-semibold text-sm text-naaya-dark">Continuer en tant qu&apos;invité</span>
                                         </button>
                                         <button className="flex items-center justify-center gap-3 w-full py-3 px-4 bg-naaya-terracotta/10 border border-naaya-terracotta/20 rounded-xl hover:bg-naaya-terracotta/20 transition-colors text-naaya-terracotta">
@@ -303,7 +302,7 @@ export default function CheckoutContent() {
                                     <label className="cursor-pointer relative">
                                         <input defaultChecked name="delivery_method" type="radio" className="peer sr-only" />
                                         <div className="p-4 rounded-xl border-2 border-naaya-dark/10 peer-checked:border-naaya-terracotta peer-checked:bg-naaya-terracotta/5 hover:bg-naaya-cream/50 transition-all h-full flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-naaya-dark/40 peer-checked:text-naaya-terracotta">home</span>
+                                            <Home className="w-5 h-5 text-naaya-dark/40 peer-checked:text-naaya-terracotta" />
                                             <div>
                                                 <p className="font-bold text-sm text-naaya-dark">Livraison à domicile</p>
                                                 <p className="text-xs text-text-muted">2-3 jours ouvrés</p>
@@ -313,7 +312,7 @@ export default function CheckoutContent() {
                                     <label className="cursor-pointer relative">
                                         <input name="delivery_method" type="radio" className="peer sr-only" />
                                         <div className="p-4 rounded-xl border-2 border-naaya-dark/10 peer-checked:border-naaya-terracotta peer-checked:bg-naaya-terracotta/5 hover:bg-naaya-cream/50 transition-all h-full flex items-center gap-3">
-                                            <span className="material-symbols-outlined text-naaya-dark/40 peer-checked:text-naaya-terracotta">storefront</span>
+                                            <Store className="w-5 h-5 text-naaya-dark/40 peer-checked:text-naaya-terracotta" />
                                             <div>
                                                 <p className="font-bold text-sm text-naaya-dark">Point relais</p>
                                                 <p className="text-xs text-text-muted">Gratuit dès {FREE_SHIPPING_THRESHOLD}€</p>
@@ -518,7 +517,7 @@ export default function CheckoutContent() {
                                     ) : (
                                         <>
                                             <span>Payer {formatPrice(orderTotal)}</span>
-                                            <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                                            <ArrowRight className="w-5 h-5" />
                                         </>
                                     )}
                                 </button>
@@ -532,7 +531,7 @@ export default function CheckoutContent() {
 
                                 {/* Réassurance sous le bouton */}
                                 <p className="text-center text-xs text-text-muted mt-4 flex items-center justify-center gap-1.5">
-                                    <span className="material-symbols-outlined text-[14px]">lock</span>
+                                    <Lock className="w-3.5 h-3.5" />
                                     Paiement 100% sécurisé et crypté
                                 </p>
                             </div>
@@ -580,7 +579,7 @@ export default function CheckoutContent() {
                         </>
                     ) : (
                         <>
-                            <span className="material-symbols-outlined text-[14px]">lock</span>
+                            <Lock className="w-3.5 h-3.5" />
                             <span>Payer {formatPrice(orderTotal)}</span>
                         </>
                     )}

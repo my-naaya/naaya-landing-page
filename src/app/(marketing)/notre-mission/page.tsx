@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+// Remplacement des Material Icons par Lucide React
+import { Infinity as InfinityIcon, Users, Accessibility, Recycle, Handshake, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: "notre mission : l'éveil par l'imaginaire",
@@ -41,7 +43,7 @@ export default function NotreMissionPage() {
                         {/* Pillar 1 */}
                         <div className="group relative bg-background-light border border-naaya-yellow/50 rounded-xl p-8 hover:shadow-xl hover:shadow-naaya-yellow/10 transition-all duration-300 hover:-translate-y-1">
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined text-2xl">all_inclusive</span>
+                                 <InfinityIcon className="w-6 h-6" />
                             </div>
                             <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Transmission</h3>
                             <p className="text-text-muted leading-relaxed">Une qualité sonore pensée pour durer et se transmettre entre générations. Nous combattons l'obsolescence programmée par une ingénierie robuste.</p>
@@ -50,7 +52,7 @@ export default function NotreMissionPage() {
                         {/* Pillar 2 */}
                         <div className="group relative bg-background-light border border-naaya-yellow/50 rounded-xl p-8 hover:shadow-xl hover:shadow-naaya-yellow/10 transition-all duration-300 hover:-translate-y-1">
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined text-2xl">diversity_3</span>
+                                 <Users className="w-6 h-6" />
                             </div>
                             <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Diversité</h3>
                             <p className="text-text-muted leading-relaxed">Des produits modulaires adaptés à tous les styles de vie et d'écoute. Personnalisables pour s'intégrer harmonieusement dans chaque foyer.</p>
@@ -59,7 +61,7 @@ export default function NotreMissionPage() {
                         {/* Pillar 3 */}
                         <div className="group relative bg-background-light border border-naaya-yellow/50 rounded-xl p-8 hover:shadow-xl hover:shadow-naaya-yellow/10 transition-all duration-300 hover:-translate-y-1">
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined text-2xl">accessibility_new</span>
+                                 <Accessibility className="w-6 h-6" />
                             </div>
                             <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Inclusion</h3>
                             <p className="text-text-muted leading-relaxed">Une conception accessible favorisant l'autonomie de tous. Interface simplifiée et retours haptiques pour une utilisation universelle.</p>
@@ -68,7 +70,7 @@ export default function NotreMissionPage() {
                         {/* Pillar 4 */}
                         <div className="group relative bg-background-light border border-naaya-yellow/50 rounded-xl p-8 hover:shadow-xl hover:shadow-naaya-yellow/10 transition-all duration-300 hover:-translate-y-1">
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined text-2xl">recycling</span>
+                                 <Recycle className="w-6 h-6" />
                             </div>
                             <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Économie circulaire</h3>
                             <p className="text-text-muted leading-relaxed">Matériaux bio-sourcés et réparabilité totale. Chaque composant peut être remplacé, et en fin de vie, recyclé à 98%.</p>
@@ -134,7 +136,7 @@ export default function NotreMissionPage() {
                     <div className="flex flex-col lg:flex-row items-center gap-12">
                         <div className="flex-1 space-y-6">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta text-xs font-bold uppercase tracking-wider">
-                                <span className="material-symbols-outlined text-sm">handshake</span>
+                                 <Handshake className="w-4 h-4" />
                                 Partenariat social
                             </div>
                             <h2 className="text-3xl md:text-5xl font-bold text-text-main leading-tight font-quicksand">
@@ -146,7 +148,7 @@ export default function NotreMissionPage() {
                             <div className="pt-4">
                                 <button className="flex items-center gap-2 bg-text-main text-white px-8 py-3 rounded-full font-bold hover:bg-naaya-terracotta transition-colors">
                                     Découvrir l'atelier
-                                    <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>

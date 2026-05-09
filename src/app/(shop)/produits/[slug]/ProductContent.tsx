@@ -10,6 +10,47 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
+import {
+    Package, Leaf, WifiOff, Flag, BookMarked, Truck,
+    Headphones, Play, BadgeCheck, Star, ArrowRight,
+    Check, ShoppingCart, Ban, MousePointerClick, LibraryBig, Brain, Recycle, Handshake, BookOpen,
+    type LucideProps,
+} from 'lucide-react';
+
+// ── Helper : mapping des noms Material Icons → composants Lucide ──
+// Utilisé pour les icônes stockées dynamiquement dans Firestore
+type IconName = string;
+const ICON_MAP: Record<IconName, React.ComponentType<LucideProps>> = {
+    wifi_off:     WifiOff,
+    eco:          Leaf,
+    auto_stories: BookOpen,
+    flag:         Flag,
+    menu_book:    BookMarked,
+    local_shipping: Truck,
+    headphones:   Headphones,
+    play_arrow:   Play,
+    verified:     BadgeCheck,
+    star:         Star,
+    check:        Check,
+    shopping_cart: ShoppingCart,
+    arrow_forward: ArrowRight,
+    block:        Ban,
+    touch_app:    MousePointerClick,
+    library_add:  LibraryBig,
+    psychology:   Brain,
+    recycling:    Recycle,
+    handshake:    Handshake,
+    inventory_2:  Package,
+    check_circle: Check,
+    child_care:   BookOpen,
+    battery_charging_full: Check,
+    library_music: Headphones,
+};
+
+function DynIcon({ name, className }: { name: string; className?: string }) {
+    const Icon = ICON_MAP[name] ?? Leaf;
+    return <Icon className={className ?? 'w-6 h-6'} />;
+}
 
 // Type des données produit Firestore
 interface ProductData {
@@ -185,7 +226,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
         return (
             <div className="bg-background-light text-naaya-green min-h-[50vh] flex items-center justify-center">
                 <div className="text-center space-y-4">
-                    <span className="material-icons-round text-6xl text-gray-300">inventory_2</span>
+                    <DynIcon name="inventory_2" className="w-16 h-16 text-gray-300" />
                     <p className="text-xl text-gray-500">Produit temporairement indisponible</p>
                 </div>
             </div>
@@ -226,7 +267,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             <div className="space-y-4">
                                 {/* Badge éco */}
                                 <div className="inline-flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
-                                    <span className="material-icons-round text-base">eco</span>
+                                    <Leaf className="w-5 h-5" />
                                     <span>Éco-conçu &amp; éthique</span>
                                 </div>
 
@@ -245,11 +286,14 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     <div className="flex flex-wrap gap-4 pt-2">
                                         {Object.entries(product.characteristics).map(([key, value], idx) => (
                                             <div key={idx} className="flex items-center gap-2 bg-naaya-cream/50 px-4 py-2 rounded-full border border-naaya-yellow/50 text-sm font-medium text-naaya-green/90 shadow-sm">
-                                                <span className="material-icons-round text-primary text-base">
-                                                    {(key?.toLowerCase() ?? '').includes('âge') || (key?.toLowerCase() ?? '').includes('age') ? 'child_care' :
-                                                     (key?.toLowerCase() ?? '').includes('autonomie') || (key?.toLowerCase() ?? '').includes('batterie') ? 'battery_charging_full' :
-                                                     (key?.toLowerCase() ?? '').includes('histoire') ? 'library_music' : 'check_circle'}
-                                                </span>
+                                                <DynIcon
+                                                    name={
+                                                        (key?.toLowerCase() ?? '').includes('âge') || (key?.toLowerCase() ?? '').includes('age') ? 'child_care' :
+                                                        (key?.toLowerCase() ?? '').includes('autonomie') || (key?.toLowerCase() ?? '').includes('batterie') ? 'battery_charging_full' :
+                                                        (key?.toLowerCase() ?? '').includes('histoire') ? 'library_music' : 'check_circle'
+                                                    }
+                                                    className="w-4 h-4 text-primary"
+                                                />
                                                 <span><span className="opacity-70">{key} :</span> <strong className="text-naaya-green">{value}</strong></span>
                                             </div>
                                         ))}
@@ -277,14 +321,14 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     >
                                         {addedToCart ? (
                                             <>
-                                                <span className="material-icons-round">check</span>
+                                                <Check className="w-5 h-5" />
                                                 Ajouté !
                                             </>
                                         ) : (
                                             <>
-                                                <span className="material-icons-round">shopping_cart</span>
+                                                <ShoppingCart className="w-5 h-5" />
                                                 Ajouter au panier
-                                                <span className="material-icons-round group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                                             </>
                                         )}
                                     </button>
@@ -294,7 +338,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                         className="flex items-center justify-center gap-3 bg-gray-300 text-gray-500 px-8 py-4 rounded-full text-lg font-semibold cursor-not-allowed"
                                     >
                                         Rupture de stock
-                                        <span className="material-icons-round">block</span>
+                                        <Ban className="w-5 h-5" />
                                     </button>
                                 )}
                             </div>
@@ -314,19 +358,19 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             {/* Trust badges */}
                             <div className="pt-8 border-t border-gray-200/50 grid grid-cols-2 gap-6 text-sm text-naaya-green">
                                 <div className="flex items-center gap-3">
-                                    <span className="material-icons-round text-2xl opacity-80">wifi_off</span>
+                                <WifiOff className="w-6 h-6 opacity-80" />
                                     <span className="font-semibold leading-tight">100% sans ondes<br />et sans écran</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="material-icons-round text-2xl opacity-80">flag</span>
+                                <Flag className="w-6 h-6 opacity-80" />
                                     <span className="font-semibold leading-tight">Conçu et assemblé<br />en France</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="material-icons-round text-2xl opacity-80">menu_book</span>
+                                <BookMarked className="w-6 h-6 opacity-80" />
                                     <span className="font-semibold leading-tight">Contenu pédagogique<br />original</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="material-icons-round text-2xl opacity-80">local_shipping</span>
+                                <Truck className="w-6 h-6 opacity-80" />
                                     <span className="font-semibold leading-tight">Livraison<br />éco-responsable</span>
                                 </div>
                             </div>
@@ -347,7 +391,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-12 lg:mb-16">
                             <span className="inline-flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider mb-4">
-                                <span className="material-icons-round text-base">headphones</span>
+                                <Headphones className="w-5 h-5" />
                                 Découvrez nos histoires
                             </span>
                             <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
@@ -360,7 +404,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 <div key={idx} className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300 h-full flex flex-col justify-between">
                                     <div className="flex items-center gap-4 mb-4">
                                         <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
-                                            <span className="material-icons-round text-2xl">play_arrow</span>
+                                            <Play className="w-6 h-6" />
                                         </button>
                                         <div className="min-w-0">
                                             <h3 className="font-quicksand font-bold text-naaya-green line-clamp-2 overflow-hidden text-ellipsis leading-tight" title={sample.title}>
@@ -395,7 +439,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             {product.benefits.map((benefit, idx) => (
                                 <div key={idx} className="bg-white rounded-2xl p-8 lg:p-10 text-center group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                                     <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
-                                        <span className="material-icons-round text-3xl">{benefit.icon}</span>
+                                        <DynIcon name={benefit.icon} className="w-8 h-8" />
                                     </div>
                                     <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">{benefit.title}</h3>
                                     <p className="text-base md:text-lg text-gray-600 leading-relaxed">{benefit.text}</p>
@@ -425,13 +469,13 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
                         {[
-                            { icon: 'touch_app', step: 1, title: 'Choisissez', text: 'Sélectionnez les histoires qui plairont à votre enfant.' },
-                            { icon: 'library_add', step: 2, title: 'Combinez', text: 'Composez une bibliothèque audio sur mesure.' },
-                            { icon: 'headphones', step: 3, title: 'Écoutez', text: 'Laissez la magie opérer, sans écran et sans onde.' },
+                                    { icon: 'touch_app' as const, step: 1, title: 'Choisissez', text: 'Sélectionnez les histoires qui plairont à votre enfant.' },
+                                    { icon: 'library_add' as const, step: 2, title: 'Combinez', text: 'Composez une bibliothèque audio sur mesure.' },
+                                    { icon: 'headphones' as const, step: 3, title: 'Écoutez', text: 'Laissez la magie opérer, sans écran et sans onde.' },
                         ].map(({ icon, step, title, text }) => (
                             <div key={step} className="relative flex flex-col items-center text-center p-6 lg:p-8">
                                 <div className="w-24 h-24 bg-naaya-cream rounded-full flex items-center justify-center mb-6 relative z-10 shadow-sm">
-                                    <span className="material-icons-round text-4xl text-primary">{icon}</span>
+                                    <DynIcon name={icon} className="w-10 h-10 text-primary" />
                                 </div>
                                 <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">{step}</div>
                                 <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
@@ -455,13 +499,13 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             </h2>
                             <div className="grid md:grid-cols-3 gap-8 lg:gap-12 text-left md:text-center">
                                 {[
-                                    { icon: 'psychology', title: 'Éducation positive', text: "Nous accompagnons l'éveil de l'enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans." },
-                                    { icon: 'recycling', title: 'Écologie', text: 'Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.' },
-                                    { icon: 'handshake', title: 'Héritage durable', text: "Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre." },
+                                    { icon: 'psychology' as const, title: 'Éducation positive', text: "Nous accompagnons l'éveil de l'enfant avec douceur, en stimulant son autonomie et sa confiance, loin des écrans." },
+                                    { icon: 'recycling' as const, title: 'Écologie', text: 'Un engagement sans compromis : matériaux bio-sourcés, zéro plastique vierge, et une conception 100% saine sans ondes.' },
+                                    { icon: 'handshake' as const, title: 'Héritage durable', text: "Fabriqué en France avec amour, naaya est un objet précieux conçu pour durer, se réparer et se transmettre." },
                                 ].map(({ icon, title, text }) => (
                                     <div key={title} className="flex flex-col items-center">
                                         <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
-                                            <span className="material-icons-round text-3xl">{icon}</span>
+                                            <DynIcon name={icon} className="w-8 h-8 text-primary" />
                                         </div>
                                         <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
                                         <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">{text}</p>
@@ -484,7 +528,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
             <section className="py-16 lg:py-20 bg-naaya-green/5">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <div className="inline-flex items-center gap-2 bg-naaya-yellow/30 text-naaya-green px-5 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-8">
-                        <span className="material-icons-round text-base">verified</span>
+                        <BadgeCheck className="w-5 h-5" />
                         Notre engagement
                     </div>
                     <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-6">Un engagement unique</h2>
@@ -495,12 +539,12 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         </p>
                         <div className="mt-6 pt-6 border-t border-naaya-cream/60 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-naaya-green/70 pl-6">
                             {[
-                                { icon: 'eco', label: 'Matériaux bio-sourcés' },
-                                { icon: 'flag', label: 'Conçu en France' },
-                                { icon: 'auto_stories', label: 'Contenu original' },
+                                    { icon: 'eco' as const, label: 'Matériaux bio-sourcés' },
+                                    { icon: 'flag' as const, label: 'Conçu en France' },
+                                    { icon: 'auto_stories' as const, label: 'Contenu original' },
                             ].map(({ icon, label }) => (
                                 <div key={label} className="flex items-center gap-2">
-                                    <span className="material-icons-round text-lg text-primary">{icon}</span>
+                                    <DynIcon name={icon} className="w-5 h-5 text-primary" />
                                     <span>{label}</span>
                                 </div>
                             ))}
@@ -519,7 +563,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         <div className="absolute bottom-0 left-0 -ml-4 -mb-4 w-24 h-24 bg-white opacity-20 rounded-full" />
                         <div className="relative z-10 text-center">
                             <div className="w-14 h-14 mx-auto bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
-                                <span className="material-icons-round text-2xl">star</span>
+                                <Star className="w-6 h-6" />
                             </div>
                             <h3 className="text-2xl lg:text-3xl font-quicksand font-bold text-naaya-green mb-3">Abonnement découverte</h3>
                             <p className="text-naaya-green/80 mb-8 leading-relaxed max-w-lg mx-auto text-base md:text-lg">
@@ -533,7 +577,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             </div>
                             <button className="bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 px-10 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer mx-auto">
                                 En savoir plus
-                                <span className="material-icons-round text-sm">arrow_forward</span>
+                                <ArrowRight className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
@@ -574,9 +618,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 : 'bg-naaya-green text-naaya-cream hover:brightness-110'
                                 }`}
                         >
-                            <span className="material-icons-round text-lg">
-                                {addedToCart ? 'check' : 'shopping_cart'}
-                            </span>
+                            {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
                             {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
                         </button>
                     </div>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import FAQAccordion from '@/components/dashboard/FAQAccordion';
 import Link from 'next/link';
+import { BookOpen, Menu, MessageCircleQuestion, Mail, BookOpenText, FileText, PlayCircle } from 'lucide-react';
 
 export default function SupportPage() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -21,12 +22,12 @@ export default function SupportPage() {
                     <div className="md:hidden flex justify-between items-center mb-6">
                         <div className="flex items-center gap-2">
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
-                                <span className="material-symbols-outlined text-white text-sm">auto_stories</span>
+                                <BookOpen className="w-4 h-4 text-white" />
                             </div>
                             <h1 className="text-lg font-bold font-quicksand">naaya</h1>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
-                            <span className="material-symbols-outlined text-3xl">menu</span>
+                            <Menu className="w-7 h-7" />
                         </button>
                     </div>
 
@@ -45,7 +46,7 @@ export default function SupportPage() {
                         <div className="w-full flex flex-col items-start md:items-center space-y-8">
                             <div>
                                 <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
-                                    <span className="material-symbols-outlined text-primary">live_help</span>
+                                    <MessageCircleQuestion className="w-6 h-6 text-primary" />
                                     questions fréquentes
                                 </h3>
                                 <FAQAccordion />
@@ -63,7 +64,7 @@ export default function SupportPage() {
                                     href="mailto:contact@my-naaya.com?subject=Demande%20de%20support%20Client&body=Bonjour%20l'%C3%A9quipe%20naaya,"
                                     className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-full shadow-lg shadow-primary/20 transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
                                 >
-                                    <span className="material-symbols-outlined">mail</span>
+                                    <Mail className="w-6 h-6" />
                                     Contacter le support
                                 </a>
                             </div>
@@ -72,7 +73,7 @@ export default function SupportPage() {
                         {/* Resources */}
                         <div className="w-full flex flex-col items-start md:items-center space-y-6">
                             <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
-                                <span className="material-symbols-outlined text-primary">menu_book</span>
+                                <BookOpenText className="w-6 h-6 text-primary" />
                                 ressources utiles
                             </h3>
 
@@ -80,7 +81,7 @@ export default function SupportPage() {
                             <a href="#" className="block group w-full max-w-md">
                                 <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-start md:items-center text-left md:text-center gap-4">
                                     <div className="bg-red-50 text-red-500 p-3 rounded-lg group-hover:bg-red-100 transition-colors">
-                                        <span className="material-symbols-outlined text-3xl">picture_as_pdf</span>
+                                        <FileText className="w-8 h-8" />
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Guide d'utilisation</h4>
@@ -93,7 +94,7 @@ export default function SupportPage() {
                             <a href="#" className="block group w-full max-w-md">
                                 <div className="bg-white p-5 rounded-xl border border-black/5 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-start md:items-center text-left md:text-center gap-4">
                                     <div className="bg-red-50 text-red-600 p-3 rounded-lg group-hover:bg-red-100 transition-colors">
-                                        <span className="material-symbols-outlined text-3xl">play_circle</span>
+                                        <PlayCircle className="w-8 h-8" />
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels vidéo</h4>

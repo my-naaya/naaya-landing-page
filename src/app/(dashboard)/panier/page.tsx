@@ -17,6 +17,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import { stories } from '@/data/stories';
+import {
+    X,
+    Minus,
+    Plus,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    ShoppingBag,
+    BookOpen,
+    Lock,
+    Truck,
+    Headset,
+} from 'lucide-react';
 
 export default function PanierPage() {
     const { items, removeItem, updateQuantity, addItem, totalPrice, totalItems } = useCart();
@@ -196,7 +209,7 @@ function CartItemCard({
                         className="text-naaya-dark/30 hover:text-red-500 transition-colors flex-shrink-0 p-1"
                         aria-label={`Supprimer ${item.name}`}
                     >
-                        <span className="material-icons-round text-xl">close</span>
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
@@ -215,7 +228,7 @@ function CartItemCard({
                             className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-full"
                             aria-label="Diminuer la quantité"
                         >
-                            <span className="material-icons-round text-lg">remove</span>
+                            <Minus className="w-4 h-4" />
                         </button>
                         <span className="w-10 text-center font-bold text-naaya-dark font-quicksand text-sm">
                             {item.quantity}
@@ -225,7 +238,7 @@ function CartItemCard({
                             className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-r-full"
                             aria-label="Augmenter la quantité"
                         >
-                            <span className="material-icons-round text-lg">add</span>
+                            <Plus className="w-4 h-4" />
                         </button>
                     </div>
 
@@ -307,14 +320,14 @@ function OrderBumpCarousel({
                         className="w-10 h-10 rounded-full bg-white border border-naaya-dark/10 flex items-center justify-center hover:bg-naaya-cream transition-colors shadow-sm"
                         aria-label="Défiler à gauche"
                     >
-                        <span className="material-icons-round text-naaya-dark">chevron_left</span>
+                        <ChevronLeft className="w-5 h-5 text-naaya-dark" />
                     </button>
                     <button
                         onClick={() => scroll('right')}
                         className="w-10 h-10 rounded-full bg-white border border-naaya-dark/10 flex items-center justify-center hover:bg-naaya-cream transition-colors shadow-sm"
                         aria-label="Défiler à droite"
                     >
-                        <span className="material-icons-round text-naaya-dark">chevron_right</span>
+                        <ChevronRight className="w-5 h-5 text-naaya-dark" />
                     </button>
                 </div>
             </div>
@@ -366,9 +379,10 @@ function OrderBumpCarousel({
                                                     : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 hover:scale-105 shadow-sm'
                                                 }`}
                                         >
-                                            <span className="material-icons-round text-sm">
-                                                {isJustAdded ? 'check' : 'add'}
-                                            </span>
+                                            {isJustAdded
+                                                ? <Check className="w-3 h-3" />
+                                                : <Plus className="w-3 h-3" />
+                                            }
                                             {isJustAdded ? 'Ajouté' : 'Ajouter'}
                                         </button>
                                     </div>
@@ -444,7 +458,7 @@ function OrderSummary({
                 {/* Paiement sécurisé */}
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-naaya-green/10 flex items-center justify-center flex-shrink-0">
-                        <span className="material-icons-round text-naaya-green text-lg">lock</span>
+                        <Lock className="w-5 h-5 text-naaya-green" />
                     </div>
                     <div>
                         <p className="text-sm font-bold text-naaya-dark">Paiement sécurisé</p>
@@ -455,7 +469,7 @@ function OrderSummary({
                 {/* Expédition rapide */}
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-naaya-terracotta/10 flex items-center justify-center flex-shrink-0">
-                        <span className="material-icons-round text-naaya-terracotta text-lg">local_shipping</span>
+                        <Truck className="w-5 h-5 text-naaya-terracotta" />
                     </div>
                     <div>
                         <p className="text-sm font-bold text-naaya-dark">Expédition sous 48h</p>
@@ -466,7 +480,7 @@ function OrderSummary({
                 {/* SAV français */}
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-accent-sand/40 flex items-center justify-center flex-shrink-0">
-                        <span className="material-icons-round text-naaya-dark text-lg">support_agent</span>
+                        <Headset className="w-5 h-5 text-naaya-dark" />
                     </div>
                     <div>
                         <p className="text-sm font-bold text-naaya-dark">SAV basé en France</p>
@@ -499,9 +513,7 @@ function EmptyCart() {
                 <div className="relative w-40 h-40 mx-auto mb-8">
                     <div className="absolute inset-0 bg-naaya-green/5 rounded-full animate-pulse" />
                     <div className="absolute inset-4 bg-naaya-green/10 rounded-full flex items-center justify-center">
-                        <span className="material-icons-round text-6xl text-naaya-green/30">
-                            shopping_bag
-                        </span>
+                        <ShoppingBag className="w-16 h-16 text-naaya-green/30" />
                     </div>
                 </div>
 
@@ -518,7 +530,7 @@ function EmptyCart() {
                     href="/produits/naaya"
                     className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
                 >
-                    <span className="material-icons-round text-lg">auto_stories</span>
+                    <BookOpen className="w-5 h-5" />
                     Découvrir la boîte naaya
                 </Link>
 

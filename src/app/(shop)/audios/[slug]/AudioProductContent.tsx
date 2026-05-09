@@ -11,6 +11,8 @@ import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import Image from 'next/image';
+// Remplacement des Material Icons par Lucide React
+import { ChevronRight, Play, Pause, Smile, Clock, BookOpen, Mic, Sparkles, Speaker, CloudDownload, CheckCircle, ArrowRight, Mic2 } from 'lucide-react';
 
 // Structure des données Audio Firestore
 interface AudioData {
@@ -150,7 +152,7 @@ export default function AudioProductContent({ slug }: Props) {
             <nav className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 lg:pt-32">
                 <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-naaya-terracotta/60">
                     <a href="/boutique" className="hover:text-naaya-terracotta transition-colors">Boutique</a>
-                    <span className="material-icons-round text-xs">chevron_right</span>
+                    <ChevronRight className="w-4 h-4" />
                     <span className="text-naaya-terracotta">Histoire Audio</span>
                 </div>
             </nav>
@@ -182,9 +184,7 @@ export default function AudioProductContent({ slug }: Props) {
                                             onClick={togglePlay}
                                             className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white text-naaya-terracotta flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all"
                                         >
-                                            <span className="material-icons-round text-5xl md:text-6xl">
-                                                {isPlaying ? 'pause' : 'play_arrow'}
-                                            </span>
+                                            {isPlaying ? <Pause className="w-10 h-10" /> : <Play className="w-10 h-10" />}
                                         </button>
                                     </div>
 
@@ -197,7 +197,7 @@ export default function AudioProductContent({ slug }: Props) {
                                 {/* Floating Tags */}
                                 <div className="absolute -bottom-8 -left-4 md:-bottom-10 md:-left-6 bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl border border-naaya-cream flex items-center gap-3 animate-float delay-700">
                                     <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-naaya-yellow/20 flex items-center justify-center text-naaya-terracotta">
-                                        <span className="material-icons-round text-xl">face</span>
+                                        <Smile className="w-5 h-5 text-naaya-terracotta" />
                                     </div>
                                     <div>
                                         <p className="text-[10px] md:text-xs font-bold opacity-40 uppercase">Âge conseillé</p>
@@ -230,14 +230,14 @@ export default function AudioProductContent({ slug }: Props) {
                         {/* Quick Characteristics Grid */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 bg-white/40 backdrop-blur-sm rounded-[24px] border border-white/60">
                             {[
-                                { icon: 'face', label: 'Âge', value: audio.age || 'Pour tous' },
-                                { icon: 'schedule', label: 'Durée', value: audio.duration || 'Non précisé' },
-                                { icon: 'menu_book', label: 'Auteur', value: (audio.author || 'Inconnu').split(' ')[0] },
-                                { icon: 'record_voice_over', label: 'Voix', value: (audio.narrator || 'Mystère').split(' ')[0] }
+                                { icon: <Smile className="w-5 h-5" />, label: 'Âge', value: audio.age || 'Pour tous' },
+                                { icon: <Clock className="w-5 h-5" />, label: 'Durée', value: audio.duration || 'Non précisé' },
+                                { icon: <BookOpen className="w-5 h-5" />, label: 'Auteur', value: (audio.author || 'Inconnu').split(' ')[0] },
+                                { icon: <Mic className="w-5 h-5" />, label: 'Voix', value: (audio.narrator || 'Mystère').split(' ')[0] }
                             ].map((item, i) => (
                                 <div key={i} className="flex flex-col items-center sm:items-start gap-1">
                                     <div className="flex items-center gap-2 text-naaya-terracotta/60">
-                                        <span className="material-icons-round text-lg">{item.icon}</span>
+                                        {item.icon}
                                         <span className="text-[10px] font-bold uppercase tracking-wider">{item.label}</span>
                                     </div>
                                     <p className="font-quicksand font-bold text-naaya-green text-sm sm:text-base truncate w-full text-center sm:text-left">
@@ -286,9 +286,7 @@ export default function AudioProductContent({ slug }: Props) {
                                 }`}
                             >
                                 <div className="relative z-10 flex items-center justify-center gap-3">
-                                    <span className="material-icons-round text-2xl animate-pulse">
-                                        {addedToCart ? 'check_circle' : 'auto_awesome'}
-                                    </span>
+                                    {addedToCart ? <CheckCircle className="w-6 h-6 animate-pulse" /> : <Sparkles className="w-6 h-6 animate-pulse" />}
                                     {addedToCart ? 'Dans votre bibliothèque' : 'Adopter cette histoire'}
                                 </div>
                                 <div className="absolute inset-0 bg-white/20 transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000 skew-x-12" />
@@ -298,7 +296,7 @@ export default function AudioProductContent({ slug }: Props) {
                         {/* Narrator Subtle Mention */}
                         <div className="flex items-center gap-4 pt-4 text-naaya-green/60">
                             <div className="w-10 h-10 rounded-full bg-naaya-yellow/30 flex items-center justify-center">
-                                <span className="material-icons-round text-xl">mic_external_on</span>
+                                <Mic2 className="w-5 h-5" />
                             </div>
                             <p className="text-sm">
                                 <span className="font-bold">Interprétation :</span> Une voix magique portée par <span className="text-naaya-terracotta font-bold">{audio.narrator || 'une voix mystère'}</span>.
@@ -313,13 +311,13 @@ export default function AudioProductContent({ slug }: Props) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
                         {[
-                            { icon: 'auto_awesome', title: 'Imaginaire sans ondes', text: 'Une histoire conçue pour être écoutée sur la boîte Naaya, loin des écrans.' },
-                            { icon: 'spatial_audio', title: 'Immersion totale', text: 'Un design sonore 3D qui transporte l\'enfant au cœur de l\'action.' },
-                            { icon: 'cloud_download', title: 'Accès instantané', text: 'Disponible immédiatement dans votre application après l\'achat.' }
+                                { icon: <Sparkles className="w-6 h-6" />, title: 'Imaginaire sans ondes', text: 'Une histoire conçue pour être écoutée sur la boîte Naaya, loin des écrans.' },
+                                { icon: <Speaker className="w-6 h-6" />, title: 'Immersion totale', text: 'Un design sonore 3D qui transporte l\'enfant au cœur de l\'action.' },
+                                { icon: <CloudDownload className="w-6 h-6" />, title: 'Accès instantané', text: 'Disponible immédiatement dans votre application après l\'achat.' }
                         ].map((item, i) => (
                             <div key={i} className="p-8 bg-white rounded-3xl shadow-sm hover:shadow-md transition-shadow group text-center md:text-left">
                                 <div className="w-14 h-14 mx-auto md:mx-0 rounded-2xl bg-naaya-cream flex items-center justify-center text-naaya-terracotta mb-6 group-hover:scale-110 transition-transform">
-                                    <span className="material-icons-round text-2xl">{item.icon}</span>
+                                    {item.icon}
                                 </div>
                                 <h3 className="text-xl font-quicksand font-bold mb-3 text-naaya-green">{item.title}</h3>
                                 <p className="text-sm md:text-base text-gray-500 leading-relaxed">{item.text}</p>
@@ -336,7 +334,7 @@ export default function AudioProductContent({ slug }: Props) {
                         <h2 className="text-3xl font-quicksand font-bold text-naaya-green">Explorez d&apos;autres univers</h2>
                         <a href="/boutique" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-naaya-terracotta hover:text-naaya-terracotta/80 transition-colors">
                             Voir toute la boutique
-                            <span className="material-icons-round text-lg">arrow_forward</span>
+                            <ArrowRight className="w-5 h-5" />
                         </a>
                     </div>
                     <div className="relative flex overflow-x-hidden group">
@@ -375,7 +373,7 @@ export default function AudioProductContent({ slug }: Props) {
                             <p className="font-bold text-sm truncate">{audio.title}</p>
                         </div>
                         <button onClick={togglePlay} className="w-10 h-10 rounded-full bg-naaya-terracotta text-white flex items-center justify-center">
-                            <span className="material-icons-round text-lg">pause</span>
+                            <Pause className="w-5 h-5" />
                         </button>
                     </div>
                 </div>

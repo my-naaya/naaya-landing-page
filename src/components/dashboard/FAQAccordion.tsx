@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
+// Remplacement des Material Icons par Lucide React
+import { ChevronDown } from 'lucide-react';
 
 interface FAQItem {
     question: string;
@@ -47,11 +49,9 @@ export default function FAQAccordion() {
                         <span className={`font-bold font-quicksand text-lg transition-colors ${openIndex === index ? 'text-primary' : 'text-naaya-dark'}`}>
                             {faq.question}
                         </span>
-                        <span
-                            className={`material-symbols-outlined transition-transform duration-300 text-naaya-dark/40 ${openIndex === index ? 'rotate-180 text-primary' : ''}`}
-                        >
-                            expand_more
-                        </span>
+                        <ChevronDown
+                            className={`w-6 h-6 transition-transform duration-300 text-naaya-dark/40 ${openIndex === index ? 'rotate-180 text-primary' : ''}`}
+                        />
                     </button>
 
                     <div

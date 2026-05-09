@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { generateAudioAndSendEmail } from "@/services/audioService";
+// Remplacement des Material Icons par Lucide React
+import { Play, Pause, ChevronDown, Mic, Square, RotateCcw, Download, Volume2, Send, CheckCircle } from 'lucide-react';
 
 export default function RecordingStudioPage() {
     const router = useRouter();
@@ -13,14 +15,13 @@ export default function RecordingStudioPage() {
     const [audioUrl, setAudioUrl] = useState<string | null>(null);
     const [audioExt, setAudioExt] = useState(".webm");
 
-    // ── États pour le pipeline ElevenLabs → Firebase Storage → Brevo ──
     const [recipientEmail, setRecipientEmail] = useState("");
     const [recipientName, setRecipientName] = useState("");
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
     const [aiAudioUrl, setAiAudioUrl] = useState<string | null>(null);
     const [showElevenLabsPanel, setShowElevenLabsPanel] = useState(false);
 
-    // Configuration statique pour le visualiseur audio (évite Math.random au render)
+    // Configuration statique pour le visualiseur audio
     const VISUALIZER_BARS = [
         { height: 24, delay: 100 }, { height: 14, delay: 300 },
         { height: 32, delay: 0 }, { height: 18, delay: 200 },
@@ -40,7 +41,6 @@ export default function RecordingStudioPage() {
     const chunksRef = useRef<BlobPart[]>([]);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-    // Prompteur
     const prompteurRef = useRef<HTMLDivElement>(null);
     const [isAutoScrolling, setIsAutoScrolling] = useState(false);
     const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -50,12 +50,10 @@ export default function RecordingStudioPage() {
         if (savedStory) {
             setTimeout(() => setStoryText(savedStory), 0);
         } else {
-            // Pas d'histoire en mémoire, retour au studio précédent
             router.push("/studio");
         }
     }, [router]);
 
-    // Cleanup des timers lors du démontage
     useEffect(() => {
         return () => {
             if (timerRef.current) clearInterval(timerRef.current);
@@ -64,7 +62,6 @@ export default function RecordingStudioPage() {
         };
     }, [audioUrl]);
 
-    // Formater le temps en MM:SS
     const formatTime = (seconds: number) => {
         const m = Math.floor(seconds / 60).toString().padStart(2, "0");
         const s = (seconds % 60).toString().padStart(2, "0");
@@ -73,7 +70,6 @@ export default function RecordingStudioPage() {
 
     const handleRecordToggle = async () => {
         if (isRecording) {
-            // Arrêter l'enregistrement
             if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
                 mediaRecorderRef.current.stop();
             }
@@ -83,12 +79,10 @@ export default function RecordingStudioPage() {
             }
             setIsRecording(false);
         } else {
-            // Démarrer l'enregistrement
             if (!navigator.mediaDevices) {
                 alert("Votre navigateur ne supporte pas l'enregistrement audio ou vous n'êtes pas sur une connexion sécurisée (https).");
                 return;
             }
-
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const mediaRecorder = new MediaRecorder(stream);
@@ -96,37 +90,26 @@ export default function RecordingStudioPage() {
                 chunksRef.current = [];
 
                 mediaRecorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) {
-                        chunksRef.current.push(e.data);
-                    }
+                    if (e.data.size > 0) chunksRef.current.push(e.data);
                 };
-
                 mediaRecorder.onstop = () => {
                     const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType || "audio/webm" });
-
                     const ext = mediaRecorder.mimeType.includes("mp4") ? ".mp4" : ".webm";
                     setAudioExt(ext);
-
                     if (audioUrl) URL.revokeObjectURL(audioUrl);
                     const url = URL.createObjectURL(blob);
                     setAudioUrl(url);
-
-                    // Libérer le micro
                     stream.getTracks().forEach(track => track.stop());
                 };
 
-                // Réinitialiser les états
                 setAudioUrl(null);
                 setRecordingTime(0);
-
                 mediaRecorder.start();
                 setIsRecording(true);
 
-                // Démarrer le chronomètre
                 timerRef.current = setInterval(() => {
                     setRecordingTime(prev => prev + 1);
                 }, 1000);
-
             } catch (err) {
                 console.error("Erreur d'accès au microphone :", err);
                 const error = err as Error;
@@ -148,21 +131,14 @@ export default function RecordingStudioPage() {
         } else {
             setIsAutoScrolling(true);
             scrollIntervalRef.current = setInterval(() => {
-                if (prompteurRef.current) {
-                    // Scroll lent pour le prompteur
-                    prompteurRef.current.scrollTop += 1;
-                }
+                if (prompteurRef.current) prompteurRef.current.scrollTop += 1;
             }, 50);
         }
     };
 
     const downloadLabel = `Télécharger (${audioExt})`;
 
-    // ─────────────────────────────────────────────
-    // Handler : déclencher ElevenLabs + Firebase Storage + Brevo
-    // ─────────────────────────────────────────────
     const handleGenerateWithAI = async () => {
-        // Validation : l'email et le prénom sont obligatoires
         if (!recipientEmail.trim() || !recipientName.trim()) {
             toast.error("Veuillez entrer le prénom et l'email du destinataire.");
             return;
@@ -171,24 +147,19 @@ export default function RecordingStudioPage() {
             toast.error("Le texte de l'histoire est vide.");
             return;
         }
-
         setIsGeneratingAI(true);
         setAiAudioUrl(null);
-
         try {
             toast.loading("Génération en cours... (ElevenLabs → Firebase → Email)");
-
             const result = await generateAudioAndSendEmail({
                 storyText,
                 recipientEmail: recipientEmail.trim(),
                 recipientName: recipientName.trim(),
                 storyTitle: "Histoire Naaya",
             });
-
             setAiAudioUrl(result.audioUrl);
             toast.dismiss();
             toast.success(`✅ Audio envoyé à ${recipientEmail} !`);
-
         } catch (error: any) {
             toast.dismiss();
             toast.error(error.message || "Une erreur est survenue.");
@@ -200,7 +171,6 @@ export default function RecordingStudioPage() {
 
     return (
         <div className="flex-grow flex flex-col items-center justify-center relative w-full h-full pb-32 pt-8 px-4 bg-naaya-cream text-slate-900 overflow-hidden font-display">
-            {/* Style pour la scrollbar custom du prompteur */}
             <style>{`
                 .custom-scrollbar::-webkit-scrollbar { width: 6px; }
                 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -215,7 +185,7 @@ export default function RecordingStudioPage() {
 
             <div className="w-full max-w-5xl h-[calc(100vh-250px)] flex flex-col p-6 z-10 gap-6">
 
-                {/* En-tête de la zone */}
+                {/* En-tête */}
                 <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-stone-200/50 pb-4">
                     <div>
                         <span className="text-naaya-terracotta text-sm font-bold tracking-widest uppercase mb-1 block">Phase 2</span>
@@ -223,13 +193,14 @@ export default function RecordingStudioPage() {
                         <p className="text-slate-500 mt-1">Donnez vie à l&apos;histoire lue à haute voix.</p>
                     </div>
 
-                    {/* Options / Bouton de défilement auto */}
+                    {/* Bouton défilement auto */}
                     <div className="flex gap-3 items-center">
                         <button
                             onClick={toggleAutoScroll}
                             className={`px-4 py-2 flex items-center gap-2 rounded-lg border text-sm font-medium transition-all ${isAutoScrolling ? 'border-naaya-terracotta ring-1 ring-naaya-terracotta bg-white text-naaya-terracotta' : 'border-slate-300 bg-white text-slate-700 hover:text-naaya-terracotta/70'}`}
                         >
-                            <span className="material-symbols-outlined text-xl">{isAutoScrolling ? 'pause' : 'play_arrow'}</span>
+                            {/* Icône play/pause défilement */}
+                            {isAutoScrolling ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                             Défilement auto
                         </button>
                     </div>
@@ -238,18 +209,18 @@ export default function RecordingStudioPage() {
                 {/* Zone du Prompteur */}
                 <div className="flex-1 relative rounded-xl overflow-hidden shadow-2xl ring-1 ring-black/5">
                     <div ref={prompteurRef} className="absolute inset-0 bg-[#1a281f] flex flex-col items-center py-20 px-8 md:px-12 overflow-y-auto custom-scrollbar scroll-smooth">
-                        {/* Contenu du Script */}
                         <div className="max-w-3xl text-center space-y-12 animate-fade-in-up">
                             {storyText.split('\n\n').filter(p => p.trim() !== '').map((paragraph, index) => (
                                 <p key={index} className="font-quicksand text-3xl md:text-4xl lg:text-[40px] leading-relaxed text-[#fffce8] drop-shadow-sm font-medium">
-                                    {paragraph.replace(/\*\*/g, '') /* Supprimer le Markdown ** pour le prompteur */}
+                                    {paragraph.replace(/\*\*/g, '')}
                                 </p>
                             ))}
                         </div>
 
                         {/* Indicateur de Scroll */}
                         <div className="mt-20 animate-bounce text-[#fffce8]/30">
-                            <span className="material-symbols-outlined !text-3xl">keyboard_arrow_down</span>
+                            {/* Icône flèche bas */}
+                            <ChevronDown className="w-8 h-8" />
                         </div>
                     </div>
                 </div>
@@ -278,17 +249,14 @@ export default function RecordingStudioPage() {
                         </div>
                     </div>
 
-                    {/* Visualiseur d'ondes audio (Simulation CSS) */}
+                    {/* Visualiseur d'ondes audio */}
                     <div className="flex-1 flex flex-col items-center justify-center gap-2 w-full">
                         <div className={`flex items-center justify-center gap-[4px] h-12 w-full max-w-md transition-opacity duration-500 ${isRecording ? 'opacity-80' : 'opacity-20'}`}>
                             {VISUALIZER_BARS.map((bar, i) => (
                                 <div
                                     key={i}
                                     className={`w-1.5 bg-naaya-terracotta rounded-full ${isRecording ? 'animate-pulse' : ''}`}
-                                    style={{
-                                        height: isRecording ? `${bar.height}px` : '4px',
-                                        animationDelay: `${bar.delay}ms`
-                                    }}
+                                    style={{ height: isRecording ? `${bar.height}px` : '4px', animationDelay: `${bar.delay}ms` }}
                                 ></div>
                             ))}
                         </div>
@@ -297,14 +265,13 @@ export default function RecordingStudioPage() {
                     {/* Boutons d'Action */}
                     <div className="flex items-center gap-6 min-w-[200px] justify-end">
                         {!audioUrl || isRecording ? (
-                            <button
-                                onClick={handleRecordToggle}
-                                className="flex flex-col items-center justify-center gap-1 group"
-                            >
+                            <button onClick={handleRecordToggle} className="flex flex-col items-center justify-center gap-1 group">
                                 <div className={`size-20 md:size-16 rounded-full transition-colors shadow-lg flex items-center justify-center cursor-pointer group-active:scale-95 ${isRecording ? 'bg-red-600 shadow-red-600/25' : 'bg-naaya-terracotta hover:bg-naaya-terracotta/90 shadow-naaya-terracotta/25'}`}>
-                                    <span className={`material-symbols-outlined text-white !text-4xl md:!text-3xl ${isRecording ? 'animate-pulse' : ''}`}>
-                                        {isRecording ? 'stop' : 'mic'}
-                                    </span>
+                                    {/* Icône micro / stop */}
+                                    {isRecording
+                                        ? <Square className={`text-white w-8 h-8 md:w-7 md:h-7 animate-pulse`} />
+                                        : <Mic className="text-white w-8 h-8 md:w-7 md:h-7" />
+                                    }
                                 </div>
                                 <span className={`text-[10px] font-bold tracking-wider mt-1 ${isRecording ? 'text-red-600' : 'text-naaya-terracotta'}`}>
                                     {isRecording ? 'Arrêter' : 'Démarrer le micro'}
@@ -313,13 +280,11 @@ export default function RecordingStudioPage() {
                         ) : (
                             <div className="flex flex-col md:flex-row items-center gap-4">
                                 <button
-                                    onClick={() => {
-                                        setAudioUrl(null);
-                                        setRecordingTime(0);
-                                    }}
+                                    onClick={() => { setAudioUrl(null); setRecordingTime(0); }}
                                     className="flex items-center gap-2 px-4 py-2 rounded-full border border-stone-200 hover:bg-stone-50 text-slate-600 text-sm font-medium transition-colors"
                                 >
-                                    <span className="material-symbols-outlined text-lg">replay</span>
+                                    {/* Icône recommencer */}
+                                    <RotateCcw className="w-4 h-4" />
                                     Nouveau
                                 </button>
                                 <a
@@ -327,32 +292,31 @@ export default function RecordingStudioPage() {
                                     download={`naaya_histoire${audioExt}`}
                                     className="flex items-center gap-2 px-5 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-medium shadow-md transition-transform active:scale-95 text-sm"
                                 >
-                                    <span className="material-symbols-outlined text-lg">download</span>
+                                    {/* Icône télécharger */}
+                                    <Download className="w-4 h-4" />
                                     {downloadLabel}
                                 </a>
                             </div>
                         )}
                     </div>
 
-                    {/* ── Panneau ElevenLabs (accordéon) ── */}
+                    {/* Panneau ElevenLabs (accordéon) */}
                     <div className="w-full mt-4 border-t border-slate-100 pt-4">
                         <button
                             type="button"
                             onClick={() => setShowElevenLabsPanel(!showElevenLabsPanel)}
                             className="flex items-center gap-2 text-sm font-bold text-naaya-terracotta hover:text-naaya-terracotta/80 transition-colors w-full"
                         >
-                            <span className="material-symbols-outlined text-lg">voice_selection</span>
+                            {/* Icône voix */}
+                            <Volume2 className="w-4 h-4" />
                             {showElevenLabsPanel ? "▲" : "▼"}
                             Générer avec ElevenLabs &amp; envoyer par email
                         </button>
 
                         {showElevenLabsPanel && (
                             <div className="mt-4 p-4 bg-naaya-cream/60 rounded-xl border border-naaya-terracotta/20 flex flex-col md:flex-row gap-4 items-end">
-                                {/* Champ Prénom */}
                                 <div className="flex flex-col gap-1 flex-1">
-                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
-                                        Prénom du destinataire
-                                    </label>
+                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Prénom du destinataire</label>
                                     <input
                                         type="text"
                                         placeholder="Ex : Léo"
@@ -362,12 +326,8 @@ export default function RecordingStudioPage() {
                                         className="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-50"
                                     />
                                 </div>
-
-                                {/* Champ Email */}
                                 <div className="flex flex-col gap-1 flex-1">
-                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
-                                        Email destinataire
-                                    </label>
+                                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Email destinataire</label>
                                     <input
                                         type="email"
                                         placeholder="Ex : parent@exemple.com"
@@ -377,8 +337,6 @@ export default function RecordingStudioPage() {
                                         className="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-50"
                                     />
                                 </div>
-
-                                {/* Bouton Générer */}
                                 <button
                                     type="button"
                                     onClick={handleGenerateWithAI}
@@ -392,13 +350,13 @@ export default function RecordingStudioPage() {
                                         </>
                                     ) : (
                                         <>
-                                            <span className="material-symbols-outlined text-lg">send</span>
+                                            {/* Icône envoi */}
+                                            <Send className="w-4 h-4" />
                                             Générer &amp; Envoyer
                                         </>
                                     )}
                                 </button>
 
-                                {/* Confirmation : lien audio généré */}
                                 {aiAudioUrl && (
                                     <a
                                         href={aiAudioUrl}
@@ -406,7 +364,8 @@ export default function RecordingStudioPage() {
                                         rel="noopener noreferrer"
                                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-medium hover:bg-green-100 transition-colors whitespace-nowrap"
                                     >
-                                        <span className="material-symbols-outlined text-lg">check_circle</span>
+                                        {/* Icône succès */}
+                                        <CheckCircle className="w-4 h-4" />
                                         Écouter l&apos;audio
                                     </a>
                                 )}

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import SubscriptionTab from '@/components/dashboard/SubscriptionTab';
+import { BookOpen, Menu } from 'lucide-react';
 
 // --- Simulation Data ---
 // In a real app, this would be fetched from your database/auth provider
@@ -38,12 +39,12 @@ export default function AbonnementPage() {
                     <div className="md:hidden flex justify-between items-center mb-6">
                         <div className="flex items-center gap-2">
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
-                                <span className="material-symbols-outlined text-white text-sm">auto_stories</span>
+                                <BookOpen className="text-white w-4 h-4" />
                             </div>
                             <h1 className="text-lg font-bold font-quicksand">naaya</h1>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
-                            <span className="material-symbols-outlined text-3xl">menu</span>
+                            <Menu className="w-8 h-8" />
                         </button>
                     </div>
 

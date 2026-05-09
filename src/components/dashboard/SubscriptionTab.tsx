@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
+// Remplacement des Material Icons par Lucide React
+import { CreditCard, CalendarClock, CalendarDays, Smile, CheckCircle, Star } from 'lucide-react';
 import Link from 'next/link';
 
 // --- Interfaces for Data Binding ---
@@ -84,7 +86,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
             <div className="p-6 md:p-8">
                 <div className="flex flex-col items-start md:items-center justify-center gap-3 mb-6 text-left md:text-center w-full">
                     <div className="flex flex-col items-start md:items-center gap-2">
-                        <span className="material-symbols-outlined text-4xl text-primary">credit_card</span>
+                        <CreditCard className="w-10 h-10 text-primary" />
                         <h2 className="text-2xl font-bold font-quicksand text-[#1a281f]">votre abonnement naaya</h2>
                     </div>
                     {hasActiveSubscription && (
@@ -115,11 +117,11 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
 
                             <div className="flex flex-col sm:flex-row justify-start md:justify-center gap-3 mt-4 w-full">
                                 <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f]/70 bg-white/50 p-3 rounded-lg border border-black/5">
-                                    <span className="material-symbols-outlined text-[20px]">event_repeat</span>
+                                    <CalendarClock className="w-5 h-5" />
                                     <span>prochain prélèvement : <strong>{formatDate(user.subscription.currentPeriodEnd)}</strong></span>
                                 </div>
                                 <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f] font-medium bg-[#1a281f]/5 p-3 rounded-lg border border-[#1a281f]/10">
-                                    <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                                    <CalendarDays className="w-5 h-5" />
                                     <span>fin de l'engagement : <strong>{formatDate(calculateEndDate(user.subscription.startDate))}</strong></span>
                                 </div>
                             </div>
@@ -144,7 +146,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                     // State: No Subscription (Fallback)
                     <div className="animate-fade-in text-center py-8">
                         <div className="size-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span className="material-symbols-outlined text-gray-400 text-3xl">sentiment_satisfied</span>
+                            <Smile className="w-8 h-8 text-gray-400" />
                         </div>
                         <h3 className="text-xl font-bold text-naaya-dark mb-2 font-quicksand">Aucun abonnement actif</h3>
                         <p className="text-naaya-dark/60 max-w-md mx-auto mb-8">
@@ -162,15 +164,15 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                             </div>
                             <ul className="text-left space-y-2 mb-6 text-sm text-naaya-dark/80 px-4">
                                 <li className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                    <CheckCircle className="w-5 h-5 text-primary" />
                                     Histoires illimitées
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                    <CheckCircle className="w-5 h-5 text-primary" />
                                     Accès hors ligne
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                    <CheckCircle className="w-5 h-5 text-primary" />
                                     Support prioritaire
                                 </li>
                             </ul>
@@ -180,7 +182,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                             onClick={handleSubscribeSimulation}
                             className="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-primary/30 transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2 mx-auto"
                         >
-                            <span className="material-symbols-outlined">star</span>
+                            <Star className="w-5 h-5" />
                             <span>S'abonner maintenant</span>
                         </button>
                         <p className="text-xs text-naaya-dark/40 mt-4">Simulation de paiement sécurisé via Stripe</p>

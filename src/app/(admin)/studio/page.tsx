@@ -5,6 +5,8 @@ import { DefaultChatTransport, UIMessage } from 'ai';
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+// Remplacement des Material Icons par Lucide React
+import { Sparkles, Bot, Mic, PenLine, Copy, Pencil, Eye, ArrowRight } from 'lucide-react';
 
 export default function StudioPage() {
     const router = useRouter();
@@ -44,14 +46,10 @@ export default function StudioPage() {
     const [isEditing, setIsEditing] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Faire défiler automatiquement le chat vers le bas
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
-    // Réinitialiser l'édition lors d'une nouvelle génération (plus nécessaire via useEffect car géré dans handleSubmit)
-
-    // Récupérer le contenu de la dernière réponse de l'IA (ou l'édition en cours)
     const lastAssistantMessage = (messages.filter(m => m.role === "assistant").pop()?.parts?.find(p => p.type === 'text') as { type: 'text', text: string } | undefined)?.text || "";
     const currentStory = isEditing || editedStory ? editedStory : lastAssistantMessage;
 
@@ -65,13 +63,9 @@ export default function StudioPage() {
 
     const handleToggleEdit = () => {
         if (isEditing) {
-            // Fin de l'édition
             setIsEditing(false);
         } else {
-            // Début de l'édition : on charge le texte de l'IA dans l'état édité s'il est vide
-            if (!editedStory) {
-                setEditedStory(lastAssistantMessage);
-            }
+            if (!editedStory) setEditedStory(lastAssistantMessage);
             setIsEditing(true);
         }
     };
@@ -87,7 +81,8 @@ export default function StudioPage() {
                         {/* En-tête du Chat */}
                         <div className="flex items-center gap-3 pb-4 border-b border-stone-200/50 mb-2">
                             <div className="p-2 bg-naaya-terracotta/10 rounded-lg text-naaya-terracotta">
-                                <span className="material-symbols-outlined">magic_button</span>
+                                {/* Icône assistant créatif */}
+                                <Sparkles className="w-5 h-5" />
                             </div>
                             <div>
                                 <h2 className="font-bold text-lg">L&apos;assistant créatif</h2>
@@ -101,10 +96,10 @@ export default function StudioPage() {
                                 <div key={m.id} className={`flex ${m.role === 'user' ? 'items-end justify-end' : 'items-start'} gap-3`}>
                                     {m.role === 'assistant' && (
                                         <div className="w-8 h-8 rounded-full bg-naaya-terracotta/20 flex items-center justify-center flex-shrink-0 text-naaya-terracotta">
-                                            <span className="material-symbols-outlined text-sm">smart_toy</span>
+                                            {/* Icône robot IA */}
+                                            <Bot className="w-4 h-4" />
                                         </div>
                                     )}
-
                                     <div className={`px-4 py-3 shadow-sm max-w-[90%] text-sm ${m.role === 'user'
                                         ? 'bg-naaya-green text-white rounded-2xl rounded-br-none'
                                         : 'bg-naaya-yellow text-slate-900 rounded-2xl rounded-tl-none font-medium'
@@ -120,7 +115,7 @@ export default function StudioPage() {
                             {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
                                 <div className="flex items-start gap-3">
                                     <div className="w-8 h-8 rounded-full bg-naaya-terracotta/20 flex items-center justify-center flex-shrink-0 text-naaya-terracotta">
-                                        <span className="material-symbols-outlined text-sm">smart_toy</span>
+                                        <Bot className="w-4 h-4" />
                                     </div>
                                     <div className="bg-naaya-yellow text-slate-900 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm max-w-[90%]">
                                         <div className="flex gap-1 items-center h-5">
@@ -150,9 +145,9 @@ export default function StudioPage() {
                                         className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 pr-12 text-sm focus:ring-2 focus:ring-naaya-terracotta focus:border-transparent resize-none h-24 shadow-inner"
                                         placeholder="Ajouter des détails..."
                                     />
-                                    {/* Option microphone fictive pour l'intégration design */}
+                                    {/* Bouton microphone décoratif */}
                                     <button type="button" className="absolute bottom-3 right-3 p-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-stone-500 transition-colors">
-                                        <span className="material-symbols-outlined text-xl">mic</span>
+                                        <Mic className="w-5 h-5" />
                                     </button>
                                 </div>
                                 <button
@@ -160,7 +155,8 @@ export default function StudioPage() {
                                     disabled={isLoading || !input.trim()}
                                     className="w-full mt-3 flex items-center justify-center gap-2 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    <span className="material-symbols-outlined">draw</span>
+                                    {/* Icône génération */}
+                                    <PenLine className="w-5 h-5" />
                                     Générer l&apos;histoire
                                 </button>
                             </form>
@@ -196,16 +192,16 @@ export default function StudioPage() {
                                     className="p-2 hover:bg-stone-100 rounded-lg text-stone-400 hover:text-naaya-terracotta transition-colors"
                                     title="Copier le texte"
                                 >
-                                    <span className="material-symbols-outlined">content_copy</span>
+                                    {/* Icône copier */}
+                                    <Copy className="w-5 h-5" />
                                 </button>
                                 <button
                                     onClick={handleToggleEdit}
                                     className={`p-2 rounded-lg transition-colors flex items-center gap-1 text-sm font-bold ${isEditing ? 'bg-naaya-terracotta/10 text-naaya-terracotta' : 'hover:bg-stone-100 text-stone-400 hover:text-naaya-terracotta'}`}
                                     title={isEditing ? "Aperçu de l'histoire" : "Modifier le texte"}
                                 >
-                                    <span className="material-symbols-outlined">
-                                        {isEditing ? 'visibility' : 'edit'}
-                                    </span>
+                                    {/* Icône édition / aperçu */}
+                                    {isEditing ? <Eye className="w-5 h-5" /> : <Pencil className="w-5 h-5" />}
                                     {isEditing ? 'Aperçu' : 'Modifier'}
                                 </button>
                             </div>
@@ -253,7 +249,8 @@ export default function StudioPage() {
                         >
                             <span>Utiliser ce texte pour mon enregistrement</span>
                             <div className="bg-white/20 p-1 rounded-full group-hover:bg-white/30 transition-colors">
-                                <span className="material-symbols-outlined block">arrow_forward</span>
+                                {/* Icône flèche suivant */}
+                                <ArrowRight className="w-5 h-5" />
                             </div>
                         </button>
                     </div>
@@ -261,22 +258,13 @@ export default function StudioPage() {
                 </div>
             </div>
 
-            {/* Scrollbar sur-mesure pour que ça matche l'intégration HTMl */}
+            {/* Scrollbar sur-mesure */}
             <style dangerouslySetInnerHTML={{
                 __html: `
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent; 
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(120, 113, 108, 0.2); 
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(120, 113, 108, 0.4); 
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.2); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.4); }
       `}} />
         </div>
     );

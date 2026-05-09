@@ -23,6 +23,7 @@ import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
 import Link from 'next/link';
+import { Music, SearchX, ArrowLeft, Clock, Baby, Mic, BookOpen, SlidersHorizontal, Users, Pencil, Check, ShoppingCart, Play, Pause } from 'lucide-react';
 
 // ── Type des données Firestore pour un audio ──
 // Ces champs correspondent à la structure d'un document
@@ -279,17 +280,12 @@ function AudioPageContent() {
         return (
             <div className="bg-naaya-cream min-h-[50vh] flex items-center justify-center">
                 <div className="text-center space-y-4">
-                    <span className="material-icons-round text-6xl text-gray-300">
-                        music_off
-                    </span>
+                    <SearchX className="w-16 h-16 text-gray-300" />
                     <p className="text-base md:text-lg text-gray-500">
                         Cette histoire audio est introuvable
                     </p>
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-2 text-primary font-semibold hover:underline"
-                    >
-                        <span className="material-icons-round text-base">arrow_back</span>
+                    <Link href="/" className="inline-flex items-center gap-2 text-primary font-semibold hover:underline">
+                        <ArrowLeft className="w-4 h-4" />
                         Retour à l&apos;accueil
                     </Link>
                 </div>
@@ -372,18 +368,14 @@ function AudioPageContent() {
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
                             {/* Badge durée */}
                             <div className="flex items-center gap-2 bg-white/60 border border-naaya-green/10 rounded-full px-4 py-2">
-                                <span className="material-icons-round text-primary text-lg">
-                                    schedule
-                                </span>
+                                <Clock className="w-5 h-5 text-primary" />
                                 <span className="text-sm font-semibold text-naaya-green">
                                     {audio.duree || (audio as any).duration}
                                 </span>
                             </div>
                             {/* Badge âge conseillé */}
                             <div className="flex items-center gap-2 bg-white/60 border border-naaya-green/10 rounded-full px-4 py-2">
-                                <span className="material-icons-round text-primary text-lg">
-                                    child_care
-                                </span>
+                                <Baby className="w-5 h-5 text-primary" />
                                 <span className="text-sm font-semibold text-naaya-green">
                                     {audio.age}
                                 </span>
@@ -391,9 +383,7 @@ function AudioPageContent() {
                             {/* Badge narrateur (si disponible) */}
                             {audio.narrator && (
                                 <div className="flex items-center gap-2 bg-white/60 border border-naaya-green/10 rounded-full px-4 py-2">
-                                    <span className="material-icons-round text-primary text-lg">
-                                        mic
-                                    </span>
+                                    <Mic className="w-5 h-5 text-primary" />
                                     <span className="text-sm font-semibold text-naaya-green">
                                         {audio.narrator}
                                     </span>
@@ -423,9 +413,7 @@ function AudioPageContent() {
                                         className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-md hover:brightness-110 transition-all cursor-pointer shrink-0"
                                         aria-label={isPlaying ? 'Mettre en pause' : 'Écouter l\'extrait'}
                                     >
-                                        <span className="material-icons-round text-2xl">
-                                            {isPlaying ? 'pause' : 'play_arrow'}
-                                        </span>
+                                        {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
                                     </button>
 
                                     {/* Infos + barre de progression */}
@@ -473,12 +461,12 @@ function AudioPageContent() {
                             >
                                 {addedToCart ? (
                                     <>
-                                        <span className="material-icons-round">check</span>
+                                        <Check className="w-5 h-5" />
                                         Ajouté au panier !
                                     </>
                                 ) : (
                                     <>
-                                        <span className="material-icons-round">shopping_cart</span>
+                                        <ShoppingCart className="w-5 h-5" />
                                         Ajouter au panier
                                     </>
                                 )}
@@ -504,7 +492,7 @@ function AudioPageContent() {
                     {/* ── Colonne principale : description de l'histoire ── */}
                     <div className="lg:col-span-2 space-y-6">
                         <h2 className="text-2xl font-bold font-quicksand text-naaya-green flex items-center gap-2">
-                            <span className="material-icons-round text-primary">menu_book</span>
+                        <BookOpen className="w-5 h-5 text-primary" />
                             L&apos;histoire
                         </h2>
                         <div className="space-y-4 text-naaya-green/80 leading-relaxed">
@@ -537,7 +525,7 @@ function AudioPageContent() {
                         {/* Carte détails */}
                         <div className="bg-white/70 border border-naaya-green/10 rounded-xl p-6 shadow-sm">
                             <h3 className="text-lg font-bold font-quicksand text-naaya-green mb-4 flex items-center gap-2">
-                                <span className="material-icons-round text-primary">tune</span>
+                                <SlidersHorizontal className="w-5 h-5 text-primary" />
                                 Détails
                             </h3>
                             <div className="space-y-3">
@@ -576,14 +564,14 @@ function AudioPageContent() {
                         {(audio.author || audio.narrator) && (
                             <div className="bg-white/70 border border-naaya-green/10 rounded-xl p-6 shadow-sm">
                                 <h3 className="text-lg font-bold font-quicksand text-naaya-green mb-4 flex items-center gap-2">
-                                    <span className="material-icons-round text-primary">groups</span>
+                                    <Users className="w-5 h-5 text-primary" />
                                     Crédits
                                 </h3>
                                 <ul className="space-y-4">
                                     {audio.author && (
                                         <li className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                                <span className="material-icons-round">edit</span>
+                                                <Pencil className="w-5 h-5" />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-text-muted uppercase tracking-wide font-bold">
@@ -598,7 +586,7 @@ function AudioPageContent() {
                                     {audio.narrator && (
                                         <li className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                                <span className="material-icons-round">mic</span>
+                                                <Mic className="w-5 h-5" />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-text-muted uppercase tracking-wide font-bold">
@@ -655,7 +643,7 @@ function AudioPageContent() {
                                         </h3>
                                         <div className="mt-auto flex items-center justify-between">
                                             <span className="text-base text-text-muted flex items-center gap-1">
-                                                <span className="material-icons-round text-sm">schedule</span>
+                                            <Clock className="w-4 h-4" />
                                                 {rec.duree || (rec as any).duration}
                                             </span>
                                             <span className="text-base md:text-lg font-bold text-primary">
@@ -691,9 +679,7 @@ function AudioPageContent() {
                             : 'bg-naaya-green text-naaya-cream hover:brightness-110'
                             }`}
                     >
-                        <span className="material-icons-round text-lg">
-                            {addedToCart ? 'check' : 'shopping_cart'}
-                        </span>
+                        {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
                         {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
                     </button>
                 </div>

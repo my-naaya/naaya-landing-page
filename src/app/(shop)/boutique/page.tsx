@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from 'sonner';
+import { ChevronDown, Play, Clock } from 'lucide-react';
 
 /**
  * Interface pour les histoires audio (depuis la collection 'audios')
@@ -144,7 +145,7 @@ export default function ShopPage() {
                                 ))}
                             </select>
                             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-naaya-dark">
-                                <span className="material-icons-round">expand_more</span>
+                                <ChevronDown className="w-5 h-5" />
                             </div>
                         </div>
                     </div>
@@ -185,7 +186,7 @@ export default function ShopPage() {
                                         </div>
                                         <div className="absolute inset-0 bg-naaya-terracotta/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
                                             <div className="bg-white p-5 rounded-full text-naaya-terracotta shadow-2xl scale-75 group-hover:scale-100 transition-transform duration-500">
-                                                <span className="material-icons-round text-4xl">play_arrow</span>
+                                                <Play className="w-10 h-10" />
                                             </div>
                                         </div>
                                     </div>
@@ -196,7 +197,7 @@ export default function ShopPage() {
                                         </h4>
                                         <div className="flex items-center justify-between">
                                             <span className="text-sm font-medium text-naaya-dark/50 flex items-center gap-1">
-                                                <span className="material-icons-round text-sm">schedule</span>
+                                                <Clock className="w-4 h-4" />
                                                 {story.duration}
                                             </span>
                                             <span className="font-quicksand font-bold text-lg text-naaya-green">
