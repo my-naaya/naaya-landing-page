@@ -50,33 +50,52 @@ function getFirestoreForBuild() {
 // ──────────────────────────────────────────────
 export const dynamicParams = false;
 
+// ── Utilitaire de timeout pour Firestore (Server-side) ──
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+    let timeoutId: NodeJS.Timeout;
+    const timeoutPromise = new Promise<T>((resolve) => {
+        timeoutId = setTimeout(() => {
+            console.warn(`Firestore timeout après ${timeoutMs}ms. Utilisation du fallback.`);
+            resolve(fallback);
+        }, timeoutMs);
+    });
+
+    return Promise.race([
+        promise.then((result) => {
+            clearTimeout(timeoutId);
+            return result;
+        }),
+        timeoutPromise
+    ]);
+}
+
 // ──────────────────────────────────────────────
 // generateStaticParams() — OBLIGATOIRE avec output: "export"
 // Lit tous les slugs depuis Firestore au moment du build
 // et retourne la liste des pages à pré-générer.
 // ──────────────────────────────────────────────
 export async function generateStaticParams() {
+    const DEFAULT_PATH = [{ slug: "boite-histoire-naaya" }];
+    
     try {
         const db = getFirestoreForBuild();
-        if (!db) return [{ slug: "boite-histoire-naaya" }];
+        if (!db) return DEFAULT_PATH;
 
-        const querySnapshot = await getDocs(collection(db, "products"));
-        const paths: { slug: string }[] = [];
-        querySnapshot.forEach((doc) => {
-            const slug = doc.data().slug;
-            if (slug) {
-                paths.push({ slug });
-            }
-        });
-        
-        if (paths.length === 0) {
-            return [{ slug: "boite-histoire-naaya" }];
-        }
-        
-        return paths;
+        const fetchPromise = (async () => {
+            const querySnapshot = await getDocs(collection(db, "products"));
+            const paths: { slug: string }[] = [];
+            querySnapshot.forEach((doc) => {
+                const slug = doc.data().slug;
+                if (slug) paths.push({ slug });
+            });
+            return paths.length > 0 ? paths : DEFAULT_PATH;
+        })();
+
+        // On attend max 2 secondes pour le build
+        return await withTimeout(fetchPromise, 2000, DEFAULT_PATH);
     } catch (error) {
         console.error("Erreur generateStaticParams:", error);
-        return [{ slug: "boite-histoire-naaya" }];
+        return DEFAULT_PATH;
     }
 }
 
@@ -89,41 +108,45 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
     const { slug } = await params;
+    const DEFAULT_METADATA: Metadata = {
+        title: "Produit naaya",
+        description: "Découvrez nos produits naaya, conteuses audio éco-conçues pour enfants.",
+        robots: { index: true, follow: true },
+    };
 
     try {
         const db = getFirestoreForBuild();
-        if (db) {
+        if (!db) return DEFAULT_METADATA;
+
+        const fetchMetadata = (async (): Promise<Metadata> => {
             const q = query(collection(db, "products"), where("slug", "==", slug));
             const querySnapshot = await getDocs(q);
 
             if (!querySnapshot.empty) {
                 const product = querySnapshot.docs[0].data();
-                if (product.seo) {
-                    return {
-                        title: product.seo.title || product.name,
-                        description: product.seo.description || product.description,
-                        openGraph: {
-                            title: product.seo.title || product.name,
-                            description: product.seo.description || product.description,
-                            images: product.seo.image ? [{ url: product.seo.image }] : [],
-                        },
-                        robots: {
-                            index: product.seo.index !== false,
-                            follow: product.seo.index !== false,
-                        }
-                    };
-                }
+                return {
+                    title: product.seo?.title || product.name || "Produit naaya",
+                    description: product.seo?.description || product.description || "Découvrez nos produits naaya.",
+                    openGraph: {
+                        title: product.seo?.title || product.name,
+                        description: product.seo?.description || product.description,
+                        images: product.seo?.image ? [{ url: product.seo.image }] : [],
+                    },
+                    robots: {
+                        index: product.seo?.index !== false,
+                        follow: product.seo?.index !== false,
+                    }
+                };
             }
-        }
+            return DEFAULT_METADATA;
+        })();
+
+        // On attend max 1.5 seconde pour les métadonnées
+        return await withTimeout(fetchMetadata, 1500, DEFAULT_METADATA);
     } catch (error) {
         console.error("Erreur generateMetadata:", error);
+        return DEFAULT_METADATA;
     }
-
-    return {
-        title: "Produit naaya",
-        description: "Découvrez nos produits naaya.",
-        robots: { index: false, follow: false },
-    };
 }
 
 // ──────────────────────────────────────────────

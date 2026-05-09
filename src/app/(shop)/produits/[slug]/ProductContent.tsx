@@ -48,6 +48,29 @@ function formatPrice(price: number): string {
     }) ?? '0,00') + '€';
 }
 
+// Données de secours (Fallback) si Firestore est inaccessible
+const FALLBACK_PRODUCT: ProductData = {
+    slug: 'boite-histoire-naaya',
+    name: 'La boîte à histoires naaya',
+    price: 69.99,
+    stock_quantity: 100,
+    type: 'storybox',
+    description: "La boîte à histoires naaya est une conteuse audio sans écran, sans ondes et éco-conçue, conçue pour éveiller l'imaginaire des enfants de 3 à 8 ans.",
+    category: 'Conteuse',
+    main_image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD9_J_f-3Z7Z1-S_J-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z', // Image par défaut
+    characteristics: {
+        "Âge": "3 à 8 ans",
+        "Autonomie": "10 heures",
+        "Capacité": "100+ histoires",
+        "Connexion": "Sans ondes (Outil de transfert USB)"
+    },
+    benefits: [
+        { icon: 'wifi_off', title: '100% sans ondes', text: 'Une écoute saine, sans Bluetooth ni WiFi, pour protéger le sommeil et la santé.' },
+        { icon: 'eco', title: 'Éco-conçu', text: 'Fabriqué à partir de matériaux biosourcés et recyclables en France.' },
+        { icon: 'auto_stories', title: 'Éveil créatif', text: 'Développe le vocabulaire et la concentration loin de la passivité des écrans.' }
+    ]
+};
+
 export default function ProductContent({ slug }: ProductContentProps) {
     // État du produit (null = pas encore chargé)
     const [product, setProduct] = useState<ProductData | null>(null);
@@ -59,44 +82,66 @@ export default function ProductContent({ slug }: ProductContentProps) {
     const { addItem } = useCart();
 
     // Récupérer le produit depuis Firestore au chargement
-    // Stratégie : cherche d'abord par champ slug, puis par ID de document
     useEffect(() => {
+        let isMounted = true;
+
         async function fetchProduct() {
+            // Promesse de timeout (2 secondes)
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Timeout Firestore')), 2000)
+            );
+
             try {
-                // 1. Chercher par champ "slug" dans la collection products
-                const q = query(
-                    collection(db, 'products'),
-                    where('slug', '==', slug)
-                );
-                const querySnap = await getDocs(q);
+                const fetchPromise = (async () => {
+                    // 1. Chercher par champ "slug"
+                    const q = query(
+                        collection(db, 'products'),
+                        where('slug', '==', slug)
+                    );
+                    const querySnap = await getDocs(q);
 
-                if (!querySnap.empty) {
-                    // Trouvé via le champ slug
-                    setProduct(querySnap.docs[0].data() as ProductData);
-                } else {
-                    // 2. Fallback : essayer l'ID du document directement
-                    // Utile si le champ slug n'existe pas encore sur certains docs
-                    const docRef = doc(db, 'products', slug);
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists()) {
-                        setProduct(docSnap.data() as ProductData);
+                    if (!querySnap.empty) {
+                        return querySnap.docs[0].data() as ProductData;
+                    } else {
+                        // 2. Fallback ID
+                        const docRef = doc(db, 'products', slug);
+                        const docSnap = await getDoc(docRef);
+                        if (docSnap.exists()) {
+                            return docSnap.data() as ProductData;
+                        }
                     }
-                    // Si toujours pas trouvé, product reste null → message d'erreur affiché
+                    return null;
+                })();
+
+                // Course entre le fetch et le timeout
+                const result = await Promise.race([fetchPromise, timeoutPromise]) as ProductData | null;
+                
+                if (isMounted) {
+                    if (result) {
+                        setProduct(result);
+                    } else {
+                        // Si le slug ne correspond à rien, on met le fallback si c'est le slug par défaut
+                        if (slug === 'boite-histoire-naaya') {
+                            setProduct(FALLBACK_PRODUCT);
+                        }
+                    }
                 }
             } catch (error) {
-                console.error('Erreur Firestore (fetchProduct) :', error);
-                console.error('Détails env Firebase:', { 
-                    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-                    hasApiKey: !!process.env.NEXT_PUBLIC_FIREBASE_API_KEY
-                });
+                console.error('Erreur ou Timeout Firestore (fetchProduct) :', error);
+                if (isMounted) {
+                    // En cas d'erreur ou timeout, on charge le fallback pour ne pas bloquer l'utilisateur
+                    setProduct(FALLBACK_PRODUCT);
+                }
             } finally {
-                setLoading(false);
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         }
 
         fetchProduct();
-    }, [slug]); // Re-fetch si le slug change
+        return () => { isMounted = false; };
+    }, [slug]);
 
     // Fonction d'ajout au panier avec feedback visuel
     function handleAddToCart() {
