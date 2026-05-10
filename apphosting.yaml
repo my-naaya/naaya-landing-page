@@ -36,6 +36,6 @@ env:
   - variable: "NEXT_PUBLIC_API_URL"
     value: "https://api.my-naaya.com"
   - variable: "ADMIN_PASSWORD"
-    value: "Madagate29@" # À déplacer en secret plus tard pour plus de sécurité
+    secret: "ADMIN_PASSWORD"
   - variable: "RECAPTCHA_SECRET_KEY"
     secret: "RECAPTCHA_SECRET_KEY"

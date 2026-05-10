@@ -7,6 +7,7 @@
 // =============================================
 
 import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
+import Image from 'next/image';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';

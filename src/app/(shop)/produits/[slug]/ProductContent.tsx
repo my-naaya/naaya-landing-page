@@ -7,6 +7,7 @@
 // =============================================
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
@@ -250,10 +251,13 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         <div className="relative order-1 group w-full">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl transform rotate-3 scale-95 transition-transform group-hover:rotate-1" />
                             <div className="relative rounded-xl overflow-hidden shadow-xl aspect-square bg-white">
-                                <img
+                                <Image
                                     alt={product.name}
                                     className="w-full h-full object-cover transform transition duration-700 hover:scale-105"
                                     src={product.main_image}
+                                    fill
+                                    priority
+                                    sizes="(max-width: 1024px) 100vw, 50vw"
                                 />
                                 <div className="absolute top-6 left-6 bg-white/90 backdrop-blur text-xs font-bold uppercase tracking-wide text-naaya-green py-2 px-4 rounded-full shadow-sm flex items-center gap-2">
                                     <span className="w-2 h-2 rounded-full bg-blue-600" />

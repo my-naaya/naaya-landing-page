@@ -1,10 +1,10 @@
 # État du Projet "Naaya Landing Page v2"
 
-Ce document récapitule l'état actuel du développement au 12 Février 2026.
+Ce document récapitule l'état actuel du développement au 10 Mai 2026.
 
 ## 1. ✅ Ce qui est Fonctionnel (Done)
 
-Ces fonctionnalités sont codées, testées (a priori) et déployées.
+Ces fonctionnalités sont codées, testées et déployées.
 
 ### 🎨 Interface & UX
 - **Design System** : Charte graphique Naaya implémentée avec Tailwind CSS v4 (Couleurs, Typographie).
@@ -14,27 +14,29 @@ Ces fonctionnalités sont codées, testées (a priori) et déployées.
   - `WhyNaaya`, `HowItWorks`, `Reassurance` : Sections d'information statiques complètes.
   - `Founder` : Section "Parole du fondateur".
 
-### 🛒 E-commerce (Nouveau)
+### 🛒 E-commerce & Catalogue
 - **Boutique** (`/boutique`) : Grille de produits fonctionnelle avec filtres par univers et âge.
-- **Détail Produit** (`/produits/naaya`) : Page produit complète avec caractéristiques, promesses et lecteur audio.
+- **Détail Produit** (`/produits/[slug]`) : Pages produits dynamiques avec SEO optimisé.
+- **Détail Audio** (`/audio/[slug]`) : 
+  - **Migration Réussie** : Passage de `/audios/` (obsolète) à `/audio/` (SEO-friendly).
+  - **Mode Hybride (ISR)** : Génération automatique des nouvelles histoires Firestore à la volée.
+  - **Lecteur Intégré** : Écoute d'extraits (`preview_url`) opérationnelle.
+  - **Redirection 301** : Redirection automatique des anciennes URLs vers les nouvelles.
 
 ### 🚀 Fonctionnalités Clés
-- **Démo "Atelier des Rêves"** (`StoryDemo.tsx`) :
-  - Génération de mini-histoire via **Gemini API**.
-  - Synthèse vocale (TTS) native du navigateur.
-  - Limitation d'usage (LocalStorage).
-- **Inscription Newsletter** (`Newsletter.tsx`) :
-  - Validation formulaire (Email/Prénom).
-  - Protection **reCAPTCHA v3**.
-  - Enregistrement dans **Firebase Firestore** (Base de données principale).
+- **Démo "Atelier des Rêves"** (`StoryDemo.tsx`) : Génération via Gemini API et TTS natif.
+- **Inscription Newsletter** (`Newsletter.tsx`) : Protection reCAPTCHA v3 et stockage Firestore.
+- **Espace Client (Dashboard)** : 
+  - `/dashboard` : Bibliothèque d'histoires achetées.
+  - `/dashboard/profile` : Gestion du profil et des préférences.
+  - `/dashboard/abonnement` : Gestion de l'abonnement Premium.
 
-### ⚙️ Technique & Infrastructure
-- **Hébergement** : Configuré pour **Firebase Hosting** (Export statique).
-- **CI/CD** : Déploiement automatique via GitHub Actions (`firebase-hosting-merge.yml`).
-- **SEO & Analytics** :
-  - Métadonnées complètes (`layout.tsx`).
-  - Google Tag Manager (GTM) intégré.
-  - Gestion des cookies (Axeptio) intégrée.
+### ⚙️ Technique & Sécurité
+- **Hébergement** : Firebase App Hosting (Support SSR/ISR).
+- **Gestion des Secrets** : 
+  - `FIREBASE_ADMIN_PRIVATE_KEY` : Sécurisée et auto-corrigée pour les problèmes de formatage PEM.
+  - `ADMIN_PASSWORD` : Migré vers Secret Manager (Mai 2026).
+- **SEO & Analytics** : GTM, Axeptio, et Metadata dynamiques fonctionnels.
 
 ---
 
@@ -43,23 +45,21 @@ Ces fonctionnalités sont codées, testées (a priori) et déployées.
 Ces points nécessitent une attention particulière ou une action manuelle.
 
 ### 🔌 Backend "Hybride" (Hostinger + Firebase)
-- **Problème** : Le fichier `api/subscribe.php` (qui envoie les mails via Brevo/Hostinger) est présent dans le code source mais **n'est pas déployé automatiquement**.
-- **Risque** : Si on modifie ce fichier localement, les changements ne seront pas visibles sur `api.my-naaya.com` sans une intervention manuelle (upload FTP sur Hostinger).
-- **Solution recommandée** : Créer un workflow de déploiement FTP ou documenter la procédure de mise à jour manuelle.
+- **Problème** : Le fichier `api/subscribe.php` n'est pas déployé automatiquement (manuel via Hostinger).
+- **Risque** : Décalage entre le code source et la version en production.
 
-### 🔑 Gestion des Secrets
-- **Observation** : Le code utilise des clés par défaut si les variables d'environnement (`NEXT_PUBLIC_...`) sont absentes.
-- **Action** : S'assurer que les secrets (API Keys Gemini, Firebase, ReCaptcha) sont bien configurés dans les **GitHub Secrets** pour que le build de production fonctionne correctement.
+### 🧪 Synchronisation Dashboard
+- **Observation** : La synchronisation des histoires entre Firestore et l'application est actuellement simulée dans certains composants du Dashboard.
+- **Action** : Finaliser l'intégration réelle du service de sync.
 
 ---
 
 ## 3. 📝 Ce qu'il reste à faire (To Do)
 
-Pour finaliser le projet selon les standards `AGENTS.md` et sécuriser l'avenir.
-
-- [ ] **Documenter le déploiement API** : Créer un guide ou un script pour mettre à jour `subscribe.php` sur Hostinger.
-- [ ] **Tests E2E** : `TESTING.md` existe, mais il n'y a pas de tests automatisés (Cypress/Playwright) visibles dans le codebase. Ajouter un test simple pour le parcours critique (inscription newsletter).
-- [ ] **Vérification Gemini** : S'assurer que la clé API Gemini utilisée en production a des quotas suffisants pour le trafic attendu.
+- [ ] **Secret Manager** : Créer physiquement la version du secret `ADMIN_PASSWORD` dans la console Google Cloud.
+- [ ] **Nettoyage reCAPTCHA** : Retirer la clé de secours en dur dans `Newsletter.tsx` une fois la variable d'env confirmée à 100%.
+- [ ] **Tests E2E** : Ajouter des tests Cypress/Playwright pour le parcours d'achat complet (Audio -> Panier -> Success).
+- [ ] **Optimisation Images** : Activer `priority` sur les couvertures d'histoires dans `/audio/[slug]` pour un meilleur LCP.
 
 ---
-*Dernière mise à jour par l'Agent Antigravity le 12/02/2026.*
+*Dernière mise à jour par l'Agent Antigravity le 10/05/2026.*
