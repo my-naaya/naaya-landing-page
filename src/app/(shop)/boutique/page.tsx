@@ -170,7 +170,7 @@ export default function ShopPage() {
                             {filteredStories.map((story) => (
                                 <Link 
                                     key={story.id} 
-                                    href={`/audios/${story.slug}`}
+                                    href={`/audio/${story.slug}/`}
                                     className="group block"
                                 >
                                     <div className="relative aspect-[4/5] rounded-[40px] overflow-hidden mb-6 shadow-xl transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-naaya-terracotta/20 bg-white border-4 border-white">

@@ -93,12 +93,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/audios",
-        destination: "/boutique/",
+        source: "/audios/:slug/",
+        destination: "/audio/:slug/",
         permanent: true,
       },
       {
-        source: "/audios/:path*",
+        source: "/audios",
         destination: "/boutique/",
         permanent: true,
       },
