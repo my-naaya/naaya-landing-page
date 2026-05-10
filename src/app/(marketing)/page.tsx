@@ -3,11 +3,15 @@ import type { Metadata } from 'next';
 import Hero from '@/components/Hero';
 
 export const metadata: Metadata = {
-  title: "naaya - Éveillez l'imaginaire sans écran",
-  description: "Découvrez la conteuse audio naaya : des histoires du monde pour les enfants de 3 à 8 ans. Sans écran, sans ondes, fabriquée en France.",
+  title: "naaya - La boîte à histoires sans écran qui célèbre la diversité",
+  description: "Découvrez naaya, la conteuse audio éco-conçue qui reconnecte les enfants à leurs racines à travers des récits du monde. Fabriquée en France, sans ondes et 100% réparable.",
   alternates: {
-    canonical: 'https://my-naaya.com',
+    canonical: '/',
   },
+  openGraph: {
+    title: "naaya - L'éveil par l'imaginaire et la diversité",
+    description: "Plus qu'une boîte à histoires, un héritage culturel à transmettre. Découvrez la magie naaya.",
+  }
 };
 import Partners from '@/components/Partners';
 import WhyNaaya from '@/components/WhyNaaya';

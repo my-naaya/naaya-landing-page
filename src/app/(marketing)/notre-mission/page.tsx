@@ -4,8 +4,8 @@ import Image from 'next/image';
 import { Infinity as InfinityIcon, Users, Accessibility, Recycle, Handshake, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-    title: "notre mission : l'éveil par l'imaginaire",
-    description: "Découvrez l'engagement de naaya pour un éveil des enfants sans écrans, durable et respectueux de leur développement."
+    title: "Notre Mission : L'Éveil par l'Imaginaire et l'Éco-Conception | naaya",
+    description: "Découvrez l'engagement de naaya pour un éveil des enfants sans écrans, durable, socialement engagé et respectueux de leur développement culturel."
 };
 
 export default function NotreMissionPage() {

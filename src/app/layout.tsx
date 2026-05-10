@@ -43,6 +43,12 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "naaya - La boîte à histoires sans écran & éco-conçue",
+    description: "Éveillez l'imaginaire de vos enfants avec des récits du monde. 100% sans écran, sans ondes.",
+    images: ["/assets/header-child.webp"],
+  },
   other: {
     "google-site-verification": "fb7zcyrc4534ktYzJq_j-4pPTzT73YzDyMyj_QhE3NE",
   }

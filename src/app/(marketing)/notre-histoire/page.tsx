@@ -8,8 +8,8 @@ import { Quote, Leaf, Radio, BookOpen, Sprout } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Notre Histoire | naaya',
-    description: "Découvrez l'histoire de naaya et de ses fondateurs.",
+    title: 'Notre Histoire : De la Transmission à l’Héritage | naaya',
+    description: "Plongez dans l'origine de naaya. Découvrez le parcours de Christopher et Swen, deux pères passionnés par la transmission culturelle et la diversité.",
 };
 
 export default function NotreHistoirePage() {
