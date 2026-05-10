@@ -3,80 +3,111 @@
 // Compatible avec output: "export" (Firebase Hosting)
 // =============================================
 
-import { initializeApp, getApps } from "firebase/app";
-import { getFirestore, collection, getDocs, query, where } from "firebase/firestore";
+import { initializeApp as initAdmin, getApps as getAdminApps, cert } from "firebase-admin/app";
+import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import { initializeApp as initClient, getApps as getClientApps } from "firebase/app";
+import { getFirestore as getClientFirestore, collection, getDocs } from "firebase/firestore";
 import AudioContent from "./AudioContent";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-// ── Initialisation Firebase (uniquement côté serveur / build) ──
-function getFirestoreForBuild() {
-    const firebaseConfig = {
-        apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-        authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-        storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-        messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-        appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    };
-    
-    if (!firebaseConfig.apiKey) {
-        return null;
+/**
+ * Initialisation hybride pour le build statique.
+ * Priorité au SDK Admin (plus stable en Node), fallback sur SDK Client.
+ */
+async function getDbForBuild() {
+    // 1. Essai avec Firebase Admin
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
+    let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+
+    if (projectId && clientEmail && privateKey) {
+        try {
+            if (getAdminApps().length === 0) {
+                if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
+                    privateKey = privateKey.substring(1, privateKey.length - 1);
+                }
+                privateKey = privateKey.replace(/\\n/g, "\n");
+                initAdmin({
+                    credential: cert({ projectId, clientEmail, privateKey }),
+                    projectId
+                });
+            }
+            return { type: 'admin', db: getAdminFirestore() };
+        } catch (e) {
+            console.warn("⚠️ getDbForBuild: Échec Admin SDK, passage au Client SDK.", e);
+        }
     }
 
-    try {
-        const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-        return getFirestore(app);
-    } catch (error) {
-        console.error("getFirestoreForBuild: Erreur", error);
-        return null;
+    // 2. Fallback SDK Client
+    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    if (apiKey) {
+        try {
+            const config = {
+                apiKey,
+                authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+                projectId,
+                storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+                messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+                appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+            };
+            const app = getClientApps().length === 0 ? initClient(config) : getClientApps()[0];
+            return { type: 'client', db: getClientFirestore(app) };
+        } catch (e) {
+            console.error("❌ getDbForBuild: Échec total (Admin & Client).", e);
+        }
     }
+
+    return null;
 }
 
 // OBLIGATOIRE avec output: "export"
 export const dynamicParams = false;
 
-// Utilitaire de timeout
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
-    let timeoutId: NodeJS.Timeout;
-    const timeoutPromise = new Promise<T>((resolve) => {
-        timeoutId = setTimeout(() => {
-            resolve(fallback);
-        }, timeoutMs);
-    });
-
-    return Promise.race([
-        promise.then((result) => {
-            clearTimeout(timeoutId);
-            return result;
-        }),
-        timeoutPromise
-    ]);
-}
-
 // generateStaticParams() — OBLIGATOIRE avec output: "export"
 export async function generateStaticParams() {
-    const DEFAULT_PATH = [{ slug: "la-petite-graine" }];
+    const DEFAULT_PATHS = [
+        { slug: "la-petite-graine" },
+        { slug: "l-odyssee-des-etoiles" },
+        { slug: "le-secret-du-pharaon" },
+        { slug: "mystere-foret-enchantee" }
+    ];
+    
+    console.log("🚀 generateStaticParams (audio): Démarrage...");
     
     try {
-        const db = getFirestoreForBuild();
-        if (!db) return DEFAULT_PATH;
+        const connection = await getDbForBuild();
+        if (!connection) {
+            console.warn("⚠️ generateStaticParams (audio): Aucune connexion Firebase. Utilisation des fallbacks.");
+            return DEFAULT_PATHS;
+        }
 
-        const fetchPromise = (async () => {
-            const querySnapshot = await getDocs(collection(db, "audios"));
-            const paths: { slug: string }[] = [];
-            querySnapshot.forEach((doc) => {
-                const data = doc.data();
-                const slug = data.slug || doc.id;
+        const { type, db } = connection;
+        const paths: { slug: string }[] = [];
+
+        if (type === 'admin') {
+            const snapshot = await (db as any).collection("audios").get();
+            snapshot.forEach((doc: any) => {
+                const slug = doc.data().slug || doc.id;
                 if (slug) paths.push({ slug });
             });
-            return paths.length > 0 ? paths : DEFAULT_PATH;
-        })();
+        } else {
+            const querySnapshot = await getDocs(collection(db as any, "audios"));
+            querySnapshot.forEach((doc) => {
+                const slug = doc.data().slug || doc.id;
+                if (slug) paths.push({ slug });
+            });
+        }
 
-        return await withTimeout(fetchPromise, 1500, DEFAULT_PATH);
+        if (paths.length > 0) {
+            console.log(`✅ generateStaticParams (audio): ${paths.length} slugs récupérés via ${type}.`);
+            return paths;
+        }
+        
+        return DEFAULT_PATHS;
     } catch (error) {
-        console.error("Erreur generateStaticParams:", error);
-        return DEFAULT_PATH;
+        console.error("❌ Erreur generateStaticParams (audio):", error);
+        return DEFAULT_PATHS;
     }
 }
 
@@ -93,29 +124,31 @@ export async function generateMetadata({
     };
 
     try {
-        const db = getFirestoreForBuild();
-        if (!db) return DEFAULT_METADATA;
+        const connection = await getDbForBuild();
+        if (!connection) return DEFAULT_METADATA;
 
-        const fetchMetadata = (async (): Promise<Metadata> => {
-            const q = query(collection(db, "audios"), where("slug", "==", slug));
-            const querySnapshot = await getDocs(q);
+        const { type, db } = connection;
+        let audio: any = null;
 
-            if (!querySnapshot.empty) {
-                const audio = querySnapshot.docs[0].data();
-                return {
-                    title: audio.seo?.title || audio.title || audio.titre || "Histoire audio naaya",
-                    description: audio.seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.",
-                    openGraph: {
-                        title: audio.seo?.title || audio.title || audio.titre,
-                        description: audio.seo?.description || audio.description,
-                        images: audio.cover_image || audio.image_url ? [{ url: audio.cover_image || audio.image_url }] : [],
-                    },
-                };
-            }
-            return DEFAULT_METADATA;
-        })();
+        if (type === 'admin') {
+            const snapshot = await (db as any).collection("audios").where("slug", "==", slug).get();
+            if (!snapshot.empty) audio = snapshot.docs[0].data();
+        } else {
+            // Implémentation client si nécessaire, mais au build on préfère admin
+        }
 
-        return await withTimeout(fetchMetadata, 1500, DEFAULT_METADATA);
+        if (audio) {
+            return {
+                title: audio.seo?.title || audio.title || audio.titre || "Histoire audio naaya",
+                description: audio.seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.",
+                openGraph: {
+                    title: audio.seo?.title || audio.title || audio.titre,
+                    description: audio.seo?.description || audio.description,
+                    images: audio.cover_image || audio.image_url ? [{ url: audio.cover_image || audio.image_url }] : [],
+                },
+            };
+        }
+        return DEFAULT_METADATA;
     } catch (error) {
         return DEFAULT_METADATA;
     }
