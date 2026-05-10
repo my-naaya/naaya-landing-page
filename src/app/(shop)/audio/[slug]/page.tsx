@@ -24,12 +24,18 @@ async function getDbForBuild() {
     if (projectId && clientEmail && privateKey) {
         try {
             if (getAdminApps().length === 0) {
-                if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
-                    privateKey = privateKey.substring(1, privateKey.length - 1);
+                // Nettoyage ultra-robuste de la clé privée
+                // 1. Suppression des guillemets éventuels
+                let cleanKey = privateKey.trim();
+                if (cleanKey.startsWith('"') && cleanKey.endsWith('"')) {
+                    cleanKey = cleanKey.substring(1, cleanKey.length - 1);
                 }
-                privateKey = privateKey.replace(/\\n/g, "\n");
+                // 2. Remplacement des doubles anti-slash \\n par de vrais sauts de ligne
+                // et gestion des \n simples déjà présents
+                cleanKey = cleanKey.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n");
+                
                 initAdmin({
-                    credential: cert({ projectId, clientEmail, privateKey }),
+                    credential: cert({ projectId, clientEmail, privateKey: cleanKey }),
                     projectId
                 });
             }
