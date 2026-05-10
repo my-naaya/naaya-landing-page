@@ -17,8 +17,8 @@
   --color-text-main: #181411;
   --color-text-muted: #897461;
 
-  --font-display: "Spline Sans", sans-serif;
-  --font-quicksand: "Quicksand", sans-serif;
+  --font-display: var(--font-spline-sans), sans-serif;
+  --font-quicksand: var(--font-quicksand), sans-serif;
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-blob: blob 7s infinite;

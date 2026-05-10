@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Open_Sans, Quicksand, Spline_Sans, Geist } from "next/font/google";
+import { Quicksand, Spline_Sans, Geist } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
-
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
@@ -127,7 +121,7 @@ export default function RootLayout({
 
       </head>
       <body
-        className={`${openSans.variable} ${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
+        className={`${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
         <noscript>
           <iframe
