@@ -62,24 +62,18 @@ async function getDbForBuild() {
 }
 
 // OBLIGATOIRE avec output: "export"
-export const dynamicParams = false;
+// true = autorise la génération de pages à la volée si non présentes au build
+export const dynamicParams = true;
 
-// generateStaticParams() — OBLIGATOIRE avec output: "export"
+// generateStaticParams() — Pré-génération au BUILD
 export async function generateStaticParams() {
-    const DEFAULT_PATHS = [
-        { slug: "la-petite-graine" },
-        { slug: "l-odyssee-des-etoiles" },
-        { slug: "le-secret-du-pharaon" },
-        { slug: "mystere-foret-enchantee" }
-    ];
-    
     console.log("🚀 generateStaticParams (audio): Démarrage...");
     
     try {
         const connection = await getDbForBuild();
         if (!connection) {
-            console.warn("⚠️ generateStaticParams (audio): Aucune connexion Firebase. Utilisation des fallbacks.");
-            return DEFAULT_PATHS;
+            console.warn("⚠️ generateStaticParams (audio): Aucune connexion Firebase au build.");
+            return [];
         }
 
         const { type, db } = connection;
@@ -99,15 +93,11 @@ export async function generateStaticParams() {
             });
         }
 
-        if (paths.length > 0) {
-            console.log(`✅ generateStaticParams (audio): ${paths.length} slugs récupérés via ${type}.`);
-            return paths;
-        }
-        
-        return DEFAULT_PATHS;
+        console.log(`✅ generateStaticParams (audio): ${paths.length} slugs pré-générés via ${type}.`);
+        return paths;
     } catch (error) {
         console.error("❌ Erreur generateStaticParams (audio):", error);
-        return DEFAULT_PATHS;
+        return [];
     }
 }
 
