@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Quicksand, Spline_Sans, Geist } from "next/font/google";
 import Script from "next/script";
+import { GoogleTagManager } from '@next/third-parties/google';
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -57,6 +58,7 @@ export const metadata: Metadata = {
 import { Toaster } from "sonner";
 import MainWrapper from "@/components/layout/MainWrapper";
 import { cn } from "@/lib/utils";
+import RouteTracker from "@/components/analytics/RouteTracker";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -68,16 +70,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className={cn("scroll-smooth", "font-sans", geist.variable)} suppressHydrationWarning>
+      <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID || 'GTM-5MPD84SJ'} />
       <head>
-        {/* Google Tag Manager - Chargement optimisé */}
-        <Script id="gtm-script" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-          new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-          j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-          'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-          })(window,document,'script','dataLayer','GTM-5MPD84SJ');`}
-        </Script>
-
         {/* Axeptio - Gestion Consentement RGPD */}
         <Script id="axeptio-setup" strategy="afterInteractive">
           {`window.axeptioSettings = {
@@ -92,7 +86,19 @@ export default function RootLayout({
                 wait_for_update: 500
               }
             }
-          };`}
+          };
+          
+          // Liaison Axeptio -> GTM
+          window._axcb = window._axcb || [];
+          window._axcb.push(function(axeptio) {
+            axeptio.on("cookies:complete", function(choices) {
+              window.dataLayer = window.dataLayer || [];
+              window.dataLayer.push({
+                event: "axeptio_consent_all",
+                axeptio_choices: choices
+              });
+            });
+          });`}
         </Script>
         <Script src="https://static.axept.io/sdk.js" strategy="afterInteractive" />
 
@@ -129,15 +135,7 @@ export default function RootLayout({
       <body
         className={`${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5MPD84SJ"
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-          ></iframe>
-        </noscript>
-
+        <RouteTracker />
         <Toaster position="bottom-right" richColors closeButton />
 
         <CartProvider>
