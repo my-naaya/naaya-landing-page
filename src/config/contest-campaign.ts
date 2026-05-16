@@ -93,9 +93,9 @@ export const falfaCampaign: ContestCampaign = {
       description: "Le cahier \"C'est l'Afrique que j'aime - Mots croisés\", propose plus de 50 grilles et jeux éducatifs sur l'Afrique et sa richesse culturelle."
     },
     {
-      title: "Contes sous le Baobab",
+      title: "La légende de Thessaba",
       publisher: "Cahela",
-      description: "Un recueil de sagesse ancestrale revisité pour les générations futures."
+      description: "À l’origine, quand les Esprits et les Hommes vivaient en harmonie, ces derniers reçurent la protection du monde spirituel. Mais les humains étant ce qu’ils sont, ils s’autodétruisirent avec leur vanité et leur soif de pouvoir..."
     },
     {
       title: "Elikya Origins",
