@@ -106,14 +106,46 @@ export const falfaCampaign: ContestCampaign = {
   rulesTitle: "Règlement du jeu concours",
   rulesDescription: "Veuillez prendre connaissance des conditions de notre jeu concours.",
   rules: [
-    { id: "1", title: "1. ORGANISATEUR", content: "Le présent jeu-concours est organisé par la société naaya S.A.S au capital de 7000 €, dont le siège social est situé au 72 RUE DES JACOBINS 80000 AMIENS, immatriculée au RCS d'Amiens sous le numéro 99503016000015." },
-    { id: "2", title: "2. DATES DU CONCOURS", content: "Le jeu se déroule du 19/05/2026 au 18/06/2026 à 17h00 (heure de Paris). Toute participation enregistrée après cette date ne sera pas prise en compte." },
-    { id: "3", title: "3. CONDITIONS DE PARTICIPATION", content: "Ce jeu est gratuit et sans obligation d’achat. Il est ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par foyer (même nom, même adresse email) est autorisée. Pour valider sa participation, l'utilisateur doit : S'abonner aux comptes Instagram @naaya_histoires et @falfa_bordeaux, aimer la publication et remplir intégralement le formulaire de participation sur cette page." },
-    { id: "4", title: "4. DOTATIONS", content: "Les lots ne sont ni échangeables, ni remboursables, ni modifiables." },
-    { id: "5", title: "5. DÉSIGNATION DES GAGNANTS", content: "Un tirage au sort désignera les gagnants parmi les participants ayant validé toutes les étapes." },
-    { id: "6", title: "6. PROTECTION DES DONNÉES", content: "Les données collectées sont utilisées uniquement dans le cadre de ce concours." },
-    { id: "7", title: "7. DÉCHARGE META", content: "Cette promotion n'est pas gérée ou parrainée par Instagram ou Facebook." },
-    { id: "8", title: "8. LITIGES", content: "La participation implique l'acceptation entière et sans réserve du présent règlement." }
+    { 
+      id: "1", 
+      title: "1. ORGANISATEUR", 
+      content: "Le présent jeu-concours est organisé par la société naaya S.A.S au capital de 7000 €, dont le siège social est situé au 72 RUE DES JACOBINS 80000 AMIENS, immatriculée au RCS d'Amiens sous le numéro 99503016000015." 
+    },
+    { 
+      id: "2", 
+      title: "2. DATES DU CONCOURS", 
+      content: "Le jeu se déroule du 19/05/2026 au 18/06/2026 à 17h00 (heure de Paris). Toute participation enregistrée après cette date ne sera pas prise en compte." 
+    },
+    { 
+      id: "3", 
+      title: "3. CONDITIONS DE PARTICIPATION", 
+      content: "Ce jeu est gratuit et sans obligation d’achat. Il est ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par foyer (même nom, même adresse email) est autorisée.<br/><br/>Pour valider sa participation, l'utilisateur doit :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>S'abonner aux comptes Instagram @naaya_histoires et @falfa_bordeaux.</li><li>Aimer la publication et remplir intégralement le formulaire de participation sur cette page.</li></ul>" 
+    },
+    { 
+      id: "4", 
+      title: "4. DOTATIONS (Valeur totale : env. 200€)", 
+      content: "Sont mis en jeu 6 lots individuels attribués à 6 gagnants différents :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>Lots 1, 2 et 3 : Une carte cadeau naaya d'une valeur de 50€.</li><li>Lots 4, 5 et 6 : Une bande dessinée africaine sélectionnée par le festival FALFA.</li></ul><br/>Les lots ne peuvent être échangés contre leur valeur en espèces ou contre d'autres lots." 
+    },
+    { 
+      id: "5", 
+      title: "5. DÉSIGNATION DES GAGNANTS", 
+      content: "Le tirage au sort sera effectué de manière aléatoire le 20/06/2026 parmi l'ensemble des formulaires valides reçus.<br/><br/>Les gagnants seront contactés directement par email dans un délai de 72h après le tirage. Sans réponse de leur part sous 7 jours, le lot sera remis en jeu." 
+    },
+    { 
+      id: "6", 
+      title: "6. PROTECTION DES DONNÉES (RGPD)", 
+      content: "Les informations collectées (nom, prenom, email) sont nécessaires pour l'enregistrement de la participation et la gestion du tirage au sort.<br/><br/>En cochant la case de consentement, les participants acceptent d'être inscrits sur la liste d'attente de naaya pour recevoir des informations sur le lancement de la boîte à histoires.<br/><br/>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de vos données en écrivant à : contact@my-naaya.com" 
+    },
+    { 
+      id: "7", 
+      title: "7. DÉCHARGE DE RESPONSABILITÉ META", 
+      content: "Ce jeu n'est ni organisé, ni sponsorisé, ni géré, ni associé à Instagram ou Facebook (Meta). En participant, vous déchargez Meta de toute responsabilité concernant ce concours." 
+    },
+    { 
+      id: "8", 
+      title: "8. LITIGES", 
+      content: "Le présent règlement est soumis à la loi française. Tout litige né à l'occasion de ce jeu fera l'objet d'une tentative de règlement à l'amiable avant toute procédure judiciaire." 
+    }
   ],
   rulesVersion: "v1.0-2026",
   privacyVersion: "v1.0-2026",
