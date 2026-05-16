@@ -17,10 +17,10 @@ export default function ContestPage() {
       
       {/* CSS Pattern Overlay - Grid Lines */}
       <div 
-        className="fixed inset-0 z-0 pointer-events-none opacity-50"
+        className="fixed inset-0 z-0 pointer-events-none opacity-40"
         style={{
           backgroundSize: "40px 40px",
-          backgroundImage: "linear-gradient(to right, rgba(170, 48, 0, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(170, 48, 0, 0.05) 1px, transparent 1px)"
+          backgroundImage: "linear-gradient(to right, rgba(26, 40, 31, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(26, 40, 31, 0.05) 1px, transparent 1px)"
         }}
       />
 
@@ -102,7 +102,7 @@ export default function ContestPage() {
                   }`} 
                   style={{ borderRadius: "10px" }}
                 >
-                  <span className="font-['Quicksand'] font-black text-6xl text-[#1a281f]/10 block mb-4">{feature.id}</span>
+                  <span className="font-['Quicksand'] font-black text-6xl text-[#1a281f] opacity-5 block mb-4">{feature.id}</span>
                   <h3 className="font-['Quicksand'] font-bold text-2xl text-[#1a281f] mb-4 uppercase">{feature.title}</h3>
                   <p className="font-['Spline_Sans'] text-base text-[#1a281f] max-w-xl">{feature.description}</p>
                 </div>
@@ -131,21 +131,21 @@ export default function ContestPage() {
                       <Image 
                         alt={prize.title} 
                         fill
-                        className="object-contain group-hover:scale-105 transition-transform duration-700" 
+                        className="object-contain group-hover:scale-105 transition-transform duration-700 grayscale" 
                         src={prize.imageUrl} 
                         sizes="(max-width: 768px) 100vw, 50vw"
                       />
                     </div>
-                    <div className="absolute top-4 left-4 bg-[var(--color-naaya-cream)] border border-[#1a281f]/20 px-3 py-1" style={{ borderRadius: "10px" }}>
+                    <div className="absolute top-4 left-4 bg-[var(--color-naaya-cream)] border border-[#1a281f] px-3 py-1" style={{ borderRadius: "10px" }}>
                       <span className="font-['Quicksand'] font-bold text-[10px] text-[#1a281f] tracking-widest">{prize.tag}</span>
                     </div>
                   </div>
                   <div className="p-10 bg-[var(--color-naaya-cream)] h-full" style={{ borderRadius: "10px" }}>
-                    <span className={`inline-block px-3 py-1 bg-[#1a281f] text-white font-['Quicksand'] font-semibold text-xs mb-4 uppercase tracking-widest`} style={{ borderRadius: "10px" }}>
+                    <span className="inline-block px-3 py-1 bg-[#1a281f] text-white font-['Quicksand'] font-semibold text-xs mb-4 uppercase tracking-widest" style={{ borderRadius: "10px" }}>
                       {prize.winners}
                     </span>
                     <h3 className="font-['Quicksand'] font-bold text-3xl text-[#1a281f] mb-2 uppercase">{prize.title}</h3>
-                    <p className="font-['Spline_Sans'] text-xl text-[#1a281f] lg:whitespace-nowrap" dangerouslySetInnerHTML={{__html: prize.description}} />
+                    <p className="font-['Spline_Sans'] text-xl text-[#1a281f] lg:whitespace-nowrap overflow-hidden text-ellipsis" dangerouslySetInnerHTML={{__html: prize.description}} />
                   </div>
                 </div>
               ))}

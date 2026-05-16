@@ -100,7 +100,7 @@ export const falfaCampaign: ContestCampaign = {
     {
       title: "Chroniques du Griot",
       publisher: "Lukeba",
-      description: "Une épopée graphique captivante au cœur de l'imaginaire africain."
+      description: "Elikya Origins est un univers narratif et visuel développé autour du manga, qui mêle influences africaines et codes du storytelling japonais."
     }
   ],
   rulesTitle: "Règlement du jeu concours",

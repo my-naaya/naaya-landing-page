@@ -17,39 +17,53 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
 
   return (
     <div className="w-full space-y-4">
-      {rules.map((rule) => (
-        <div 
-          key={rule.id} 
-          className="border border-[#1a281f]/10 overflow-hidden transition-all duration-300"
-          style={{ borderRadius: "12px" }}
-        >
-          <button
-            onClick={() => toggleRule(rule.id)}
-            className="w-full flex items-center justify-between p-6 text-left hover:bg-[#1a281f]/5 transition-colors group"
-            aria-expanded={openId === rule.id}
-          >
-            <h3 className={`font-['Quicksand'] font-bold text-lg md:text-xl transition-colors ${openId === rule.id ? 'text-[var(--color-naaya-terracotta)]' : 'text-[#1a281f]'}`}>
-              {rule.title}
-            </h3>
-            <div className={`p-2 rounded-full transition-transform duration-300 ${openId === rule.id ? 'bg-[var(--color-naaya-terracotta)] text-white rotate-180' : 'bg-[#1a281f]/5 text-[#1a281f]'}`}>
-              <ChevronDown size={20} strokeWidth={2.5} />
-            </div>
-          </button>
-          
+      {rules.map((rule) => {
+        const isOpen = openId === rule.id;
+        return (
           <div 
-            className={`transition-all duration-300 ease-in-out ${
-              openId === rule.id ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+            key={rule.id} 
+            className={`group border transition-all duration-500 ease-in-out bg-white ${
+              isOpen 
+                ? 'border-[var(--color-naaya-terracotta)]/30 shadow-xl shadow-[var(--color-naaya-terracotta)]/5 -translate-y-1' 
+                : 'border-[#1a281f]/10 hover:border-[#1a281f]/20 hover:shadow-lg hover:shadow-[#1a281f]/5'
             }`}
+            style={{ borderRadius: "16px" }}
           >
-            <div className="p-6 pt-0 border-t border-[#1a281f]/5">
-              <div 
-                className="font-['Spline_Sans'] text-base text-[#1a281f] leading-relaxed rules-content prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{ __html: rule.content }} 
-              />
+            <button
+              onClick={() => toggleRule(rule.id)}
+              className="w-full flex items-center justify-between p-7 text-left transition-colors cursor-pointer outline-none"
+              aria-expanded={isOpen}
+            >
+              <h3 className={`font-['Quicksand'] font-bold text-xl md:text-2xl tracking-tight transition-all duration-300 ${
+                isOpen ? 'text-[var(--color-naaya-terracotta)]' : 'text-[#1a281f]'
+              }`}>
+                {rule.title}
+              </h3>
+              <div className={`flex-shrink-0 ml-4 p-2.5 rounded-full transition-all duration-500 ${
+                isOpen 
+                  ? 'bg-[var(--color-naaya-terracotta)] text-white rotate-180 scale-110 shadow-lg shadow-[var(--color-naaya-terracotta)]/30' 
+                  : 'bg-[#1a281f]/5 text-[#1a281f] group-hover:bg-[#1a281f]/10'
+              }`}>
+                <ChevronDown size={22} strokeWidth={2.5} />
+              </div>
+            </button>
+            
+            <div 
+              className={`transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] overflow-hidden ${
+                isOpen ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'
+              }`}
+            >
+              <div className="px-7 pb-8">
+                <div className="h-px w-full bg-gradient-to-right from-transparent via-[#1a281f]/5 to-transparent mb-6" />
+                <div 
+                  className="font-['Spline_Sans'] text-base md:text-lg text-[#1a281f] leading-relaxed rules-content prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: rule.content }} 
+                />
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
