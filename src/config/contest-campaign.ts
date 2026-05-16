@@ -76,7 +76,7 @@ export const falfaCampaign: ContestCampaign = {
       description: "Une valeur de",
       highlightedText: "50€ (par gagnant)",
       highlightColor: "text-accent-primary",
-      imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAEM53N84ateHH1PC5NIMjoU7om8vvMb7vS6ug4VUNXcrR4yhR95XML1STYpbD49AaLwx3Cp0vxwG4fZcknYGvVjSLSaPhETFK2zZOQUn4_Bgyu_dOjIWXpJlCK7b8r22_mxk8XHvUKcqrEGb-Gor648TWkFqcq88O0DsIFnHr0xOcwZIaQS1Cg-uEKMgD1Q_phoHOpYth8qcnP6pLlE3rUg6YaZNlkkqCXWyuHJe_AxQ4yiT4F3kE7oFxrxpTNiQNblF9X2Hu5RyE"
+      imageUrl: "/images/gift_card_bw.png"
     },
     {
       id: "02",
@@ -84,7 +84,7 @@ export const falfaCampaign: ContestCampaign = {
       winners: "Gagnants 4, 5 et 6",
       title: "ouvrage Africain",
       description: "Une <strong class=\"font-medium text-secondary\">pépite</strong> par gagnant",
-      imageUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAtG64U9kLvcT64ndVxT53qAK9k6PbJki61Ykob-AuIQxBKowm6rEYNnKObr-0iyiVcbyuGNSApFIzFA2x3SWzdurF7Eh8F_-T4dOS43OwAn0cvvCi2-oUXUYkSw4r9ExTHyaQqcQ66clk__NDkvEgyO5e9AaFf9HvVWMR-rbZz4H7VXDiYTk373-FB8ylMD2M_DRAn2lYbzvVLZ6NH5begBuy0dK3BuLBVhNJzOa_DtHsIC7_zUiB1O7lHN7Zr6yREP8JKwDpbhGs"
+      imageUrl: "/images/african_books_bw.png"
     }
   ],
   booksTitle: "Les ouvrages à gagner",
