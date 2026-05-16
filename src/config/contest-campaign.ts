@@ -106,9 +106,9 @@ export const falfaCampaign: ContestCampaign = {
   rulesTitle: "Règlement du jeu concours",
   rulesDescription: "Veuillez prendre connaissance des conditions de notre jeu concours.",
   rules: [
-    { id: "1", title: "1. ORGANISATEUR", content: "NAAYA, marque déposée, organise ce jeu concours gratuit sans obligation d'achat." },
-    { id: "2", title: "2. DATES DU CONCOURS", content: "Le concours se déroule pendant toute la durée du festival FALFA." },
-    { id: "3", title: "3. CONDITIONS DE PARTICIPATION", content: "Ce jeu est ouvert à toute personne physique majeure résidant en France métropolitaine." },
+    { id: "1", title: "1. ORGANISATEUR", content: "Le présent jeu-concours est organisé par la société naaya S.A.S au capital de 7000 €, dont le siège social est situé au 72 RUE DES JACOBINS 80000 AMIENS, immatriculée au RCS d'Amiens sous le numéro 99503016000015." },
+    { id: "2", title: "2. DATES DU CONCOURS", content: "Le jeu se déroule du 19/05/2026 au 18/06/2026 à 17h00 (heure de Paris). Toute participation enregistrée après cette date ne sera pas prise en compte." },
+    { id: "3", title: "3. CONDITIONS DE PARTICIPATION", content: "Ce jeu est gratuit et sans obligation d’achat. Il est ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par foyer (même nom, même adresse email) est autorisée. Pour valider sa participation, l'utilisateur doit : S'abonner aux comptes Instagram @naaya_histoires et @falfa_bordeaux, aimer la publication et remplir intégralement le formulaire de participation sur cette page." },
     { id: "4", title: "4. DOTATIONS", content: "Les lots ne sont ni échangeables, ni remboursables, ni modifiables." },
     { id: "5", title: "5. DÉSIGNATION DES GAGNANTS", content: "Un tirage au sort désignera les gagnants parmi les participants ayant validé toutes les étapes." },
     { id: "6", title: "6. PROTECTION DES DONNÉES", content: "Les données collectées sont utilisées uniquement dans le cadre de ce concours." },
