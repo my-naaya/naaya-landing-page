@@ -164,12 +164,12 @@ export default function ContestPage() {
               </div>
               <div className="w-full md:w-2/3 grid grid-cols-1 md:grid-cols-3 bg-white" style={{ borderRadius: "10px" }}>
                 {campaign.books.map((book, index) => (
-                  <div key={index} className={`p-8 hover:bg-[var(--color-naaya-cream)] transition-colors ${index < campaign.books!.length - 1 ? 'border-b md:border-b-0 md:border-r border-[#1a281f]/10' : ''}`} style={{ borderRadius: "10px" }}>
-                    <h3 className="font-['Quicksand'] font-bold text-xl text-[#1a281f] mb-2 uppercase">{book.title}</h3>
-                    <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase block mb-4">
+                  <div key={index} className={`p-8 flex flex-col hover:bg-[var(--color-naaya-cream)] transition-colors ${index < campaign.books!.length - 1 ? 'border-b md:border-b-0 md:border-r border-[#1a281f]/10' : ''}`} style={{ borderRadius: "10px" }}>
+                    <h3 className="font-['Quicksand'] font-bold text-xl text-[#1a281f] mb-2 uppercase min-h-[3.5rem] flex items-center">{book.title}</h3>
+                    <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase block mb-4 min-h-[1rem]">
                       {book.publisher}
                     </span>
-                    <p className="font-['Spline_Sans'] text-sm text-[#1a281f]">
+                    <p className="font-['Spline_Sans'] text-sm text-[#1a281f] leading-relaxed">
                       {book.description}
                     </p>
                   </div>
