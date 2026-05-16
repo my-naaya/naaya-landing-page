@@ -7,7 +7,7 @@ export default function MainWrapper({ children }: { children: React.ReactNode })
   
   // Si on est dans le "Kiosk Mode" (ex: tunnel de feedback)
   // On enlève le padding top qui laisse la place au header fixe
-  const isKioskMode = pathname?.startsWith('/feedback');
+  const isKioskMode = pathname?.includes('/feedback') || pathname?.includes('/jeu-concours');
 
   return (
     <main className={`flex-grow flex flex-col ${isKioskMode ? '' : 'pt-16 md:pt-20'}`}>
