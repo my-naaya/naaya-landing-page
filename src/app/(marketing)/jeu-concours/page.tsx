@@ -69,11 +69,6 @@ export default function ContestPage() {
                 />
                 <div className="absolute inset-4 border border-primary/10 pointer-events-none"></div>
               </div>
-              <div className="absolute bottom-8 right-8 bg-[var(--color-naaya-cream)] border border-[#1a281f]/20 px-3 py-1.5" style={{ borderRadius: "4px" }}>
-                <p className="font-['Quicksand'] font-bold text-[10px] text-[#1a281f] tracking-tighter uppercase">
-                  {campaign.heroImageCaption}
-                </p>
-              </div>
             </div>
           </div>
         </section>
