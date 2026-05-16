@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { currentCampaign } from "@/config/contest-campaign";
 import ContestForm from "./ContestForm";
+import ContestRulesAccordion from "./ContestRulesAccordion";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -207,13 +208,8 @@ export default function ContestPage() {
                 {campaign.rulesDescription}
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 bg-white" style={{ borderRadius: "10px" }}>
-              {campaign.rules.map((rule, index) => (
-                <div key={rule.id} className={`p-8 border-b border-[#1a281f]/10 ${index % 2 === 0 ? 'md:border-r' : ''}`} style={{ borderRadius: "10px" }}>
-                  <h3 className="font-['Quicksand'] font-bold text-xl text-[#1a281f] mb-2 uppercase">{rule.title}</h3>
-                  <div className="font-['Spline_Sans'] text-sm text-[#1a281f] rules-content" dangerouslySetInnerHTML={{ __html: rule.content }} />
-                </div>
-              ))}
+            <div className="p-6 md:p-20 bg-white" style={{ borderRadius: "10px" }}>
+              <ContestRulesAccordion rules={campaign.rules} />
             </div>
           </div>
         </section>
