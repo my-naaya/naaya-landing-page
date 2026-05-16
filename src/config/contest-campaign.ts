@@ -81,7 +81,7 @@ export const falfaCampaign: ContestCampaign = {
       tag: "LOT .02",
       winners: "Gagnants 4, 5 et 6",
       title: "ouvrage Africain",
-      description: "Une <strong class=\"font-medium text-secondary\">pépite</strong> par gagnant",
+      description: "Une <strong class=\"font-medium text-[#1a281f]\">pépite</strong> par gagnant",
       imageUrl: "/images/african_books_bw.png"
     }
   ],
