@@ -24,7 +24,7 @@ export default function ContestPage() {
         }}
       />
 
-      <main className="relative z-10 pt-0 pb-12">
+      <main className="relative z-10 pt-10 md:pt-0 pb-0">
         {/* Hero Section */}
         <section className="min-h-[85vh] relative flex flex-col lg:flex-row px-6 md:px-20 max-w-[1440px] mx-auto border-x border-[#1a281f]/10 gap-10">
           <div className="w-full lg:w-[60%] flex flex-col justify-center pt-0 pb-6 lg:pb-12 relative z-20">
@@ -34,7 +34,7 @@ export default function ContestPage() {
               </span>
             </div>
             
-            <h1 className="font-['Quicksand'] font-bold text-[#1a281f] leading-[1.1] uppercase mb-8 text-[clamp(2.5rem,6vw,4.5rem)] whitespace-pre-line">
+            <h1 className="font-['Quicksand'] font-bold text-[var(--color-naaya-terracotta)] leading-[1.1] uppercase mb-8 text-[clamp(2.5rem,6vw,4.5rem)] whitespace-pre-line">
               {campaign.title}
             </h1>
             
@@ -80,7 +80,7 @@ export default function ContestPage() {
               <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase mb-4 block">
                 {campaign.visionTagline}
               </span>
-              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[#1a281f] uppercase leading-none mb-6 whitespace-pre-line">
+              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[var(--color-naaya-terracotta)] uppercase leading-none mb-6 whitespace-pre-line">
                 {campaign.visionTitle}
               </h2>
               <p className="font-['Spline_Sans'] text-lg text-[#1a281f] border-l-2 border-[var(--color-naaya-terracotta)] pl-4">
@@ -98,7 +98,7 @@ export default function ContestPage() {
                   style={{ borderRadius: "10px" }}
                 >
                   <span className="font-['Quicksand'] font-black text-6xl text-[#1a281f] opacity-5 block mb-4">{feature.id}</span>
-                  <h3 className="font-['Quicksand'] font-bold text-2xl text-[#1a281f] mb-4 uppercase">{feature.title}</h3>
+                  <h3 className="font-['Quicksand'] font-bold text-2xl text-[var(--color-naaya-terracotta)] mb-4 uppercase">{feature.title}</h3>
                   <p className="font-['Spline_Sans'] text-base text-[#1a281f] max-w-xl">{feature.description}</p>
                 </div>
               ))}
@@ -113,7 +113,7 @@ export default function ContestPage() {
               <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase block mb-2">
                 {campaign.prizesTagline}
               </span>
-              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[#1a281f] uppercase leading-none whitespace-pre-line">
+              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[var(--color-naaya-terracotta)] uppercase leading-none whitespace-pre-line">
                 {campaign.prizesTitle}
               </h2>
             </div>
@@ -139,7 +139,7 @@ export default function ContestPage() {
                     <span className="inline-block px-3 py-1 bg-[#1a281f] text-white font-['Quicksand'] font-semibold text-xs mb-4 uppercase tracking-widest" style={{ borderRadius: "10px" }}>
                       {prize.winners}
                     </span>
-                    <h3 className="font-['Quicksand'] font-bold text-3xl text-[#1a281f] mb-2 uppercase">{prize.title}</h3>
+                    <h3 className="font-['Quicksand'] font-bold text-3xl text-[var(--color-naaya-terracotta)] mb-2 uppercase">{prize.title}</h3>
                     <p className="font-['Spline_Sans'] text-xl text-[#1a281f] lg:whitespace-nowrap overflow-hidden text-ellipsis" dangerouslySetInnerHTML={{__html: prize.description}} />
                   </div>
                 </div>
@@ -153,14 +153,14 @@ export default function ContestPage() {
           <section className="border-b border-[#1a281f]/10">
             <div className="max-w-[1440px] mx-auto border-x border-[#1a281f]/10 flex flex-col md:flex-row">
               <div className="w-full md:w-1/3 p-6 md:p-20 border-b md:border-b-0 md:border-r border-[#1a281f]/10 bg-[var(--color-naaya-cream)] flex flex-col justify-center" style={{ borderRadius: "10px" }}>
-                <h2 className="font-['Quicksand'] font-bold text-4xl md:text-5xl text-[#1a281f] uppercase leading-none">
+                <h2 className="font-['Quicksand'] font-bold text-4xl md:text-5xl text-[var(--color-naaya-terracotta)] uppercase leading-none">
                   {campaign.booksTitle}
                 </h2>
               </div>
               <div className="w-full md:w-2/3 grid grid-cols-1 md:grid-cols-3 bg-white" style={{ borderRadius: "10px" }}>
                 {campaign.books.map((book, index) => (
                   <div key={index} className={`p-8 flex flex-col hover:bg-[var(--color-naaya-cream)] transition-colors ${index < campaign.books!.length - 1 ? 'border-b md:border-b-0 md:border-r border-[#1a281f]/10' : ''}`} style={{ borderRadius: "10px" }}>
-                    <h3 className="font-['Quicksand'] font-bold text-xl text-[#1a281f] mb-2 uppercase min-h-[3.5rem] flex items-center">{book.title}</h3>
+                    <h3 className="font-['Quicksand'] font-bold text-xl text-[var(--color-naaya-terracotta)] mb-2 uppercase min-h-[3.5rem] flex items-center">{book.title}</h3>
                     <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase block mb-4 min-h-[1rem]">
                       {book.publisher}
                     </span>
@@ -177,9 +177,9 @@ export default function ContestPage() {
 
         {/* Registration Form Section */}
         <section id="inscription" className="border-b border-[#1a281f]/10 scroll-mt-24">
-          <div className="max-w-[1440px] mx-auto border-x border-[#1a281f]/10 flex flex-col md:flex-row">
-            <div className="w-full md:w-5/12 p-6 md:p-20 border-b md:border-b-0 md:border-r border-[#1a281f]/10 bg-[var(--color-naaya-cream)]" style={{ borderRadius: "10px" }}>
-              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[#1a281f] mb-6 uppercase leading-none">
+          <div className="max-w-[1440px] mx-auto border-x border-[#1a281f]/10 flex flex-col md:flex-row-reverse">
+            <div className="w-full md:w-5/12 p-6 md:p-20 bg-[var(--color-naaya-cream)]" style={{ borderRadius: "10px" }}>
+              <h2 className="font-['Quicksand'] font-bold text-5xl md:text-6xl text-[var(--color-naaya-terracotta)] mb-6 uppercase leading-none">
                 Finalisez<br/>votre<br/>inscription
               </h2>
               <p className="font-['Spline_Sans'] text-lg text-[#1a281f]">
@@ -187,7 +187,7 @@ export default function ContestPage() {
               </p>
             </div>
             
-            <div className="w-full md:w-7/12 p-6 md:p-20 bg-white" style={{ borderRadius: "10px" }}>
+            <div className="w-full md:w-7/12 p-6 md:p-20 border-b md:border-b-0 md:border-r border-[#1a281f]/10 bg-white" style={{ borderRadius: "10px" }}>
               <ContestForm campaignKey={campaign.id} />
             </div>
           </div>
@@ -196,7 +196,7 @@ export default function ContestPage() {
         <section className="border-b border-[#1a281f]/10">
           <div className="max-w-[1440px] mx-auto border-x border-[#1a281f]/10">
             <div className="p-6 md:p-20 border-b border-[#1a281f]/10 bg-[var(--color-naaya-cream)]" style={{ borderRadius: "10px" }}>
-              <h2 className="font-['Quicksand'] font-bold text-4xl md:text-5xl text-[#1a281f] uppercase leading-none mb-4">
+              <h2 className="font-['Quicksand'] font-bold text-4xl md:text-5xl text-[var(--color-naaya-terracotta)] uppercase leading-none mb-4">
                 {campaign.rulesTitle}
               </h2>
               <p className="font-['Spline_Sans'] text-lg text-[#1a281f]">

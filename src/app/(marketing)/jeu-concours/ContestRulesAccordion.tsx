@@ -34,9 +34,7 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
               className="w-full flex items-center justify-between p-7 text-left transition-colors cursor-pointer outline-none"
               aria-expanded={isOpen}
             >
-              <h3 className={`font-['Quicksand'] font-bold text-xl md:text-2xl tracking-tight transition-all duration-300 ${
-                isOpen ? 'text-[var(--color-naaya-terracotta)]' : 'text-[#1a281f]'
-              }`}>
+              <h3 className="font-['Quicksand'] font-bold text-xl md:text-2xl tracking-tight transition-all duration-300 text-[var(--color-naaya-terracotta)]">
                 {rule.title}
               </h3>
               <div className={`flex-shrink-0 ml-4 p-2.5 rounded-full transition-all duration-500 ${
