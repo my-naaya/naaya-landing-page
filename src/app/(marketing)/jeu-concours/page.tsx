@@ -140,16 +140,11 @@ export default function ContestPage() {
                     </div>
                   </div>
                   <div className="p-10 bg-[var(--color-naaya-cream)] h-full" style={{ borderRadius: "10px" }}>
-                    <span className={`inline-block px-3 py-1 ${index === 0 ? 'bg-primary' : 'bg-secondary'} text-white font-['Quicksand'] font-semibold text-xs mb-4 uppercase tracking-widest`} style={{ borderRadius: "10px" }}>
+                    <span className={`inline-block px-3 py-1 bg-[#1a281f] text-white font-['Quicksand'] font-semibold text-xs mb-4 uppercase tracking-widest`} style={{ borderRadius: "10px" }}>
                       {prize.winners}
                     </span>
                     <h3 className="font-['Quicksand'] font-bold text-3xl text-primary mb-2 uppercase">{prize.title}</h3>
                     <p className="font-['Spline_Sans'] text-xl text-primary/80" dangerouslySetInnerHTML={{__html: prize.description}} />
-                    {prize.highlightedText && (
-                      <p className={`font-['Spline_Sans'] font-medium text-xl ${prize.highlightColor || 'text-[var(--color-naaya-terracotta)]'}`}>
-                        {prize.highlightedText}
-                      </p>
-                    )}
                   </div>
                 </div>
               ))}

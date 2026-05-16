@@ -73,9 +73,7 @@ export const falfaCampaign: ContestCampaign = {
       tag: "LOT .01",
       winners: "Gagnants 1, 2 et 3",
       title: "Carte cadeau",
-      description: "Une valeur de",
-      highlightedText: "50€ (par gagnant)",
-      highlightColor: "text-accent-primary",
+      description: "Une valeur de 50€ (par gagnant)",
       imageUrl: "/images/gift_card_bw.png"
     },
     {
