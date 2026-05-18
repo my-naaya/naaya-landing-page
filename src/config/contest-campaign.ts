@@ -124,7 +124,7 @@ export const falfaCampaign: ContestCampaign = {
     { 
       id: "4", 
       title: "4. DOTATIONS (Valeur totale : env. 200€)", 
-      content: "Sont mis en jeu 6 lots individuels attribués à 6 gagnants différents :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>Lots 1, 2 et 3 : Une carte cadeau naaya d'une valeur de 50€.</li><li>Lots 4, 5 et 6 : Une bande dessinée africaine sélectionnée par le festival FALFA.</li></ul><br/>Les lots ne peuvent être échangés contre leur valeur en espèces ou contre d'autres lots." 
+      content: "Sont mis en jeu 6 lots individuels attribués à 6 gagnants différents :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>Lots 1, 2 et 3 : Une carte cadeau naaya d'une valeur de 50€.</li><li>Lots 4, 5 et 6 : Un ouvrage africain sélectionné par le festival FALFA.</li></ul><br/>Les lots ne peuvent être échangés contre leur valeur en espèces ou contre d'autres lots." 
     },
     { 
       id: "5", 
