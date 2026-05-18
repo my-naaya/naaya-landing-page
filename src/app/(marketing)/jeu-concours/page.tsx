@@ -5,7 +5,7 @@ import ContestRulesAccordion from "./ContestRulesAccordion";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: `Naaya - ${currentCampaign.title}`,
+  title: `naaya - ${currentCampaign.title}`,
   description: currentCampaign.description,
 };
 
@@ -47,7 +47,7 @@ export default function ContestPage() {
             <div>
               <a 
                 href="#inscription"
-                className="group relative inline-flex px-12 py-5 bg-[var(--color-naaya-terracotta)] text-white font-['Quicksand'] font-bold text-base overflow-hidden transition-all uppercase tracking-wider" 
+                className="group relative inline-flex px-4 sm:px-6 md:px-12 py-4 md:py-5 bg-[var(--color-naaya-terracotta)] text-white font-['Quicksand'] font-bold text-xs sm:text-sm md:text-base whitespace-nowrap overflow-hidden transition-all uppercase tracking-wider" 
                 style={{ borderRadius: "10px" }}
               >
                 <span className="relative z-10">FINALISER MA PARTICIPATION</span>
