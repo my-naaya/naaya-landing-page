@@ -43,7 +43,7 @@ export const falfaCampaign: ContestCampaign = {
   tagline: "JEU CONCOURS SPÉCIAL FALFA",
   title: "GAGNEZ DES LOTS EXCEPTIONNELS",
   description: "naaya s'associe au Festival Africain du Livre et du Film d’Animation (FALFA) pour célébrer la culture, la littérature et l'imaginaire. Tentez de remporter des trésors uniques, où le livre et l'artisanat se rencontrent pour faire vibrer la culture africaine.",
-  heroImage: "https://lh3.googleusercontent.com/aida/ADBb0uin_SRUJdeuup4A0MIXdg9-rGN1PuBmCE_HfipSfc9l0bTciRH9sfo63RISmgzolz581YzrYcBjGXGBdEQQK5i4Q7olVktVw74wgUtHEz_l572Q1ek3JbwzlbOIfcMNXapWkXfVGOmOSG3Z7wPyErBm_h5U-cAz5n_3H6hFGzSPG7lKODSTS3bEdppo_uHSVyzLXMiFNDk89haqQ8uSCniknfAzGSKiMYgkL_VQxSmqaEF92meI5D6c3XQ",
+  heroImage: "/images/Litterature-culture-afrique-naaya.webp",
   heroImageCaption: "FIG 01. THE MODERN GRIOT / DIGITAL ARCHIVE",
   visionTagline: "Notre Vision",
   visionTitle: "Honorer\nle griot\nmoderne",
