@@ -161,7 +161,14 @@ export default function ContestPage() {
                 {campaign.books.map((book, index) => {
                   const CardContent = (
                     <>
-                      <h3 className="font-['Quicksand'] font-bold text-xl text-[var(--color-naaya-terracotta)] mb-2 uppercase min-h-[3.5rem] flex items-center">{book.title}</h3>
+                      <h3 className="font-['Quicksand'] font-bold text-xl text-[var(--color-naaya-terracotta)] mb-2 uppercase min-h-[3.5rem] flex items-center">
+                        {book.title}
+                        {book.url && (
+                          <svg className="w-5 h-5 ml-2 text-[var(--color-naaya-terracotta)]/70 opacity-40 group-hover:opacity-100 group-hover:text-[var(--color-naaya-terracotta)] group-focus-visible:opacity-100 group-active:opacity-100 transition-all duration-300 motion-reduce:transition-none shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                        )}
+                      </h3>
                       <span className="font-['Quicksand'] font-semibold text-xs text-[var(--color-naaya-terracotta)] tracking-widest uppercase block mb-4 min-h-[1rem]">
                         {book.publisher}
                       </span>
@@ -171,15 +178,22 @@ export default function ContestPage() {
                     </>
                   );
 
-                  const cardClasses = `p-8 flex flex-col hover:bg-[var(--color-naaya-cream)] transition-colors ${index < campaign.books!.length - 1 ? 'border-b md:border-b-0 md:border-r border-[#1a281f]/10' : ''}`;
+                  const baseClasses = `p-8 flex flex-col bg-white hover:bg-[var(--color-naaya-cream)] ${index < campaign.books!.length - 1 ? 'border-b md:border-b-0 md:border-r border-[#1a281f]/10' : ''}`;
                   const cardStyle = { borderRadius: "10px" };
 
                   return book.url ? (
-                    <a key={index} href={book.url} target="_blank" rel="noopener noreferrer" className={cardClasses} style={cardStyle}>
+                    <a 
+                      key={index} 
+                      href={book.url} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className={`group relative transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_8px_30px_rgb(26,40,31,0.1)] active:scale-[0.97] active:bg-[#1a281f]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-naaya-terracotta)] focus-visible:ring-inset motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:active:scale-100 z-0 hover:z-10 ${baseClasses}`} 
+                      style={cardStyle}
+                    >
                       {CardContent}
                     </a>
                   ) : (
-                    <div key={index} className={cardClasses} style={cardStyle}>
+                    <div key={index} className={`transition-colors duration-300 ${baseClasses}`} style={cardStyle}>
                       {CardContent}
                     </div>
                   );
