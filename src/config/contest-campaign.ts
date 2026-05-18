@@ -30,7 +30,7 @@ export interface ContestCampaign {
   prizesTitle: string;
   prizes: ContestPrize[];
   booksTitle?: string;
-  books?: { title: string; publisher: string; description: string }[];
+  books?: { title: string; publisher: string; description: string; url?: string }[];
   rulesTitle: string;
   rulesDescription: string;
   rules: ContestRule[];
@@ -90,17 +90,20 @@ export const falfaCampaign: ContestCampaign = {
     {
       title: "c'est l'afrique que j'aime",
       publisher: "Issalane Éditions",
-      description: "Le cahier \"C'est l'Afrique que j'aime - Mots croisés\", propose plus de 50 grilles et jeux éducatifs sur l'Afrique et sa richesse culturelle."
+      description: "Le cahier \"C'est l'Afrique que j'aime - Mots croisés\", propose plus de 50 grilles et jeux éducatifs sur l'Afrique et sa richesse culturelle.",
+      url: "https://issalane-boutique.com/"
     },
     {
       title: "La légende de Thessaba",
       publisher: "Cahela",
-      description: "À l’origine, quand les Esprits et les Hommes vivaient en harmonie, ces derniers reçurent la protection du monde spirituel. Mais les humains étant ce qu’ils sont, ils s’autodétruisirent avec leur vanité et leur soif de pouvoir..."
+      description: "À l’origine, quand les Esprits et les Hommes vivaient en harmonie, ces derniers reçurent la protection du monde spirituel. Mais les humains étant ce qu’ils sont, ils s’autodétruisirent avec leur vanité et leur soif de pouvoir...",
+      url: "https://www.editions-harmattan.fr/catalogue/livre/la-legende-de-thessaba/5130"
     },
     {
       title: "Elikya Origins",
       publisher: "Lukeba",
-      description: "Elikya Origins est un univers narratif et visuel développé autour du manga, qui mêle influences africaines et codes du storytelling japonais."
+      description: "Elikya Origins est un univers narratif et visuel développé autour du manga, qui mêle influences africaines et codes du storytelling japonais.",
+      url: "https://www.falfa.fr/exposants/elikya-origins/"
     }
   ],
   rulesTitle: "Règlement du jeu concours",
