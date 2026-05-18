@@ -222,7 +222,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
             {...register("newsletterAccepted")}
           />
           <span className="font-['Spline_Sans'] text-sm text-[#1a281f] leading-snug">
-            Je souhaite m&apos;inscrire à la newsletter de Naaya pour recevoir les actualités et offres{" "}
+            Je souhaite m&apos;inscrire à la newsletter de naaya pour recevoir les actualités et offres{" "}
             <span className="text-[#1a281f] text-xs">(facultatif)</span>
           </span>
         </label>
