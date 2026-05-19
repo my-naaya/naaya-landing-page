@@ -122,7 +122,7 @@ export const falfaCampaign: ContestCampaign = {
     { 
       id: "3", 
       title: "3. CONDITIONS DE PARTICIPATION", 
-      content: "Ce jeu est gratuit et sans obligation d’achat. Il est ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par foyer (même nom, même adresse email) est autorisée.<br/><br/>Pour valider sa participation, l'utilisateur doit :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>S'abonner aux comptes Instagram @naaya_histoires et @falfa_bordeaux.</li><li>Aimer la publication et remplir intégralement le formulaire de participation sur cette page.</li></ul>" 
+      content: "Ce jeu est gratuit et sans obligation d’achat. Il est ouvert à toute personne physique majeure résidant en France métropolitaine. Une seule participation par foyer (même nom, même adresse email) est autorisée.<br/><br/>Pour valider sa participation, l'utilisateur doit :<ul class=\"list-disc pl-5 mt-2 space-y-1\"><li>S'abonner aux comptes Instagram @naaya_histoires et @recah_asso.</li><li>Aimer la publication et remplir intégralement le formulaire de participation sur cette page.</li></ul>" 
     },
     { 
       id: "4", 
