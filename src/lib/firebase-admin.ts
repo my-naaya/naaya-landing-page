@@ -1,27 +1,59 @@
-import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { initializeApp, getApps, cert, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
+/**
+ * Initialise le SDK Firebase Admin.
+ *
+ * Stratégie d'authentification :
+ * - Production (Cloud Run / Firebase App Hosting) : Application Default Credentials (ADC).
+ *   Le Cloud Run dispose automatiquement d'une identité Google — aucune clé privée nécessaire.
+ *   La variable d'environnement K_SERVICE est injectée automatiquement par Cloud Run.
+ * - Local (.env.local) : Credentials explicites via cert() avec compte de service.
+ */
 export function getFirebaseAdminApp() {
+    // Évite une double initialisation (pattern singleton Next.js)
     if (getApps().length > 0) {
         return getApps()[0];
     }
 
+    // K_SERVICE est injecté automatiquement par Cloud Run et Firebase App Hosting
+    const isCloudRun = !!process.env.K_SERVICE;
+
+    if (isCloudRun) {
+        // Production : ADC — aucune clé privée requise dans l'environnement
+        console.info("[firebase-admin] Cloud Run détecté (K_SERVICE=%s) → Application Default Credentials activés.", process.env.K_SERVICE);
+        return initializeApp({ credential: applicationDefault() });
+    }
+
+    // Local : credentials explicites depuis .env.local
     const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
+    // Le Secret Manager encode les retours à la ligne en \n littéral — on les restaure
     const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
 
     if (!projectId || !clientEmail || !privateKey) {
-        console.warn("Variables Firebase Admin manquantes pour getFirebaseAdminApp");
-        // Throw or return initialized app with default credentials if running in GCP
-        return initializeApp();
+        // En local, ces variables sont obligatoires — on fail explicitement plutôt que silencieusement
+        throw new Error(
+            "[firebase-admin] Variables manquantes en local. Vérifiez .env.local : " +
+            [!projectId && "NEXT_PUBLIC_FIREBASE_PROJECT_ID", !clientEmail && "FIREBASE_ADMIN_CLIENT_EMAIL", !privateKey && "FIREBASE_ADMIN_PRIVATE_KEY"]
+                .filter(Boolean)
+                .join(", ")
+        );
     }
 
+    console.info("[firebase-admin] Mode local → credentials explicites (clientEmail=%s).", clientEmail);
     return initializeApp({
         credential: cert({ projectId, clientEmail, privateKey }),
     });
 }
 
 export function getAdminFirestore() {
-    getFirebaseAdminApp();
-    return getFirestore();
+    try {
+        getFirebaseAdminApp();
+        return getFirestore();
+    } catch (err: unknown) {
+        // Propager l'erreur avec un contexte clair pour faciliter le debug dans les logs App Hosting
+        console.error("[firebase-admin] Échec critique d'initialisation du SDK Admin :", err);
+        throw err;
+    }
 }

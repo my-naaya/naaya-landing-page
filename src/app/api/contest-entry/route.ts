@@ -1,3 +1,7 @@
+// Force le rendu dynamique : cette route fait des écritures en base—jamais de cache statique Next.js.
+// (les routes POST sont dynamiques par défaut, mais on le documente explicitement)
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from "next/server";
 import { getAdminFirestore } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
@@ -72,30 +76,46 @@ export async function POST(request: Request) {
     };
 
     try {
-      // .create() will throw an error if the document already exists
+      // .create() échouera si le document existe déjà (code gRPC 6 = ALREADY_EXISTS)
       await entriesRef.doc(deterministicId).create(newEntry);
-    } catch (err: any) {
-      // Firestore returns ALREADY_EXISTS code 6
-      if (err.code === 6) {
+    } catch (err: unknown) {
+      // Code gRPC 6 = ALREADY_EXISTS : email déjà enregistré pour cette campagne
+      if ((err as { code?: number })?.code === 6) {
         return NextResponse.json(
           { success: false, error: "Cet email participe déjà à ce concours." },
           { status: 400 }
         );
       }
+      // Erreur Firestore inattendue — logger le code gRPC pour faciliter le debug
+      const grpcCode = (err as { code?: number })?.code ?? "N/A";
+      const grpcDetails = (err as { details?: string })?.details ?? (err as Error)?.message ?? "Inconnu";
+      console.error(`[contest-entry] Erreur Firestore — gRPC code=${grpcCode} (7=PERMISSION_DENIED, 14=UNAVAILABLE) : ${grpcDetails}`);
       throw err;
     }
 
     return NextResponse.json({ success: true, message: "Votre participation a été enregistrée avec succès !" });
-  } catch (error) {
-    console.error("Erreur lors de l'inscription au concours:", error);
-    
+  } catch (error: unknown) {
+    // --- Cas 1 : Erreur d'initialisation du SDK Admin (config, credentials manquants) ---
+    const errorMessage = (error as Error)?.message ?? "";
+    if (errorMessage.includes("[firebase-admin]")) {
+      console.error("[contest-entry] Erreur d'initialisation Firebase Admin SDK :", errorMessage);
+      return NextResponse.json(
+        { success: false, error: "Erreur de configuration serveur. Veuillez réessayer plus tard." },
+        { status: 503 }
+      );
+    }
+
+    // --- Cas 2 : Erreur de validation Zod (données invalides depuis le client) ---
     if (error instanceof z.ZodError) {
+      console.warn("[contest-entry] Validation échouée :", error.errors);
       return NextResponse.json(
         { success: false, error: "Données invalides.", details: error.errors },
         { status: 400 }
       );
     }
 
+    // --- Cas 3 : Erreur Firestore ou erreur inattendue ---
+    console.error("[contest-entry] Erreur inattendue lors de l'inscription :", error);
     return NextResponse.json(
       { success: false, error: "Une erreur est survenue lors de l'enregistrement." },
       { status: 500 }
