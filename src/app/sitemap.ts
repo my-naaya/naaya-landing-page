@@ -1,6 +1,5 @@
 import { MetadataRoute } from 'next';
-import { initializeApp as initAdmin, getApps as getAdminApps, cert } from "firebase-admin/app";
-import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import { getAdminFirestore } from "@/lib/firebase-admin";
 import { initializeApp as initClient, getApps as getClientApps } from "firebase/app";
 import { getFirestore as getClientFirestore, collection, getDocs } from "firebase/firestore";
 
@@ -8,28 +7,14 @@ import { getFirestore as getClientFirestore, collection, getDocs } from "firebas
  * Initialisation hybride pour le build statique (Sitemap).
  */
 async function getDbForBuild() {
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-    let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
-
-    if (projectId && clientEmail && privateKey) {
-        try {
-            if (getAdminApps().length === 0) {
-                if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
-                    privateKey = privateKey.substring(1, privateKey.length - 1);
-                }
-                privateKey = privateKey.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n");
-                initAdmin({
-                    credential: cert({ projectId, clientEmail, privateKey }),
-                    projectId
-                });
-            }
-            return { type: 'admin', db: getAdminFirestore() };
-        } catch (e) {
-            console.warn("⚠️ Sitemap: Échec Admin SDK, passage au Client SDK.");
-        }
+    try {
+        const db = getAdminFirestore();
+        return { type: 'admin', db };
+    } catch (e) {
+        console.warn("⚠️ Sitemap: Échec Admin SDK, passage au Client SDK.", e);
     }
 
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
     if (apiKey) {
         try {

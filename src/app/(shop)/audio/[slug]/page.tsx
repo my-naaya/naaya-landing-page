@@ -3,8 +3,7 @@
 // Compatible avec output: "export" (Firebase Hosting)
 // =============================================
 
-import { initializeApp as initAdmin, getApps as getAdminApps, cert } from "firebase-admin/app";
-import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import { getAdminFirestore } from "@/lib/firebase-admin";
 import { initializeApp as initClient, getApps as getClientApps } from "firebase/app";
 import { getFirestore as getClientFirestore, collection, getDocs } from "firebase/firestore";
 import AudioContent from "./AudioContent";
@@ -16,36 +15,16 @@ import type { Metadata } from "next";
  * Priorité au SDK Admin (plus stable en Node), fallback sur SDK Client.
  */
 async function getDbForBuild() {
-    // 1. Essai avec Firebase Admin
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-    let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
-
-    if (projectId && clientEmail && privateKey) {
-        try {
-            if (getAdminApps().length === 0) {
-                // Nettoyage ultra-robuste de la clé privée
-                // 1. Suppression des guillemets éventuels
-                let cleanKey = privateKey.trim();
-                if (cleanKey.startsWith('"') && cleanKey.endsWith('"')) {
-                    cleanKey = cleanKey.substring(1, cleanKey.length - 1);
-                }
-                // 2. Remplacement des doubles anti-slash \\n par de vrais sauts de ligne
-                // et gestion des \n simples déjà présents
-                cleanKey = cleanKey.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n");
-                
-                initAdmin({
-                    credential: cert({ projectId, clientEmail, privateKey: cleanKey }),
-                    projectId
-                });
-            }
-            return { type: 'admin', db: getAdminFirestore() };
-        } catch (e) {
-            console.warn("⚠️ getDbForBuild: Échec Admin SDK, passage au Client SDK.", e);
-        }
+    // 1. Essai avec Firebase Admin (initialisation centralisée)
+    try {
+        const db = getAdminFirestore();
+        return { type: 'admin', db };
+    } catch (e) {
+        console.warn("⚠️ getDbForBuild: Échec Admin SDK, passage au Client SDK.", e);
     }
 
     // 2. Fallback SDK Client
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
     if (apiKey) {
         try {

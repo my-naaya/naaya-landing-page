@@ -11,37 +11,8 @@
 // =============================================
 
 import { NextRequest, NextResponse } from "next/server";
-import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getFirebaseAdminApp } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
-
-// ─────────────────────────────────────────────
-// 1. INITIALISATION DE FIREBASE ADMIN (côté serveur uniquement)
-//    Firebase Admin permet d'écrire dans Storage sans authentification utilisateur.
-// ─────────────────────────────────────────────
-function getFirebaseAdminApp() {
-    // Vérifier si l'app est déjà initialisée (singleton pattern pour Next.js)
-    if (getApps().length > 0) {
-        return getApps()[0];
-    }
-
-    // Les credentials sont lus depuis les variables d'environnement côté serveur
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
-    const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-
-    if (!projectId || !clientEmail || !privateKey || !storageBucket) {
-        throw new Error(
-            "Variables Firebase Admin manquantes. Vérifiez : " +
-            "FIREBASE_ADMIN_CLIENT_EMAIL, FIREBASE_ADMIN_PRIVATE_KEY dans .env.local"
-        );
-    }
-
-    return initializeApp({
-        credential: cert({ projectId, clientEmail, privateKey }),
-        storageBucket,
-    });
-}
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-audio
@@ -125,7 +96,7 @@ export async function POST(req: NextRequest) {
 
         const adminApp = getFirebaseAdminApp();
         const storage = getStorage(adminApp);
-        const bucket = storage.bucket();
+        const bucket = storage.bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
 
         // Nom du fichier : "histoires/naaya_histoire_<timestamp>.mp3"
         const timestamp = Date.now();

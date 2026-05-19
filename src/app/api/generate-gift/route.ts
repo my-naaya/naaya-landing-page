@@ -1,36 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getFirebaseAdminApp, getAdminFirestore } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
-// getFirestore permet d'écrire dans la base de données Firestore côté serveur
-import { getFirestore } from "firebase-admin/firestore";
 import { generateText } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-
-// ─────────────────────────────────────────────
-// 1. INITIALISATION DE FIREBASE ADMIN
-// ─────────────────────────────────────────────
-function getFirebaseAdminApp() {
-    if (getApps().length > 0) {
-        return getApps()[0];
-    }
-
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
-    const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-
-    if (!projectId || !clientEmail || !privateKey || !storageBucket) {
-        throw new Error(
-            "Variables Firebase Admin manquantes. Vérifiez : " +
-            "FIREBASE_ADMIN_CLIENT_EMAIL, FIREBASE_ADMIN_PRIVATE_KEY dans .env.local"
-        );
-    }
-
-    return initializeApp({
-        credential: cert({ projectId, clientEmail, privateKey }),
-        storageBucket,
-    });
-}
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-gift
@@ -113,7 +85,7 @@ export async function POST(req: NextRequest) {
 
         const adminApp = getFirebaseAdminApp();
         const storage = getStorage(adminApp);
-        const bucket = storage.bucket();
+        const bucket = storage.bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
 
         const timestamp = Date.now();
         const fileName = `cadeaux_salon/naaya_cadeau_${timestamp}.mp3`;
@@ -144,7 +116,7 @@ export async function POST(req: NextRequest) {
         // ─────────────────────────────────────────────
         console.log("[generate-gift] Étape 4 : Sauvegarde dans Firestore...");
 
-        const firestore = getFirestore(adminApp);
+        const firestore = getAdminFirestore();
         const giftDocRef = await firestore.collection("gift_generations").add({
             // Informations sur le destinataire
             recipientName: firstName,
