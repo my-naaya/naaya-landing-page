@@ -16,12 +16,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import { auth, googleProvider } from '@/services/firebase';
-import { signInWithPopup, FacebookAuthProvider, type AuthError } from 'firebase/auth';
+import { signInWithPopup, FacebookAuthProvider, type AuthError, onAuthStateChanged, signOut } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
-import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock } from 'lucide-react';
+import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail } from 'lucide-react';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
+
+    // ── États Auth & Email ──
+    const [user, setUser] = useState<any>(null);
+    const [email, setEmail] = useState('');
 
     // ── Case newsletter ──
     const [newsletter, setNewsletter] = useState(false);
@@ -35,6 +39,17 @@ export default function CheckoutContent() {
     // ── État pour les connexions sociales ──
     const [socialLoading, setSocialLoading] = useState<'google' | 'facebook' | null>(null);
     const [socialError, setSocialError] = useState<string | null>(null);
+
+    // Écouter en temps réel le statut d'authentification
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+            if (currentUser?.email) {
+                setEmail(currentUser.email);
+            }
+        });
+        return () => unsubscribe();
+    }, []);
 
     // ═══════════════════════════════════════════════════
     // handleGoogleLogin — Connexion via Google
@@ -119,13 +134,28 @@ export default function CheckoutContent() {
         if (isPending) return;
         setError(null);
 
+        // Validation e-mail si invité
+        if (!user && !email.trim()) {
+            setError("Veuillez saisir votre adresse e-mail pour le suivi de votre commande.");
+            return;
+        }
+
+        if (!user) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.trim())) {
+                setError("Veuillez saisir une adresse e-mail valide.");
+                return;
+            }
+        }
+
         startTransition(async () => {
             try {
                 // Appel via le service centralisé (plus de fetch direct ici)
                 const { url } = await createCheckoutSession({
                     items: stripeItems,
                     newsletter,
-                    firebaseUID: auth.currentUser?.uid,
+                    firebaseUID: auth.currentUser?.uid || undefined,
+                    email: email.trim() || undefined,
                 });
                 // Rediriger vers la page Stripe Checkout
                 window.location.href = url;
@@ -205,84 +235,105 @@ export default function CheckoutContent() {
                                 </h2>
                             </div>
                             <div className="bg-white rounded-2xl p-6 shadow-sm border border-naaya-dark/5">
-                                <div className="flex flex-col gap-4">
-                                    {/* Boutons invité / connexion */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <button className="flex items-center justify-center gap-3 w-full py-3 px-4 border border-naaya-dark/10 rounded-xl hover:bg-naaya-cream/50 transition-colors group">
-                                            <User className="w-6 h-6 text-naaya-dark/60 group-hover:text-naaya-terracotta" />
-                                            <span className="font-semibold text-sm text-naaya-dark">Continuer en tant qu&apos;invité</span>
-                                        </button>
-                                        <button className="flex items-center justify-center gap-3 w-full py-3 px-4 bg-naaya-terracotta/10 border border-naaya-terracotta/20 rounded-xl hover:bg-naaya-terracotta/20 transition-colors text-naaya-terracotta">
-                                            <span className="font-semibold text-sm">Se connecter</span>
-                                        </button>
-                                    </div>
-
-                                    {/* Séparateur */}
-                                    <div className="relative flex py-2 items-center">
-                                        <div className="flex-grow border-t border-naaya-dark/10"></div>
-                                        <span className="flex-shrink-0 mx-4 text-text-muted text-xs font-bold tracking-wider">
-                                            Ou rejoindre avec
-                                        </span>
-                                        <div className="flex-grow border-t border-naaya-dark/10"></div>
-                                    </div>
-
-                                    {/* Boutons sociaux */}
-                                    <div className="grid grid-cols-2 gap-4">
-                                        {/* Bouton Google — connecté à Firebase Auth via signInWithPopup */}
+                                {user ? (
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-naaya-green/5 border border-naaya-green/10 rounded-xl">
+                                        <div className="flex items-center gap-3">
+                                            <CheckCircle className="w-6 h-6 text-naaya-green" />
+                                            <div>
+                                                <p className="text-sm font-bold text-naaya-dark">Connecté à votre compte</p>
+                                                <p className="text-xs text-text-muted">{user.email}</p>
+                                            </div>
+                                        </div>
                                         <button
-                                            onClick={handleGoogleLogin}
-                                            disabled={socialLoading !== null}
-                                            className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'google'
-                                                ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
-                                                : 'hover:bg-naaya-cream/50'
-                                                }`}
+                                            onClick={() => signOut(auth)}
+                                            className="text-xs font-bold text-naaya-terracotta hover:underline text-left font-quicksand"
                                         >
-                                            {socialLoading === 'google' ? (
-                                                <svg className="animate-spin h-5 w-5 text-naaya-dark/40" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                                </svg>
-                                            ) : (
-                                                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                                                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-                                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                                                </svg>
-                                            )}
-                                            <span className="font-medium text-sm text-naaya-dark">Google</span>
-                                        </button>
-
-                                        {/* Bouton Facebook — connecté à Firebase Auth via signInWithPopup */}
-                                        <button
-                                            onClick={handleFacebookLogin}
-                                            disabled={socialLoading !== null}
-                                            className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'facebook'
-                                                ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
-                                                : 'hover:bg-naaya-cream/50'
-                                                }`}
-                                        >
-                                            {socialLoading === 'facebook' ? (
-                                                <svg className="animate-spin h-5 w-5 text-[#1877F2]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                                </svg>
-                                            ) : (
-                                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
-                                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                                                </svg>
-                                            )}
-                                            <span className="font-medium text-sm text-naaya-dark">Facebook</span>
+                                            Changer de compte
                                         </button>
                                     </div>
+                                ) : (
+                                    <div className="flex flex-col gap-5">
+                                        {/* E-mail invité */}
+                                        <div className="flex flex-col gap-1.5">
+                                            <label className="text-xs font-semibold text-text-muted">Adresse e-mail (pour le suivi de votre commande)</label>
+                                            <div className="relative">
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-naaya-dark/30" />
+                                                <input
+                                                    className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 pl-10 pr-4 text-naaya-dark outline-none transition-all text-sm"
+                                                    placeholder="votre@email.com"
+                                                    type="email"
+                                                    value={email}
+                                                    onChange={(e) => setEmail(e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
 
-                                    {/* Message d'erreur de connexion sociale */}
-                                    {socialError && (
-                                        <p className="text-center text-xs text-red-600 bg-red-50 py-2 px-4 rounded-xl border border-red-100">
-                                            {socialError}
-                                        </p>
-                                    )}
-                                </div>
+                                        {/* Séparateur */}
+                                        <div className="relative flex py-2 items-center">
+                                            <div className="flex-grow border-t border-naaya-dark/10"></div>
+                                            <span className="flex-shrink-0 mx-4 text-text-muted text-xs font-bold tracking-wider">
+                                                Ou connectez-vous avec
+                                            </span>
+                                            <div className="flex-grow border-t border-naaya-dark/10"></div>
+                                        </div>
+
+                                        {/* Boutons sociaux */}
+                                        <div className="grid grid-cols-2 gap-4">
+                                            {/* Bouton Google */}
+                                            <button
+                                                onClick={handleGoogleLogin}
+                                                disabled={socialLoading !== null}
+                                                className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'google'
+                                                    ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
+                                                    : 'hover:bg-naaya-cream/50'
+                                                    }`}
+                                            >
+                                                {socialLoading === 'google' ? (
+                                                    <svg className="animate-spin h-5 w-5 text-naaya-dark/40" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                                    </svg>
+                                                ) : (
+                                                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                                                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                                                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                                                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                                                    </svg>
+                                                )}
+                                                <span className="font-medium text-sm text-naaya-dark">Google</span>
+                                            </button>
+
+                                            {/* Bouton Facebook */}
+                                            <button
+                                                onClick={handleFacebookLogin}
+                                                disabled={socialLoading !== null}
+                                                className={`flex items-center justify-center gap-2 py-2.5 px-4 border border-naaya-dark/10 rounded-xl transition-colors ${socialLoading === 'facebook'
+                                                    ? 'opacity-70 cursor-not-allowed bg-naaya-cream/30'
+                                                    : 'hover:bg-naaya-cream/50'
+                                                    }`}
+                                            >
+                                                {socialLoading === 'facebook' ? (
+                                                    <svg className="animate-spin h-5 w-5 text-[#1877F2]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                                    </svg>
+                                                ) : (
+                                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
+                                                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                                    </svg>
+                                                )}
+                                                <span className="font-medium text-sm text-naaya-dark">Facebook</span>
+                                            </button>
+                                        </div>
+
+                                        {socialError && (
+                                            <p className="text-center text-xs text-red-600 bg-red-50 py-2 px-4 rounded-xl border border-red-100">
+                                                {socialError}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </section>
 
@@ -296,80 +347,16 @@ export default function CheckoutContent() {
                                     Adresse de livraison
                                 </h2>
                             </div>
-                            <div className="bg-white rounded-2xl p-6 shadow-sm border border-naaya-dark/5 flex flex-col gap-6">
-                                {/* Méthode de livraison */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <label className="cursor-pointer relative">
-                                        <input defaultChecked name="delivery_method" type="radio" className="peer sr-only" />
-                                        <div className="p-4 rounded-xl border-2 border-naaya-dark/10 peer-checked:border-naaya-terracotta peer-checked:bg-naaya-terracotta/5 hover:bg-naaya-cream/50 transition-all h-full flex items-center gap-3">
-                                            <Home className="w-5 h-5 text-naaya-dark/40 peer-checked:text-naaya-terracotta" />
-                                            <div>
-                                                <p className="font-bold text-sm text-naaya-dark">Livraison à domicile</p>
-                                                <p className="text-xs text-text-muted">2-3 jours ouvrés</p>
-                                            </div>
-                                        </div>
-                                    </label>
-                                    <label className="cursor-pointer relative">
-                                        <input name="delivery_method" type="radio" className="peer sr-only" />
-                                        <div className="p-4 rounded-xl border-2 border-naaya-dark/10 peer-checked:border-naaya-terracotta peer-checked:bg-naaya-terracotta/5 hover:bg-naaya-cream/50 transition-all h-full flex items-center gap-3">
-                                            <Store className="w-5 h-5 text-naaya-dark/40 peer-checked:text-naaya-terracotta" />
-                                            <div>
-                                                <p className="font-bold text-sm text-naaya-dark">Point relais</p>
-                                                <p className="text-xs text-text-muted">Gratuit dès {FREE_SHIPPING_THRESHOLD}€</p>
-                                            </div>
-                                        </div>
-                                    </label>
-                                </div>
-
-                                {/* Formulaire adresse */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="flex flex-col gap-1.5">
-                                        <label className="text-xs font-semibold text-text-muted">Prénom</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="Sarah"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-1.5">
-                                        <label className="text-xs font-semibold text-text-muted">Nom</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="Dupont"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-1.5 md:col-span-2">
-                                        <label className="text-xs font-semibold text-text-muted">Adresse</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="123 rue de Rivoli"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-1.5">
-                                        <label className="text-xs font-semibold text-text-muted">Code postal</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="75001"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-1.5">
-                                        <label className="text-xs font-semibold text-text-muted">Ville</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="Paris"
-                                            type="text"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-1.5 md:col-span-2">
-                                        <label className="text-xs font-semibold text-text-muted">Numéro de téléphone</label>
-                                        <input
-                                            className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 px-4 text-naaya-dark outline-none transition-all"
-                                            placeholder="+33 6 12 34 56 78"
-                                            type="tel"
-                                        />
+                            <div className="bg-white rounded-2xl p-6 shadow-sm border border-naaya-dark/5 flex flex-col gap-4">
+                                <div className="flex items-start gap-4 p-5 bg-naaya-cream rounded-xl border border-naaya-terracotta/10">
+                                    <Lock className="w-6 h-6 text-naaya-terracotta flex-shrink-0 mt-0.5" />
+                                    <div className="flex flex-col gap-1">
+                                        <p className="font-semibold text-sm text-naaya-dark leading-relaxed">
+                                            Votre adresse de livraison et vos coordonnées seront collectées de manière sécurisée sur la page de paiement Stripe. Vous n&apos;avez rien à saisir ici.
+                                        </p>
+                                        <p className="text-xs text-text-muted">
+                                            Vous pourrez choisir votre adresse postale de livraison et votre numéro de téléphone (requis pour le transporteur) à l&apos;étape suivante.
+                                        </p>
                                     </div>
                                 </div>
                             </div>

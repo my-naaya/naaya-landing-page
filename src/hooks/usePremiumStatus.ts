@@ -18,7 +18,7 @@
 
 import { useState, useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot, collection, query, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
 interface UsePremiumStatusReturn {
@@ -45,23 +45,24 @@ export function usePremiumStatus(): UsePremiumStatusReturn {
                 return;
             }
 
-            // Étape 2 : écoute le document Firestore de l'utilisateur en temps réel
-            // onSnapshot met à jour immédiatement quand Firestore change
-            const userDocRef = doc(db, "users", user.uid);
+            // Étape 2 : écoute les abonnements de l'utilisateur connecté en temps réel
+            // Filtré obligatoirement par parentId == user.uid et status actif (active / trialing)
+            const subscriptionsRef = collection(db, "subscriptions");
+            const q = query(
+                subscriptionsRef,
+                where("parentId", "==", user.uid),
+                where("status", "in", ["active", "trialing"])
+            );
+
             const unsubscribeFirestore = onSnapshot(
-                userDocRef,
+                q,
                 (snapshot) => {
-                    if (snapshot.exists()) {
-                        // Lit le champ isPremium dans le document Firestore
-                        setIsPremium(snapshot.data()?.isPremium === true);
-                    } else {
-                        // Aucun document Firestore → pas premium
-                        setIsPremium(false);
-                    }
+                    // Si on trouve au moins une souscription active, l'utilisateur est Premium
+                    setIsPremium(!snapshot.empty);
                     setIsLoading(false);
                 },
                 (err) => {
-                    // Erreur Firestore (règles, réseau...)
+                    // Erreur Firestore (règles de sécurité, problème réseau...)
                     console.error("Erreur lecture statut premium:", err);
                     setError("Impossible de vérifier le statut premium.");
                     setIsLoading(false);

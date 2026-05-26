@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation';
 // Types
 // ─────────────────────────────────────────────
 
-// Structure des données profil dans Firestore (collection: users/{uid})
+// Structure des données profil dans Firestore (collection: parents/{uid})
 interface UserProfile {
     firstName: string;
     lastName: string;
@@ -61,7 +61,7 @@ export default function ProfileForm() {
     // ─────────────────────────────────────────
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
+        const unsubscribe = auth.onAuthStateChanged(async (currentUser: User | null) => {
             if (currentUser) {
                 // Utilisateur réel connecté
                 setUser(currentUser);
@@ -70,7 +70,7 @@ export default function ProfileForm() {
 
                 // Tenter de charger le profil Firestore existant
                 try {
-                    const profileRef = doc(db, 'users', currentUser.uid);
+                    const profileRef = doc(db, 'parents', currentUser.uid);
                     const profileSnap = await getDoc(profileRef);
 
                     if (profileSnap.exists()) {
@@ -133,9 +133,9 @@ export default function ProfileForm() {
             // 1️⃣ Mise à jour du displayName dans Firebase Auth
             await updateProfile(user, { displayName: fullName });
 
-            // 2️⃣ Synchronisation vers Firestore (collection: users/{uid})
+            // 2️⃣ Synchronisation vers Firestore (collection: parents/{uid})
             //    merge: true → on ne remplace pas les champs absents (ex: isPremium)
-            const profileRef = doc(db, 'users', user.uid);
+            const profileRef = doc(db, 'parents', user.uid);
             await setDoc(profileRef, {
                 firstName: firstName.trim(),
                 lastName: lastName.trim(),
@@ -168,7 +168,7 @@ export default function ProfileForm() {
         if (isDemo || !user || user.uid === 'mock-123') return;
 
         try {
-            const profileRef = doc(db, 'users', user.uid);
+            const profileRef = doc(db, 'parents', user.uid);
             await setDoc(profileRef, {
                 [field]: value,
                 updatedAt: serverTimestamp(),
@@ -213,7 +213,7 @@ export default function ProfileForm() {
             await updateEmail(user, email);
 
             // Synchronisation de l'email dans Firestore aussi
-            const profileRef = doc(db, 'users', user.uid);
+            const profileRef = doc(db, 'parents', user.uid);
             await setDoc(profileRef, { email, updatedAt: serverTimestamp() }, { merge: true });
 
             setMessage({ type: 'success', text: 'Votre email a été mis à jour avec succès.' });

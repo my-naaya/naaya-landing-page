@@ -197,7 +197,7 @@ export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancel
  * Collection Firestore : `orders`
  */
 export interface Order {
-    /** UID Firebase du client (= clé de users/{userId}) */
+    /** UID Firebase du client (= clé de parents/{userId}) */
     customer_id: string;
     /** Articles commandés (prix figés à l'achat) */
     items: OrderItem[];
@@ -211,11 +211,11 @@ export interface Order {
     created_at: Timestamp;
 }
 
-// ── Collection: users ─────────────────────────
+// ── Collection: parents ────────────────────────
 
 /**
  * Une adresse de livraison.
- * Sous-collection Firestore : `users/{userId}/shipping_addresses`
+ * Sous-collection Firestore : `parents/{userId}/shipping_addresses`
  */
 export interface ShippingAddress {
     /** Libellé de l'adresse (ex: "Maison", "Bureau") */
@@ -233,15 +233,17 @@ export interface ShippingAddress {
 }
 
 /**
- * Un profil utilisateur.
- * Collection Firestore : `users`
+ * Un profil parent.
+ * Collection Firestore : `parents`
  * ID du document : UID Firebase Auth
  */
-export interface User {
+export interface Parent {
     /** Adresse email */
     email: string;
-    /** Nom affiché */
-    display_name: string;
+    /** Prénom du parent */
+    firstName: string;
+    /** Nom du parent */
+    lastName: string;
     /** Date de création du compte */
     created_at: Timestamp;
 }

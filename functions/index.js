@@ -87,7 +87,7 @@ exports.createCheckoutSession = onRequest(
             }
 
             try {
-                const { items, newsletter, firebaseUID } = req.body;
+                const { items, newsletter, firebaseUID, email } = req.body;
 
                 // Validation des articles reçus
                 if (!items || !Array.isArray(items) || items.length === 0) {
@@ -140,9 +140,6 @@ exports.createCheckoutSession = onRequest(
                     });
                 }
 
-                // Variables pour Stripe
-
-
                 // Créer la session Stripe Checkout
                 // Les URLs de redirection utilisent une variable d'environnement
                 // pour éviter les URLs hardcodées et faciliter les tests/déploiements.
@@ -156,6 +153,14 @@ exports.createCheckoutSession = onRequest(
                     // URL en cas d'annulation (retour au checkout)
                     cancel_url: `${siteBaseUrl}/checkout`,
                     locale: "fr",
+                    shipping_address_collection: {
+                        allowed_countries: ["FR", "BE", "CH", "LU", "CA"],
+                    },
+                    phone_number_collection: {
+                        enabled: true,
+                    },
+                    // Pré-remplir l'adresse e-mail si connectée ou saisie
+                    ...(email && { customer_email: email }),
                     metadata: {
                          newsletter: newsletter ? 'true' : 'false',
                     }
@@ -353,72 +358,128 @@ exports.handleStripeWebhook = onRequest(
             try {
                 const userRecord = await admin.auth().getUser(firebaseUID);
                 uid = userRecord.uid;
-                console.log(`Webhook: Rattachement réussi via firebaseUID pour ${uid}`);
-            } catch (err) {
-                console.warn(`Webhook: firebaseUID ${firebaseUID} non trouvé dans Auth.`);
-            }
-        }
-
-        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
+                console.log(`Webhook: Rattachement réussi via fi        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
         if (!uid && stripeCustomerId) {
-            // Recherche dans user.subscription.stripeCustomerId
-            const usersSnapshot = await db.collection("users")
-                .where("subscription.stripeCustomerId", "==", stripeCustomerId)
+            // Recherche dans la collection parents
+            const parentsSnapshot = await db.collection("parents")
+                .where("stripeCustomerId", "==", stripeCustomerId)
                 .limit(1)
                 .get();
             
-            if (!usersSnapshot.empty) {
-                uid = usersSnapshot.docs[0].id;
-                console.log(`Webhook: Rattachement réussi via stripeCustomerId pour ${uid}`);
+            if (!parentsSnapshot.empty) {
+                uid = parentsSnapshot.docs[0].id;
+                console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /parents pour ${uid}`);
             } else {
-                 // Fallback legacy (si enregistré directement à la racine)
-                 const legacySnapshot = await db.collection("users")
-                     .where("stripeCustomerId", "==", stripeCustomerId)
-                     .limit(1)
-                     .get();
-                 if (!legacySnapshot.empty) {
-                     uid = legacySnapshot.docs[0].id;
-                     console.log(`Webhook: Rattachement réussi via stripeCustomerId (legacy) pour ${uid}`);
-                 }
+                // Recherche alternative dans la collection subscriptions
+                const subsSnapshot = await db.collection("subscriptions")
+                    .where("stripeCustomerId", "==", stripeCustomerId)
+                    .limit(1)
+                    .get();
+                if (!subsSnapshot.empty) {
+                    uid = subsSnapshot.docs[0].data().parentId;
+                    console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /subscriptions pour ${uid}`);
+                }
             }
         }
 
-        // Étape 3 : Rattachement de secours via l'email
+        // Étape 3 : Rattachement de secours via l'email (dans la collection parents)
         if (!uid && customerEmail) {
             try {
                 const userRecord = await admin.auth().getUserByEmail(customerEmail);
                 uid = userRecord.uid;
                 console.log(`Webhook: Rattachement réussi (secours) via Email pour ${uid}`);
             } catch (err) {
-                // Not found
+                // Si non trouvé dans Auth, on recherche dans la collection parents par email
+                const parentsEmailSnap = await db.collection("parents")
+                    .where("email", "==", customerEmail)
+                    .limit(1)
+                    .get();
+                if (!parentsEmailSnap.empty) {
+                    uid = parentsEmailSnap.docs[0].id;
+                    console.log(`Webhook: Rattachement réussi (secours) via Email dans /parents pour ${uid}`);
+                }
             }
         }
 
         // ── Logique de traitement par type d'événement ──
         if (event.type === "checkout.session.completed") {
             const session = event.data.object;
-            // Si on ne trouve pas l'UID, c'est peut-être un invité (guest)
-            if (!uid && customerEmail) {
-                console.log(`Webhook (Session): Achat invité détecté pour ${customerEmail}. Enregistrement dans /guest_orders.`);
-                await db.collection("guest_orders").add({
-                    email: customerEmail,
-                    stripeCustomerId: stripeCustomerId || null,
-                    stripeSessionId: session.id,
-                    amount: session.amount_total,
-                    currency: session.currency,
-                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                });
-            } else if (uid) {
-                // Utilisateur trouvé, on met à jour son statut
-                await db.collection("users").doc(uid).set({
-                    isPremium: true,
-                    stripeCustomerId: stripeCustomerId || null,
-                    premiumSince: admin.firestore.FieldValue.serverTimestamp(),
-                }, { merge: true });
-                console.log(`Webhook (Session): Utilisateur ${uid} mis à jour (isPremium=true).`);
+            console.log(`Webhook (Session): Création de la commande pour la session ${session.id}`);
+
+            // A. Si le client est connecté, on associe le Stripe Customer ID à son compte parent
+            if (uid) {
+                try {
+                    await db.collection("parents").doc(uid).set({
+                        stripeCustomerId: stripeCustomerId || null,
+                    }, { merge: true });
+                    console.log(`Webhook (Session): Parent ${uid} mis à jour avec stripeCustomerId.`);
+                } catch (err) {
+                    console.error(`[Firestore Webhook Error] Échec de la mise à jour du parent ${uid}:`, err);
+                }
             }
 
-            // Sync avec Brevo (même logique que l'existant)
+            // B. Récupération des articles commandés auprès de Stripe
+            let lineItems = [];
+            try {
+                const stripe = getStripe();
+                const lineItemsSnapshot = await stripe.checkout.sessions.listLineItems(session.id);
+                lineItems = lineItemsSnapshot.data || [];
+            } catch (err) {
+                console.error(`[Stripe Webhook Error] Impossible de récupérer les articles pour la session ${session.id}:`, err);
+            }
+
+            // C. Enregistrement de la commande structurée v4
+            const orderData = {
+                parentId: uid || "guest",
+                customerEmail: customerEmail || session.customer_details?.email || "",
+                amountTotal: session.amount_total, // centimes
+                status: session.payment_status === "paid" ? "paid" : "pending",
+                shippingAddress: {
+                    street: session.shipping_details?.address?.line1 || "",
+                    city: session.shipping_details?.address?.city || "",
+                    postalCode: session.shipping_details?.address?.postal_code || "",
+                    country: session.shipping_details?.address?.country || ""
+                },
+                billingAddress: {
+                    street: session.customer_details?.address?.line1 || "",
+                    city: session.customer_details?.address?.city || "",
+                    postalCode: session.customer_details?.address?.postal_code || "",
+                    country: session.customer_details?.address?.country || ""
+                },
+                createdAt: admin.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                const orderRef = db.collection("orders").doc(session.id);
+                await orderRef.set(orderData);
+
+                // Écriture de chaque article de la commande dans la sous-collection orderItems
+                for (const item of lineItems) {
+                    let productType = "other";
+                    const desc = item.description?.toLowerCase() || "";
+                    if (desc.includes("boîte") || desc.includes("conteuse")) {
+                        productType = "box";
+                    } else if (desc.includes("carte") || desc.includes("conte")) {
+                        productType = "card";
+                    } else if (desc.includes("housse")) {
+                        productType = "accessory";
+                    }
+
+                    await orderRef.collection("orderItems").add({
+                        productId: item.price?.product || "unknown",
+                        type: productType,
+                        title: item.description || "Article",
+                        price: item.price?.unit_amount || 0, // centimes
+                        quantity: item.quantity || 1
+                    });
+                }
+                console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès.`);
+            } catch (err) {
+                console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err);
+                throw err; // Permet de signaler l'échec à Stripe (qui relancera le webhook)
+            }
+
+            // Sync avec Brevo
             if (customerEmail) {
                 try {
                     const brevoAttributes = {
@@ -453,34 +514,31 @@ exports.handleStripeWebhook = onRequest(
             const subscription = event.data.object;
             
             if (uid) {
-                // Construit l'objet d'abonnement pour Firestore (le bloc 'subscription')
-                const isActive = subscription.status === "active" || subscription.status === "trialing";
                 const priceItem = subscription.items?.data?.[0]?.price;
-                
                 const subscriptionData = {
-                    stripeSubscriptionId: subscription.id,
-                    stripeCustomerId: subscription.customer,
+                    parentId: uid,
                     status: subscription.status,
-                    isActive: isActive,
-                    stripePriceId: priceItem?.id || null,
-                    stripeProductId: priceItem?.product || null,
-                    amount: priceItem?.unit_amount || 0,
-                    currency: priceItem?.currency || "eur",
-                    interval: priceItem?.recurring?.interval || null,
-                    cancelAtPeriodEnd: subscription.cancel_at_period_end || false,
-                    currentPeriodStart: new Date(subscription.current_period_start * 1000),
-                    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+                    planId: priceItem?.id || null,
+                    currentPeriodStart: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_start * 1000)),
+                    currentPeriodEnd: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_end * 1000)),
+                    createdAt: admin.firestore.Timestamp.fromDate(new Date(subscription.created * 1000)),
                     updatedAt: admin.firestore.FieldValue.serverTimestamp()
                 };
 
-                // Mise à jour de l'utilisateur avec ce bloc
-                // On met également à jour isPremium si on maintient ce champ.
-                await db.collection("users").doc(uid).set({
-                    isPremium: isActive,
-                    subscription: subscriptionData,
-                }, { merge: true });
-
-                console.log(`Webhook (Abonnement): Utilisateur ${uid} mis à jour avec le nouvel abonnement (${subscription.status}).`);
+                try {
+                    // Écrire dans la collection racine subscriptions
+                    await db.collection("subscriptions").doc(subscription.id).set(subscriptionData, { merge: true });
+                    
+                    // Associer stripeCustomerId à parents
+                    await db.collection("parents").doc(uid).set({
+                        stripeCustomerId: subscription.customer,
+                    }, { merge: true });
+                    
+                    console.log(`Webhook (Abonnement): Abonnement ${subscription.id} mis à jour pour le parent ${uid} (${subscription.status}).`);
+                } catch (err) {
+                    console.error(`[Firestore Webhook Error] Échec de la mise à jour de l'abonnement ${subscription.id}:`, err);
+                    throw err;
+                }
             } else {
                 console.warn(`Webhook (Abonnement): Aucun utilisateur trouvé pour le client Stripe ${stripeCustomerId}.`);
             }
@@ -772,25 +830,25 @@ exports.onReviewCreated = onDocumentCreated(
 );
 
 /**
- * Cloud Function déclenchée lors de la création ou modification d'un profil utilisateur
+ * Cloud Function déclenchée lors de la création ou modification d'un profil parent.
  * Synchronise automatiquement le contact avec Brevo via le SDK officiel.
  */
 exports.syncUserWithBrevo = onDocumentWritten(
     { 
-        document: "users/{userId}", 
+        document: "parents/{parentId}", 
         secrets: [brevoApiKey],
         region: "europe-west1" 
     },
     async (event) => {
-        const userId = event.params.userId;
-        console.log(`[BrevoSync] Début de synchronisation pour l'utilisateur: ${userId}`);
+        const parentId = event.params.parentId;
+        console.log(`[BrevoSync] Début de synchronisation pour le parent: ${parentId}`);
 
         const beforeData = event.data.before.exists ? event.data.before.data() : null;
         const afterData = event.data.after.exists ? event.data.after.data() : null;
 
         // Si le document est supprimé, on ne fait rien
         if (!afterData) {
-            console.log(`[BrevoSync] Document supprimé pour ${userId}. Fin.`);
+            console.log(`[BrevoSync] Document supprimé pour ${parentId}. Fin.`);
             return null;
         }
 
@@ -800,33 +858,39 @@ exports.syncUserWithBrevo = onDocumentWritten(
             beforeData.firstName !== afterData.firstName ||
             beforeData.lastName !== afterData.lastName ||
             beforeData.newsletter !== afterData.newsletter ||
-            beforeData.phoneNumber !== afterData.phoneNumber ||
-            JSON.stringify(beforeData.activeSubscriptions) !== JSON.stringify(afterData.activeSubscriptions);
+            beforeData.stripeCustomerId !== afterData.stripeCustomerId;
 
         if (!relevantFieldsChanged) {
-            console.log(`[BrevoSync] Aucun changement pertinent détecté pour ${userId}.`);
+            console.log(`[BrevoSync] Aucun changement pertinent détecté pour ${parentId}.`);
             return null;
         }
 
         const email = afterData.email;
         if (!email) {
-            console.warn(`[BrevoSync] Email manquant pour l'utilisateur ${userId}.`);
+            console.warn(`[BrevoSync] Email manquant pour le parent ${parentId}.`);
             return null;
         }
 
         try {
+            const db = admin.firestore();
+            // Charger l'état d'abonnement actif depuis la collection racine subscriptions
+            const subsSnapshot = await db.collection("subscriptions")
+                .where("parentId", "==", parentId)
+                .where("status", "in", ["active", "trialing"])
+                .limit(1)
+                .get();
+            
+            const isSubscribed = !subsSnapshot.empty;
             const apiInstance = getBrevoContactsApi();
             
-            // Préparation des attributs (doivent correspondre aux clés dans Brevo)
-            // Note: PRENOM, NOM, SMS, OPT_IN, SUBSCRIBED sont les clés cibles
+            // Préparation des attributs Brevo
             const attributes = {};
             if (afterData.firstName) attributes.PRENOM = afterData.firstName;
             if (afterData.lastName) attributes.NOM = afterData.lastName;
             if (afterData.newsletter !== undefined) attributes.OPT_IN = afterData.newsletter;
-            if (afterData.phoneNumber) attributes.SMS = afterData.phoneNumber;
             
-            // SUBSCRIBED: vrai si l'utilisateur a au moins un abonnement actif
-            attributes.SUBSCRIBED = Array.isArray(afterData.activeSubscriptions) && afterData.activeSubscriptions.length > 0;
+            // SUBSCRIBED: vrai si l'utilisateur a au moins un abonnement actif en base
+            attributes.SUBSCRIBED = isSubscribed;
 
             console.log(`[BrevoSync] Tentative de synchro pour ${email}...`);
             console.log(`[BrevoSync] Attributs envoyés:`, JSON.stringify(attributes));
@@ -842,18 +906,15 @@ exports.syncUserWithBrevo = onDocumentWritten(
             // Appel API
             await apiInstance.createContact(createContact);
 
-            console.log(`[BrevoSync] ✅ SUCCÈS: Utilisateur ${email} synchronisé avec Brevo.`);
+            console.log(`[BrevoSync] ✅ SUCCÈS: Parent ${email} synchronisé avec Brevo.`);
             
         } catch (error) {
-            // Log d'erreur détaillé pour le débogage
+            // Log d'erreur détaillé
             let errorDetail = error.message;
             if (error.response && error.response.body) {
                 errorDetail = JSON.stringify(error.response.body);
             }
             console.error(`[BrevoSync] ❌ ERREUR API Brevo pour ${email}:`, errorDetail);
-            
-            // Si l'erreur est "Contact already exists" (code 400), updateEnabled devrait l'avoir géré,
-            // mais on logue quand même le détail pour comprendre.
         }
 
         return null;

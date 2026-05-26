@@ -102,6 +102,11 @@ const nextConfig: NextConfig = {
         destination: "/boutique/",
         permanent: true,
       },
+      {
+        source: "/remerciement/",
+        destination: "/success/",
+        permanent: true,
+      },
     ];
   },
 };

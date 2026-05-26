@@ -45,12 +45,11 @@ const saveUserToFirestore = async (
     additionalData?: { firstName?: string; lastName?: string }
 ) => {
     try {
-        const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
+        const parentRef = doc(db, "parents", user.uid);
+        const snap = await getDoc(parentRef);
 
         if (!snap.exists()) {
-            // Première connexion : créer le document complet
-            // Extraction du prénom/nom depuis Google si non fournis
+            // Première connexion : créer le document parent complet (8 champs autorisés par les règles hasOnly)
             let firstName = additionalData?.firstName || "";
             let lastName = additionalData?.lastName || "";
             
@@ -63,58 +62,17 @@ const saveUserToFirestore = async (
             }
 
             await setDoc(
-                userRef,
+                parentRef,
                 {
-                    uid: user.uid,
+                    firstName: firstName.trim(),
+                    lastName: lastName.trim(),
                     email: user.email ?? "",
-                    displayName: user.displayName ?? `${firstName} ${lastName}`.trim(),
-                    firstName,
-                    lastName,
-                    photo: user.photoURL ?? "",          // "photo" (pas "photoURL")
+                    stripeCustomerId: "",
+                    newsletter: false,
+                    notifications: false,
                     authProvider: provider,
                     createdAt: serverTimestamp(),
-                    updatedAt: serverTimestamp(),
-                    newsletter: false,                  // champs requis par les règles
-                    notifications: false,
-                    stripeCustomerId: null,
-                    shippingAddress: null,
-                    billingAddress: null,
-                    phoneNumber: null,
-                    activeSubscriptions: [],
-                    ownedAudioStories: [],
-                    subscription: {
-                        isActive: false,
-                        planName: null,
-                        planKey: null,
-                        stripeSubscriptionId: null,
-                        stripeCustomerId: null,
-                        stripePriceId: null,
-                        stripeProductId: null,
-                        status: null,
-                        amount: null,
-                        currency: null,
-                        interval: null,
-                        cancelAtPeriodEnd: false,
-                        currentPeriodStart: null,
-                        currentPeriodEnd: null,
-                        trialEnd: null,
-                        canceledAt: null,
-                        updatedAt: null,
-                    },
-                },
-                { merge: true }
-            );
-        } else if (provider === "google") {
-            // Reconnexion Google : mettre à jour uniquement les infos de profil
-            await setDoc(
-                userRef,
-                {
-                    email: user.email ?? "",
-                    displayName: user.displayName ?? "",
-                    photo: user.photoURL ?? "",          // "photo" (pas "photoURL")
-                    updatedAt: serverTimestamp(),
-                },
-                { merge: true }
+                }
             );
         }
     } catch (error) {
@@ -348,25 +306,36 @@ function LoginFormContent() {
 
                     {/* Formulaire */}
                     <form className="space-y-4 mb-6" onSubmit={handleForgotPassword}>
-                        <Input
-                            id="forgot-email"
-                            label="Email"
-                            type="email"
-                            placeholder="votre@email.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            disabled={isLoadingEmail}
-                        />
+                        <div className="space-y-1 text-left">
+                            <label htmlFor="forgot-email" className="block text-sm font-semibold text-naaya-dark/85">
+                                Email
+                            </label>
+                            <Input
+                                id="forgot-email"
+                                type="email"
+                                placeholder="votre@email.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                disabled={isLoadingEmail}
+                            />
+                        </div>
 
                         <Button
                             type="submit"
-                            variant="primary"
+                            variant="default"
                             size="lg"
-                            isLoading={isLoadingEmail}
+                            disabled={isLoadingEmail}
                             className="w-full mt-4 font-quicksand"
                         >
-                            Envoyer le lien
+                            {isLoadingEmail ? (
+                                <span className="flex items-center justify-center gap-2">
+                                    <span className="animate-spin h-4 w-4 border-2 border-white/20 border-t-white rounded-full" />
+                                    Envoi en cours...
+                                </span>
+                            ) : (
+                                "Envoyer le lien"
+                            )}
                         </Button>
                     </form>
 
@@ -453,13 +422,21 @@ function LoginFormContent() {
                 <Button
                     variant="secondary"
                     size="lg"
-                    isLoading={isLoadingGoogle}
                     disabled={isAnyLoading}
                     onClick={handleGoogleLogin}
                     className="w-full mb-6 font-quicksand"
                 >
-                    <GoogleIcon />
-                    <span>Continuer avec Google</span>
+                    {isLoadingGoogle ? (
+                        <span className="flex items-center justify-center gap-2">
+                            <span className="animate-spin h-4 w-4 border-2 border-naaya-dark/20 border-t-naaya-dark rounded-full" />
+                            Connexion en cours...
+                        </span>
+                    ) : (
+                        <>
+                            <GoogleIcon />
+                            <span>Continuer avec Google</span>
+                        </>
+                    )}
                 </Button>
 
                 {/* Séparateur "ou avec votre email" */}
@@ -479,66 +456,88 @@ function LoginFormContent() {
                 )}
 
                 {/* ── Formulaire Email / Mot de passe ── */}
-                <form className="space-y-4 mb-6" onSubmit={handleSubmit}>
+                <form className="space-y-4 mb-6 text-left" onSubmit={handleSubmit}>
                     {!isLogin && (
                         <div className="flex gap-4">
-                            <Input
-                                id="auth-firstname"
-                                label="Prénom"
-                                type="text"
-                                placeholder="Jean"
-                                value={firstName}
-                                onChange={(e) => setFirstName(e.target.value)}
-                                required
-                                disabled={isAnyLoading}
-                                className="flex-1"
-                            />
-                            <Input
-                                id="auth-lastname"
-                                label="Nom"
-                                type="text"
-                                placeholder="Dupont"
-                                value={lastName}
-                                onChange={(e) => setLastName(e.target.value)}
-                                required
-                                disabled={isAnyLoading}
-                                className="flex-1"
-                            />
+                            <div className="flex-1 space-y-1">
+                                <label htmlFor="auth-firstname" className="block text-sm font-semibold text-naaya-dark/85">
+                                    Prénom
+                                </label>
+                                <Input
+                                    id="auth-firstname"
+                                    type="text"
+                                    placeholder="Jean"
+                                    value={firstName}
+                                    onChange={(e) => setFirstName(e.target.value)}
+                                    required
+                                    disabled={isAnyLoading}
+                                    className="w-full"
+                                />
+                            </div>
+                            <div className="flex-1 space-y-1">
+                                <label htmlFor="auth-lastname" className="block text-sm font-semibold text-naaya-dark/85">
+                                    Nom
+                                </label>
+                                <Input
+                                    id="auth-lastname"
+                                    type="text"
+                                    placeholder="Dupont"
+                                    value={lastName}
+                                    onChange={(e) => setLastName(e.target.value)}
+                                    required
+                                    disabled={isAnyLoading}
+                                    className="w-full"
+                                />
+                            </div>
                         </div>
                     )}
 
-                    <Input
-                        id="auth-email"
-                        label="Email"
-                        type="email"
-                        placeholder="votre@email.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        disabled={isAnyLoading}
-                    />
+                    <div className="space-y-1">
+                        <label htmlFor="auth-email" className="block text-sm font-semibold text-naaya-dark/85">
+                            Email
+                        </label>
+                        <Input
+                            id="auth-email"
+                            type="email"
+                            placeholder="votre@email.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                            disabled={isAnyLoading}
+                        />
+                    </div>
 
-                    <Input
-                        id="auth-password"
-                        label="Mot de passe"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        disabled={isAnyLoading}
-                    />
+                    <div className="space-y-1">
+                        <label htmlFor="auth-password" className="block text-sm font-semibold text-naaya-dark/85">
+                            Mot de passe
+                        </label>
+                        <Input
+                            id="auth-password"
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                            disabled={isAnyLoading}
+                        />
+                    </div>
 
-                    {/* Bouton de soumission (variant primary = terracotta) */}
+                    {/* Bouton de soumission (variant default = terracotta) */}
                     <Button
                         type="submit"
-                        variant="primary"
+                        variant="default"
                         size="lg"
-                        isLoading={isLoadingEmail}
                         disabled={isAnyLoading}
                         className="w-full mt-4 font-quicksand"
                     >
-                        {isLogin ? "C'est parti !" : "Créer mon compte"}
+                        {isLoadingEmail ? (
+                            <span className="flex items-center justify-center gap-2">
+                                <span className="animate-spin h-4 w-4 border-2 border-white/20 border-t-white rounded-full" />
+                                Chargement...
+                            </span>
+                        ) : (
+                            isLogin ? "C'est parti !" : "Créer mon compte"
+                        )}
                     </Button>
 
                     {/* Mention CGU visible uniquement en mode inscription */}

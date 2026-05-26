@@ -22,7 +22,7 @@ if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
     auth = getAuth(app);
     
-    // Firestore : base de données e-commerce (products, orders, users)
+    // Firestore : base de données e-commerce (products, orders, parents)
     db = getFirestore(app);
 } else {
     console.warn("Firebase non initialisé : NEXT_PUBLIC_FIREBASE_API_KEY manquant (comportement normal lors du build App Hosting sans secrets).");
