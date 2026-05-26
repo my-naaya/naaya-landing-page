@@ -1,0 +1,265 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Firestore Naaya Schema Target (v4)",
+  "description": "Plan complet de la structure de base de données Cloud Firestore de Naaya (collections, sous-collections et champs normalisés).",
+  "collections": {
+    "parents": {
+      "description": "Profils des parents et comptes utilisateurs (remplace la collection customers). Conforme RGPD.",
+      "document_id": "Identifiant utilisateur d'authentification Firebase (uid)",
+      "fields": {
+        "firstName": { "type": "string", "description": "Prénom du parent", "example": "Marie" },
+        "lastName": { "type": "string", "description": "Nom de famille du parent", "example": "Dupont" },
+        "email": { "type": "string", "description": "Adresse email de contact", "example": "marie.dupont@gmail.com" },
+        "stripeCustomerId": { "type": "string", "description": "ID client lié au compte Stripe", "example": "cus_R83hSjN84j" },
+        "newsletter": { "type": "boolean", "description": "Consentement à recevoir la newsletter", "example": true },
+        "notifications": { "type": "boolean", "description": "Consentement à recevoir des notifications", "example": true },
+        "authProvider": { "type": "string", "description": "Méthode de connexion", "example": "google.com" },
+        "createdAt": { "type": "timestamp", "description": "Date de création du compte", "example": "2026-04-18T10:23:00.000Z" }
+      },
+      "sub_collections": {
+        "children": {
+          "description": "Données des enfants rattachés au parent (Séparation RGPD pour minimiser le stockage direct).",
+          "document_id": "ID auto-généré par Firestore",
+          "fields": {
+            "firstName": { "type": "string", "description": "Prénom de l'enfant", "example": "Aby" },
+            "birthDate": { "type": "timestamp", "description": "Date de naissance (ou mois/année pour préserver la vie privée)", "example": "2021-05-15T00:00:00.000Z" },
+            "createdAt": { "type": "timestamp", "description": "Date d'ajout de l'enfant", "example": "2026-05-06T11:54:36.000Z" }
+          }
+        },
+        "shipping_addresses": {
+          "description": "Adresses de livraison enregistrées par le parent pour ses commandes.",
+          "document_id": "ID auto-généré par Firestore",
+          "fields": {
+            "street": { "type": "string", "description": "Numéro et nom de la rue", "example": "15 Rue de la Paix" },
+            "city": { "type": "string", "description": "Ville", "example": "Paris" },
+            "postalCode": { "type": "string", "description": "Code postal", "example": "75002" },
+            "country": { "type": "string", "description": "Pays de livraison", "example": "France" },
+            "isDefault": { "type": "boolean", "description": "Définit si c'est l'adresse de livraison par défaut", "example": true },
+            "createdAt": { "type": "timestamp", "description": "Date d'ajout de l'adresse", "example": "2026-04-18T10:23:00.000Z" }
+          }
+        }
+      }
+    },
+    "storyTemplates": {
+      "description": "Modèles d'histoires audio configurables avec placeholders (remplace la collection audios).",
+      "document_id": "Slug textuel (ex: l-odyssee-des-etoiles)",
+      "fields": {
+        "title": { "type": "string", "description": "Titre du modèle d'histoire", "example": "L'odyssée des étoiles" },
+        "slug": { "type": "string", "description": "Slug URL unique", "example": "l-odyssee-des-etoiles" },
+        "description": { "type": "string", "description": "Description de l'histoire avec placeholders {{childName}}, {{setting}} et {{hero}}", "example": "Un voyage incroyable de {{childName}} dans {{setting}} pour retrouver le légendaire {{hero}}." },
+        "ageRange": { "type": "string", "description": "Tranche d'âge recommandée", "example": "5-8" },
+        "category": { "type": "string", "description": "Genre d'histoire (conte, aventure...)", "example": "espace" },
+        "duration": { "type": "string", "description": "Durée estimée de l'histoire complète", "example": "22 minutes" },
+        "price": { "type": "number", "description": "Prix unitaire d'achat direct hors abonnement (en EUR)", "example": 5.9 },
+        "audioFormat": { "type": "string", "description": "Format de fichier audio", "example": "mp3" },
+        "coverImage": { "type": "string", "description": "Lien vers l'image de couverture du template", "example": "https://my-naaya.com/assets/covers/odyssey.webp" },
+        "previewUrl": { "type": "string", "description": "Lien vers un échantillon audio de démonstration", "example": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+        "createdAt": { "type": "timestamp", "description": "Date d'ajout du template", "example": "2026-02-25T19:24:20.888Z" }
+      }
+    },
+    "generatedStories": {
+      "description": "Instances d'histoires personnalisées et générées pour un enfant spécifique. Suppression auto après 24 mois.",
+      "document_id": "ID auto-généré par Firestore",
+      "fields": {
+        "parentId": { "type": "string", "description": "ID du parent ayant généré l'histoire", "example": "PJMyz6ukZaipHluGjON3" },
+        "childId": { "type": "string", "description": "ID de l'enfant bénéficiaire", "example": "child_abc123" },
+        "templateId": { "type": "string", "description": "ID du modèle storyTemplates utilisé", "example": "l-odyssee-des-etoiles" },
+        "title": { "type": "string", "description": "Titre final personnalisé de l'histoire", "example": "L'odyssée des étoiles d'Aby" },
+        "personalization": {
+          "type": "map",
+          "description": "Valeurs fournies pour remplacer les placeholders du template",
+          "properties": {
+            "childName": { "type": "string", "example": "Aby" },
+            "setting": { "type": "string", "example": "la voie lactée" },
+            "hero": { "type": "string", "example": "Lapin Astronaute" }
+          }
+        },
+        "audioUrl": { "type": "string", "description": "Lien vers le fichier audio généré final", "example": "https://storage.googleapis.com/naaya-stories/gen_abc123.mp3" },
+        "expiresAt": { "type": "timestamp", "description": "Date de suppression automatique (createdAt + 24 mois)", "example": "2028-05-26T22:28:59.000Z" },
+        "createdAt": { "type": "timestamp", "description": "Date de génération de l'histoire", "example": "2026-05-26T22:28:59.000Z" }
+      }
+    },
+    "orders": {
+      "description": "Historique d'achats physiques ou digitaux (collection racine).",
+      "document_id": "ID auto-généré par Firestore",
+      "fields": {
+        "parentId": { "type": "string", "description": "ID du parent qui a commandé", "example": "PJMyz6ukZaipHluGjON3" },
+        "customerEmail": { "type": "string", "description": "Email de facturation au moment de la commande", "example": "thomas.leclerc@hotmail.fr" },
+        "amountTotal": { "type": "number", "description": "Montant total en centimes d'euro", "example": 4900 },
+        "status": { "type": "string", "description": "Statut de paiement (pending, paid, failed)", "example": "paid" },
+        "shippingAddress": {
+          "type": "map",
+          "description": "Adresse de livraison figée lors de l'achat",
+          "properties": {
+            "street": { "type": "string", "example": "15 Rue de la Paix" },
+            "city": { "type": "string", "example": "Paris" },
+            "postalCode": { "type": "string", "example": "75002" },
+            "country": { "type": "string", "example": "France" }
+          }
+        },
+        "billingAddress": {
+          "type": "map",
+          "description": "Adresse de facturation figée lors de l'achat",
+          "properties": {
+            "street": { "type": "string", "example": "12 Avenue de l'Opéra" },
+            "city": { "type": "string", "example": "Paris" },
+            "postalCode": { "type": "string", "example": "75001" },
+            "country": { "type": "string", "example": "France" }
+          }
+        },
+        "createdAt": { "type": "timestamp", "description": "Date de la commande", "example": "2026-04-17T14:05:00.000Z" }
+      },
+      "sub_collections": {
+        "orderItems": {
+          "description": "Détails des articles de la commande (permet de scaler de nombreuses lignes d'achat).",
+          "document_id": "ID auto-généré par Firestore",
+          "fields": {
+            "productId": { "type": "string", "description": "Référence produit (physique ou template audio)", "example": "boite-histoire-naaya" },
+            "type": { "type": "string", "description": "Type d'article (box, audio...)", "example": "box" },
+            "title": { "type": "string", "description": "Nom de l'article figé à l'achat", "example": "La Boîte à Histoires naaya" },
+            "price": { "type": "number", "description": "Prix unitaire en centimes d'euro", "example": 4900 },
+            "quantity": { "type": "number", "description": "Quantité achetée", "example": 1 }
+          }
+        }
+      }
+    },
+    "subscriptions": {
+      "description": "Gestion des abonnements récurrents à l'Atelier des Histoires (collection racine).",
+      "document_id": "ID de l'abonnement Stripe (sub_xxxxx) ou ID auto-généré",
+      "fields": {
+        "parentId": { "type": "string", "description": "ID du parent abonné", "example": "PJMyz6ukZaipHluGjON3" },
+        "status": { "type": "string", "description": "Statut de l'abonnement (active, trialing, past_due, canceled, paused)", "example": "active" },
+        "planId": { "type": "string", "description": "ID du plan ou tarif Stripe", "example": "price_1O23h4J8" },
+        "currentPeriodStart": { "type": "timestamp", "description": "Date de début de la période de facturation en cours", "example": "2026-05-01T00:00:00.000Z" },
+        "currentPeriodEnd": { "type": "timestamp", "description": "Date de fin de la période de facturation en cours", "example": "2026-06-01T00:00:00.000Z" },
+        "createdAt": { "type": "timestamp", "description": "Date de début de l'abonnement", "example": "2026-05-01T00:00:00.000Z" }
+      }
+    },
+    "products": {
+      "description": "Catalogue de produits physiques en vente (ex: la boîte à histoires). Uniquement modifiable en Admin SDK.",
+      "document_id": "Slug produit (ex: boite-histoire-naaya)",
+      "fields": {
+        "name": { "type": "string", "description": "Nom du produit", "example": "La Boîte à Histoires naaya" },
+        "slug": { "type": "string", "description": "Slug d'URL unique", "example": "boite-histoire-naaya" },
+        "description": { "type": "string", "description": "Description du produit", "example": "Conteur d'histoires interactif, sans écran et sans ondes..." },
+        "category": { "type": "string", "description": "Catégorie", "example": "Éducatif / Sans écran" },
+        "type": { "type": "string", "description": "Type technique du produit", "example": "storybox" },
+        "price": { "type": "number", "description": "Prix public (EUR)", "example": 69.99 },
+        "stock_quantity": { "type": "number", "description": "Quantité physique disponible", "example": 1000 },
+        "main_image": { "type": "string", "description": "Lien vers l'image principale", "example": "https://my-naaya.com/assets/header-child.webp" },
+        "gallery": { "type": "array", "description": "Liste d'images secondaires", "example": [] },
+        "characteristics": {
+          "type": "map",
+          "properties": {
+            "age": { "type": "string", "example": "3-10 ans" },
+            "autonomie": { "type": "string", "example": "8h" },
+            "capacite": { "type": "string", "example": "10 histoires" }
+          }
+        },
+        "pedagogical_features": {
+          "type": "map",
+          "properties": {
+            "cognitive_focus": { "type": "boolean", "example": true },
+            "digital_detox": { "type": "boolean", "example": true },
+            "emotional_intelligence": { "type": "boolean", "example": true },
+            "language_acquisition": { "type": "boolean", "example": true },
+            "mental_imagery": { "type": "boolean", "example": true }
+          }
+        },
+        "audio_samples": {
+          "type": "array",
+          "description": "Extraits audios inclus pour démo",
+          "items": {
+            "type": "map",
+            "properties": {
+              "title": { "type": "string", "example": "Le voyage de petit Renard au Japon" },
+              "duration": { "type": "string", "example": "05:30" },
+              "genre": { "type": "string", "example": "Éveil & Nature" }
+            }
+          }
+        },
+        "benefits": {
+          "type": "array",
+          "description": "Bénéfices clés du produit",
+          "items": {
+            "type": "map",
+            "properties": {
+              "title": { "type": "string", "example": "Ouverture au monde" },
+              "text": { "type": "string", "example": "Des contes et des musiques issus de diverses cultures..." },
+              "icon": { "type": "string", "example": "public" }
+            }
+          }
+        },
+        "seo": {
+          "type": "map",
+          "properties": {
+            "title": { "type": "string", "example": "La Boîte à Histoires naaya | Éducative, Sans Écran" },
+            "description": { "type": "string", "example": "Découvrez naaya..." },
+            "image": { "type": "string", "example": "https://my-naaya.com/assets/header-child.webp" },
+            "index": { "type": "boolean", "example": true }
+          }
+        },
+        "createdAt": { "type": "timestamp", "example": "2026-05-08T14:07:08.233Z" }
+      }
+    },
+    "registrations": {
+      "description": "Inscriptions à la newsletter (collecte sécurisée côté serveur).",
+      "document_id": "ID auto-généré par Firestore",
+      "fields": {
+        "email": { "type": "string", "description": "Email inscrit", "example": "aubry.louise24@gmail.com" },
+        "firstName": { "type": "string", "description": "Prénom du parent inscrit", "example": "Louise" },
+        "childAge": { "type": "string", "description": "Tranche d'âge de l'enfant déclarée", "example": "3-5" },
+        "parentStatus": { "type": "string", "description": "Statut (futur parent, parent...)", "example": "parent" },
+        "consent": { "type": "boolean", "description": "Consentement explicite coché", "example": true },
+        "source": { "type": "string", "description": "Formulaire d'origine", "example": "newsletter_form" },
+        "createdAt": { "type": "timestamp", "description": "Date de soumission", "example": "2026-05-21T13:49:32.974Z" }
+      }
+    },
+    "salon_feedback_2026": {
+      "description": "Retours d'expérience collectés durant le Salon 2026 (Clés de champs corrigées).",
+      "document_id": "ID auto-généré par Firestore",
+      "fields": {
+        "01_prenom": { "type": "string", "description": "Prénom du visiteur", "example": "Test Swen" },
+        "02_email": { "type": "string", "description": "Email du visiteur", "example": "test@my-naaya.com" },
+        "03_concept": { "type": "string", "description": "Avis sur le concept Naaya", "example": "J'adore !" },
+        "04_facilite_utilisation": { "type": "string", "description": "Facilité d'utilisation perçue", "example": "Oui, très facilement" },
+        "05_frequence_utilisation": { "type": "string", "description": "Fréquence estimée d'usage", "example": "Régulièrement" },
+        "06_choix_histoire": { "type": "string", "description": "Avis sur le choix des histoires", "example": "Très varié" },
+        "07_amelioration": { "type": "string", "description": "Suggestion d'amélioration", "example": "Ajouter plus d'univers" },
+        "08_premiere_reaction": { "type": "string", "description": "Première impression générale", "example": "Génial !" },
+        "source": { "type": "string", "description": "Source de l'événement", "example": "salon_paris_2026" },
+        "createdAt": { "type": "timestamp", "description": "Date de soumission du feedback", "example": "2026-03-31T18:50:36.110Z" }
+      }
+    },
+    "contest_entries": {
+      "description": "Collection Historique Intacte - Jeu Concours. Verrouillée en accès direct.",
+      "document_id": "Format campaign__email (ex: falfa__celine.thuillier@gmail.com)",
+      "fields": {
+        "campaign": { "type": "string", "example": "falfa" },
+        "email": { "type": "string", "example": "celine.thuillier@gmail.com" },
+        "firstName": { "type": "string", "example": "Celine" },
+        "lastName": { "type": "string", "example": "Thuillier" },
+        "favoriteHero": { "type": "string", "example": "Cendrillon" },
+        "instagram": { "type": "string", "example": "thuilliercel" },
+        "newsletterAccepted": { "type": "boolean", "example": true },
+        "privacyAccepted": { "type": "boolean", "example": true },
+        "privacyVersion": { "type": "string", "example": "v1.0-2026" },
+        "rulesAccepted": { "type": "boolean", "example": true },
+        "rulesVersion": { "type": "string", "example": "v1.0-2026" },
+        "source": { "type": "string", "example": "jeu-concours" },
+        "consentCapturedAt": { "type": "timestamp", "example": "2026-05-25T19:23:25.576Z" },
+        "createdAt": { "type": "timestamp", "example": "2026-05-25T19:23:25.576Z" }
+      }
+    },
+    "leads_salon": {
+      "description": "Collection Historique Intacte - Contacts Salon en mode secours. Verrouillée en accès direct.",
+      "document_id": "ID auto-généré par Firestore",
+      "fields": {
+        "email": { "type": "string", "example": "diopisco@gmail.com" },
+        "firstName": { "type": "string", "example": "Aby" },
+        "source": { "type": "string", "example": "salon_maintenance" },
+        "createdAt": { "type": "timestamp", "example": "2026-05-06T11:54:36.641Z" }
+      }
+    }
+  }
+}

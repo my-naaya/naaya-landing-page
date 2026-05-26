@@ -5,11 +5,11 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "customer_id",
+          "fieldPath": "parentId",
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "created_at",
+          "fieldPath": "createdAt",
           "order": "DESCENDING"
         }
       ]
@@ -19,7 +19,7 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "customer_id",
+          "fieldPath": "parentId",
           "order": "ASCENDING"
         },
         {
@@ -29,15 +29,43 @@
       ]
     },
     {
-      "collectionGroup": "audios",
+      "collectionGroup": "generatedStories",
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "univers",
+          "fieldPath": "childId",
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "date_creation",
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "subscriptions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "storyTemplates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "category",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
           "order": "DESCENDING"
         }
       ]
