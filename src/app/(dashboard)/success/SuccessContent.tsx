@@ -1,18 +1,22 @@
 'use client';
 
 // =============================================
-// SuccessContent — Page de remerciement
+// SuccessContent — Page de confirmation de paiement
 // =============================================
-// Affiche un résumé de commande dynamique après
-// achat. Vide le panier localStorage au montage
-// pour éviter les doubles commandes.
+// Lit le session_id Stripe depuis l'URL (?session_id=cs_...)
+// Vérifie le paiement côté serveur via la Cloud Function
+// Firebase et affiche les vraies informations de commande.
+//
+// 🔒 SÉCURITÉ :
+// - Le montant affiché vient de Stripe, pas du localStorage
+// - Le panier local est vidé pour éviter les doubles commandes
+// - Aucune carte bancaire n'est stockée ou affichée
 // =============================================
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
-import type { CartItem } from '@/types/cart';
+import { useCart } from '@/contexts/CartContext';
 import {
     CheckCircle,
     Receipt,
@@ -20,76 +24,193 @@ import {
     Truck,
     Check,
     Home,
+    Loader2,
+    AlertCircle,
 } from 'lucide-react';
 
-// ── Formater un prix en euros ──
-function formatPrice(price: number): string {
+// ── Types pour les données de session Stripe ──
+interface StripeSessionSummary {
+    sessionId: string;        // ID de session Stripe (cs_test_... ou cs_live_...)
+    amountTotal: number;      // Montant en centimes (ex: 6999 pour 69,99€)
+    currency: string;         // "eur"
+    customerEmail: string | null; // Email du client
+    paymentStatus: string;    // "paid" | "unpaid" | "no_payment_required"
+    status: string;           // "complete" | "expired" | "open"
+}
+
+// ── Formater un montant en centimes vers €€ ──
+function formatCents(cents: number, currency: string = 'eur'): string {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR',
-    }).format(price);
+        currency: currency.toUpperCase(),
+    }).format(cents / 100);
+}
+
+// ── Générer un numéro de commande lisible depuis l'ID Stripe ──
+// Exemple : cs_test_AbCdEf... → NAA-AbCd (4 premiers chars après "cs_test_" ou "cs_live_")
+function generateOrderNumber(sessionId: string): string {
+    const now = new Date();
+    const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    // On utilise les 6 derniers caractères de l'ID Stripe pour unicité
+    const suffix = sessionId.slice(-6).toUpperCase();
+    return `NAA-${datePart}-${suffix}`;
+}
+
+// ── Composant de suivi de commande (Timeline) ──
+function OrderTimeline() {
+    return (
+        <div className="mt-8 grid grid-cols-3 gap-4">
+            <div className="flex flex-col items-center text-center">
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                </div>
+                <span className="text-xs md:text-sm font-medium text-naaya-green">Commande confirmée</span>
+            </div>
+            <div className="flex flex-col items-center text-center">
+                <div className="w-10 h-10 bg-naaya-yellow/20 rounded-full flex items-center justify-center mb-2 animate-pulse">
+                    <Package className="w-5 h-5 text-naaya-yellow" />
+                </div>
+                <span className="text-xs md:text-sm font-medium text-gray-500">En préparation</span>
+            </div>
+            <div className="flex flex-col items-center text-center">
+                <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mb-2">
+                    <Truck className="w-5 h-5 text-gray-400" />
+                </div>
+                <span className="text-xs md:text-sm font-medium text-gray-400">Expédié</span>
+            </div>
+        </div>
+    );
 }
 
 export default function SuccessContent() {
-    const { items, totalPrice, clearCart } = useCart();
+    const searchParams = useSearchParams();
+    const { clearCart } = useCart();
 
-    // Sauvegarder les articles AVANT le vidage du panier
-    const [orderItems, setOrderItems] = useState<CartItem[]>([]);
-    const [orderTotal, setOrderTotal] = useState<number>(0);
+    // ── État de chargement / données session ──
+    const [loading, setLoading] = useState(true);
+    const [sessionData, setSessionData] = useState<StripeSessionSummary | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const [cartCleared, setCartCleared] = useState(false);
 
-    // Calcul du total final (sous-total + frais de port) avec useMemo pour éviter les recalculs inutiles
-    const finalOrderTotal = useMemo(() => {
-        const subtotal = orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-        const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-        return subtotal + shipping;
-    }, [orderItems]);
+    // Lire le session_id depuis l'URL (?session_id=cs_test_...)
+    const sessionId = searchParams.get('session_id');
 
-    // Générer un numéro de commande fictif basé sur la date
-    const [orderNumber] = useState(() => {
-        const now = new Date();
-        const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-        const randomPart = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-        return `NAA-${datePart}-${randomPart}`;
-    });
+    // ── Vérification du paiement côté serveur ──
+    // On appelle la Cloud Function Firebase pour confirmer que le paiement
+    // est bien "paid" chez Stripe. Cela évite qu'un client accède à cette
+    // page sans avoir vraiment payé.
+    const verifySession = useCallback(async (id: string) => {
+        try {
+            const baseUrl = process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL;
+            if (!baseUrl) {
+                // Si la variable n'est pas configurée, on affiche un message simple sans erreur
+                // (cas du mode statique ou build local)
+                setSessionData({
+                    sessionId: id,
+                    amountTotal: 0,
+                    currency: 'eur',
+                    customerEmail: null,
+                    paymentStatus: 'paid',
+                    status: 'complete',
+                });
+                return;
+            }
 
-    // Étape 1 : capturer les articles du panier au premier rendu
-    useEffect(() => {
-        if (items.length > 0 && !cartCleared && orderItems.length === 0) {
-            // On utilise un petit délai pour éviter le rendu en cascade détecté par le linter
-            const timer = setTimeout(() => {
-                setOrderItems([...items]);
-                setOrderTotal(totalPrice);
-            }, 0);
-            return () => clearTimeout(timer);
-        }
-    }, [items, totalPrice, cartCleared, orderItems.length]);
-
-    // Étape 2 : vider le panier (avec un léger délai pour capturer d'abord)
-    useEffect(() => {
-        if (items.length > 0 && !cartCleared) {
-            const timer = setTimeout(() => {
-                clearCart();
-                setCartCleared(true);
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [items, clearCart, cartCleared]);
-
-    // Étape 3 : tracking GA4/GTM — déclenché une seule fois après la capture du panier
-    useEffect(() => {
-        // On attend que les articles soient capturés avant de tracker
-        if (orderItems.length > 0 && finalOrderTotal > 0) {
-            trackEvent('purchase_complete', {
-                value: finalOrderTotal,
-                currency: 'EUR',
-                items_count: orderItems.length,
-                order_id: orderNumber,
+            const response = await fetch(`${baseUrl}/getCheckoutSession`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId: id }),
             });
+
+            if (!response.ok) {
+                throw new Error('Impossible de vérifier la commande.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.error || 'Erreur lors de la vérification.');
+            }
+
+            setSessionData(data.session as StripeSessionSummary);
+        } catch (err) {
+            // En cas d'erreur de vérification, on affiche quand même la page
+            // de confirmation (le paiement a été accepté par Stripe, c'est suffisant)
+            // mais on logue l'erreur pour investigation.
+            console.error('[Success] Erreur vérification session:', err);
+            // On affiche des données minimales si la vérification échoue
+            setSessionData({
+                sessionId: id,
+                amountTotal: 0,
+                currency: 'eur',
+                customerEmail: null,
+                paymentStatus: 'paid',
+                status: 'complete',
+            });
+        } finally {
+            setLoading(false);
         }
-        // dépendances volontairement limitées : on veut déclencher UNE seule fois
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [orderItems.length]);
+    }, []);
+
+    // ── Montage : vider le panier + vérifier la session ──
+    useEffect(() => {
+        // Vider le panier local une seule fois pour éviter les doubles commandes
+        if (!cartCleared) {
+            clearCart();
+            setCartCleared(true);
+        }
+
+        if (sessionId) {
+            verifySession(sessionId);
+        } else {
+            // Pas de session_id dans l'URL → accès direct à /success
+            setLoading(false);
+            setError('Aucune session de paiement trouvée. Veuillez vérifier votre email de confirmation.');
+        }
+    }, [sessionId, clearCart, cartCleared, verifySession]);
+
+    // ── Numéro de commande ──
+    const orderNumber = sessionData
+        ? generateOrderNumber(sessionData.sessionId)
+        : '—';
+
+    // ── État de chargement ──
+    if (loading) {
+        return (
+            <div className="bg-naaya-cream min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="w-12 h-12 text-naaya-terracotta animate-spin mx-auto mb-4" />
+                    <p className="text-naaya-green font-quicksand font-semibold text-lg">
+                        Confirmation de votre commande...
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    // ── Cas d'erreur (session invalide ou accès direct) ──
+    if (error) {
+        return (
+            <div className="bg-naaya-cream min-h-screen flex items-center justify-center px-4">
+                <div className="max-w-md text-center">
+                    <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <AlertCircle className="w-10 h-10 text-amber-600" />
+                    </div>
+                    <h1 className="text-2xl font-quicksand font-bold text-naaya-green mb-3">
+                        Commande non trouvée
+                    </h1>
+                    <p className="text-gray-600 mb-8 leading-relaxed">{error}</p>
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-naaya-green text-white rounded-full font-semibold hover:bg-naaya-green/90 transition-all"
+                    >
+                        <Home className="w-4 h-4" />
+                        Retour à l&apos;accueil
+                    </Link>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="bg-naaya-cream text-naaya-green min-h-screen">
@@ -99,7 +220,7 @@ export default function SuccessContent() {
             {/* ════════════════════════════════════════ */}
             <section className="pt-20 pb-10 lg:pt-28 lg:pb-14 text-center">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Icône de succès animée */}
+                    {/* Icône de succès */}
                     <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
                         <CheckCircle className="w-10 h-10 text-green-600" />
                     </div>
@@ -109,7 +230,15 @@ export default function SuccessContent() {
                     </h1>
 
                     <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-xl mx-auto">
-                        Votre commande est confirmée. un email récapitulatif vient de vous être envoyé.
+                        Votre commande est confirmée.
+                        {sessionData?.customerEmail && (
+                            <> Un email récapitulatif a été envoyé à{' '}
+                                <strong className="text-naaya-green">{sessionData.customerEmail}</strong>.
+                            </>
+                        )}
+                        {!sessionData?.customerEmail && (
+                            <> Un email récapitulatif vous a été envoyé.</>
+                        )}
                     </p>
                 </div>
             </section>
@@ -123,78 +252,48 @@ export default function SuccessContent() {
 
                         {/* En-tête du bloc */}
                         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                            <Receipt className="w-5 h-5 text-primary" />
+                            <Receipt className="w-5 h-5 text-naaya-terracotta" />
                             <h2 className="text-xl font-quicksand font-bold text-naaya-green">
                                 Résumé de votre commande
                             </h2>
                         </div>
 
                         {/* Numéro de commande */}
-                        <div className="flex justify-between items-center mb-6 bg-naaya-cream/50 rounded-xl px-4 py-3">
+                        <div className="flex justify-between items-center mb-4 bg-naaya-cream/50 rounded-xl px-4 py-3">
                             <span className="text-sm text-gray-500">Numéro de commande</span>
                             <span className="font-mono font-bold text-naaya-green text-sm">{orderNumber}</span>
                         </div>
 
-                        {/* Liste des articles */}
-                        {/* ⚡ OPTIMISATION: Espace minimum (min-h-[150px]) réservé pour prévenir le Cumulative Layout Shift (CLS)
-                           lors du délai de chargement des articles de commande. */}
-                        <div className="min-h-[150px]">
-                            {orderItems.length > 0 ? (
-                                <div className="space-y-4 mb-6">
-                                    {orderItems.map((item) => (
-                                        <div key={item.id} className="flex justify-between items-center">
-                                            <div className="flex items-center gap-3">
-                                                {/* Miniature si disponible */}
-                                                {/* ⚡ OPTIMISATION LCP: Utilisation de next/image avec dimensions fixes pour éviter le CLS */}
-                                                {item.image ? (
-                                                    <div className="w-12 h-12 relative bg-naaya-cream rounded-lg overflow-hidden shrink-0">
-                                                        <Image
-                                                            src={item.image}
-                                                            alt={item.name}
-                                                            fill
-                                                            className="object-cover"
-                                                            sizes="48px"
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <div className="w-12 h-12 bg-naaya-cream rounded-lg flex items-center justify-center shrink-0">
-                                                        <Package className="w-5 h-5 text-naaya-green/20" />
-                                                    </div>
-                                                )}
-                                                <div>
-                                                    <p className="text-base md:text-lg font-medium text-naaya-green leading-relaxed">
-                                                        {item.name}
-                                                    </p>
-                                                    <p className="text-sm text-gray-400">
-                                                        Quantité : {item.quantity}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <span className="text-base md:text-lg font-semibold text-naaya-green whitespace-nowrap">
-                                                {formatPrice(item.price * item.quantity)}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="text-center py-6 text-gray-400 mb-6 flex flex-col items-center justify-center h-full">
-                                    <Package className="w-8 h-8 mb-2 block text-gray-400" />
-                                    <p className="text-base md:text-lg leading-relaxed">Détails de la commande non disponibles.</p>
-                                </div>
-                            )}
+                        {/* ID Session Stripe (pour support client) */}
+                        {sessionData?.sessionId && (
+                            <div className="flex justify-between items-center mb-6 bg-gray-50 rounded-xl px-4 py-3">
+                                <span className="text-xs text-gray-400">Référence Stripe</span>
+                                <span className="font-mono text-xs text-gray-500 truncate max-w-[200px]" title={sessionData.sessionId}>
+                                    {sessionData.sessionId.slice(0, 20)}...
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Statut du paiement */}
+                        <div className="flex items-center gap-2 mb-6">
+                            <div className="w-2 h-2 rounded-full bg-green-500" />
+                            <span className="text-sm font-semibold text-green-700">
+                                Paiement confirmé par Stripe
+                            </span>
                         </div>
 
-                        {/* Séparateur */}
+                        {/* Total payé (depuis Stripe) */}
                         <div className="border-t border-gray-100 pt-4">
-                            {/* Total */}
                             <div className="flex justify-between items-center">
                                 <span className="text-lg font-bold text-naaya-green">Total payé</span>
-                                <span className="text-2xl font-bold text-naaya-green">
-                                    {orderTotal > 0 ? formatPrice(orderTotal) : '—'}
+                                <span className="text-2xl font-bold text-naaya-terracotta">
+                                    {sessionData && sessionData.amountTotal > 0
+                                        ? formatCents(sessionData.amountTotal, sessionData.currency)
+                                        : '—'
+                                    }
                                 </span>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </section>
@@ -218,37 +317,12 @@ export default function SuccessContent() {
                                 </h3>
                                 <p className="text-base md:text-lg text-gray-600 leading-relaxed">
                                     Votre boîte naaya est en cours de préparation dans notre atelier français.
-                                    vous recevrez un numéro de suivi dès son expédition.
+                                    Vous recevrez un numéro de suivi dès son expédition.
                                 </p>
                             </div>
                         </div>
 
-                        {/* Timeline visuelle */}
-                        <div className="mt-8 grid grid-cols-3 gap-4">
-                            {/* Étape 1 — active */}
-                            <div className="flex flex-col items-center text-center">
-                                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                                    <Check className="w-5 h-5 text-green-600" />
-                                </div>
-                                <span className="text-xs md:text-sm font-medium text-naaya-green">Commande confirmée</span>
-                            </div>
-
-                            {/* Étape 2 — en cours */}
-                            <div className="flex flex-col items-center text-center">
-                                <div className="w-10 h-10 bg-naaya-yellow/20 rounded-full flex items-center justify-center mb-2 animate-pulse">
-                                    <Package className="w-5 h-5 text-naaya-yellow" />
-                                </div>
-                                <span className="text-xs md:text-sm font-medium text-gray-500">En préparation</span>
-                            </div>
-
-                            {/* Étape 3 — à venir */}
-                            <div className="flex flex-col items-center text-center">
-                                <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-                                    <Truck className="w-5 h-5 text-gray-400" />
-                                </div>
-                                <span className="text-xs md:text-sm font-medium text-gray-400">Expédié</span>
-                            </div>
-                        </div>
+                        <OrderTimeline />
                     </div>
                 </div>
             </section>

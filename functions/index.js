@@ -37,6 +37,10 @@ const brevoApiKey = defineSecret("BREVO_SECRET_KEY");
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const recaptchaSecretKey = defineSecret("RECAPTCHA_SECRET_KEY");
 
+// ── URL de base du site (ex: https://my-naaya.com) ──
+// Configuré dans functions/.env ou Firebase App Hosting env
+const SITE_BASE_URL = defineString("SITE_BASE_URL", { default: "https://my-naaya.com" });
+
 admin.initializeApp();
 
 // ── ⚡ OPTIMISATION COLD STARTS: Lazy-loading & Global Caching ──
@@ -71,7 +75,9 @@ function getBrevoContactsApi() {
 exports.createCheckoutSession = onRequest(
     { region: "europe-west1", invoker: "public", secrets: [stripeSecretKey] },
     (req, res) => {
-        cors(req, res, async () => {
+        // ✅ SÉCURITÉ : Utilisation de strictCors au lieu de cors({ origin: true })
+        // Seuls my-naaya.com, les domaines Firebase et localhost sont autorisés.
+        strictCors(req, res, async () => {
             // Seules les requêtes POST sont acceptées
             if (req.method !== "POST") {
                 return res.status(405).json({
@@ -138,14 +144,17 @@ exports.createCheckoutSession = onRequest(
 
 
                 // Créer la session Stripe Checkout
+                // Les URLs de redirection utilisent une variable d'environnement
+                // pour éviter les URLs hardcodées et faciliter les tests/déploiements.
+                const siteBaseUrl = SITE_BASE_URL.value();
                 const sessionParams = {
                     payment_method_types: ["card", "klarna"],
                     line_items: lineItems,
                     mode: "payment",
-                    // URL de redirection après paiement réussi
-                    success_url: "https://my-naaya.com/success?session_id={CHECKOUT_SESSION_ID}",
+                    // ✅ URL configurable via variable SITE_BASE_URL
+                    success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
                     // URL en cas d'annulation (retour au checkout)
-                    cancel_url: "https://my-naaya.com/checkout",
+                    cancel_url: `${siteBaseUrl}/checkout`,
                     locale: "fr",
                     metadata: {
                          newsletter: newsletter ? 'true' : 'false',
@@ -177,7 +186,68 @@ exports.createCheckoutSession = onRequest(
 );
 
 // =============================================
-// Cloud Function — Webhook Stripe
+// Cloud Function — Récupération d'une session Stripe
+// =============================================
+// Permet à la page /success de vérifier que le paiement
+// est bien confirmé ("paid") par Stripe, et de récupérer
+// les informations minimales à afficher au client.
+//
+// 🔒 SÉCURITÉ :
+// - Ne renvoie jamais de données de carte bancaire
+// - Ne renvoie que les champs utiles pour l'affichage
+// - Le session_id est opaque : impossible de deviner
+// =============================================
+exports.getCheckoutSession = onRequest(
+    { region: "europe-west1", invoker: "public", secrets: [stripeSecretKey] },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method !== "POST") {
+                return res.status(405).json({ success: false, error: "Méthode non autorisée" });
+            }
+
+            const { sessionId } = req.body;
+
+            // Validation basique du format de l'ID (cs_test_... ou cs_live_...)
+            if (!sessionId || typeof sessionId !== "string" || !sessionId.startsWith("cs_")) {
+                return res.status(400).json({
+                    success: false,
+                    error: "ID de session invalide.",
+                });
+            }
+
+            try {
+                const stripe = getStripe();
+
+                // Récupère la session Stripe (avec les détails du client)
+                const session = await stripe.checkout.sessions.retrieve(sessionId, {
+                    expand: ["customer_details"],
+                });
+
+                // Ne renvoie que les informations utiles pour l'affichage
+                // Jamais les informations de carte bancaire
+                return res.status(200).json({
+                    success: true,
+                    session: {
+                        sessionId: session.id,
+                        amountTotal: session.amount_total,       // En centimes (ex: 6999 = 69,99€)
+                        currency: session.currency,              // "eur"
+                        customerEmail: session.customer_details?.email || session.customer_email,
+                        paymentStatus: session.payment_status,   // "paid" | "unpaid"
+                        status: session.status,                  // "complete" | "expired" | "open"
+                    },
+                });
+            } catch (error) {
+                console.error("Erreur getCheckoutSession:", error);
+                return res.status(500).json({
+                    success: false,
+                    error: "Impossible de récupérer les informations de commande.",
+                });
+            }
+        });
+    }
+);
+
+
 // =============================================
 // Écoute les événements Stripe et met à jour
 // la base de données en conséquence.
