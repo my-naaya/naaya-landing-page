@@ -24,6 +24,9 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  alternates: {
+    canonical: "/salon",
+  }
 };
 
 export default function SalonPage() {

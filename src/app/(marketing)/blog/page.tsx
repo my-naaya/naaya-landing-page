@@ -19,6 +19,9 @@ export const metadata: Metadata = {
         index: false,
         follow: false,
     },
+    alternates: {
+        canonical: "/blog",
+    }
 };
 
 export default function BlogPage() {

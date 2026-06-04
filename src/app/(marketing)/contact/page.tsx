@@ -8,6 +8,13 @@ import { Mail, MapPin, Headphones, ArrowRight, Newspaper, Handshake, Clock, Help
 export const metadata: Metadata = {
     title: 'Contactez naaya | Votre Boîte à Histoires Magique et Sans Écran',
     description: 'Une question sur notre boîte à histoires ? L\'équipe de conteurs naaya vous répond. Offrez à vos enfants un monde d\'imaginaire sans écran. Contactez-nous ici !',
+    robots: {
+        index: true,
+        follow: true,
+    },
+    alternates: {
+        canonical: "/contact",
+    }
 };
 
 export default function ContactPage() {

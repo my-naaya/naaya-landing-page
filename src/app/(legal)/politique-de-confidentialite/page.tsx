@@ -5,6 +5,13 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
     title: "Politique de Confidentialité - naaya",
     description: "Comment nous collectons et traitons vos données personnelles.",
+    robots: {
+        index: true,
+        follow: true,
+    },
+    alternates: {
+        canonical: "/politique-de-confidentialite",
+    }
 };
 
 export default function PrivacyPage() {

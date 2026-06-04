@@ -5,7 +5,14 @@ import { Infinity as InfinityIcon, Users, Accessibility, Recycle, Handshake, Arr
 
 export const metadata: Metadata = {
     title: "Notre Mission : L'Éveil par l'Imaginaire et l'Éco-Conception | naaya",
-    description: "Découvrez l'engagement de naaya pour un éveil des enfants sans écrans, durable, socialement engagé et respectueux de leur développement culturel."
+    description: "Découvrez l'engagement de naaya pour un éveil des enfants sans écrans, durable, socialement engagé et respectueux de leur développement culturel.",
+    robots: {
+        index: false,
+        follow: false,
+    },
+    alternates: {
+        canonical: "/notre-mission",
+    }
 };
 
 export default function NotreMissionPage() {

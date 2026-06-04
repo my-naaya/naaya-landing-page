@@ -4,6 +4,13 @@ import ShopContent from './ShopContent';
 export const metadata: Metadata = {
     title: 'La Boutique Naaya | Conteuse et Histoires Audio sans écran',
     description: 'Découvrez la boîte à histoires naaya et notre collection de récits audio du monde. Pour un éveil ludique, éducatif et sans écrans.',
+    robots: {
+        index: false,
+        follow: false,
+    },
+    alternates: {
+        canonical: "/boutique",
+    },
     openGraph: {
         title: 'Boutique naaya - Récits du monde et éveil sans écran',
         description: 'Offrez à vos enfants la magie des histoires sans les ondes. Explorez notre catalogue audio.',

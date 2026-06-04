@@ -7,6 +7,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: `naaya - ${currentCampaign.title}`,
   description: currentCampaign.description,
+  robots: {
+    index: false,
+    follow: false,
+  },
+  alternates: {
+    canonical: "/jeu-concours",
+  }
 };
 
 export default function ContestPage() {

@@ -18,7 +18,7 @@ const BlogNewsletter: React.FC = () => {
                             <span className="text-xs font-bold uppercase tracking-wide text-naaya-dark font-heading">🔒 Club naaya</span>
                         </div>
                         <h2 className="text-3xl md:text-4xl font-bold text-naaya-dark mb-4 font-heading">Rejoignez l'aventure</h2>
-                        <p className="text-lg text-naaya-dark/80 font-medium">
+                        <p className="text-base md:text-lg text-naaya-dark/80 font-medium">
                             Recevez nos histoires exclusives, des fiches pédagogiques à imprimer et nos astuces chaque semaine dans votre boîte mail.
                         </p>
                     </div>
@@ -37,9 +37,9 @@ const BlogNewsletter: React.FC = () => {
                                 type="button"
                             >
                                 <span>S'inscrire au Club</span>
-                                <span className="text-xl">→</span>
+                                <span className="text-lg md:text-xl">→</span>
                             </button>
-                            <p className="text-xs text-center text-naaya-dark/60 mt-1 font-medium">
+                            <p className="text-xs text-left md:text-center text-naaya-dark/60 mt-1 font-medium">
                                 Promis, pas de spam, que de la magie.
                             </p>
                         </form>

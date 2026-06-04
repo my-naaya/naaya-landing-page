@@ -111,7 +111,10 @@ export async function generateMetadata({
     const DEFAULT_METADATA: Metadata = {
         title: "Produit naaya",
         description: "Découvrez nos produits naaya, conteuses audio éco-conçues pour enfants.",
-        robots: { index: true, follow: true },
+        robots: { index: false, follow: false },
+        alternates: {
+            canonical: `/produits/${slug}`,
+        }
     };
 
     try {
@@ -133,8 +136,11 @@ export async function generateMetadata({
                         images: product.seo?.image ? [{ url: product.seo.image }] : [],
                     },
                     robots: {
-                        index: product.seo?.index !== false,
-                        follow: product.seo?.index !== false,
+                        index: false,
+                        follow: false,
+                    },
+                    alternates: {
+                        canonical: `/produits/${slug}`,
                     }
                 };
             }

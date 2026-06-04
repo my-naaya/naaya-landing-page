@@ -47,10 +47,10 @@ const BlogCategories: React.FC<BlogCategoriesProps> = ({ selectedCategory, onSel
                             className={`group relative bg-white p-6 rounded-2xl shadow-sm hover:shadow-md border-2 transition-all duration-300 text-center flex flex-col items-center w-72 ${isActive ? 'border-naaya-terracotta' : 'border-transparent hover:border-naaya-terracotta/30'
                                 }`}
                         >
-                            <div className={`w-16 h-16 mb-4 rounded-full ${cat.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300 text-3xl ${cat.iconColor}`}>
+                            <div className={`w-12 h-12 md:w-16 md:h-16 mb-4 rounded-full ${cat.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300 text-2xl md:text-3xl ${cat.iconColor}`}>
                                 {cat.icon}
                             </div>
-                            <h3 className="text-xl font-bold text-naaya-dark mb-1 font-heading">{cat.name}</h3>
+                            <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-1 font-heading">{cat.name}</h3>
                             <p className="text-sm text-naaya-dark/60 font-medium">{cat.description}</p>
                         </button>
                     )

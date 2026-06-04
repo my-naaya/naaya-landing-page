@@ -5,6 +5,13 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
     title: "Gestion des Cookies - naaya",
     description: "Informations sur l'utilisation des cookies sur le site naaya.",
+    robots: {
+        index: true,
+        follow: true,
+    },
+    alternates: {
+        canonical: "/gestion-des-cookies",
+    }
 };
 
 export default function CookiesPage() {

@@ -6,6 +6,13 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
     title: "Mentions légales - naaya",
     description: "Informations légales concernant l'éditeur et l'hébergeur du site naaya.",
+    robots: {
+        index: true,
+        follow: true,
+    },
+    alternates: {
+        canonical: "/mentions-legales",
+    }
 };
 
 export default function LegalMentionsPage() {

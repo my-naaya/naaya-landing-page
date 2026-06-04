@@ -5,6 +5,13 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
     title: "Conditions Générales d'Utilisation - naaya",
     description: "Règles d'utilisation du site et des services naaya.",
+    robots: {
+        index: true,
+        follow: true,
+    },
+    alternates: {
+        canonical: "/conditions-generales-utilisation",
+    }
 };
 
 export default function TermsOfServicePage() {
