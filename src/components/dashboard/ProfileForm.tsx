@@ -12,11 +12,10 @@ import {
 } from 'firebase/auth';
 import {
     doc,
-    getDoc,
-    setDoc,
-    serverTimestamp
+    getDoc
 } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { updateProfileAction, updatePreferencesAction, updateEmailAction } from '@/actions/profile';
 
 // ─────────────────────────────────────────────
 // Types
@@ -133,17 +132,18 @@ export default function ProfileForm() {
             // 1️⃣ Mise à jour du displayName dans Firebase Auth
             await updateProfile(user, { displayName: fullName });
 
-            // 2️⃣ Synchronisation vers Firestore (collection: parents/{uid})
-            //    merge: true → on ne remplace pas les champs absents (ex: isPremium)
-            const profileRef = doc(db, 'parents', user.uid);
-            await setDoc(profileRef, {
+            // 2️⃣ Synchronisation vers Firestore (via Server Action sécurisée)
+            const idToken = await user.getIdToken();
+            const result = await updateProfileAction(idToken, {
                 firstName: firstName.trim(),
                 lastName: lastName.trim(),
-                email: user.email || email,
                 newsletter,
                 notifications,
-                updatedAt: serverTimestamp(),    // Timestamp serveur (exact, non falsifiable)
-            } satisfies Omit<UserProfile, 'updatedAt'> & { updatedAt: ReturnType<typeof serverTimestamp> }, { merge: true });
+            });
+
+            if (!result.success) {
+                throw new Error(result.error);
+            }
 
             setMessage({ type: 'success', text: 'Profil mis à jour avec succès.' });
         } catch (error) {
@@ -168,11 +168,13 @@ export default function ProfileForm() {
         if (isDemo || !user || user.uid === 'mock-123') return;
 
         try {
-            const profileRef = doc(db, 'parents', user.uid);
-            await setDoc(profileRef, {
-                [field]: value,
-                updatedAt: serverTimestamp(),
-            }, { merge: true });
+            const idToken = await user.getIdToken();
+            const result = await updatePreferencesAction(idToken, {
+                [field]: value
+            });
+            if (!result.success) {
+                throw new Error(result.error);
+            }
         } catch (err) {
             console.error(`Erreur mise à jour préférence "${field}":`, err);
         }
@@ -212,9 +214,12 @@ export default function ProfileForm() {
         try {
             await updateEmail(user, email);
 
-            // Synchronisation de l'email dans Firestore aussi
-            const profileRef = doc(db, 'parents', user.uid);
-            await setDoc(profileRef, { email, updatedAt: serverTimestamp() }, { merge: true });
+            // Synchronisation de l'email dans Firestore (via Server Action sécurisée)
+            const idToken = await user.getIdToken();
+            const result = await updateEmailAction(idToken, email);
+            if (!result.success) {
+                throw new Error(result.error);
+            }
 
             setMessage({ type: 'success', text: 'Votre email a été mis à jour avec succès.' });
             setIsEditingEmail(false);

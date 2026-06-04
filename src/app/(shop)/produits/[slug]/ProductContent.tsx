@@ -407,7 +407,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             {product.audio_samples.map((sample, idx) => (
                                 <div key={idx} className="bg-naaya-cream/40 border border-naaya-cream rounded-2xl p-6 lg:p-8 group hover:shadow-lg transition-all duration-300 h-full flex flex-col justify-between">
                                     <div className="flex items-center gap-4 mb-4">
-                                        <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer">
+                                        <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer whitespace-nowrap">
                                             <Play className="w-6 h-6" />
                                         </button>
                                         <div className="min-w-0">

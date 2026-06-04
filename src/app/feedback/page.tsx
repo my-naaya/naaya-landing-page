@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { submitFeedbackAction } from '@/actions/feedback';
 import { toast } from 'sonner';
 
 export default function FeedbackPage() {
@@ -31,19 +30,22 @@ export default function FeedbackPage() {
         toast.loading("Envoi de votre avis...");
 
         try {
-            // Sauvegarde Cloud (Firestore) avec tri alphabétique pour la console Firebase
-            await addDoc(collection(db, 'salon_feedback_2026'), {
-                '01_prenom': formData.firstname,
-                '02_email': formData.email,
-                '03_concept': formData.concept,
-                '04_facilite_utilisation': formData.easeOfUse,
-                '05_frequence_utilisation': formData.usageFrequency,
-                '06_choix_histoire': formData.reason,
-                '07_amelioration': formData.improvement,
-                '08_premiere_reaction': formData.firstReaction,
+            // Sauvegarde Cloud via Server Action sécurisée
+            const result = await submitFeedbackAction({
+                firstname: formData.firstname,
+                email: formData.email,
+                concept: formData.concept,
+                easeOfUse: formData.easeOfUse,
+                usageFrequency: formData.usageFrequency,
+                reason: formData.reason,
+                improvement: formData.improvement,
+                firstReaction: formData.firstReaction,
                 source: 'feedback_page',
-                submittedAt: serverTimestamp(),
             });
+
+            if (!result.success) {
+                throw new Error(result.error);
+            }
 
             // Sauvegarde locale (optionnelle/cache)
             if (typeof window !== 'undefined') {
@@ -56,7 +58,7 @@ export default function FeedbackPage() {
             // Redirection instantanée au succès
             router.push('/feedback/success');
         } catch (error) {
-            console.error("Erreur Firestore :", error);
+            console.error("Erreur feedback :", error);
             toast.dismiss();
             toast.error("Oups... l'envoi a échoué. Vérifie ta connexion.");
             setIsSubmitting(false);

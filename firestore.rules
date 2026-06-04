@@ -135,31 +135,23 @@ service cloud.firestore {
     // ─────────────────────────────────────────────────────
     // 8. Collection "salon_feedback_2026" (Formulaire Salon)
     // ─────────────────────────────────────────────────────
-    // Écriture publique avec validation anti-spam stricte (Champs nettoyés).
+    // Gérée uniquement via le serveur/Admin SDK.
     match /salon_feedback_2026/{feedbackId} {
-      allow create: if request.resource.data.keys().hasOnly([
-                         '01_prenom', '02_email', '03_concept',
-                         '04_facilite_utilisation', '05_frequence_utilisation',
-                         '06_choix_histoire', '07_amelioration', '08_premiere_reaction',
-                         'source', 'createdAt'
-                       ])
-                    && request.resource.data['01_prenom'] is string
-                    && request.resource.data['01_prenom'].size() <= 200
-                    && request.resource.data['02_email'] is string
-                    && request.resource.data['02_email'].size() <= 100
-                    && request.resource.data.createdAt is timestamp;
-      
-      allow read, update, delete: if false;
+      allow read, write: if false;
     }
 
     // ─────────────────────────────────────────────────────
-    // 9. Collections historiques VERROUILLÉES
+    // 9. Collections historiques & techniques VERROUILLÉES (Admin SDK uniquement)
     // ─────────────────────────────────────────────────────
     match /contest_entries/{docId} {
       allow read, write: if false;
     }
 
     match /leads_salon/{docId} {
+      allow read, write: if false;
+    }
+
+    match /guest_orders/{docId} {
       allow read, write: if false;
     }
 

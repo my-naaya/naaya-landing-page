@@ -25,11 +25,11 @@ import {
     GoogleAuthProvider,
     User,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { createUserProfileIfNotExistsAction } from "@/actions/profile";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Utilitaires
@@ -45,35 +45,10 @@ const saveUserToFirestore = async (
     additionalData?: { firstName?: string; lastName?: string }
 ) => {
     try {
-        const parentRef = doc(db, "parents", user.uid);
-        const snap = await getDoc(parentRef);
-
-        if (!snap.exists()) {
-            // Première connexion : créer le document parent complet (8 champs autorisés par les règles hasOnly)
-            let firstName = additionalData?.firstName || "";
-            let lastName = additionalData?.lastName || "";
-            
-            if (provider === "google" && user.displayName) {
-                const nameParts = user.displayName.split(" ");
-                if (!firstName) firstName = nameParts[0] || "";
-                if (!lastName && nameParts.length > 1) {
-                    lastName = nameParts.slice(1).join(" ");
-                }
-            }
-
-            await setDoc(
-                parentRef,
-                {
-                    firstName: firstName.trim(),
-                    lastName: lastName.trim(),
-                    email: user.email ?? "",
-                    stripeCustomerId: "",
-                    newsletter: false,
-                    notifications: false,
-                    authProvider: provider,
-                    createdAt: serverTimestamp(),
-                }
-            );
+        const idToken = await user.getIdToken();
+        const result = await createUserProfileIfNotExistsAction(idToken, user.email || "", provider, additionalData);
+        if (!result.success) {
+            throw new Error(result.error);
         }
     } catch (error) {
         console.error("Erreur critique lors de l'enregistrement Firestore:", error);

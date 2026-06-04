@@ -3,8 +3,7 @@
 import React, { useState } from 'react';
 import { IconSparkles, IconClose } from './Icons';
 import { toast } from 'sonner';
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { registerLeadAction } from '@/actions/feedback';
 
 const CULTURES = [
     "Afrique",
@@ -69,21 +68,19 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             return;
         }
 
-        // 2. NOUVEAUTÉ : On sauvegarde immédiatement l'email dans la collection "leads_salon"
-        if (db) {
-            try {
-                await addDoc(collection(db, 'leads_salon'), {
-                    email: email.trim(),
-                    firstName: firstName.trim() || 'Inconnu',
-                    source: 'salon_generation',
-                    createdAt: serverTimestamp()
-                });
-                console.log("Lead enregistré avec succès !");
-            } catch (firestoreError) {
-                console.error("Erreur lors de l'enregistrement dans Firestore (non bloquant) :", firestoreError);
+        // 2. NOUVEAUTÉ : On sauvegarde immédiatement l'email dans la collection "leads_salon" (via Server Action sécurisée)
+        try {
+            const result = await registerLeadAction({
+                email: email.trim(),
+                firstName: firstName.trim() || 'Inconnu',
+                source: 'salon_generation'
+            });
+            if (!result.success) {
+                throw new Error(result.error);
             }
-        } else {
-            console.warn("Firebase Firestore (db) n'est pas initialisé. Le lead n'a pas pu être enregistré.");
+            console.log("Lead enregistré avec succès !");
+        } catch (firestoreError) {
+            console.error("Erreur lors de l'enregistrement dans Firestore (non bloquant) :", firestoreError);
         }
 
         // Si le mode maintenance est activé, on intercepte ici
@@ -133,23 +130,19 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             return;
         }
 
-        if (!db) {
-            console.error("Firebase Firestore (db) n'est pas initialisé. Vérifiez les variables d'environnement.");
-            toast.error("Connexion impossible au serveur. Veuillez réessayer plus tard.");
-            setLeadStatus('idle');
-            return;
-        }
-
         setLeadStatus('loading');
 
         try {
-            // Enregistrement dans la collection leads_salon
-            await addDoc(collection(db, 'leads_salon'), {
+            // Enregistrement dans la collection leads_salon (via Server Action sécurisée)
+            const result = await registerLeadAction({
                 email: leadEmail,
                 firstName: firstName || 'Inconnu', // Valeur par défaut si vide
-                source: 'salon_maintenance',
-                createdAt: serverTimestamp()
+                source: 'salon_maintenance'
             });
+
+            if (!result.success) {
+                throw new Error(result.error);
+            }
 
             setLeadStatus('success');
             toast.success("C'est noté ! Vous serez prévenu en priorité.");
