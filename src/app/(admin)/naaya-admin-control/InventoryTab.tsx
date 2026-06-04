@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { auth } from '@/lib/firebase';
 
 export default function InventoryTab() {
     const [inventory, setInventory] = useState<any[]>([]);
@@ -11,7 +12,14 @@ export default function InventoryTab() {
         const fetchInventory = async () => {
             setLoading(true);
             try {
-                const response = await fetch('/api/admin/inventory', { method: 'POST' });
+                const idToken = await auth?.currentUser?.getIdToken();
+                const response = await fetch('/api/admin/inventory', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${idToken || ''}`
+                    }
+                });
                 if (!response.ok) throw new Error('Erreur lors de la récupération');
                 const data = await response.json();
 

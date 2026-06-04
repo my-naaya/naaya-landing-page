@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/Button';
 import { Download } from 'lucide-react';
 import Papa from 'papaparse';
+import { auth } from '@/lib/firebase';
 
 export default function CustomersTab() {
     const [customers, setCustomers] = useState<any[]>([]);
@@ -14,7 +15,14 @@ export default function CustomersTab() {
         const fetchCustomers = async () => {
             setLoading(true);
             try {
-                const response = await fetch('/api/admin/customers', { method: 'POST' });
+                const idToken = await auth?.currentUser?.getIdToken();
+                const response = await fetch('/api/admin/customers', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${idToken || ''}`
+                    }
+                });
                 if (!response.ok) throw new Error('Erreur lors de la récupération');
                 const data = await response.json();
 

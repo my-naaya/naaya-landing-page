@@ -14,6 +14,8 @@ interface GenerateStoryParams {
     culture: string;
 }
 
+import { saveStoryRequestAction } from "@/actions/stories";
+
 export interface SaveStoryRequestParams {
     firstName: string;
     email: string;
@@ -31,13 +33,10 @@ interface GenerateStoryResult {
  * Enregistre la demande d'histoire dans Firestore.
  */
 export async function saveStoryRequest(params: SaveStoryRequestParams): Promise<void> {
-    const { db } = await import('@/lib/firebase');
-    const { collection, addDoc, serverTimestamp } = await import('firebase/firestore');
-    
-    await addDoc(collection(db, 'Home_stories'), {
-        ...params,
-        createdAt: serverTimestamp(),
-    });
+    const result = await saveStoryRequestAction(params);
+    if (!result.success) {
+        throw new Error(result.error || "Échec de l'enregistrement de l'histoire.");
+    }
 }
 
 /**

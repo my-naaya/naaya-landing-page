@@ -22,7 +22,8 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [activeTab, setActiveTab] = useState<'dashboard' | 'storyFactory' | 'orders' | 'inventory' | 'customers'>('dashboard');
-    const stats = useDashboardStats();
+    const [triggerReload, setTriggerReload] = useState(0);
+    const stats = useDashboardStats(triggerReload);
     const hashPassword = async (pwd: string) => {
         const encoder = new TextEncoder();
         const data = encoder.encode(pwd);
@@ -39,7 +40,18 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
         const inputHash = await hashPassword(password);
         
         if (adminPasswordHash && inputHash === adminPasswordHash) {
+            // Forcer le rafraîchissement du jeton d'authentification pour récupérer les Custom Claims (admin == true)
+            try {
+                const { auth } = await import('@/lib/firebase');
+                if (auth?.currentUser) {
+                    console.info("[Dashboard Admin] Rafraîchissement du token ID Firebase pour récupérer les claims...");
+                    await auth.currentUser.getIdToken(true);
+                }
+            } catch (err) {
+                console.error("[Dashboard Admin] Erreur lors du rafraîchissement du token :", err);
+            }
             setIsAuthenticated(true);
+            setTriggerReload(prev => prev + 1);
         } else {
             setError('Mot de passe incorrect.');
         }

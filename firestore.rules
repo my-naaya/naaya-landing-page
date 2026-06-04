@@ -155,8 +155,25 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /stripe_events/{docId} {
+      allow read, write: if false;
+    }
+
+    match /audio_generations/{docId} {
+      allow read, write: if false;
+    }
+
     // ─────────────────────────────────────────────────────
-    // 10. Règle par défaut (Moindre privilège)
+    // 10. Collection "Home_stories" (Atelier des Histoires)
+    // ─────────────────────────────────────────────────────
+    // Lecture par l'admin connecté uniquement. Écritures via Server Action uniquement.
+    match /Home_stories/{storyId} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow write: if false;
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 11. Règle par défaut (Moindre privilège)
     // ─────────────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

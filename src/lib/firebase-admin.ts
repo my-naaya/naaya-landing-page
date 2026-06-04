@@ -57,3 +57,32 @@ export function getAdminFirestore() {
         throw err;
     }
 }
+
+/**
+ * Valide le jeton d'authentification Firebase Admin envoyé dans les en-têtes
+ * et vérifie que l'utilisateur possède le rôle d'administrateur (custom claim admin == true).
+ */
+export async function verifyAdminRequest(req: Request) {
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        throw new Error("Jeton de connexion manquant ou format incorrect.");
+    }
+    
+    const idToken = authHeader.substring(7); // Récupère le token après "Bearer "
+    
+    try {
+        getFirebaseAdminApp();
+        const authAdmin = require("firebase-admin/auth").getAuth();
+        const decodedToken = await authAdmin.verifyIdToken(idToken);
+        
+        if (decodedToken.admin !== true) {
+            throw new Error("Accès refusé : privilèges administrateur requis.");
+        }
+        
+        return decodedToken;
+    } catch (error: any) {
+        console.error("[firebase-admin] Erreur d'authentification admin :", error);
+        throw new Error(error.message || "Authentification échouée.");
+    }
+}
+

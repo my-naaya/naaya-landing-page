@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { getAdminFirestore } from "@/lib/firebase-admin";
+import { getAdminFirestore, verifyAdminRequest } from "@/lib/firebase-admin";
 
-export async function POST() {
+export async function POST(request: Request) {
     try {
+        // Sécurisation : validation de la session et des droits administrateur
+        await verifyAdminRequest(request);
+
         const db = getAdminFirestore();
         const [inventorySnap, audiosSnap] = await Promise.all([
             db.collection("inventory").orderBy("type", "desc").get(),
