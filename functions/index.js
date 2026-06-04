@@ -100,27 +100,72 @@ exports.createCheckoutSession = onRequest(
                 // Utiliser l'instance globale de Stripe (cached)
                 const stripe = getStripe();
 
-                // Convertir les articles du panier en "line_items" Stripe
-                // Chaque article doit avoir : name, price (en euros), quantity
-                const lineItems = items.map((item) => ({
-                    price_data: {
-                        currency: "eur",
-                        product_data: {
-                            name: item.name,
-                            // Image optionnelle du produit
-                            ...(item.image && { images: [item.image] }),
+                // Convertir les articles du panier en "line_items" Stripe sécurisés
+                // Pour éviter les fraudes, nous récupérons les prix réels depuis Firestore
+                // en utilisant l'ID (ou le slug) de l'article fourni par le client.
+                const lineItems = [];
+                let subtotal = 0;
+                const db = admin.firestore();
+
+                for (const item of items) {
+                    if (!item.id) {
+                        return res.status(400).json({
+                            success: false,
+                            error: "Identifiant de produit manquant dans le panier.",
+                        });
+                    }
+
+                    let productData = null;
+
+                    // 1. Essai de récupération par ID de document
+                    const productDoc = await db.collection("products").doc(item.id).get();
+                    if (productDoc.exists) {
+                        productData = productDoc.data();
+                    } else {
+                        // 2. Essai de récupération par champ "slug" (le panier peut utiliser le slug comme ID)
+                        const productsQuery = await db.collection("products")
+                            .where("slug", "==", item.id)
+                            .limit(1)
+                            .get();
+                        
+                        if (!productsQuery.empty) {
+                            productData = productsQuery.docs[0].data();
+                        }
+                    }
+
+                    if (!productData) {
+                        return res.status(404).json({
+                            success: false,
+                            error: `Le produit "${item.name || item.id}" n'existe pas dans le catalogue.`,
+                        });
+                    }
+
+                    const realPrice = productData.price;
+                    if (typeof realPrice !== "number" || realPrice <= 0) {
+                        return res.status(400).json({
+                            success: false,
+                            error: `Le prix du produit "${productData.name || item.id}" est invalide dans la base de données.`,
+                        });
+                    }
+
+                    lineItems.push({
+                        price_data: {
+                            currency: "eur",
+                            product_data: {
+                                name: productData.name || "Produit naaya",
+                                // Image certifiée du produit en base
+                                ...(productData.main_image && { images: [productData.main_image] }),
+                            },
+                            // Stripe attend le prix en centimes (ex: 69.99€ → 6999)
+                            unit_amount: Math.round(realPrice * 100),
                         },
-                        // Stripe attend le prix en centimes (ex: 69.99€ → 6999)
-                        unit_amount: Math.round(item.price * 100),
-                    },
-                    quantity: item.quantity,
-                }));
+                        quantity: item.quantity,
+                    });
+
+                    subtotal += realPrice * item.quantity;
+                }
 
                 // Calculer si la livraison est gratuite (seuil : 80€)
-                const subtotal = items.reduce(
-                    (sum, item) => sum + item.price * item.quantity,
-                    0
-                );
                 const FREE_SHIPPING_THRESHOLD = 80;
                 const SHIPPING_COST = 4.9;
                 const shippingCost =
@@ -145,7 +190,8 @@ exports.createCheckoutSession = onRequest(
                 // pour éviter les URLs hardcodées et faciliter les tests/déploiements.
                 const siteBaseUrl = SITE_BASE_URL.value();
                 const sessionParams = {
-                    payment_method_types: ["card", "klarna"],
+                    // payment_method_types est supprimé pour laisser Stripe gérer
+                    // dynamiquement les moyens de paiement activés depuis le Dashboard.
                     line_items: lineItems,
                     mode: "payment",
                     // ✅ URL configurable via variable SITE_BASE_URL
@@ -358,7 +404,13 @@ exports.handleStripeWebhook = onRequest(
             try {
                 const userRecord = await admin.auth().getUser(firebaseUID);
                 uid = userRecord.uid;
-                console.log(`Webhook: Rattachement réussi via fi        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
+                console.log(`Webhook: Rattachement réussi via firebaseUID pour ${uid}`);
+            } catch (err) {
+                console.error(`Webhook: Impossible de récupérer l'utilisateur Auth pour firebaseUID ${firebaseUID}:`, err);
+            }
+        }
+
+        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
         if (!uid && stripeCustomerId) {
             // Recherche dans la collection parents
             const parentsSnapshot = await db.collection("parents")
