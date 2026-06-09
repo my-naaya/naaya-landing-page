@@ -9,16 +9,16 @@ import Link from 'next/link';
 // Données extraites de Stitch pour la catégorie Utilisation
 const faqData = [
   {
-    question: "Comment allumer et lancer une histoire pour la première fois ?",
-    answer: "Tournez le gros bouton Terracotta vers la droite. Votre naaya s'éveille et vous invite à choisir votre premier compagnon d'aventure."
+    question: "Comment éveiller mon naaya pour la toute première fois ?",
+    answer: "C'est un moment magique ! Tournez doucement le gros bouton Terracotta vers la droite. Votre naaya s'éveille avec une petite mélodie et vous invite à choisir votre premier compagnon d'aventure. Un premier pas vers un imaginaire sans limites, et surtout sans écrans."
   },
   {
-    question: "Quelle est l'autonomie de la batterie et comment la recharger ?",
-    answer: "La batterie offre jusqu'à 8 heures d'écoute continue. Rechargez-la simplement à l'aide du câble fourni sur un port USB adapté."
+    question: "Combien de temps dure la magie (batterie) et comment la retrouver ?",
+    answer: "La batterie accompagne les rêves de vos enfants pendant environ 8 heures d'écoute continue. Quand elle fatigue, branchez simplement votre naaya avec son joli câble sur un port USB. C'est le moment idéal pour une petite pause calme !"
   },
   {
-    question: "Peut-on transférer ou enregistrer de nouvelles histoires ?",
-    answer: "Oui ! Via votre espace parent sur le site naaya, vous pouvez enregistrer vos propres récits ou ajouter de nouveaux packs audio."
+    question: "Peut-on ajouter les voix de la famille ou de nouvelles histoires ?",
+    answer: "Absolument ! C'est ce qui rend naaya si unique. Via votre espace parent, vous pouvez enregistrer les voix de papy, mamie ou les vôtres pour que l'enfant se sente toujours entouré. Vous pouvez aussi enrichir sa bibliothèque avec nos nouveaux packs audio venus des quatre coins du monde."
   }
 ];
 
@@ -43,10 +43,10 @@ export default function CategoryClient() {
         {/* En-tête de catégorie */}
         <section className="px-6 mb-12 text-center max-w-4xl mx-auto">
           <h1 className="mb-4 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
-            Utilisation de votre naaya
+            Vivre avec naaya
           </h1>
           <p className="text-lg md:text-xl text-naaya-dark/70 max-w-2xl mx-auto font-medium leading-relaxed">
-            Tout savoir sur la prise en main, la batterie et l'écoute des histoires.
+            Découvrez comment prendre soin de votre compagnon, enregistrer vos voix et faire voyager l'imaginaire de vos enfants.
           </p>
         </section>
 
@@ -102,15 +102,15 @@ export default function CategoryClient() {
               <div className="inline-flex p-4 bg-white/10 rounded-2xl mb-6">
                 <MessageCircle className="w-8 h-8 text-naaya-yellow" />
               </div>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Toujours bloqué ?</h2>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Une petite question ?</h2>
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
-                Notre équipe technique, basée dans notre atelier, est prête à vous guider pas à pas dans votre réparation.
+                Notre équipe est là pour vous accompagner dans chaque étape de l'aventure naaya. N'hésitez pas à nous solliciter !
               </p>
               <Button 
                 className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
                 asChild
               >
-                <a href="mailto:contact@my-naaya.com">Contactez le support naaya</a>
+                <a href="mailto:contact@my-naaya.com">Écrivez-nous avec tendresse</a>
               </Button>
             </div>
           </div>

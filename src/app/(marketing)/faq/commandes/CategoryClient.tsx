@@ -8,16 +8,16 @@ import Link from 'next/link';
 
 const faqData = [
   {
-    question: "Que couvre la garantie ?",
-    answer: "Notre garantie couvre tous les défauts de fabrication pendant 5 ans. Au-delà, ou pour les dommages liés à l'usure normale, nous vous accompagnons via nos guides de réparation. Réparer vous-même n'annule jamais votre garantie, au contraire, nous l'encourageons."
+    question: "Quelle est la promesse de notre garantie 5 ans ?",
+    answer: "Votre tranquillité d'esprit est notre priorité. Notre garantie couvre tous les défauts de fabrication pendant 5 ans. Et parce que nous prônons la durabilité, sachez que réparer vous-même votre naaya n'annulera jamais votre garantie. Au contraire, nous vous encourageons à prendre soin de ce compagnon d'éveil sans écran."
   },
   {
-    question: "Comment suivre ma commande ?",
-    answer: "Dès l'expédition de votre naaya ou de vos pièces détachées, vous recevez un e-mail avec un lien de suivi. Vous pouvez également consulter l'état de votre commande dans votre espace client."
+    question: "Comment suivre le voyage de ma commande ?",
+    answer: "Dès que votre naaya ou vos pièces détachées quittent notre atelier français, vous recevez un e-mail rempli de bonnes nouvelles avec un lien de suivi. Vous pouvez aussi suivre chaque étape de son voyage directement dans votre espace client."
   },
   {
-    question: "Quels sont les délais de livraison ?",
-    answer: "Pour les produits en stock, la livraison prend généralement 3 à 5 jours ouvrés en France métropolitaine. Pour les pré-commandes, les dates estimées sont indiquées sur la fiche produit."
+    question: "Quand vais-je recevoir mon nouveau compagnon ?",
+    answer: "Pour les produits prêts à s'envoler (en stock), la livraison prend généralement 3 à 5 jours ouvrés en France métropolitaine. Pour les pré-commandes, nous indiquons avec soin la date estimée sur la fiche produit : la patience est le début de toutes les aventures !"
   }
 ];
 
@@ -36,10 +36,10 @@ export default function CategoryClient() {
 
         <section className="px-6 mb-12 text-center max-w-4xl mx-auto">
           <h1 className="mb-4 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
-            Commandes & Retours
+            Votre commande
           </h1>
           <p className="text-lg md:text-xl text-naaya-dark/70 max-w-2xl mx-auto font-medium leading-relaxed">
-            Suivi, garantie et gestion de vos achats naaya.
+            Suivez le voyage de vos produits, gérez vos garanties et profitez sereinement de notre fabrication française.
           </p>
         </section>
 
@@ -77,10 +77,10 @@ export default function CategoryClient() {
               </div>
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Une question sur votre colis ?</h2>
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
-                Notre équipe logistique est là pour vous répondre.
+                Notre équipe logistique, basée dans notre atelier, suit chaque colis avec attention. Nous sommes là pour vous répondre.
               </p>
               <Button className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg" asChild>
-                <a href="mailto:contact@my-naaya.com">Contactez le support naaya</a>
+                <a href="mailto:contact@my-naaya.com">Posez-nous votre question</a>
               </Button>
             </div>
           </div>

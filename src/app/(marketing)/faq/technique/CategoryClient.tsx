@@ -8,16 +8,16 @@ import Link from 'next/link';
 
 const faqData = [
   {
-    question: "Comment commander une pièce détachée ?",
-    answer: "Vous pouvez identifier la pièce exacte nécessaire via nos schémas interactifs dans la section \"Technique\". Une fois identifiée, cliquez simplement sur la pièce pour l'ajouter à votre panier. Nous garantissons la disponibilité des pièces pendant 10 ans."
+    question: "Comment redonner vie à mon naaya avec une pièce détachée ?",
+    answer: "C'est tout simple ! Grâce à nos schémas interactifs, identifiez la pièce exacte dont vous avez besoin. En un clic, elle rejoint votre panier. Nous nous engageons à ce que chaque composant reste disponible pendant 10 ans : soigner plutôt que jeter, c'est ça l'esprit naaya."
   },
   {
-    question: "Ai-je besoin d'outils spécifiques pour réparer ?",
-    answer: "Nos produits sont conçus pour être réparés avec des outils standards (tournevis cruciforme, clé Allen). Si une opération nécessite un outil spécifique, nous le prêtons gratuitement lors de l'achat de la pièce de rechange. L'autonomie ne devrait pas être un luxe."
+    question: "Faut-il être expert pour réparer son objet ?",
+    answer: "Pas du tout ! Nos produits sont pensés pour être démontés et réparés avec les outils que vous avez déjà dans vos tiroirs (tournevis, clé Allen). Si une opération nécessite un outil particulier, nous vous le prêtons gratuitement. Réparer est un jeu d'enfant, et c'est aussi une belle leçon de transmission pour les plus petits."
   },
   {
-    question: "Où trouver les schémas de montage de mon produit ?",
-    answer: "Chaque produit naaya est accompagné d'un QR code unique situé sous sa base. En le scannant, vous accédez directement aux plans de montage et de démontage spécifiques à votre modèle."
+    question: "Où trouver les secrets de montage (schémas) de mon produit ?",
+    answer: "Chaque compagnon naaya cache un petit secret : un QR code unique sous sa base. En le scannant, vous accédez directement aux plans de montage et de démontage. C'est votre guide personnel pour explorer l'intérieur de cet objet éco-conçu."
   }
 ];
 
@@ -36,10 +36,10 @@ export default function CategoryClient() {
 
         <section className="px-6 mb-12 text-center max-w-4xl mx-auto">
           <h1 className="mb-4 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
-            Support Technique
+            Réparer & Transmettre
           </h1>
           <p className="text-lg md:text-xl text-naaya-dark/70 max-w-2xl mx-auto font-medium leading-relaxed">
-            Tutoriels de réparation, schémas et conseils pour faire durer votre naaya.
+            Parce qu'un bel objet mérite de durer toujours, découvrez nos guides pour soigner et entretenir votre naaya.
           </p>
         </section>
 
@@ -75,12 +75,12 @@ export default function CategoryClient() {
               <div className="inline-flex p-4 bg-white/10 rounded-2xl mb-6">
                 <MessageCircle className="w-8 h-8 text-naaya-yellow" />
               </div>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Besoin d'un guide ?</h2>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Besoin d'un coup de main ?</h2>
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
-                Nos experts sont à votre disposition pour vous aider dans vos réparations.
+                Notre équipe technique, passionnée par le bel ouvrage, est prête à vous guider pas à pas dans votre réparation.
               </p>
               <Button className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg" asChild>
-                <a href="mailto:contact@my-naaya.com">Contactez le support naaya</a>
+                <a href="mailto:contact@my-naaya.com">Contactez l'atelier naaya</a>
               </Button>
             </div>
           </div>

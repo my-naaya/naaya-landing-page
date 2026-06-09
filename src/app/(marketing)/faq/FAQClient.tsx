@@ -11,18 +11,18 @@ import Link from 'next/link';
 // Données extraites de Stitch
 const faqData = [
   {
-    question: "Comment commander une pièce détachée ?",
-    answer: "Vous pouvez identifier la pièce exacte nécessaire via nos schémas interactifs dans la section \"Technique\". Une fois identifiée, cliquez simplement sur la pièce pour l'ajouter à votre panier. Nous garantissons la disponibilité des pièces pendant 10 ans.",
+    question: "Comment redonner vie à mon naaya avec une pièce détachée ?",
+    answer: "C'est tout simple ! Grâce à nos schémas interactifs, identifiez la pièce exacte dont vous avez besoin. En un clic, elle rejoint votre panier. Nous nous engageons à ce que chaque composant reste disponible pendant 10 ans : soigner plutôt que jeter, c'est ça l'esprit naaya.",
     category: "Technique"
   },
   {
-    question: "Ai-je besoin d'outils spécifiques pour réparer ?",
-    answer: "Nos produits sont conçus pour être réparés avec des outils standards (tournevis cruciforme, clé Allen). Si une opération nécessite un outil spécifique, nous le prêtons gratuitement lors de l'achat de la pièce de rechange. L'autonomie ne devrait pas être un luxe.",
+    question: "Faut-il être expert pour réparer son objet ?",
+    answer: "Pas du tout ! Nos produits sont pensés pour être démontés et réparés avec les outils que vous avez déjà dans vos tiroirs (tournevis, clé Allen). Si une opération nécessite un outil particulier, nous vous le prêtons gratuitement. Réparer est un jeu d'enfant, et c'est aussi une belle leçon de transmission pour les plus petits.",
     category: "Technique"
   },
   {
-    question: "Que couvre la garantie ?",
-    answer: "Notre garantie couvre tous les défauts de fabrication pendant 5 ans. Au-delà, ou pour les dommages liés à l'usure normale, nous vous accompagnons via nos guides de réparation. Réparer vous-même n'annule jamais votre garantie, au contraire, nous l'encourageons.",
+    question: "Quelle est la promesse de notre garantie 5 ans ?",
+    answer: "Votre tranquillité d'esprit est notre priorité. Notre garantie couvre tous les défauts de fabrication pendant 5 ans. Et parce que nous prônons la durabilité, sachez que réparer vous-même votre naaya n'annulera jamais votre garantie. Au contraire, nous vous encourageons à prendre soin de ce compagnon d'éveil sans écran.",
     category: "Commandes"
   }
 ];
@@ -30,20 +30,20 @@ const faqData = [
 const categories = [
   {
     id: "utilisation",
-    title: "Utilisation",
-    description: "Guides d'entretien et conseils quotidiens.",
+    title: "Vivre avec naaya",
+    description: "Nos conseils pour un éveil serein, sans écran, et un entretien tout doux au quotidien.",
     icon: HelpCircle
   },
   {
     id: "technique",
-    title: "Technique",
-    description: "Tutoriels de réparation et schémas.",
+    title: "Réparer & Transmettre",
+    description: "Tutoriels simples et schémas pour offrir une seconde vie à votre objet préféré.",
     icon: Wrench
   },
   {
     id: "commandes",
-    title: "Commandes",
-    description: "Suivi, retours et pièces détachées.",
+    title: "Votre commande",
+    description: "Suivi de colis, retours et garanties de notre fabrication française.",
     icon: Package
   }
 ];
@@ -64,13 +64,13 @@ export default function FAQClient() {
         {/* Section Héros : Recherche */}
         <section className="px-6 mb-16 text-center max-w-4xl mx-auto">
           <h1 className="mb-6 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
-            Comment pouvons-nous aider ?
+            Besoin d'un petit coup de pouce ?
           </h1>
           <div className="relative max-w-xl mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-naaya-dark/40 w-5 h-5" />
             <Input 
               type="text" 
-              placeholder="Rechercher une question, un tutoriel..." 
+              placeholder="Une question sur la réparation, nos histoires..." 
               className="pl-12 h-14 rounded-full bg-white border-naaya-dark/10 shadow-sm focus-visible:ring-naaya-terracotta/20 focus-visible:border-naaya-terracotta transition-all text-base md:text-lg"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -110,7 +110,7 @@ export default function FAQClient() {
         {/* Section Accordéon FAQ */}
         <section className="px-6 max-w-3xl mx-auto">
           <h2 className="mb-8 font-heading font-bold text-naaya-dark text-3xl md:text-4xl text-center md:text-left">
-            Questions Fréquentes
+            Vos questions les plus douces
           </h2>
           
           <div className="space-y-4">
@@ -153,7 +153,7 @@ export default function FAQClient() {
               ))
             ) : (
               <div className="text-center py-12 text-naaya-dark/50 italic font-medium">
-                Aucun résultat ne correspond à votre recherche.
+                Oups, nous n'avons pas trouvé de réponse... Essayez un autre mot-clé ou contactez-nous directement !
               </div>
             )}
           </div>
@@ -170,15 +170,15 @@ export default function FAQClient() {
               <div className="inline-flex p-4 bg-white/10 rounded-2xl mb-6">
                 <MessageCircle className="w-8 h-8 text-naaya-yellow" />
               </div>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">Toujours bloqué ?</h2>
+              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">On reste à vos côtés</h2>
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
-                Notre équipe technique, basée dans notre atelier, est prête à vous guider pas à pas dans votre réparation.
+                Une hésitation sur la réparation ? Une question sur l'enregistrement des voix de la famille ou nos récits du monde ? Notre équipe vous répond avec le sourire depuis notre atelier français.
               </p>
               <Button 
                 className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
                 asChild
               >
-                <a href="mailto:contact@my-naaya.com">Contactez le support naaya</a>
+                <a href="mailto:contact@my-naaya.com">Écrivez-nous un petit mot</a>
               </Button>
             </div>
           </div>
