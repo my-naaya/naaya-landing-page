@@ -13,11 +13,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         // Surveiller l'état de l'authentification Firebase
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
+            if (user && !user.isAnonymous) {
                 setIsAuthenticated(true);
             } else {
                 setIsAuthenticated(false);
-                // Si l'utilisateur n'est pas connecté, le renvoyer vers la page de connexion
+                // Si l'utilisateur n'est pas connecté ou est un invité anonyme
+                if (user && user.isAnonymous) {
+                    console.info("[AuthGuard] Accès refusé à l'utilisateur anonyme.");
+                }
                 router.push('/connexion');
             }
             setLoading(false);

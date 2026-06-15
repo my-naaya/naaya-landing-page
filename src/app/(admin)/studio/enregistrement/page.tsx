@@ -4,16 +4,24 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { generateAudioAndSendEmail } from "@/services/audioService";
-// Remplacement des Material Icons par Lucide React
 import { Play, Pause, ChevronDown, Mic, Square, RotateCcw, Download, Volume2, Send, CheckCircle } from 'lucide-react';
+import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 
 export default function RecordingStudioPage() {
     const router = useRouter();
     const [storyText, setStoryText] = useState("");
-    const [isRecording, setIsRecording] = useState(false);
-    const [recordingTime, setRecordingTime] = useState(0);
-    const [audioUrl, setAudioUrl] = useState<string | null>(null);
-    const [audioExt, setAudioExt] = useState(".webm");
+    
+    const {
+        isRecording,
+        recordingDuration: recordingTime,
+        audioUrl,
+        audioExt,
+        startRecording,
+        stopRecording,
+        resetRecording,
+        formatDuration: formatTime,
+        cleanup
+    } = useAudioRecorder();
 
     const [recipientEmail, setRecipientEmail] = useState("");
     const [recipientName, setRecipientName] = useState("");
@@ -37,10 +45,6 @@ export default function RecordingStudioPage() {
         { height: 21, delay: 80 }, { height: 29, delay: 280 }
     ];
 
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const chunksRef = useRef<BlobPart[]>([]);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
-
     const prompteurRef = useRef<HTMLDivElement>(null);
     const [isAutoScrolling, setIsAutoScrolling] = useState(false);
     const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -56,71 +60,16 @@ export default function RecordingStudioPage() {
 
     useEffect(() => {
         return () => {
-            if (timerRef.current) clearInterval(timerRef.current);
             if (scrollIntervalRef.current) clearInterval(scrollIntervalRef.current);
-            if (audioUrl) URL.revokeObjectURL(audioUrl);
+            cleanup();
         };
-    }, [audioUrl]);
-
-    const formatTime = (seconds: number) => {
-        const m = Math.floor(seconds / 60).toString().padStart(2, "0");
-        const s = (seconds % 60).toString().padStart(2, "0");
-        return `${m}:${s}`;
-    };
+    }, [cleanup]);
 
     const handleRecordToggle = async () => {
         if (isRecording) {
-            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-                mediaRecorderRef.current.stop();
-            }
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-                timerRef.current = null;
-            }
-            setIsRecording(false);
+            stopRecording();
         } else {
-            if (!navigator.mediaDevices) {
-                alert("Votre navigateur ne supporte pas l'enregistrement audio ou vous n'êtes pas sur une connexion sécurisée (https).");
-                return;
-            }
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const mediaRecorder = new MediaRecorder(stream);
-                mediaRecorderRef.current = mediaRecorder;
-                chunksRef.current = [];
-
-                mediaRecorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) chunksRef.current.push(e.data);
-                };
-                mediaRecorder.onstop = () => {
-                    const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType || "audio/webm" });
-                    const ext = mediaRecorder.mimeType.includes("mp4") ? ".mp4" : ".webm";
-                    setAudioExt(ext);
-                    if (audioUrl) URL.revokeObjectURL(audioUrl);
-                    const url = URL.createObjectURL(blob);
-                    setAudioUrl(url);
-                    stream.getTracks().forEach(track => track.stop());
-                };
-
-                setAudioUrl(null);
-                setRecordingTime(0);
-                mediaRecorder.start();
-                setIsRecording(true);
-
-                timerRef.current = setInterval(() => {
-                    setRecordingTime(prev => prev + 1);
-                }, 1000);
-            } catch (err) {
-                console.error("Erreur d'accès au microphone :", err);
-                const error = err as Error;
-                if (error.name === "NotAllowedError" || error.message?.includes("Permission denied")) {
-                    alert("L'accès au microphone a été refusé, veuillez l'autoriser dans les paramètres de votre navigateur.");
-                } else if (error.name === "NotFoundError" || error.message?.includes("Requested device not found")) {
-                    alert("Aucun microphone n'a été détecté, veuillez en brancher un pour continuer.");
-                } else {
-                    alert("Impossible d'accéder au microphone, veuillez vérifier les autorisations de votre navigateur.");
-                }
-            }
+            await startRecording();
         }
     };
 
@@ -280,7 +229,7 @@ export default function RecordingStudioPage() {
                         ) : (
                             <div className="flex flex-col md:flex-row items-center gap-4">
                                 <button
-                                    onClick={() => { setAudioUrl(null); setRecordingTime(0); }}
+                                    onClick={resetRecording}
                                     className="flex items-center gap-2 px-4 py-2 rounded-full border border-stone-200 hover:bg-stone-50 text-slate-600 text-sm font-medium transition-colors"
                                 >
                                     {/* Icône recommencer */}

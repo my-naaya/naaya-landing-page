@@ -1,20 +1,22 @@
 "use client";
 
 // =============================================
-// Composant LoginForm — Connexion / Inscription / Mot de passe oublié
+// Composant LoginForm — Connexion / Inscription / Mot de passe oublié / Lien d'invitation
 // =============================================
-// Gère 3 modes via un state interne :
+// Gère 4 modes via un state interne :
 //   1. "login"    — Se connecter (email/mdp ou Google)
 //   2. "register" — Créer un compte (email/mdp ou Google)
 //   3. "forgot"   — Réinitialiser le mot de passe
+//   4. "invite"   — Accès invité via lien d'invitation (sans compte)
 //
 // Sécurité :
 //   - Gestion complète des erreurs Firebase Auth
 //   - Le paramètre ?redirect= ne supporte que les URL relatives
 //   - Spinners indépendants pour email et Google
+//   - Le mode invite est invisible pour les visiteurs normaux (affiché seulement si ?mode=invite)
 // =============================================
 
-import React, { useState, Suspense } from "react";
+import React, { useState, Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -30,6 +32,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createUserProfileIfNotExistsAction } from "@/actions/profile";
+import { GuestInvitePanel } from "@/components/auth/GuestInvitePanel";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Utilitaires
@@ -132,7 +135,14 @@ function GoogleIcon() {
 // Composant interne (nécessite d'être dans un <Suspense> pour useSearchParams)
 // ────────────────────────────────────────────────────────────────────────────
 
-type FormMode = "login" | "register" | "forgot";
+/**
+ * Les 4 modes du formulaire d'authentification :
+ * - "login"    : Connexion par email ou Google
+ * - "register" : Inscription par email ou Google
+ * - "forgot"   : Réinitialisation du mot de passe
+ * - "invite"   : Accès invité via lien d'invitation (sans compte requis)
+ */
+type FormMode = "login" | "register" | "forgot" | "invite";
 
 function LoginFormContent() {
     // ── States ──
@@ -156,8 +166,19 @@ function LoginFormContent() {
     const redirectTo =
         rawRedirect && rawRedirect.startsWith("/") ? rawRedirect : "/dashboard";
 
-    // ── Note : signInWithPopup ne nécessite pas de useEffect pour capturer le résultat.
-    // La réponse est traitée directement dans handleGoogleLogin ci-dessous.
+    // ── Paramètres du mode invitation ──
+    // Lecture du token et du mode depuis l'URL (?mode=invite&token=abc123)
+    const inviteToken = searchParams.get("token") || "";
+    const modeParam = searchParams.get("mode");
+
+    // Détection automatique du mode invitation au montage
+    // Le mode "invite" est activé si et seulement si ?mode=invite est dans l'URL.
+    // Les visiteurs normaux (/connexion sans paramètre) ne voient jamais cet onglet.
+    useEffect(() => {
+        if (modeParam === "invite") {
+            setFormMode("invite");
+        }
+    }, [modeParam]);
 
     // ── Changement de mode (réinitialise l'erreur) ──
     const switchMode = (mode: FormMode) => {
@@ -242,6 +263,79 @@ function LoginFormContent() {
 
     // ── Blocage global des boutons pendant un chargement ──
     const isAnyLoading = isLoadingEmail || isLoadingGoogle;
+
+    // ────────────────────────────────────────────────────────────────────────
+    // Rendu — Mode "Invitation" (parcours invité sans compte)
+    // ────────────────────────────────────────────────────────────────────────
+    // Affiché uniquement si l'URL contient ?mode=invite
+    // L'onglet est invisible pour les visiteurs normaux arrivant sur /connexion
+    // ────────────────────────────────────────────────────────────────────────
+    if (formMode === "invite") {
+        return (
+            <div className="w-full max-w-[480px] font-body bg-naaya-cream text-naaya-dark">
+                <div className="bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] p-8 md:p-10">
+                    {/* Header */}
+                    <header className="flex items-center justify-between mb-8">
+                        <div className="flex items-center gap-2 text-primary">
+                            <div className="size-8 text-naaya-terracotta">
+                                <svg fill="currentColor" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" />
+                                </svg>
+                            </div>
+                            <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">
+                                naaya
+                            </h2>
+                        </div>
+                        <Link
+                            href="/boutique"
+                            className="text-naaya-dark/60 hover:text-naaya-terracotta transition-colors text-sm font-semibold flex items-center gap-1 group"
+                        >
+                            <span className="text-sm transition-transform group-hover:-translate-x-1">←</span>
+                            Retour à la boutique
+                        </Link>
+                    </header>
+
+                    {/* Toggle : les 3 onglets (Se connecter / S'inscrire / Invitation) */}
+                    <div className="bg-accent-sand rounded-full p-1 flex mb-8">
+                        <button
+                            onClick={() => switchMode("login")}
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand text-naaya-dark hover:bg-white/20"
+                            type="button"
+                        >
+                            Se connecter
+                        </button>
+                        <button
+                            onClick={() => switchMode("register")}
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand text-naaya-dark hover:bg-white/20"
+                            type="button"
+                        >
+                            S&apos;inscrire
+                        </button>
+                        {/* Onglet Invitation — visible uniquement en mode invite */}
+                        <button
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand bg-naaya-dark text-white whitespace-nowrap"
+                            type="button"
+                            aria-current="page"
+                            disabled
+                        >
+                            🎙️ Invitation
+                        </button>
+                    </div>
+
+                    {/* Panneau Invitation — gère ses propres états (loading, valid, etc.) */}
+                    <GuestInvitePanel token={inviteToken} />
+                </div>
+
+                {/* Footer aide */}
+                <p className="text-center mt-8 text-naaya-dark/50 text-sm">
+                    Besoin d&apos;aide ?{" "}
+                    <Link href="/contact" className="font-bold hover:text-naaya-terracotta transition-colors">
+                        Contactez le support
+                    </Link>
+                </p>
+            </div>
+        );
+    }
 
     // ────────────────────────────────────────────────────────────────────────
     // Rendu — Mode "Mot de passe oublié"
@@ -359,7 +453,7 @@ function LoginFormContent() {
                     </Link>
                 </header>
 
-                {/* Toggle Connexion / Inscription */}
+                {/* Toggle Connexion / Inscription (seulement 2 onglets en mode normal) */}
                 <div className="bg-accent-sand rounded-full p-1 flex mb-8">
                     <button
                         onClick={() => switchMode("login")}
