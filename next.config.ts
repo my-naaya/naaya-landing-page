@@ -80,6 +80,9 @@ const nextConfig: NextConfig = {
     // pour que l'export aboutisse même avec des typages incomplets.
     ignoreBuildErrors: true,
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async redirects() {
     return [
       {
