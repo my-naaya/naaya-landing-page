@@ -1,0 +1,15 @@
+
+> naaya-nextjs@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.49:3000
+- Environments: .env.local, .env
+✓ Ready in 388ms
+⚠️  ATTENTION : Variables d'environnement non-essentielles manquantes :
+   - NEXT_PUBLIC_FUNCTIONS_BASE_URL
+Le build continue, mais certaines fonctionnalités (Stripe, Emails, IA) seront désactivées ou dégradées.
+
+ POST /api/contest-entry/ 200 in 784ms (next.js: 474ms, application-code: 310ms)
+[?25h

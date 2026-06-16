@@ -93,7 +93,7 @@ Les compétences suivantes sont installées dans `skills/` et doivent être util
 - **Design & UI**: `frontend-design`, `mobile-design`, `ui-ux-pro-max`, `shadcn-ui`.
 - **Contenu & Marketing**: `copywriting`, `content-creator`, `marketing-psychology`, `email-sequence`, `page-cro`, `ab-test-setup`.
 - **SEO**: `seo-audit`, `seo-expert`, `seo-content-writer`.
-- **Développement**: `nextjs-best-practices`, `react-components`.
+- **Développement & Audit**: `nextjs-best-practices`, `react-components`, `ecommerce-solid-audit`.
 - **Firebase**: `firebase-basics`, `firebase-hosting-basics`, `firebase-firestore-standard`, `firestore-security-rules-auditor`.
 - **Workflow AI**: `concise-planning`, `lint-and-validate`, `kaizen`, `analytics-tracking`.
 

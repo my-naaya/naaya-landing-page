@@ -173,7 +173,22 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────
-    // 11. Règle par défaut (Moindre privilège)
+    // 11. Collection "storyInvitations" (Parcours invité)
+    // ─────────────────────────────────────────────────────
+    // Toutes les opérations (lecture ET écriture) passent exclusivement par
+    // les Server Actions Next.js via le SDK Firebase Admin.
+    // Le SDK Admin contourne ces règles, mais on les verrouille explicitement
+    // pour bloquer tout accès direct depuis le navigateur.
+    //
+    // Structure du document (token = ID du document) :
+    //   guestName, storyId, createdAt, expiresAt,
+    //   firstAccessAt, lastAccessAt, consumedAt, usedByUid, status
+    match /storyInvitations/{tokenId} {
+      allow read, write: if false; // Server Actions (Admin SDK) uniquement
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 12. Règle par défaut (Moindre privilège)
     // ─────────────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

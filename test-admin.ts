@@ -1,14 +1,27 @@
-import { getFirebaseAdminApp } from "./src/lib/firebase-admin";
-import * as dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
+import { POST } from "./src/app/api/contest-entry/route";
 
-console.log("PROJECT_ID:", process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
-console.log("EMAIL:", process.env.FIREBASE_ADMIN_CLIENT_EMAIL);
-console.log("KEY length:", process.env.FIREBASE_ADMIN_PRIVATE_KEY?.length);
+async function test() {
+  const req = new Request("http://localhost:3000/api/contest-entry/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      firstName: "Test",
+      lastName: "Test",
+      email: "test@example.com",
+      instagram: "test",
+      favoriteHero: "test",
+      campaign: "falfa",
+      source: "jeu-concours",
+      rulesAccepted: true,
+      privacyAccepted: true,
+      newsletterAccepted: false,
+      website: ""
+    })
+  });
 
-try {
-  getFirebaseAdminApp();
-  console.log("SUCCESS!");
-} catch (e) {
-  console.error("ERROR:", e);
+  const res = await POST(req);
+  console.log("Status:", res.status);
+  console.log("Response:", await res.json());
 }
+
+test().catch(console.error);

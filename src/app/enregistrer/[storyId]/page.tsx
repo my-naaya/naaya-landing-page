@@ -6,7 +6,7 @@ import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { consumeInvitationAction } from "@/actions/invitations";
 import { storage } from "@/lib/firebase";
 import { ref, uploadBytes } from "firebase/storage";
-import { Mic, Square, RotateCcw, CheckCircle, Send, AlertCircle } from 'lucide-react';
+import { Mic, Square, RotateCcw, CheckCircle, Send, AlertCircle, Sparkles, Clock, Heart } from 'lucide-react';
 import { toast } from "sonner";
 
 type UXStatus = "ready" | "recording" | "review" | "sending" | "sendError" | "sent";
@@ -82,18 +82,69 @@ function GuestStudioContent() {
 
     if (status === "sent") {
         return (
-            <div className="flex flex-col items-center justify-center h-full text-center p-6 animate-in fade-in zoom-in duration-500">
-                <div className="w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 mb-8 border border-green-500/30">
-                    <CheckCircle className="w-12 h-12" />
+            <div className="flex flex-col items-center justify-center min-h-[75vh] px-4 py-8 w-full max-w-xl mx-auto animate-in fade-in zoom-in-95 duration-500">
+                {/* Bloc 1 : Confirmation Claire */}
+                <div className="w-full bg-gradient-to-br from-[#0F0F23]/80 to-[#15152c]/80 backdrop-blur-md rounded-3xl p-6 mb-6 border border-green-500/20 shadow-2xl relative overflow-hidden text-center">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-emerald-400"></div>
+                    <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 mx-auto mb-4 border border-green-500/30">
+                        <CheckCircle className="w-8 h-8" />
+                    </div>
+                    <h1 className="text-3xl font-quicksand font-bold text-white mb-2 tracking-tight">
+                        {guestName ? `Merci ${guestName} ! 🎉` : "Histoire bien reçue ! 🎉"}
+                    </h1>
+                    <p className="text-white/80 text-base leading-relaxed">
+                        Votre enregistrement a été correctement transmis. Tout est prêt pour la magie de la transmission !
+                    </p>
                 </div>
-                <h1 className="text-4xl md:text-5xl font-quicksand font-bold text-white mb-6 tracking-tight">
-                    {guestName ? `Merci ${guestName} ! 🎉` : "Histoire envoyée ! 🎉"}
-                </h1>
-                <p className="text-white/70 text-xl leading-relaxed max-w-lg mb-10">
-                    L'enregistrement a bien été transmis. L'enfant va adorer s'endormir en écoutant votre voix.
-                </p>
-                <div className="bg-[#0F0F23] rounded-2xl p-6 text-white/50 text-sm font-medium border border-white/5">
-                    Vous pouvez fermer cette fenêtre en toute sécurité.
+
+                {/* Bloc 2 : Ce qu'il se passe ensuite */}
+                <div className="w-full bg-[#0F0F23]/60 backdrop-blur-md rounded-3xl p-6 mb-6 border border-white/5 shadow-xl flex gap-4 items-start text-left hover:border-white/10 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-naaya-terracotta/20 flex items-center justify-center text-naaya-terracotta flex-shrink-0 border border-naaya-terracotta/30">
+                        <Sparkles className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                            Et ensuite ?
+                        </h2>
+                        <p className="text-white/70 text-sm leading-relaxed">
+                            L'histoire sera envoyée directement sur la boîte à histoires de l'enfant lors de sa prochaine connexion internet. Il pourra l'écouter et la réécouter à volonté !
+                        </p>
+                    </div>
+                </div>
+
+                {/* Bloc 3 : Réassurance conservation */}
+                <div className="w-full bg-[#0F0F23]/60 backdrop-blur-md rounded-3xl p-6 mb-6 border border-white/5 shadow-xl flex gap-4 items-start text-left hover:border-white/10 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-[#f6deae]/20 flex items-center justify-center text-[#f6deae] flex-shrink-0 border border-[#f6deae]/30">
+                        <Clock className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                            En toute sécurité
+                        </h2>
+                        <p className="text-white/70 text-sm leading-relaxed">
+                            Afin de respecter votre vie privée, votre fichier audio est conservé en toute sécurité pendant 30 jours maximum pour permettre la synchronisation, puis il est supprimé automatiquement et définitivement.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Bloc 4 : Gratitude voix & transmission */}
+                <div className="w-full bg-gradient-to-br from-naaya-terracotta/10 to-transparent backdrop-blur-md rounded-3xl p-6 mb-8 border border-naaya-terracotta/20 shadow-xl flex gap-4 items-start text-left hover:border-naaya-terracotta/30 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 flex-shrink-0 border border-red-500/30">
+                        <Heart className="w-5 h-5 fill-current" />
+                    </div>
+                    <div>
+                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                            Merci pour ce cadeau
+                        </h2>
+                        <p className="text-white/70 text-sm leading-relaxed">
+                            Partager sa voix, c'est transmettre des émotions et de doux souvenirs. Merci d'offrir ce moment magique qui réchauffera le cœur de l'enfant à chaque écoute.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Bouton ou message de fermeture */}
+                <div className="text-white/40 text-xs font-medium tracking-wide">
+                    Vous pouvez maintenant fermer cet onglet en toute sécurité.
                 </div>
             </div>
         );
