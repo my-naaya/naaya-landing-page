@@ -1,6 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 node_modules/
 **/node_modules/
 /.pnp
@@ -11,42 +9,98 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Next.js build outputs
 /.next/
 /out/
 /dist/
+/build/
 
-# production
-/build
+# Testing and Coverage
+/coverage/
+.nyc_output/
 
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs and Debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+dev.log
 
-# env files (can opt-in for committing if needed)
-.env*
-# Exception : functions/.env contient uniquement des IDs de config non-sensibles (pas de clés API)
+# Environment and Secrets (Must never be committed)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+.env.production
+api/.env
+# Exception: functions/.env contains non-sensitive config only
 !functions/.env
+functions/.env.*
 
-# migration & scratch
+# Keys and Certs
+*.pem
+*.key
+
+# System Files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Editor and Tooling Configurations
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# AI Agents and Local Tooling Directories
+.adal/
+.agents/
+.augment/
+.bob/
+.claude/
+.codebuddy/
+.commandcode/
+.continue/
+.cortex/
+.crush/
+.factory/
+.gemini/
+.goose/
+.idx/
+.iflow/
+.junie/
+.kilocode/
+.kiro/
+.kode/
+.mcpjam/
+.mux/
+.neovate/
+.openhands/
+.pi/
+.pochi/
+.qoder/
+.qwen/
+.roo/
+.trae/
+.vibe/
+.windsurf/
+.zencoder/
+
+# Migration and Scratch / Backup files
 scratch/backup-before-migration.json
 scratch/count-documents.js
 scratch/inspect-schemas.js
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-api/.env
 backend_info.json

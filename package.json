@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "admin:set-claim": "ts-node scripts/set-admin-claim.ts",
+    "admin:set-claim": "ts-node bin/set-admin-claim.ts",
     "test:rules": "vitest run tests/firestore.rules.test.ts",
     "test:api": "vitest run tests/api.admin.test.ts",
     "test": "vitest run"
