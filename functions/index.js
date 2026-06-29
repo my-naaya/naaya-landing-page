@@ -696,7 +696,7 @@ Utilise un ton adapté aux enfants de 3 à 8 ans. Format texte simple sans Markd
 // Cloud Function — subscribeNewsletter (reCAPTCHA)
 // =============================================
 exports.subscribeNewsletter = onRequest(
-    { region: "europe-west1", invoker: "public", secrets: [recaptchaSecretKey] },
+    { region: "europe-west1", invoker: "public", secrets: [recaptchaSecretKey, brevoApiKey] },
     (req, res) => {
         strictCors(req, res, async () => {
             if (req.method === 'OPTIONS') {
@@ -757,6 +757,32 @@ exports.subscribeNewsletter = onRequest(
                 };
 
                 await admin.firestore().collection("registrations").add(registrationData);
+
+                // 3. Synchronisation avec Brevo (Liste #7 - brevoListNewsletterId)
+                try {
+                    const apiInstance = getBrevoContactsApi();
+                    
+                    const attributes = {};
+                    if (firstName) attributes.PRENOM = firstName;
+                    attributes.NEWSLETTER_OPT_IN = true;
+                    
+                    const createContact = new SibApiV3Sdk.CreateContact();
+                    createContact.email = email;
+                    createContact.attributes = attributes;
+                    createContact.listIds = [parseInt(brevoListNewsletterId.value())];
+                    createContact.updateEnabled = true; // Gère création ET mise à jour du contact
+                    
+                    console.log(`[Newsletter] Inscription Brevo pour ${email} dans la liste ${brevoListNewsletterId.value()}...`);
+                    await apiInstance.createContact(createContact);
+                    console.log(`[Newsletter] ✅ Inscription Brevo réussie.`);
+                } catch (brevoError) {
+                    // On consigne l'erreur mais on ne bloque pas le retour client car l'inscription Firestore a fonctionné
+                    let errorDetail = brevoError.message;
+                    if (brevoError.response && brevoError.response.body) {
+                        errorDetail = JSON.stringify(brevoError.response.body);
+                    }
+                    console.error(`[Newsletter] ❌ Erreur lors de l'inscription Brevo pour ${email}:`, errorDetail);
+                }
 
                 return res.status(200).json({ success: true, message: "Inscription réussie." });
             } catch (error) {

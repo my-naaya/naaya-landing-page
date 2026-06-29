@@ -90,7 +90,7 @@ L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si
 
 ## 8. COMPÉTENCES ACTIVES (@skills)
 Les compétences suivantes sont installées dans `skills/` et doivent être utilisées par les agents pour garantir la qualité :
-- **Design & UI**: `frontend-design`, `mobile-design`, `ui-ux-pro-max`, `shadcn-ui`.
+- **Design & UI**: `frontend-design`, `mobile-design`, `ui-ux-pro-max`, `shadcn-ui`, `interface-design`.
 - **Contenu & Marketing**: `copywriting`, `content-creator`, `marketing-psychology`, `email-sequence`, `page-cro`, `ab-test-setup`.
 - **SEO**: `seo-audit`, `seo-expert`, `seo-content-writer`.
 - **Développement & Audit**: `nextjs-best-practices`, `react-components`, `ecommerce-solid-audit`.
