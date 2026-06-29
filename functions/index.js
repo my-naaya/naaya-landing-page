@@ -758,30 +758,43 @@ exports.subscribeNewsletter = onRequest(
 
                 await admin.firestore().collection("registrations").add(registrationData);
 
-                // 3. Synchronisation avec Brevo (Liste #7 - brevoListNewsletterId)
+                // 3. Synchronisation avec Brevo (Liste #7) via API REST directe
+                // On utilise fetch directement plutôt que le SDK pour éviter
+                // les problèmes d'initialisation du singleton en Cloud Functions Gen 2.
                 try {
-                    const apiInstance = getBrevoContactsApi();
-                    
-                    const attributes = {};
-                    if (firstName) attributes.PRENOM = firstName;
-                    attributes.NEWSLETTER_OPT_IN = true;
-                    
-                    const createContact = new SibApiV3Sdk.CreateContact();
-                    createContact.email = email;
-                    createContact.attributes = attributes;
-                    createContact.listIds = [parseInt(brevoListNewsletterId.value())];
-                    createContact.updateEnabled = true; // Gère création ET mise à jour du contact
-                    
-                    console.log(`[Newsletter] Inscription Brevo pour ${email} dans la liste ${brevoListNewsletterId.value()}...`);
-                    await apiInstance.createContact(createContact);
-                    console.log(`[Newsletter] ✅ Inscription Brevo réussie.`);
-                } catch (brevoError) {
-                    // On consigne l'erreur mais on ne bloque pas le retour client car l'inscription Firestore a fonctionné
-                    let errorDetail = brevoError.message;
-                    if (brevoError.response && brevoError.response.body) {
-                        errorDetail = JSON.stringify(brevoError.response.body);
+                    const brevoListId = parseInt(brevoListNewsletterId.value());
+                    const brevoPayload = {
+                        email: email,
+                        attributes: {
+                            PRENOM: firstName || "",
+                            NEWSLETTER_OPT_IN: true,
+                        },
+                        listIds: [brevoListId],
+                        updateEnabled: true, // Crée le contact OU met à jour ses infos s'il existe déjà
+                    };
+
+                    console.log(`[Newsletter] Inscription Brevo pour ${email} dans la liste #${brevoListId}...`);
+
+                    const brevoResponse = await fetch("https://api.brevo.com/v3/contacts", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "api-key": brevoApiKey.value(),
+                        },
+                        body: JSON.stringify(brevoPayload),
+                    });
+
+                    // HTTP 204 = contact déjà existant et mis à jour (pas d'erreur)
+                    if (brevoResponse.ok || brevoResponse.status === 204) {
+                        console.log(`[Newsletter] ✅ Inscription Brevo réussie pour ${email}.`);
+                    } else {
+                        const brevoError = await brevoResponse.text();
+                        console.error(`[Newsletter] ❌ Erreur API Brevo (${brevoResponse.status}): ${brevoError}`);
                     }
-                    console.error(`[Newsletter] ❌ Erreur lors de l'inscription Brevo pour ${email}:`, errorDetail);
+                } catch (brevoError) {
+                    // On consigne l'erreur sans bloquer le retour client (l'inscription Firestore a réussi)
+                    console.error(`[Newsletter] ❌ Erreur réseau Brevo pour ${email}:`, brevoError.message);
                 }
 
                 return res.status(200).json({ success: true, message: "Inscription réussie." });
