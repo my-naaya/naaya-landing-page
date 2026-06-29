@@ -534,10 +534,23 @@ exports.handleStripeWebhook = onRequest(
             // Sync avec Brevo
             if (customerEmail) {
                 try {
+                    let firstName = "";
+                    let lastName = "";
+                    if (session.customer_details && session.customer_details.name) {
+                        const nameParts = session.customer_details.name.split(" ");
+                        firstName = nameParts[0];
+                        if (nameParts.length > 1) {
+                            lastName = nameParts.slice(1).join(" ");
+                        }
+                    }
+
                     const brevoAttributes = {
                         PLAN_STATUS: "premium",
                         TAGS: "client_premium"
                     };
+                    if (firstName) brevoAttributes.PRENOM = firstName;
+                    if (lastName) brevoAttributes.NOM = lastName;
+
                     if (session.metadata && session.metadata.newsletter === "true") {
                         brevoAttributes.NEWSLETTER_OPT_IN = true;
                     }
@@ -987,17 +1000,30 @@ exports.syncUserWithBrevo = onDocumentWritten(
             console.log(`[BrevoSync] Attributs envoyés:`, JSON.stringify(attributes));
             console.log(`[BrevoSync] Liste ID cible: ${brevoListId.value()}`);
 
-            // Objet de contact pour Brevo
-            const createContact = new SibApiV3Sdk.CreateContact();
-            createContact.email = email;
-            createContact.attributes = attributes;
-            createContact.listIds = [parseInt(brevoListId.value())];
-            createContact.updateEnabled = true; // Gère création ET mise à jour
+            // Appel API direct via fetch
+            const brevoPayload = {
+                email: email,
+                attributes: attributes,
+                listIds: [parseInt(brevoListId.value())],
+                updateEnabled: true // Gère création ET mise à jour
+            };
 
-            // Appel API
-            await apiInstance.createContact(createContact);
+            const response = await fetch("https://api.brevo.com/v3/contacts", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "api-key": brevoApiKey.value(),
+                },
+                body: JSON.stringify(brevoPayload),
+            });
 
-            console.log(`[BrevoSync] ✅ SUCCÈS: Parent ${email} synchronisé avec Brevo.`);
+            if (response.ok || response.status === 204) {
+                console.log(`[BrevoSync] ✅ SUCCÈS: Parent ${email} synchronisé avec Brevo.`);
+            } else {
+                const brevoError = await response.text();
+                console.error(`[BrevoSync] ❌ Erreur API Brevo (${response.status}): ${brevoError}`);
+            }
             
         } catch (error) {
             // Log d'erreur détaillé
