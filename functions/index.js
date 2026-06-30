@@ -10,7 +10,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const strictCors = require("cors")({
     origin: function (origin, callback) {
         if (!origin) return callback(null, true);
-        
+
         const allowedOrigins = [
             "https://my-naaya.com",
             "https://www.my-naaya.com",
@@ -18,7 +18,7 @@ const strictCors = require("cors")({
             "https://naaya-landing-page-v37b8.web.app",
             "http://localhost:3000"
         ];
-        
+
         if (allowedOrigins.includes(origin) || origin.match(/^https:\/\/naaya-landing-page-v37b8--preview-.*\.web\.app$/)) {
             callback(null, true);
         } else {
@@ -127,7 +127,7 @@ exports.createCheckoutSession = onRequest(
                             .where("slug", "==", item.id)
                             .limit(1)
                             .get();
-                        
+
                         if (!productsQuery.empty) {
                             productData = productsQuery.docs[0].data();
                         }
@@ -208,7 +208,7 @@ exports.createCheckoutSession = onRequest(
                     // Pré-remplir l'adresse e-mail si connectée ou saisie
                     ...(email && { customer_email: email }),
                     metadata: {
-                         newsletter: newsletter ? 'true' : 'false',
+                        newsletter: newsletter ? 'true' : 'false',
                     }
                 };
 
@@ -356,12 +356,12 @@ exports.handleStripeWebhook = onRequest(
         const eventId = event.id;
         const eventRef = db.collection("stripe_events").doc(eventId);
         const eventDoc = await eventRef.get();
-        
+
         if (eventDoc.exists) {
             console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
             return res.status(200).json({ received: true });
         }
-        
+
         // Enregistre l'événement pour marquer comme traité
         await eventRef.set({
             processedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -382,11 +382,11 @@ exports.handleStripeWebhook = onRequest(
 
         // ── Identification de l'utilisateur (Rattachement) ──
         const dataObj = event.data.object;
-        
+
         // La stratégie de rattachement suit un ordre de priorité
         // 1. firebaseUID via client_reference_id ou metadata
         let firebaseUID = dataObj.client_reference_id || (dataObj.metadata && dataObj.metadata.firebaseUID);
-        
+
         // Si c'est un événement de souscription, on vérifie aussi les metadata de la souscription
         if (!firebaseUID && event.type.startsWith("customer.subscription")) {
             // Pour un abonnement, Stripe transmet parfois le firebaseUID via un metadata custom
@@ -396,7 +396,7 @@ exports.handleStripeWebhook = onRequest(
         let stripeCustomerId = dataObj.customer;
         // customer_email est pour checkout session, customer_details.email aussi
         let customerEmail = dataObj.customer_details?.email || dataObj.customer_email || dataObj.email;
-        
+
         let uid = null;
 
         // Étape 1 : Rattachement déterministe via firebaseUID
@@ -417,7 +417,7 @@ exports.handleStripeWebhook = onRequest(
                 .where("stripeCustomerId", "==", stripeCustomerId)
                 .limit(1)
                 .get();
-            
+
             if (!parentsSnapshot.empty) {
                 uid = parentsSnapshot.docs[0].id;
                 console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /parents pour ${uid}`);
@@ -577,7 +577,7 @@ exports.handleStripeWebhook = onRequest(
         } else if (event.type.startsWith("customer.subscription")) {
             // Traitement d'un abonnement
             const subscription = event.data.object;
-            
+
             if (uid) {
                 const priceItem = subscription.items?.data?.[0]?.price;
                 const subscriptionData = {
@@ -593,12 +593,12 @@ exports.handleStripeWebhook = onRequest(
                 try {
                     // Écrire dans la collection racine subscriptions
                     await db.collection("subscriptions").doc(subscription.id).set(subscriptionData, { merge: true });
-                    
+
                     // Associer stripeCustomerId à parents
                     await db.collection("parents").doc(uid).set({
                         stripeCustomerId: subscription.customer,
                     }, { merge: true });
-                    
+
                     console.log(`Webhook (Abonnement): Abonnement ${subscription.id} mis à jour pour le parent ${uid} (${subscription.status}).`);
                 } catch (err) {
                     console.error(`[Firestore Webhook Error] Échec de la mise à jour de l'abonnement ${subscription.id}:`, err);
@@ -750,9 +750,9 @@ exports.subscribeNewsletter = onRequest(
                         Errors: ${JSON.stringify(recaptchaData['error-codes'] || [])},
                         Hostname: ${recaptchaData.hostname},
                         Full Response: ${JSON.stringify(recaptchaData)}`);
-                    
-                    return res.status(403).json({ 
-                        success: false, 
+
+                    return res.status(403).json({
+                        success: false,
                         error: "Validation de sécurité échouée. Veuillez réessayer.",
                         details: process.env.FUNCTIONS_EMULATOR ? recaptchaData : undefined
                     });
@@ -938,10 +938,10 @@ exports.onReviewCreated = onDocumentCreated(
  * Synchronise automatiquement le contact avec Brevo via le SDK officiel.
  */
 exports.syncUserWithBrevo = onDocumentWritten(
-    { 
-        document: "parents/{parentId}", 
+    {
+        document: "parents/{parentId}",
         secrets: [brevoApiKey],
-        region: "europe-west1" 
+        region: "europe-west1"
     },
     async (event) => {
         const parentId = event.params.parentId;
@@ -983,16 +983,16 @@ exports.syncUserWithBrevo = onDocumentWritten(
                 .where("status", "in", ["active", "trialing"])
                 .limit(1)
                 .get();
-            
+
             const isSubscribed = !subsSnapshot.empty;
             const apiInstance = getBrevoContactsApi();
-            
+
             // Préparation des attributs Brevo
             const attributes = {};
             if (afterData.firstName) attributes.PRENOM = afterData.firstName;
             if (afterData.lastName) attributes.NOM = afterData.lastName;
             if (afterData.newsletter !== undefined) attributes.OPT_IN = afterData.newsletter;
-            
+
             // SUBSCRIBED: vrai si l'utilisateur a au moins un abonnement actif en base
             attributes.SUBSCRIBED = isSubscribed;
 
@@ -1024,7 +1024,7 @@ exports.syncUserWithBrevo = onDocumentWritten(
                 const brevoError = await response.text();
                 console.error(`[BrevoSync] ❌ Erreur API Brevo (${response.status}): ${brevoError}`);
             }
-            
+
         } catch (error) {
             // Log d'erreur détaillé
             let errorDetail = error.message;
