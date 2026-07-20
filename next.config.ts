@@ -72,7 +72,8 @@ if (process.env.NODE_ENV !== "test") {
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
-    unoptimized: true,
+    unoptimized: false,
+    formats: ["image/avif", "image/webp"],
   },
   typescript: {
     // !! ATTENTION !!

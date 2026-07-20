@@ -15,9 +15,11 @@ export const metadata: Metadata = {
 };
 import Partners from '@/components/Partners';
 import WhyNaaya from '@/components/WhyNaaya';
+import ComparisonTable from '@/components/ComparisonTable';
 import HowItWorks from '@/components/HowItWorks';
 import Founder from '@/components/Founder';
 import Reassurance from '@/components/Reassurance';
+import FaqAEO from '@/components/FaqAEO';
 import Newsletter from '@/components/Newsletter';
 import AudioPlayer from '@/components/naaya/AudioPlayer';
 
@@ -79,9 +81,11 @@ export default function Home() {
       </section>
 
       <WhyNaaya />
+      <ComparisonTable />
       <HowItWorks />
       <Founder />
       <Reassurance />
+      <FaqAEO />
       <Newsletter />
     </>
   );

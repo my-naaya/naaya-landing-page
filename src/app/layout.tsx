@@ -121,10 +121,33 @@ export default function RootLayout({
                   "name": "naaya",
                   "url": "https://my-naaya.com",
                   "logo": "https://my-naaya.com/logo.png",
+                  "description": "naaya est la première boîte à histoires éco-conçue, réparable et multiculturelle pour enfants. Un jouet éducatif sans onde ni écran pour favoriser la diversité culturelle.",
                   "sameAs": [
                     "https://www.instagram.com/naaya_stories",
                     "https://www.linkedin.com/company/naaya"
                   ]
+                },
+                {
+                  "@type": "Product",
+                  "@id": "https://my-naaya.com/#product",
+                  "name": "naaya - La boîte à histoires multiculturelle",
+                  "image": "https://my-naaya.com/assets/header-child.webp",
+                  "description": "La boîte à histoires éco-conçue, réparable et multiculturelle pour les enfants de 3 à 8 ans. Un jouet éducatif sans onde et sans écran.",
+                  "brand": {
+                    "@type": "Brand",
+                    "name": "naaya"
+                  },
+                  "manufacturer": {
+                    "@id": "https://my-naaya.com/#organization"
+                  },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://my-naaya.com",
+                    "priceCurrency": "EUR",
+                    "price": "79.00",
+                    "availability": "https://schema.org/PreOrder",
+                    "priceValidUntil": "2026-12-31"
+                  }
                 }
               ]
             })
