@@ -136,16 +136,16 @@ const ComparisonTable: React.FC = () => {
                     <table className="w-full text-left border-collapse min-w-[800px]">
                         <thead>
                             <tr className="bg-naaya-cream border-b border-naaya-dark/10 text-naaya-dark">
-                                <th className="p-4 md:p-6 text-sm md:text-base font-bold w-1/4">Critères de choix</th>
-                                <th className="p-4 md:p-6 text-sm md:text-base font-extrabold text-center bg-naaya-terracotta/5 w-1/5 text-naaya-terracotta relative">
+                                <th className="pt-7 pb-4 px-4 md:pt-9 md:pb-6 md:px-6 text-sm md:text-base font-bold w-1/4">Critères de choix</th>
+                                <th className="pt-7 pb-4 px-4 md:pt-9 md:pb-6 md:px-6 text-sm md:text-base font-extrabold text-center bg-naaya-terracotta/5 w-1/5 text-naaya-terracotta relative">
                                     naaya
-                                    <span className="absolute -top-1.5 right-2 bg-naaya-terracotta text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider scale-90">
+                                    <span className="absolute top-1.5 right-2 bg-naaya-terracotta text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider scale-90">
                                         Unique
                                     </span>
                                 </th>
-                                <th className="p-4 md:p-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader A</th>
-                                <th className="p-4 md:p-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader B</th>
-                                <th className="p-4 md:p-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader C</th>
+                                <th className="pt-7 pb-4 px-4 md:pt-9 md:pb-6 md:px-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader A</th>
+                                <th className="pt-7 pb-4 px-4 md:pt-9 md:pb-6 md:px-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader B</th>
+                                <th className="pt-7 pb-4 px-4 md:pt-9 md:pb-6 md:px-6 text-sm md:text-base font-medium text-center text-naaya-dark/60 w-1/6">Conteuse Leader C</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-naaya-dark/5 text-naaya-dark">
