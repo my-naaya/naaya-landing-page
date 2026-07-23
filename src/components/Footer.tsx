@@ -78,7 +78,7 @@ const Footer: React.FC = () => {
                             onClick={(e) => handleScroll(e, 'newsletter')}
                             className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-naaya-terracotta-dark transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm font-heading"
                         >
-                            Newsletter - 10%
+                            Newsletter
                         </a>
                     </div>
                 </div>

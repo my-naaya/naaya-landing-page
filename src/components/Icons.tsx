@@ -36,6 +36,72 @@ export const IconTools: React.FC<{ className?: string }> = ({ className }) => (
     </svg>
 );
 
+export const PipeWrenchIcon: React.FC<{ size?: number | string; className?: string }> = ({ size = 24, className = "" }) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        width={size} 
+        height={size} 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className}
+    >
+        <path d="M15 2H8a2 2 0 0 0-2 2v4h3V5h6v3h3V4a2 2 0 0 0-2-2z" />
+        <rect x="8" y="9" width="10" height="3" rx="1" />
+        <path d="M11 12v9a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-9" />
+        <path d="M6 8h3" />
+        <path d="M15 8h3" />
+    </svg>
+);
+
+export const GlobeHemisphereWestIcon: React.FC<{ size?: number | string; className?: string }> = ({ size = 24, className = "" }) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        width={size} 
+        height={size} 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className}
+    >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M3.6 9c2.1-1.2 4.5-1.5 6.4-.6 1.5.7 2.2.4 2.8-.4s.8-1.5 2.2-1.5c1.4 0 2.2.8 2.2 2s.6 1.8 1.8 1.8c1.2 0 2.5-.8 3.5-1.8" />
+        <path d="M20.2 15c-1.8.8-3.4 1.2-4.7.6-1.5-.7-2.7 0-3.5 1.5s-2 2.5-3.5 2.5-2.2-.8-3.2-2.2c-.8-1.1-1.3-2.3-1.6-3.4" />
+    </svg>
+);
+
+export const MicrophoneStageIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({ 
+    size = 32, 
+    color = "#e94e16", 
+    className = "" 
+}) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        width={size} 
+        height={size} 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke={color} 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className}
+    >
+        <rect x="9" y="2" width="6" height="11" rx="3" fill="none" />
+        <path d="M5 10a7 7 0 0 0 14 0" />
+        <line x1="12" y1="17" x2="12" y2="22" />
+        <line x1="8" y1="22" x2="16" y2="22" />
+        <path d="M2 5a3 3 0 0 1 3-3" strokeOpacity="0.5" />
+        <path d="M22 5a3 3 0 0 0-3-3" strokeOpacity="0.5" />
+    </svg>
+);
+
 export const IconPlay: React.FC<{ className?: string }> = ({ className }) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
         <polygon points="5 3 19 12 5 21 5 3" />

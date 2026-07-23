@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { IconWifiOff, IconTools, IconGlobe } from './Icons';
+import { IconWifiOff, PipeWrenchIcon, GlobeHemisphereWestIcon } from './Icons';
 
 const WhyNaaya: React.FC = () => {
     const features = [
@@ -13,14 +13,14 @@ const WhyNaaya: React.FC = () => {
             rotate: "-rotate-1"
         },
         {
-            icon: <IconTools className="w-8 h-8 text-white" aria-hidden="true" />,
+            icon: <PipeWrenchIcon size={32} className="text-white" aria-hidden="true" />,
             title: "Durable & réparable",
             desc: "Conçue pour se transmettre entre frères et sœurs. Matériaux nobles, coque démontable et réparable à l'infini.",
             color: "bg-naaya-green",
             rotate: "rotate-2"
         },
         {
-            icon: <IconGlobe className="w-8 h-8 text-naaya-dark" aria-hidden="true" />,
+            icon: <GlobeHemisphereWestIcon size={32} className="text-naaya-dark" aria-hidden="true" />,
             title: "Ouverture au monde",
             desc: "Des histoires audio authentiques pour éveiller la curiosité et célébrer nos différences culturelles.",
             color: "bg-naaya-sage",

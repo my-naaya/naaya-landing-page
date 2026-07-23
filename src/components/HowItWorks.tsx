@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { MicrophoneStageIcon } from './Icons';
 
 const IllusListen = () => (
     <svg viewBox="0 0 200 200" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -17,17 +18,9 @@ const IllusListen = () => (
 );
 
 const IllusCreate = () => (
-    <svg viewBox="0 0 200 200" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="100" cy="100" r="90" fill="#fffce8" />
-        <path d="M40 60 L50 50 L60 60 L50 70 Z" fill="#e94e16" className="animate-pulse" />
-        <path d="M160 140 L165 130 L170 140 L165 150 Z" fill="#e94e16" className="animate-pulse" style={{ animationDelay: '0.5s' }} />
-        <rect x="85" y="120" width="30" height="60" fill="#1a281f" rx="4" />
-        <path d="M70 60 H130 V90 C130 106.569 116.569 120 100 120 C83.4315 120 70 106.569 70 90 V60 Z" fill="#e94e16" stroke="#1a281f" strokeWidth="4" />
-        <path d="M80 60 V90" stroke="#e94e16" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-        <path d="M100 60 V90" stroke="#e94e16" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-        <path d="M120 60 V90" stroke="#e94e16" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-        <path d="M60 90 C60 112 78 130 100 130 C122 130 140 112 140 90" stroke="#1a281f" strokeWidth="6" strokeLinecap="round" />
-    </svg>
+    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
+        <MicrophoneStageIcon size={72} color="#e94e16" />
+    </div>
 );
 
 const IllusRenew = () => (

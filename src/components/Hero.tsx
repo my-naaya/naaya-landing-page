@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { IconSparkles, IconCheck } from './Icons';
+import { Sword as SwordIcon } from 'lucide-react';
+import { IconSparkles } from './Icons';
 
 interface HeroProps {
     ctaId?: string;
@@ -59,10 +60,8 @@ const Hero: React.FC<HeroProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-8 mb-8 md:mb-12 w-full max-w-2xl bg-naaya-cream/60 p-6 md:p-8 rounded-3xl border border-white/50 shadow-sm backdrop-blur-md">
                         {arguments_marketing.map((arg, index) => (
-                            <div key={index} className="flex items-start gap-3 md:gap-4 text-left">
-                                <div className="flex-shrink-0 w-6 h-6 md:w-8 md:h-8 rounded-full bg-naaya-terracotta/10 flex items-center justify-center text-naaya-terracotta mt-0.5 border border-naaya-terracotta/20">
-                                    <IconCheck className="w-4 h-4 md:w-5 md:h-5 stroke-[3]" />
-                                </div>
+                            <div key={index} className="flex items-center gap-3 md:gap-4 text-left">
+                                <SwordIcon size={32} className="text-naaya-terracotta flex-shrink-0" />
                                 <span className="text-base md:text-lg font-bold text-naaya-dark leading-tight">{arg}</span>
                             </div>
                         ))}
