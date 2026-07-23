@@ -35,7 +35,13 @@ const Hero: React.FC<HeroProps> = ({
                 {/* Text Content */}
                 <div className="order-1 flex flex-col items-start text-left">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-sm text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in backdrop-blur-sm font-heading">
-                        <IconSparkles className="w-3 h-3 md:w-4 md:h-4 text-naaya-terracotta" />
+                        <Image 
+                            src="/assets/logo-ulule.webp" 
+                            alt="Ulule" 
+                            width={20} 
+                            height={20} 
+                            className="w-4 h-4 md:w-5 md:h-5 object-contain" 
+                        />
                         <span>Bientôt sur Ulule</span>
                     </div>
 

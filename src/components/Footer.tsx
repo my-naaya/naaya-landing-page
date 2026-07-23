@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
 const Footer: React.FC = () => {
@@ -26,9 +27,15 @@ const Footer: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16">
                     {/* Colonne 1 : Logo & Description */}
                     <div className="col-span-1 flex flex-col items-start gap-4">
-                        <div className="flex flex-col select-none">
-                            <span className="font-heading text-4xl font-bold text-naaya-dark leading-none">naaya</span>
-                            <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 ml-0.5 font-heading">des histoires qui te ressemblent</span>
+                        <div className="flex flex-col select-none items-start">
+                            <Image
+                                src="/assets/logo-naaya.webp"
+                                alt="Logo naaya"
+                                width={160}
+                                height={50}
+                                className="h-10 md:h-12 w-auto object-contain"
+                            />
+                            <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 font-heading">des histoires qui te ressemblent</span>
                         </div>
                         <p className="text-sm leading-relaxed text-naaya-dark/80 mt-2 max-w-xs font-medium">
                             Des histoires du monde sans écran pour vos enfants. Reconnectez-les à leurs racines culturelles.
