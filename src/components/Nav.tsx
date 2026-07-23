@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
 const Nav: React.FC = () => {
@@ -28,10 +29,17 @@ const Nav: React.FC = () => {
             <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex items-center justify-start md:justify-between gap-4">
                 <Link
                     href="/"
-                    className="text-2xl md:text-3xl font-bold text-naaya-terracotta tracking-tight cursor-pointer font-heading"
+                    className="flex items-center cursor-pointer py-1"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 >
-                    naaya
+                    <Image
+                        src="/assets/logo-naaya.webp"
+                        alt="Logo naaya"
+                        width={140}
+                        height={45}
+                        className="h-8 md:h-11 w-auto object-contain"
+                        priority
+                    />
                 </Link>
 
                 <div className="hidden md:flex items-center gap-8 font-heading">

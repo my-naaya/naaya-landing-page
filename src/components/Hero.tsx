@@ -29,7 +29,7 @@ const Hero: React.FC<HeroProps> = ({
     };
 
     return (
-        <section className="relative w-full overflow-hidden pt-24 pb-16 md:pt-40 md:pb-32 px-4 md:px-6 bg-gradient-to-b from-naaya-cream to-[#fff5d6]">
+        <section className="relative w-full overflow-hidden pt-[50px] pb-16 md:pt-[50px] md:pb-32 px-4 md:px-6 bg-gradient-to-b from-naaya-cream to-[#fff5d6]">
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
 
                 {/* Text Content */}
