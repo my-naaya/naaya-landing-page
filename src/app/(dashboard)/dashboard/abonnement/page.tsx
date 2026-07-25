@@ -41,7 +41,7 @@ export default function AbonnementPage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <BookOpen className="text-white w-4 h-4" />
                             </div>
-                            <h1 className="text-lg font-bold font-quicksand">naaya</h1>
+                            <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <Menu className="w-8 h-8" />
@@ -50,8 +50,8 @@ export default function AbonnementPage() {
 
                     {/* Header Section */}
                     <div className="flex flex-col items-start md:items-center text-left md:text-center mb-10 w-full">
-                        <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">votre abonnement naaya</h2>
-                        <p className="text-[#1a281f]/60 font-medium mt-2">Gérez votre offre et vos informations de paiement.</p>
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">Votre abonnement naaya</h1>
+                        <p className="text-naaya-dark/70 font-medium mt-2">Gérez votre offre et vos informations de paiement.</p>
                     </div>
 
                     {/* Content */}

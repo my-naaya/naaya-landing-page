@@ -24,7 +24,7 @@ export default function SupportPage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <BookOpen className="w-4 h-4 text-white" />
                             </div>
-                            <h1 className="text-lg font-bold font-quicksand">naaya</h1>
+                            <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <Menu className="w-7 h-7" />
@@ -33,8 +33,8 @@ export default function SupportPage() {
 
                     {/* Header Section */}
                     <div className="flex flex-col items-start md:items-center text-left md:text-center mb-10 w-full">
-                        <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">aide & support</h2>
-                        <p className="text-[#1a281f]/60 font-medium mt-2 max-w-2xl">
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">Aide & support</h1>
+                        <p className="text-naaya-dark/70 font-medium mt-2 max-w-2xl">
                             Besoin d'aide ? Retrouvez ici les réponses à vos questions et les ressources pour profiter au mieux de votre expérience naaya.
                         </p>
                     </div>
@@ -45,17 +45,17 @@ export default function SupportPage() {
                         {/* FAQ */}
                         <div className="w-full flex flex-col items-start md:items-center space-y-8">
                             <div>
-                                <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
+                                <h2 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
                                     <MessageCircleQuestion className="w-6 h-6 text-primary" />
-                                    questions fréquentes
-                                </h3>
+                                    Questions fréquentes
+                                </h2>
                                 <FAQAccordion />
                             </div>
 
                             {/* Contact Section */}
                             <div className="bg-white rounded-xl p-8 border border-black/5 shadow-sm text-left md:text-center flex flex-col items-start md:items-center gap-6 w-full">
                                 <div>
-                                    <h3 className="text-xl font-bold text-naaya-dark mb-2 font-quicksand">encore une question ?</h3>
+                                    <h2 className="text-xl md:text-2xl font-bold text-naaya-dark mb-2 font-quicksand">Encore une question ?</h2>
                                     <p className="text-naaya-dark/70 text-sm">
                                         Notre équipe support est là pour vous aider du lundi au vendredi.
                                     </p>
@@ -72,10 +72,10 @@ export default function SupportPage() {
 
                         {/* Resources */}
                         <div className="w-full flex flex-col items-start md:items-center space-y-6">
-                            <h3 className="text-xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
+                            <h2 className="text-xl md:text-2xl font-bold text-naaya-dark mb-4 flex justify-start md:justify-center items-center gap-2 font-quicksand w-full">
                                 <BookOpenText className="w-6 h-6 text-primary" />
-                                ressources utiles
-                            </h3>
+                                Ressources utiles
+                            </h2>
 
                             {/* Resource Card: Guide PDF */}
                             <a href="#" className="block group w-full max-w-md">
@@ -84,7 +84,7 @@ export default function SupportPage() {
                                         <FileText className="w-8 h-8" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Guide d'utilisation</h4>
+                                        <h3 className="text-base md:text-lg font-bold text-naaya-dark group-hover:text-primary transition-colors">Guide d'utilisation</h3>
                                         <p className="text-xs text-naaya-dark/60 mt-1">Téléchargez le manuel complet de votre Boîte à Histoires (PDF).</p>
                                     </div>
                                 </div>
@@ -97,7 +97,7 @@ export default function SupportPage() {
                                         <PlayCircle className="w-8 h-8" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels vidéo</h4>
+                                        <h3 className="text-base md:text-lg font-bold text-naaya-dark group-hover:text-primary transition-colors">Tutoriels vidéo</h3>
                                         <p className="text-xs text-naaya-dark/60 mt-1">Découvrez comment utiliser naaya en vidéo sur notre chaîne YouTube.</p>
                                     </div>
                                 </div>

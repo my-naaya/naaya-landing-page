@@ -33,7 +33,7 @@ export default function ClientPage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <BookOpen className="w-4 h-4 text-white" />
                             </div>
-                            <h1 className="text-lg font-bold font-quicksand">naaya</h1>
+                            <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <Menu className="w-7 h-7" />
@@ -43,8 +43,8 @@ export default function ClientPage() {
                     {/* Header Section */}
                     <div className="flex flex-col items-start md:items-center text-left md:text-center gap-4 mb-10 w-full">
                         <div className="flex flex-col gap-1 items-start md:items-center">
-                            <h2 className="text-3xl md:text-4xl font-bold text-[#1a281f] tracking-tight font-quicksand">ma bibliothèque</h2>
-                            <p className="text-[#1a281f]/60 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
+                            <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">Ma bibliothèque</h1>
+                            <p className="text-naaya-dark/70 font-medium">Gérez vos histoires et synchronisez votre boîte à contes.</p>
                         </div>
                         <SyncButton isSyncing={isSyncing} onSync={handleSync} />
                     </div>
@@ -52,13 +52,13 @@ export default function ClientPage() {
                     {/* Section: Syncing Now (Conditional) */}
                     {isSyncing && (
                         <div className="mb-12 animate-fade-in">
-                            <h3 className="text-xl font-bold mb-6 text-naaya-dark/80 flex items-center gap-2 font-quicksand">
+                            <h2 className="text-xl font-bold mb-6 text-naaya-dark/80 flex items-center gap-2 font-quicksand">
                                 <span className="relative flex h-3 w-3">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
                                 </span>
                                 En cours de synchronisation
-                            </h3>
+                            </h2>
                             <div className="bg-white rounded-xl p-6 shadow-sm border border-primary/10 flex items-center gap-6 max-w-2xl">
                                 <div className="relative size-32 shrink-0 bg-gray-100 rounded-lg flex items-center justify-center">
                                     <ImageIcon className="w-10 h-10 text-gray-400" />
@@ -66,7 +66,7 @@ export default function ClientPage() {
                                 <div className="flex-1">
                                     <div className="flex justify-between items-start mb-2">
                                         <div>
-                                            <h4 className="text-lg font-bold font-quicksand">L'Odyssée de l'Espace</h4>
+                                            <h3 className="text-lg font-bold font-quicksand text-naaya-dark">L'Odyssée de l'Espace</h3>
                                             <p className="text-sm text-naaya-dark/50">Synchronisation vers la boîte...</p>
                                         </div>
                                         <span className="text-primary font-bold text-sm">60%</span>
