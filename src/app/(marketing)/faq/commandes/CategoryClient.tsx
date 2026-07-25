@@ -79,9 +79,12 @@ export default function CategoryClient() {
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
                 Notre équipe logistique, basée dans notre atelier, suit chaque colis avec attention. Nous sommes là pour vous répondre.
               </p>
-              <Button className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg" asChild>
-                <a href="mailto:contact@my-naaya.com">Posez-nous votre question</a>
-              </Button>
+              <a
+                href="mailto:contact@my-naaya.com"
+                className="inline-flex items-center justify-center bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-4 text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
+              >
+                Posez-nous votre question
+              </a>
             </div>
           </div>
         </section>

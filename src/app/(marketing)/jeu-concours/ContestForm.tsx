@@ -11,8 +11,8 @@ const formSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères.").max(50, "Le prénom est trop long."),
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères.").max(50, "Le nom est trop long."),
   email: z.string().email("Veuillez fournir une adresse email valide.").max(100, "L'email est trop long."),
-  instagram: z.string().max(30, "Le compte Instagram est trop long.").optional().transform(val => val ? val.replace('@', '') : ''),
-  favoriteHero: z.string().max(200, "La réponse est trop longue.").optional(),
+  instagram: z.string().max(30, "Le compte Instagram est trop long.").optional().or(z.literal("")),
+  favoriteHero: z.string().max(200, "La réponse est trop longue.").optional().or(z.literal("")),
   campaign: z.string(),
   source: z.string(),
   rulesAccepted: z.boolean().refine(val => val === true, {
@@ -21,7 +21,7 @@ const formSchema = z.object({
   privacyAccepted: z.boolean().refine(val => val === true, {
     message: "Vous devez accepter la politique de confidentialité.",
   }),
-  newsletterAccepted: z.boolean().optional().default(false),
+  newsletterAccepted: z.boolean().optional(),
   website: z.string().max(0).optional().or(z.literal('')), // Honeypot
 });
 

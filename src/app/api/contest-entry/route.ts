@@ -8,21 +8,20 @@ import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { campaigns } from "@/config/contest-campaign";
 
+// Helper de sanitisation pour éliminer les caractères de contrôle indésirables
+const sanitizeString = (val: string) => val.trim().replace(/[\r\n\t]/g, " ");
+
 // Zod schema for server-side validation
 const entrySchema = z.object({
-  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères.").max(50, "Le prénom est trop long."),
-  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères.").max(50, "Le nom est trop long."),
-  email: z.string().email("Veuillez fournir une adresse email valide.").max(100, "L'email est trop long."),
-  instagram: z.string().max(30, "Le compte Instagram est trop long.").optional().transform(val => val ? val.replace('@', '') : ''),
-  favoriteHero: z.string().max(200, "La réponse est trop longue.").optional(),
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères.").max(50, "Le prénom est trop long.").transform(sanitizeString),
+  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères.").max(50, "Le nom est trop long.").transform(sanitizeString),
+  email: z.string().email("Veuillez fournir une adresse email valide.").max(100, "L'email est trop long.").transform(val => val.trim().toLowerCase()),
+  instagram: z.string().max(30, "Le compte Instagram est trop long.").optional().transform(val => val ? val.replace('@', '').trim() : ''),
+  favoriteHero: z.string().max(200, "La réponse est trop longue.").optional().transform(val => val ? sanitizeString(val) : ''),
   campaign: z.string(),
   source: z.string(),
-  rulesAccepted: z.literal(true, {
-    errorMap: () => ({ message: "Vous devez accepter le règlement du jeu-concours." }),
-  }),
-  privacyAccepted: z.literal(true, {
-    errorMap: () => ({ message: "Vous devez accepter la politique de confidentialité." }),
-  }),
+  rulesAccepted: z.literal(true, { message: "Vous devez accepter le règlement du jeu-concours." }),
+  privacyAccepted: z.literal(true, { message: "Vous devez accepter la politique de confidentialité." }),
   newsletterAccepted: z.boolean().optional().default(false),
   // Honeypot field - should be empty
   website: z.string().max(0).optional().or(z.literal('')),
@@ -107,9 +106,9 @@ export async function POST(request: Request) {
 
     // --- Cas 2 : Erreur de validation Zod (données invalides depuis le client) ---
     if (error instanceof z.ZodError) {
-      console.warn("[contest-entry] Validation échouée :", error.errors);
+      console.warn("[contest-entry] Validation échouée :", error.issues);
       return NextResponse.json(
-        { success: false, error: "Données invalides.", details: error.errors },
+        { success: false, error: "Données invalides.", details: error.issues },
         { status: 400 }
       );
     }

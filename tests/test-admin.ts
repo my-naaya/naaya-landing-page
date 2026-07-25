@@ -1,4 +1,4 @@
-import { POST } from "./src/app/api/contest-entry/route";
+import { POST } from "../src/app/api/contest-entry/route";
 
 async function test() {
   const req = new Request("http://localhost:3000/api/contest-entry/", {

@@ -28,7 +28,7 @@ interface UserProfile {
     email: string;
     newsletter: boolean;
     notifications: boolean;
-    updatedAt?: ReturnType<typeof serverTimestamp>;
+    updatedAt?: any;
 }
 
 // ─────────────────────────────────────────────

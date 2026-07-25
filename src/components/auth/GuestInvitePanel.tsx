@@ -321,7 +321,7 @@ function StateError({ onRetry }: { onRetry: () => void }) {
             </p>
             <Button
                 variant="secondary"
-                size="md"
+                size="default"
                 onClick={onRetry}
                 className="w-full font-quicksand"
                 id="btn-retry-invitation"

@@ -174,12 +174,12 @@ export default function FAQClient() {
               <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
                 Une hésitation sur la réparation ? Une question sur l'enregistrement des voix de la famille ou nos récits du monde ? Notre équipe vous répond avec le sourire depuis notre atelier français.
               </p>
-              <Button 
-                className="bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-7 h-auto text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
-                asChild
+              <a 
+                href="mailto:contact@my-naaya.com"
+                className="inline-flex items-center justify-center bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-4 text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
               >
-                <a href="mailto:contact@my-naaya.com">Écrivez-nous un petit mot</a>
-              </Button>
+                Écrivez-nous un petit mot
+              </a>
             </div>
           </div>
         </section>

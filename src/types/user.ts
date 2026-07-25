@@ -13,29 +13,29 @@ export interface UserProfile {
     addresses: UserAddress[];
 
     // --- E-commerce & Stripe ---
-    stripeCustomerId: string | null;  // ID du client chez Stripe (ex: "cus_12345")
-    shippingAddress: {
+    stripeCustomerId?: string | null;  // ID du client chez Stripe (ex: "cus_12345")
+    shippingAddress?: {
         line1: string;
         line2?: string;
         city: string;
         postalCode: string;
         country: string;
     } | null;
-    billingAddress: {                 // Peut être différent si cadeau
+    billingAddress?: {                 // Peut être différent si cadeau
         line1: string;
         line2?: string;
         city: string;
         postalCode: string;
         country: string;
     } | null;
-    phoneNumber: string | null;       // Utile pour la livraison et SMS Brevo
+    phoneNumber?: string | null;       // Utile pour la livraison et SMS Brevo
 
     // --- Accès & Abonnements (Spécifique Naaya) ---
-    activeSubscriptions: string[];    // IDs des abonnements Stripe actifs (ex: ['sub_123'])
-    ownedAudioStories: string[];      // IDs des histoires audio débloquées ou achetées à l'unité
+    activeSubscriptions?: string[];    // IDs des abonnements Stripe actifs (ex: ['sub_123'])
+    ownedAudioStories?: string[];      // IDs des histoires audio débloquées ou achetées à l'unité
 
     // --- Profil EdTech / Usage (Spécifique Naaya) ---
-    educationalProfile: {
+    educationalProfile?: {
         childAge?: number;
         interests?: string[];           // thèmes préférés (ex: ["espace", "animaux"])
         languageLevel?: "beginner" | "intermediate" | "advanced";
@@ -43,7 +43,7 @@ export interface UserProfile {
     } | null;
 
     // --- Abonnement (Source de vérité Stripe) ---
-    subscription: {
+    subscription?: {
         isActive: boolean;
         planName: string | null;
         planKey: string | null;
