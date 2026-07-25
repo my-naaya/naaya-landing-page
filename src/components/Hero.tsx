@@ -47,10 +47,7 @@ const Hero: React.FC<HeroProps> = ({
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-naaya-dark leading-tight mb-6 md:mb-8 tracking-tight font-heading">
-                        La boîte à histoires <span className="relative inline-block text-naaya-terracotta">
-                            <span className="relative z-10">sans écran</span>
-                            <span className="absolute bottom-1 md:bottom-2 left-0 w-full h-3 md:h-4 bg-naaya-sage/40 -z-0 rounded-sm"></span>
-                        </span>,<br />
+                        La boîte à histoires <span className="text-naaya-terracotta">sans écran</span>,<br />
                         pour vos enfants ❤️
                     </h1>
 

@@ -5,23 +5,30 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-primary: #e94e16;
-  --color-background-light: #f8f6f6;
-  --color-naaya-cream: #fffce8;
-  --color-naaya-green: #1a281f;
-  --color-naaya-yellow: #f6deae;
-  --color-naaya-terracotta: #e94e16;
-  /* Mapping primary to terracotta for backward compat */
-  --color-accent-sand: #f6deae;
-  --color-naaya-dark: #1a281f;
-  --color-text-main: #181411;
-  --color-text-muted: #897461;
+  /* === Palette principale Naaya === */
+  --color-naaya-terracotta:      #e94e16; /* Terracotta — couleur d'action principale */
+  --color-naaya-terracotta-dark: #d4410d; /* Terracotta sombre — hover des boutons */
+  --color-naaya-cream:           #fffce8; /* Cream — fond doux */
+  --color-naaya-green:           #1a281f; /* Vert foncé — couleur principale du texte */
+  --color-naaya-dark:            #1a281f; /* Alias de naaya-green (rétrocompatibilité) */
+  --color-naaya-sage:            #1a281f; /* Sage — bordures et fonds subtils */
+  --color-naaya-yellow:          #f6deae; /* Jaune — accents */
+  --color-naaya-text:            #181411; /* Texte principal */
 
-  --font-display: var(--font-spline-sans), sans-serif;
+  /* === Tokens legacy (rétrocompatibilité) === */
+  --color-primary:          #e94e16; /* = naaya-terracotta */
+  --color-accent-sand:      #f6deae; /* = naaya-yellow */
+  --color-background-light: #f8f6f6;
+  --color-text-main:        #181411;
+  --color-text-muted:       #897461;
+
+  /* === Typographie === */
+  --font-display:   var(--font-spline-sans), sans-serif;
   --font-quicksand: var(--font-quicksand), sans-serif;
 
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-blob: blob 7s infinite;
+  /* === Animations === */
+  --animate-float:      float 6s ease-in-out infinite;
+  --animate-blob:       blob 7s infinite;
   --animate-soft-pulse: soft-pulse 3s ease-in-out infinite;
 }
 
@@ -97,6 +104,43 @@
   animation: float-away 3.5s infinite ease-in-out 2s;
 }
 
+/* === Animations manquantes (B3) === */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 0.4s ease-out both;
+}
+
+@utility animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out both;
+}
+
+/* Variante plus lente de float — utilisée dans MagicSnippet */
+@utility animate-float-slow {
+  animation: float 9s ease-in-out infinite;
+}
+
 body {
   font-family: var(--font-display);
 }
@@ -154,7 +198,7 @@ h6 {
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-quicksand); /* Corrigé : Quicksand (et non Geist) pour les titres et UI */
   --font-sans: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -263,4 +307,16 @@ h6 {
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* === Accessibilité — Respect des préférences d'animation (WCAG 2.1) === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

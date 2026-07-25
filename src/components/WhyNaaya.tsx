@@ -9,7 +9,7 @@ const WhyNaaya: React.FC = () => {
             icon: <IconWifiOff className="w-8 h-8 text-white" aria-hidden="true" />,
             title: "100% déconnecté",
             desc: "Une conteuse sans onde et sans écran. Un cocon sécurisé où l'imagination de l'enfant est la seule limite.",
-            color: "bg-naaya-terracotta",
+            color: "bg-naaya-green",
             rotate: "-rotate-1"
         },
         {
@@ -20,7 +20,7 @@ const WhyNaaya: React.FC = () => {
             rotate: "rotate-2"
         },
         {
-            icon: <GlobeHemisphereWestIcon size={32} className="text-naaya-dark" aria-hidden="true" />,
+            icon: <GlobeHemisphereWestIcon size={32} className="text-white" aria-hidden="true" />,
             title: "Ouverture au monde",
             desc: "Des histoires audio authentiques pour éveiller la curiosité et célébrer nos différences culturelles.",
             color: "bg-naaya-sage",
