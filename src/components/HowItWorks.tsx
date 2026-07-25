@@ -1,20 +1,12 @@
 "use client";
 
 import React from 'react';
-import { MicrophoneStageIcon } from './Icons';
+import { MicrophoneStageIcon, HeadphonesIcon, CloudArrowDownIcon } from './Icons';
 
 const IllusListen = () => (
-    <svg viewBox="0 0 200 200" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="100" cy="100" r="90" fill="#fffce8" />
-        <path d="M150 50 Q170 30 170 60" stroke="#e94e16" strokeWidth="6" strokeLinecap="round" className="animate-bounce" style={{ animationDuration: '2s' }} />
-        <path d="M30 70 Q20 50 40 40" stroke="#f6deae" strokeWidth="6" strokeLinecap="round" className="animate-bounce" style={{ animationDuration: '2.5s' }} />
-        <path d="M50 100 C50 60 70 40 100 40 C130 40 150 60 150 100" stroke="#1a281f" strokeWidth="12" strokeLinecap="round" />
-        <rect x="35" y="90" width="30" height="50" rx="10" fill="#e94e16" stroke="#1a281f" strokeWidth="4" />
-        <rect x="135" y="90" width="30" height="50" rx="10" fill="#e94e16" stroke="#1a281f" strokeWidth="4" />
-        <path d="M85 130 Q100 145 115 130" stroke="#1a281f" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="80" cy="100" r="4" fill="#1a281f" />
-        <circle cx="120" cy="100" r="4" fill="#1a281f" />
-    </svg>
+    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
+        <HeadphonesIcon size={72} color="#e94e16" />
+    </div>
 );
 
 const IllusCreate = () => (
@@ -24,13 +16,9 @@ const IllusCreate = () => (
 );
 
 const IllusRenew = () => (
-    <svg viewBox="0 0 200 200" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="100" cy="100" r="90" fill="#fffce8" />
-        <path d="M50 90 C40 90 30 80 30 65 C30 50 45 40 60 45 C65 30 80 20 100 20 C125 20 145 35 145 55 C160 55 170 65 170 80 C170 95 160 105 140 105 H50" fill="#f6deae" stroke="#1a281f" strokeWidth="4" strokeLinejoin="round" />
-        <path d="M100 105 V150" stroke="#e94e16" strokeWidth="8" strokeLinecap="round" />
-        <path d="M85 135 L100 150 L115 135" stroke="#e94e16" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="60" y="160" width="80" height="20" rx="4" fill="#1a281f" />
-    </svg>
+    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
+        <CloudArrowDownIcon size={72} color="#e94e16" />
+    </div>
 );
 
 const HowItWorks: React.FC = () => {

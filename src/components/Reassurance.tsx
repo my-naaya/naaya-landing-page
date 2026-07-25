@@ -16,7 +16,7 @@ const Reassurance: React.FC = () => {
                         </div>
                         <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Eco-conçu</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
-                            Bois issu de forêts gérées durablement et plastiques recyclés. Une démarche responsable de A à Z.
+                            Matériaux biosourcés et plastiques recyclés, sélectionnés pour leur faible impact environnemental. Une démarche responsable de A à Z.
                         </p>
                     </div>
 
@@ -27,7 +27,7 @@ const Reassurance: React.FC = () => {
                         </div>
                         <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Sans ondes</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
-                            Pas de Wi-Fi, pas de Bluetooth. Juste le son pur et la sécurité pour le cerveau de vos enfants.
+                            Pas de Wi-Fi, pas de Bluetooth, pas de lumière bleue hypnotisante. Juste le son pur et la sécurité pour le cerveau de vos enfants.
                         </p>
                     </div>
 

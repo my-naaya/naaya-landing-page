@@ -210,3 +210,49 @@ export const IconClose: React.FC<{ className?: string }> = ({ className }) => (
         <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
 );
+
+export const HeadphonesIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
+    size = 32,
+    color = "#e94e16",
+    className = ""
+}) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+    >
+        <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5a10 10 0 0 1 20 0v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+    </svg>
+);
+
+export const CloudArrowDownIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
+    size = 32,
+    color = "#e94e16",
+    className = ""
+}) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+    >
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+        <path d="M12 12v9" />
+        <path d="m8 17 4 4 4-4" />
+    </svg>
+);
+
+
