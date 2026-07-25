@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { IconEcoLeaf, IconWifiOff, IconMontessori } from './Icons';
+import { RecycleIcon, WifiSlashIcon, BabyIcon } from './Icons';
 
 const Reassurance: React.FC = () => {
     return (
@@ -11,8 +11,8 @@ const Reassurance: React.FC = () => {
 
                     {/* Eco-conçu */}
                     <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-green/10 flex items-center justify-center mb-4 md:mb-6 text-naaya-green">
-                            <IconEcoLeaf className="w-6 h-6 md:w-8 md:h-8" />
+                        <div className="mb-4 md:mb-6">
+                            <RecycleIcon size={60} color="#e94e16" />
                         </div>
                         <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Eco-conçu</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
@@ -22,8 +22,8 @@ const Reassurance: React.FC = () => {
 
                     {/* Sans ondes */}
                     <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-terracotta/10 flex items-center justify-center mb-4 md:mb-6 text-naaya-terracotta">
-                            <IconWifiOff className="w-6 h-6 md:w-8 md:h-8" />
+                        <div className="mb-4 md:mb-6">
+                            <WifiSlashIcon size={60} color="#e94e16" />
                         </div>
                         <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Sans ondes</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">
@@ -33,8 +33,8 @@ const Reassurance: React.FC = () => {
 
                     {/* Montessori */}
                     <div className="flex flex-col items-start text-left p-6 md:p-8 rounded-3xl bg-white border border-naaya-dark/5 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-naaya-sage/30 flex items-center justify-center mb-4 md:mb-6 text-naaya-dark">
-                            <IconMontessori className="w-6 h-6 md:w-8 md:h-8" />
+                        <div className="mb-4 md:mb-6">
+                            <BabyIcon size={60} color="#e94e16" />
                         </div>
                         <h3 className="text-lg md:text-xl font-bold text-naaya-dark mb-2 md:mb-3">Montessori friendly</h3>
                         <p className="text-naaya-dark/70 text-base md:text-lg leading-relaxed max-w-xs">

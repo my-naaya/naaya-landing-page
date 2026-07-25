@@ -255,4 +255,26 @@ export const CloudArrowDownIcon: React.FC<{ size?: number | string; color?: stri
     </svg>
 );
 
+import { Recycle as RecycleLucide, WifiOff as WifiOffLucide, Baby as BabyLucide } from 'lucide-react';
+
+export const RecycleIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
+    size = 32,
+    color = "#e94e16",
+    className = ""
+}) => <RecycleLucide size={size} color={color} className={className} />;
+
+export const WifiSlashIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
+    size = 32,
+    color = "#e94e16",
+    className = ""
+}) => <WifiOffLucide size={size} color={color} className={className} />;
+
+export const BabyIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
+    size = 32,
+    color = "#e94e16",
+    className = ""
+}) => <BabyLucide size={size} color={color} className={className} />;
+
+
+
 
