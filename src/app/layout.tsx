@@ -146,7 +146,43 @@ export default function RootLayout({
                     "priceCurrency": "EUR",
                     "price": "79.00",
                     "availability": "https://schema.org/PreOrder",
-                    "priceValidUntil": "2026-12-31"
+                    "validFrom": "2024-01-01",
+                    "priceValidUntil": "2026-12-31",
+                    "shippingDetails": {
+                      "@type": "OfferShippingDetails",
+                      "shippingRate": {
+                        "@type": "MonetaryAmount",
+                        "value": "0.00",
+                        "currency": "EUR"
+                      },
+                      "shippingDestination": {
+                        "@type": "DefinedRegion",
+                        "addressCountry": "FR"
+                      },
+                      "deliveryTime": {
+                        "@type": "ShippingDeliveryTime",
+                        "handlingTime": {
+                          "@type": "QuantitativeValue",
+                          "minValue": 0,
+                          "maxValue": 1,
+                          "unitCode": "DAY"
+                        },
+                        "transitTime": {
+                          "@type": "QuantitativeValue",
+                          "minValue": 2,
+                          "maxValue": 4,
+                          "unitCode": "DAY"
+                        }
+                      }
+                    },
+                    "hasMerchantReturnPolicy": {
+                      "@type": "MerchantReturnPolicy",
+                      "applicableCountry": "FR",
+                      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnPeriod",
+                      "merchantReturnDays": 14,
+                      "returnMethod": "https://schema.org/ReturnByMail",
+                      "returnFees": "https://schema.org/FreeReturn"
+                    }
                   }
                 }
               ]
