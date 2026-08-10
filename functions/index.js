@@ -503,7 +503,9 @@ exports.handleStripeWebhook = onRequest(
 
             try {
                 const orderRef = db.collection("orders").doc(session.id);
-                await orderRef.set(orderData);
+                const batch = db.batch();
+
+                batch.set(orderRef, orderData);
 
                 // Écriture de chaque article de la commande dans la sous-collection orderItems
                 for (const item of lineItems) {
@@ -517,7 +519,8 @@ exports.handleStripeWebhook = onRequest(
                         productType = "accessory";
                     }
 
-                    await orderRef.collection("orderItems").add({
+                    const itemRef = orderRef.collection("orderItems").doc();
+                    batch.set(itemRef, {
                         productId: item.price?.product || "unknown",
                         type: productType,
                         title: item.description || "Article",
@@ -525,6 +528,8 @@ exports.handleStripeWebhook = onRequest(
                         quantity: item.quantity || 1
                     });
                 }
+
+                await batch.commit();
                 console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès.`);
             } catch (err) {
                 console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err);
