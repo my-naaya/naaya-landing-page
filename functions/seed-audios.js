@@ -14,6 +14,7 @@
 
 const fs = require("fs");
 const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 // ── 1. Récupérer le refresh token Firebase CLI ──
 
@@ -34,6 +35,13 @@ try {
 
 // ── 2. Échanger le refresh token contre un access token ──
 
+
+if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    console.error("❌ Variables d'environnement GOOGLE_CLIENT_ID ou GOOGLE_CLIENT_SECRET manquantes.");
+    console.error("💡 Veuillez les définir dans le fichier .env à la racine ou en ligne de commande.");
+    process.exit(1);
+}
+
 async function getAccessToken() {
     const resp = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
@@ -41,8 +49,8 @@ async function getAccessToken() {
         body: new URLSearchParams({
             grant_type: "refresh_token",
             refresh_token: refreshToken,
-            client_id: "563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com",
-            client_secret: "j9iVZfS8kkCEFUPaAeJV0sAi",
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
         }),
     });
     const data = await resp.json();
