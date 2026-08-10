@@ -78,7 +78,6 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
             if (!result.success) {
                 throw new Error(result.error);
             }
-            console.log("Lead enregistré avec succès !");
         } catch (firestoreError) {
             console.error("Erreur lors de l'enregistrement dans Firestore (non bloquant) :", firestoreError);
         }
