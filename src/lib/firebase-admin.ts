@@ -80,9 +80,10 @@ export async function verifyAdminRequest(req: Request) {
         }
         
         return decodedToken;
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("[firebase-admin] Erreur d'authentification admin :", error);
-        throw new Error("Authentification échouée.");
+        const message = error instanceof Error ? error.message : "Authentification échouée.";
+        throw new Error(message);
     }
 }
 
