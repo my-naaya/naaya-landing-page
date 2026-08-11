@@ -39,10 +39,11 @@ const audios = [
 ];
 
 async function seedMultiple() {
+    console.time("seedMultiple");
     const accessToken = await getAccessToken();
     const projectId = "naaya-landing-page-v37b8";
 
-    for (const audio of audios) {
+    await Promise.all(audios.map(async (audio) => {
         const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/audios?documentId=${audio.id}`;
         const body = {
             fields: {
@@ -61,14 +62,20 @@ async function seedMultiple() {
             }
         };
 
-        const resp = await fetch(url, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        });
-        if(resp.ok) console.log(`✅ Injecté: ${audio.title}`);
-        else console.error(`❌ Erreur:`, await resp.json());
-    }
+        try {
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            if(resp.ok) console.log(`✅ Injecté: ${audio.title}`);
+            else console.error(`❌ Erreur:`, await resp.json());
+        } catch (error) {
+            console.error(`❌ Erreur réseau ou interne pour ${audio.title}:`, error.message);
+        }
+    }));
+
+    console.timeEnd("seedMultiple");
 }
 
 seedMultiple();
