@@ -42,38 +42,46 @@ const audios = [
 ];
 
 async function seedMultiple() {
+    console.time('seedMultiple');
     const accessToken = await getAccessToken();
     const projectId = "naaya-landing-page-v37b8";
 
-    for (const audio of audios) {
-        const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/audios/${audio.id}`;
-        const body = {
-            fields: {
-                slug: { stringValue: audio.id },
-                title: { stringValue: audio.title },
-                price: { doubleValue: audio.price },
-                description: { stringValue: audio.desc },
-                duration: { stringValue: audio.duration },
-                univers: { stringValue: audio.univers },
-                age: { stringValue: audio.age },
-                cover_image: { stringValue: audio.cover || "https://fakeimg.pl/400x600/bg-naaya-cream/text-naaya-green" },
-                preview_url: { stringValue: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
-                author: { stringValue: "Inconnu" },
-                narrator: { stringValue: "A. Narrateur" },
-                created_at: { timestampValue: new Date().toISOString() },
-                updated_at: { timestampValue: new Date().toISOString() },
-            }
-        };
+    const promises = audios.map(async (audio) => {
+        try {
+            const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/audios/${audio.id}`;
+            const body = {
+                fields: {
+                    slug: { stringValue: audio.id },
+                    title: { stringValue: audio.title },
+                    price: { doubleValue: audio.price },
+                    description: { stringValue: audio.desc },
+                    duration: { stringValue: audio.duration },
+                    univers: { stringValue: audio.univers },
+                    age: { stringValue: audio.age },
+                    cover_image: { stringValue: audio.cover || "https://fakeimg.pl/400x600/bg-naaya-cream/text-naaya-green" },
+                    preview_url: { stringValue: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+                    author: { stringValue: "Inconnu" },
+                    narrator: { stringValue: "A. Narrateur" },
+                    created_at: { timestampValue: new Date().toISOString() },
+                    updated_at: { timestampValue: new Date().toISOString() },
+                }
+            };
 
-        // PATCH permet la mise à jour (upsert) si le document existe
-        const resp = await fetch(url + "?updateMask.fieldPaths=title&updateMask.fieldPaths=univers", {
-            method: "PATCH",
-            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        });
-        if(resp.ok) console.log(`✅ Mis à jour: ${audio.title}`);
-        else console.error(`❌ Erreur:`, await resp.json());
-    }
+            // PATCH permet la mise à jour (upsert) si le document existe
+            const resp = await fetch(url + "?updateMask.fieldPaths=title&updateMask.fieldPaths=univers", {
+                method: "PATCH",
+                headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            if(resp.ok) console.log(`✅ Mis à jour: ${audio.title}`);
+            else console.error(`❌ Erreur pour ${audio.title}:`, await resp.json());
+        } catch (error) {
+            console.error(`❌ Exception lors de la mise à jour de ${audio.title}:`, error);
+        }
+    });
+
+    await Promise.all(promises);
+    console.timeEnd('seedMultiple');
 }
 
 seedMultiple();
