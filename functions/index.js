@@ -107,6 +107,8 @@ exports.createCheckoutSession = onRequest(
                 let subtotal = 0;
                 const db = admin.firestore();
 
+                // 1. Validate items and prepare references
+                const docRefs = [];
                 for (const item of items) {
                     if (!item.id) {
                         return res.status(400).json({
@@ -114,24 +116,51 @@ exports.createCheckoutSession = onRequest(
                             error: "Identifiant de produit manquant dans le panier.",
                         });
                     }
+                    docRefs.push(db.collection("products").doc(item.id));
+                }
 
-                    let productData = null;
+                const productDataMap = new Map();
+                const missingSlugs = [];
 
-                    // 1. Essai de récupération par ID de document
-                    const productDoc = await db.collection("products").doc(item.id).get();
-                    if (productDoc.exists) {
-                        productData = productDoc.data();
-                    } else {
-                        // 2. Essai de récupération par champ "slug" (le panier peut utiliser le slug comme ID)
+                // 2. Fetch all products by document ID in one batch (only if we have items)
+                if (docRefs.length > 0) {
+                    const docSnapshots = await db.getAll(...docRefs);
+
+                    docSnapshots.forEach((snap, index) => {
+                        const itemId = items[index].id;
+                        if (snap.exists) {
+                            productDataMap.set(itemId, snap.data());
+                        } else {
+                            missingSlugs.push(itemId);
+                        }
+                    });
+                }
+
+                // 3. Fallback: fetch missing products by slug in chunks of 30
+                if (missingSlugs.length > 0) {
+                    const uniqueMissingSlugs = [...new Set(missingSlugs)];
+                    const chunks = [];
+                    for (let i = 0; i < uniqueMissingSlugs.length; i += 30) {
+                        chunks.push(uniqueMissingSlugs.slice(i, i + 30));
+                    }
+
+                    await Promise.all(chunks.map(async (chunk) => {
                         const productsQuery = await db.collection("products")
-                            .where("slug", "==", item.id)
-                            .limit(1)
+                            .where("slug", "in", chunk)
                             .get();
 
-                        if (!productsQuery.empty) {
-                            productData = productsQuery.docs[0].data();
-                        }
-                    }
+                        productsQuery.forEach(doc => {
+                            const data = doc.data();
+                            if (data.slug) {
+                                productDataMap.set(data.slug, data);
+                            }
+                        });
+                    }));
+                }
+
+                // 4. Build line items with fetched product data
+                for (const item of items) {
+                    const productData = productDataMap.get(item.id);
 
                     if (!productData) {
                         return res.status(404).json({
