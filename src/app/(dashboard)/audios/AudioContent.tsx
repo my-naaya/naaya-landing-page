@@ -124,7 +124,6 @@ function AudioPageContent() {
 
                 if (docSnap.exists()) {
                     const currentData = docSnap.data() as AudioData;
-                    console.log('Données brutes Firestore:', currentData);
                     setAudio(currentData);
 
                     // Charger les recommandations (autres histoires intelligentes)
