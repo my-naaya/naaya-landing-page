@@ -99,8 +99,8 @@ export default function NotreHistoirePage() {
                             <div className="w-[200px] h-[200px] rounded-full overflow-hidden border-4 border-white shadow-xl mb-6 relative">
                                 <Image
                                     alt="Christopher Nsiangani portrait"
-                                    className="object-cover"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiwlRw_G1AMsDMEq1KnxnykgeHbzeL2dFHzzsJHV2sNJ9QuSXU-1Hpv9XWx6P-1jTANvPuTOSPpgsz-VEdLiHx_4Plrek6ivDw9EKD4eMP-rWOJElyU0scr5XcODMnndunIRlgMYS1xT-k7ayIzy57xpXcxqD8K7MAradtkuTJTWU-Bk8FHVtVYIrd4Wp3Y2JC0_FgtWHj88oxzCZHZKVJvFOLmp8nUxFYz5PVEo1zYmjc-RaDatwggb6nLbJwSR0SYifZwmdigsRq"
+                                    className="w-full h-full object-cover"
+                                    src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Charte%20graphique%2FChristopher.webp?alt=media&token=4ac8030b-4c19-478a-8326-0eddca88a8c3"
                                     width={200}
                                     height={200}
                                 />
@@ -115,8 +115,8 @@ export default function NotreHistoirePage() {
                             <div className="w-[200px] h-[200px] rounded-full overflow-hidden border-4 border-white shadow-xl mb-6 relative">
                                 <Image
                                     alt="Swen Ravelontsalama portrait"
-                                    className="object-cover"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKLiXpmHjLSWBNYZkAEBtX93UgVINUbs3VB6tVqwmHqaKWN2SAVDZy_KCfWs7lQh9MDNU9v3PawFzmDn2nAUjonDua_x0XdoorGU3m30HOhG8EyGPKgStnBMdKJbPYlmJBNdXgE-Rbvr95GiRZv2FSpuMj20qdEjiHPANml3G9r_nvmn1TiFiW1YwWODfo-zXBhzIePd0VbljtHC0dUAbkKzPd7d6xa4L0HLkghIivnfw9S5wm3b6GWcAlQNCwjSpPTisfRnorEJqx"
+                                    className="w-full h-full object-cover"
+                                    src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Charte%20graphique%2FSwen.webp?alt=media&token=fb5bee5c-4fbd-43d0-9e8e-5ef05af29385"
                                     width={200}
                                     height={200}
                                 />
