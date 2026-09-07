@@ -99,7 +99,7 @@ const FALLBACK_PRODUCT: ProductData = {
     type: 'storybox',
     description: "La boîte à histoires naaya est une conteuse audio sans écran, sans ondes et éco-conçue, conçue pour éveiller l'imaginaire des enfants de 3 à 8 ans.",
     category: 'Conteuse',
-    main_image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD9_J_f-3Z7Z1-S_J-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z-z_G_k-j_h-f-Z', // Image par défaut
+    main_image: 'https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54', // Image par défaut
     characteristics: {
         "Âge": "3 à 8 ans",
         "Autonomie": "10 heures",
@@ -276,7 +276,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 </div>
 
                                 {/* Titre H1 principal */}
-                                <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold font-quicksand text-naaya-green leading-tight">
+                                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-quicksand text-naaya-green leading-[1.15] tracking-tight">
                                     La boîte à histoires qui fait grandir l&apos;imaginaire.
                                 </h1>
 
@@ -410,8 +410,8 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                         <button className="w-12 h-12 rounded-full bg-primary/10 group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 cursor-pointer whitespace-nowrap">
                                             <Play className="w-6 h-6" />
                                         </button>
-                                        <div className="min-w-0">
-                                            <h3 className="font-quicksand font-bold text-naaya-green line-clamp-2 overflow-hidden text-ellipsis leading-tight" title={sample.title}>
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="font-quicksand font-bold text-sm lg:text-[15px] text-naaya-green leading-snug" title={sample.title}>
                                                 {sample.title}
                                             </h3>
                                             <span className="text-xs text-gray-500 uppercase tracking-wide block mt-1">{sample.genre} · {sample.duration}</span>

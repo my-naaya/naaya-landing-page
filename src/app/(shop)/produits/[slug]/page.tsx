@@ -177,7 +177,7 @@ export default async function ProductPage({ params }: Props) {
             <ProductJsonLd
                 name="Boîte à histoires naaya"
                 description="Conteuse audio sans écran et éco-conçue pour enfants de 3 à 10 ans. Histoires calmes, éveil musical et découverte du monde."
-                image="https://my-naaya.com/assets/header-child.webp"
+                image="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54"
                 price="69.99"
                 currency="EUR"
                 brand="naaya"
