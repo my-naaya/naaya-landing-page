@@ -45,15 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${baseUrl}/partenaires/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     ];
 
-    // 2. Articles de Blog
-    const blogArticles = [
-        'pourquoi-audio-sans-ecran',
-        'coulisses-fabrication-naaya',
-        '5-histoires-pour-dormir',
-        'diversite-contes-monde',
-        'interview-montessori-audio',
-        'engagement-eco-responsable'
-    ];
+    // 2. Articles de Blog (vide pour le moment)
+    const blogArticles: string[] = [];
     const blogPages: MetadataRoute.Sitemap = blogArticles.map(slug => ({
         url: `${baseUrl}/blog/${slug}/`,
         lastModified: now,
