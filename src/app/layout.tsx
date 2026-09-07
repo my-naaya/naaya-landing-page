@@ -123,7 +123,7 @@ export default function RootLayout({
                   "logo": "https://my-naaya.com/logo.png",
                   "description": "naaya est la première boîte à histoires éco-conçue, réparable et multiculturelle pour enfants. Un jouet éducatif sans onde ni écran pour favoriser la diversité culturelle.",
                   "sameAs": [
-                    "https://www.instagram.com/naaya_stories",
+                    "https://www.instagram.com/my_naaya/",
                     "https://www.linkedin.com/company/naaya"
                   ]
                 },

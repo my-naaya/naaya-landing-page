@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from 'sonner';
-import { ChevronDown, Play, Clock } from 'lucide-react';
+import { ChevronDown, Play, Clock, Headphones } from 'lucide-react';
+import { IconInstagram } from '@/components/Icons';
 
 /**
  * Interface pour les histoires audio (depuis la collection 'audios')
@@ -95,7 +96,7 @@ export default function ShopContent() {
                             <Image
                                 alt="La boîte naaya"
                                 className="rounded-[32px] shadow-2xl w-full max-w-sm object-cover aspect-square relative z-10 border-8 border-white"
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3tObZkgNPv3SqsIBOfIljELqeQRcf5574Og6ZCRoMXf0Jgm1F0lyMbrLsK9I_N3j-XICAd1FdIm3zjAL4ySiWgKOP5iYwXiEfwWj4H6pEHVrV7_JoeMAJkIZaZ49UUcoxWv6f3m0M3VbyLJXQrH_U8Yue0Rl6zTPqGhjBa39-NxC8sDQO7P94rQORRnjT3GfINcEq1bo7togcdq7tMF1WhUdnB90KTXql45YTS8fYqBmddenajUZpCYZ5JhmlHIn-CTGO_IpTeE7n"
+                                src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54"
                                 width={500}
                                 height={500}
                                 priority
@@ -205,8 +206,34 @@ export default function ShopContent() {
                             ))}
                         </div>
                     ) : (
-                        <div className="py-20 text-center">
-                            <h3 className="text-2xl font-quicksand font-bold text-naaya-dark/40">Aucune histoire trouvée dans cette catégorie.</h3>
+                        <div className="py-16 px-6 max-w-2xl mx-auto text-center bg-white/70 backdrop-blur-sm rounded-[32px] border border-naaya-dark/5 shadow-sm space-y-6 my-8">
+                            <div className="w-16 h-16 mx-auto bg-naaya-terracotta/10 text-naaya-terracotta rounded-full flex items-center justify-center">
+                                <Headphones className="w-8 h-8" />
+                            </div>
+                            
+                            <div className="space-y-3">
+                                <span className="inline-block px-4 py-1 rounded-full bg-naaya-yellow/30 text-naaya-dark text-xs font-bold uppercase tracking-widest">
+                                    En studio d&apos;enregistrement 🎙️
+                                </span>
+                                <h3 className="text-2xl md:text-3xl font-quicksand font-bold text-naaya-dark">
+                                    Nos contes prennent vie en ce moment même
+                                </h3>
+                                <p className="text-base text-naaya-dark/70 leading-relaxed max-w-lg mx-auto">
+                                    Chaque histoire naaya est écrite avec soin et enregistrée en studio avec des artistes passionnés pour faire voyager vos enfants sans aucun écran. Nos premiers récits arrivent très bientôt !
+                                </p>
+                            </div>
+
+                            <div className="pt-2">
+                                <a
+                                    href="https://www.instagram.com/my_naaya/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-3 bg-naaya-terracotta text-white font-quicksand font-bold px-8 py-4 rounded-full hover:bg-naaya-dark transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                                >
+                                    <IconInstagram className="w-5 h-5" />
+                                    <span>Suivre les coulisses sur Instagram</span>
+                                </a>
+                            </div>
                         </div>
                     )}
                 </div>
