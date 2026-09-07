@@ -10,6 +10,7 @@ import { AlertCircle, Music2, ShoppingBag, Clock, PlayCircle } from 'lucide-reac
 
 interface AudioData {
     id: string;
+    slug?: string;
     titre: string;
     image_url: string;
     duree?: string;
@@ -166,7 +167,7 @@ export default function StoriesGrid() {
                             )}
                         </div>
                         <Link
-                            href={`/audios/?id=${audio.id}`}
+                            href={`/audio/${audio.slug || audio.id}/`}
                             className="w-full bg-primary text-white py-3 rounded-full text-sm font-bold transition-all flex items-center justify-center gap-2 hover:brightness-110 mt-auto"
                         >
                             <PlayCircle className="w-4 h-4" />

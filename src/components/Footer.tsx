@@ -45,15 +45,19 @@ const Footer: React.FC = () => {
                     <div className="col-span-1 pt-1">
                         <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Navigation</h3>
                         <ul className="space-y-3">
-                            <li className="hidden"><Link href="/notre-histoire/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre histoire</Link></li>
-                            <li className="hidden"><Link href="/boutique/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li>
+                            <li><Link href="/boutique/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li>
+                            <li><Link href="/notre-histoire/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre histoire</Link></li>
+                            <li><Link href="/notre-mission/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre mission</Link></li>
+                            <li><Link href="/blog/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Le Journal / Blog</Link></li>
+                            <li><Link href="/faq/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">FAQ & Aide</Link></li>
+                            <li><Link href="/partenaires/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Partenaires</Link></li>
                             <li><Link href="/contact/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Contact</Link></li>
                         </ul>
                     </div>
 
                     {/* Colonne 3 : Liens Légaux */}
                     <div className="col-span-1 pt-1">
-                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6 md:hidden">Légal</h3>
+                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Légal</h3>
                         <ul className="space-y-3">
                             <li><Link href="/conditions-generales-utilisation/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
                             <li><Link href="/politique-de-confidentialite/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
@@ -64,7 +68,7 @@ const Footer: React.FC = () => {
 
                     {/* Colonne 4 : Contact & Newsletter */}
                     <div className="col-span-1 pt-1">
-                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6 md:hidden">Contact</h3>
+                        <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Contact</h3>
                         <ul className="space-y-3 mb-8">
                             <li>
                                 <a href="mailto:contact@my-naaya.com" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium block">

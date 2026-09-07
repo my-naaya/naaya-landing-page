@@ -7,8 +7,8 @@ export const metadata: Metadata = {
     title: "Nos partenaires",
     description: "Découvrez les acteurs et institutions qui accompagnent naaya dans son aventure.",
     robots: {
-        index: false,
-        follow: false,
+        index: true,
+        follow: true,
     },
     alternates: {
         canonical: "/partenaires",

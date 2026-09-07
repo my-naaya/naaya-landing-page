@@ -5,8 +5,8 @@ export const metadata: Metadata = {
     title: 'La Boutique Naaya | Conteuse et Histoires Audio sans écran',
     description: 'Découvrez la boîte à histoires naaya et notre collection de récits audio du monde. Pour un éveil ludique, éducatif et sans écrans.',
     robots: {
-        index: false,
-        follow: false,
+        index: true,
+        follow: true,
     },
     alternates: {
         canonical: "/boutique",

@@ -11,8 +11,8 @@ export const metadata: Metadata = {
     title: 'Notre Histoire : De la Transmission à l’Héritage | naaya',
     description: "Plongez dans l'origine de naaya. Découvrez le parcours de Christopher et Swen, deux pères passionnés par la transmission culturelle et la diversité.",
     robots: {
-        index: false,
-        follow: false,
+        index: true,
+        follow: true,
     },
     alternates: {
         canonical: "/notre-histoire",

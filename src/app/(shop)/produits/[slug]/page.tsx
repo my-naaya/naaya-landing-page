@@ -45,10 +45,11 @@ function getFirestoreForBuild() {
 }
 
 // ──────────────────────────────────────────────
-// configuration — OBLIGATOIRE avec output: "export"
-// Empêche la génération de pages à la volée (ISR).
+// Configuration dynamique ISR (Incremental Static Regeneration)
+// dynamicParams = true : Tout nouveau produit ajouté dans Firestore s'affiche instantanément sans re-build
 // ──────────────────────────────────────────────
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const revalidate = 60; // Revalidation en arrière-plan toutes les 60 secondes
 
 // ── Utilitaire de timeout pour Firestore (Server-side) ──
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
@@ -111,7 +112,7 @@ export async function generateMetadata({
     const DEFAULT_METADATA: Metadata = {
         title: "Produit naaya",
         description: "Découvrez nos produits naaya, conteuses audio éco-conçues pour enfants.",
-        robots: { index: false, follow: false },
+        robots: { index: true, follow: true },
         alternates: {
             canonical: `/produits/${slug}`,
         }
@@ -136,8 +137,8 @@ export async function generateMetadata({
                         images: product.seo?.image ? [{ url: product.seo.image }] : [],
                     },
                     robots: {
-                        index: false,
-                        follow: false,
+                        index: true,
+                        follow: true,
                     },
                     alternates: {
                         canonical: `/produits/${slug}`,

@@ -225,10 +225,13 @@ export default function AudioContent({ slug }: AudioContentProps) {
                     {/* Image */}
                     <div className="md:col-span-5 flex justify-center">
                         <div className="w-full max-w-[340px] aspect-[2/3] relative rounded-xl shadow-2xl overflow-hidden">
-                            <img
+                            <Image
                                 src={audio.cover_image || audio.image_url || '/icon.png'}
-                                alt={audio.title || audio.titre}
-                                className="w-full h-full object-cover"
+                                alt={audio.title || audio.titre || "Histoire audio naaya"}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 340px"
+                                priority
+                                className="object-cover"
                             />
                         </div>
                     </div>

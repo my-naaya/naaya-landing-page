@@ -1,6 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import ContactForm from './ContactForm';
 // Remplacement des Material Icons par Lucide React
 import { Mail, MapPin, Headphones, ArrowRight, Newspaper, Handshake, Clock, HelpCircle } from 'lucide-react';
@@ -109,12 +110,15 @@ export default function ContactPage() {
                     {/* Left: Visual & Friendly Note */}
                     <div className="lg:w-5/12 relative bg-gray-100 flex flex-col justify-end p-8 text-white">
                         <div className="absolute inset-0 z-0">
-                            <img
+                            <Image
                                 alt="icone-contact-naaya-boite-histoires - Membres de l'équipe travaillant ensemble"
-                                className="w-full h-full object-cover"
+                                className="object-cover"
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 42vw"
+                                priority
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgrLq4NE6aYyeRqTYX-8beo7OL99Jfn8B74Em4u8jVSywZZnhMx8pjjfEgzFSwAkaZJgbxX0k81kyKWervZvfsy8k8nYlqYOgY9UEd0GjKgMB8F6hePystSdSMdUqruupg-Yb0KsanT88HWASqHBB5_2E8UTqlV3iCnYfcRHKYzSgXJgKd6cCy3GOqDkBsRFHapdbNvIiEj4R1WcvuQQ3PmREGXmK-hqmECbDk-8Aa1lV9ZGb5-EBIYx32kmmlDYreIJFgb_2eJyJf"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10 pointer-events-none"></div>
                         </div>
                         <div className="relative z-10">
                             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-xl">

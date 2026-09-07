@@ -592,9 +592,11 @@ export default function ProductContent({ slug }: ProductContentProps) {
 
             {/* Image de fin */}
             <section className="h-64 md:h-80 w-full relative overflow-hidden">
-                <img
+                <Image
                     alt="Child reading book in soft warm light atmosphere"
-                    className="w-full h-full object-cover"
+                    className="object-cover"
+                    fill
+                    sizes="100vw"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5jgZZ3MYwvY2ow86DruMOTotfA4jyDREQsam22oXomsq19sDUD9lrVDdPQa9PAwM0XAsCZovpm3X-RW3DdpcT4paYeUhCGlqT8C3FRu7dHpOS-kYtFl3VcndKSFCXpkvHLJrh2vFfm7iWq9ELFr_d_-G5lIqXfAvIX9zfBYZH1iUEwwcKuIoNNIF1spgAjArAxj6O685J_kJF_LplZXM8jhvG6pG3WbGs8tFx5slfoMfS-xvalu7qVLY8AulF09-ev9uQxUgRZoyo"
                 />
                 <div className="absolute inset-0 bg-primary/20 mix-blend-multiply" />

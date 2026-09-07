@@ -20,6 +20,7 @@ export default function ContactForm() {
             email: formData.get('email'),
             subject: formData.get('subject'),
             message: formData.get('message'),
+            honeypot: formData.get('honeypot'),
         };
 
         try {
@@ -58,6 +59,11 @@ export default function ContactForm() {
                 </div>
             )}
             <form className="space-y-6" onSubmit={handleSubmit}>
+                {/* Champ Honeypot invisible anti-spam (détecte les robots) */}
+                <div className="hidden" aria-hidden="true">
+                    <label htmlFor="honeypot">Ne pas remplir ce champ si vous êtes humain</label>
+                    <input type="text" id="honeypot" name="honeypot" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-naaya-text" htmlFor="name">Nom complet</label>

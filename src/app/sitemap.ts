@@ -2,8 +2,11 @@ import { MetadataRoute } from 'next';
 import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
 
-// Configuration Firebase pour le build (à décommenter en septembre pour l'indexation dynamique des produits)
-/*
+// ==========================================================
+// Générateur Sitemap XML dynamique de Production — Naaya
+// Référence l'ensemble des pages publiques, catégories et fiches produits
+// ==========================================================
+
 function getFirestoreForBuild() {
     const firebaseConfig = {
         apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -18,44 +21,71 @@ function getFirestoreForBuild() {
         const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
         return getFirestore(app);
     } catch (e) {
-        console.error("Erreur sitemap Firebase init", e);
+        console.error("[Sitemap] Erreur d'initialisation Firebase :", e);
         return null;
     }
 }
-*/
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = 'https://my-naaya.com';
     const now = new Date();
 
-    // 1. Pages actives en production (Actuellement indexées)
-    const activePages: MetadataRoute.Sitemap = [
+    // 1. Pages Principales & Commerciales
+    const mainPages: MetadataRoute.Sitemap = [
         { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+        { url: `${baseUrl}/boutique/`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+        { url: `${baseUrl}/notre-histoire/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${baseUrl}/notre-mission/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${baseUrl}/blog/`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
         { url: `${baseUrl}/contact/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${baseUrl}/faq/`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
+        { url: `${baseUrl}/faq/commandes/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${baseUrl}/faq/technique/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${baseUrl}/faq/utilisation/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+        { url: `${baseUrl}/partenaires/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    ];
+
+    // 2. Articles de Blog
+    const blogArticles = [
+        'pourquoi-audio-sans-ecran',
+        'coulisses-fabrication-naaya',
+        '5-histoires-pour-dormir',
+        'diversite-contes-monde',
+        'interview-montessori-audio',
+        'engagement-eco-responsable'
+    ];
+    const blogPages: MetadataRoute.Sitemap = blogArticles.map(slug => ({
+        url: `${baseUrl}/blog/${slug}/`,
+        lastModified: now,
+        changeFrequency: 'monthly',
+        priority: 0.7,
+    }));
+
+    // 3. Pages Légales
+    const legalPages: MetadataRoute.Sitemap = [
         { url: `${baseUrl}/mentions-legales/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/politique-de-confidentialite/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/conditions-generales-utilisation/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/gestion-des-cookies/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     ];
 
-    // 2. Préparation pour septembre (Pages boutique, blog et produits)
-    // A DÉCOMMENTER LA VEILLE DU LANCEMENT :
-    /*
-    const launchPages: MetadataRoute.Sitemap = [
-        { url: `${baseUrl}/boutique/`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-        { url: `${baseUrl}/blog/`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${baseUrl}/notre-histoire/`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-        { url: `${baseUrl}/notre-mission/`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
+    // 4. Produits dynamiques issus de Firestore
+    let productPages: MetadataRoute.Sitemap = [
+        {
+            url: `${baseUrl}/produits/boite-histoire-naaya/`,
+            lastModified: now,
+            changeFrequency: 'weekly',
+            priority: 0.9,
+        }
     ];
 
-    let productPages: MetadataRoute.Sitemap = [];
     try {
         const db = getFirestoreForBuild();
         if (db) {
             const querySnapshot = await getDocs(collection(db, "products"));
             querySnapshot.forEach((doc) => {
                 const slug = doc.data().slug;
-                if (slug) {
+                if (slug && slug !== 'boite-histoire-naaya') {
                     productPages.push({
                         url: `${baseUrl}/produits/${slug}/`,
                         lastModified: now,
@@ -66,11 +96,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             });
         }
     } catch (error) {
-        console.error("Erreur sitemap dynamique produits :", error);
+        console.warn("[Sitemap] Utilisation des fiches produits de secours :", error);
     }
 
-    return [...activePages, ...launchPages, ...productPages];
-    */
-
-    return activePages;
+    return [...mainPages, ...productPages, ...blogPages, ...legalPages];
 }

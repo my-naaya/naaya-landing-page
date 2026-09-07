@@ -1,46 +1,10 @@
 import { MetadataRoute } from 'next';
 
-export default function robots(): MetadataRoute.Robots {
-    const baseUrl = 'https://my-naaya.com';
-
-    return {
-        rules: {
-            userAgent: '*',
-            allow: [
-                '/',
-                '/contact/',
-                '/mentions-legales/',
-                '/politique-de-confidentialite/',
-                '/conditions-generales-utilisation/',
-                '/gestion-des-cookies/',
-            ],
-            disallow: [
-                // Pages à bloquer temporairement jusqu'au lancement officiel de septembre
-                '/boutique/',
-                '/produits/',
-                '/blog/',
-                '/notre-histoire/',
-                '/notre-mission/',
-
-                // Pages système, tunnels et privées (à bloquer définitivement)
-                '/api/',
-                '/dashboard/',
-                '/naaya-admin-control/',
-                '/checkout/',
-                '/panier/',
-                '/remerciement/',
-                '/success/',
-                '/test-auth',
-            ],
-        },
-        sitemap: `${baseUrl}/sitemap.xml`,
-    };
-}
-
-/*
-========================================================================
-VERSION DE SEPTEMBRE (À DÉCOMMENTER LA VEILLE DU LANCEMENT)
-========================================================================
+// ==========================================================
+// Configuration robots.txt de Production — Naaya
+// Autorise l'indexation de tout le contenu public
+// Bloque strictement les accès aux routes privées, d'administration et tunnels
+// ==========================================================
 
 export default function robots(): MetadataRoute.Robots {
     const baseUrl = 'https://my-naaya.com';
@@ -48,21 +12,36 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: {
             userAgent: '*',
-            allow: '/', // Autorise l'exploration de tout le site public
+            allow: '/', // Autorise l'exploration de toutes les pages publiques
             disallow: [
-                // Uniquement les pages privées, tunnels ou système à bloquer définitivement
+                // Routes API internes
                 '/api/',
+                
+                // Espace client & authentification
                 '/dashboard/',
+                '/connexion/',
+                
+                // Back-office & Studio d'enregistrement interne
                 '/naaya-admin-control/',
+                '/studio/',
+                
+                // Tunnel de commande et paiement Stripe
                 '/checkout/',
                 '/panier/',
                 '/remerciement/',
                 '/success/',
+                
+                // Studio invité privé (accessible uniquement par token secret)
+                '/enregistrer/',
+                
+                // Formulaire d'avis interne
+                '/feedback/',
+                
+                // Routes de test ou événementielles
                 '/test-auth',
+                '/salon/',
             ],
         },
         sitemap: `${baseUrl}/sitemap.xml`,
     };
 }
-========================================================================
-*/

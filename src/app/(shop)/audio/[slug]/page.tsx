@@ -46,9 +46,10 @@ async function getDbForBuild() {
     return null;
 }
 
-// OBLIGATOIRE avec output: "export"
-// true = autorise la génération de pages à la volée si non présentes au build
+// Configuration ISR (Incremental Static Regeneration)
+// dynamicParams = true : Toute nouvelle histoire ajoutée dans Firestore s'affiche instantanément sans re-build
 export const dynamicParams = true;
+export const revalidate = 60; // Revalidation en arrière-plan toutes les 60 secondes
 
 // generateStaticParams() — Pré-génération au BUILD
 export async function generateStaticParams() {

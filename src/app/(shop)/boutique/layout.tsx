@@ -7,8 +7,8 @@ export const metadata: Metadata = {
         canonical: 'https://my-naaya.com/boutique',
     },
     robots: {
-        index: false,
-        follow: false,
+        index: true,
+        follow: true,
     },
 };
 
