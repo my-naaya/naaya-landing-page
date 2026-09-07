@@ -116,7 +116,8 @@ export default function ContactPage() {
                                 fill
                                 sizes="(max-width: 1024px) 100vw, 42vw"
                                 priority
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgrLq4NE6aYyeRqTYX-8beo7OL99Jfn8B74Em4u8jVSywZZnhMx8pjjfEgzFSwAkaZJgbxX0k81kyKWervZvfsy8k8nYlqYOgY9UEd0GjKgMB8F6hePystSdSMdUqruupg-Yb0KsanT88HWASqHBB5_2E8UTqlV3iCnYfcRHKYzSgXJgKd6cCy3GOqDkBsRFHapdbNvIiEj4R1WcvuQQ3PmREGXmK-hqmECbDk-8Aa1lV9ZGb5-EBIYx32kmmlDYreIJFgb_2eJyJf"
+                                unoptimized
+                                src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Charte%20graphique%2FSAV-naaya.webp?alt=media&token=7d38efa5-d841-484b-b063-13b0a1a4da77"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10 pointer-events-none"></div>
                         </div>
