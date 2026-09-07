@@ -21,6 +21,9 @@ const Footer: React.FC = () => {
         }
     };
 
+    // Année en cours dynamique pour le copyright (ex: 2026)
+    const currentYear = new Date().getFullYear();
+
     return (
         <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-sans">
             <div className="max-w-7xl mx-auto px-6">
@@ -90,7 +93,7 @@ const Footer: React.FC = () => {
                 {/* Bottom Bar */}
                 <div className="pt-8 border-t border-naaya-dark/10 text-left md:text-center">
                     <p className="text-sm text-naaya-dark/60 font-medium">
-                        © 2025 my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
+                        © {currentYear} my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
                     </p>
                 </div>
             </div>
