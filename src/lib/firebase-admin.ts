@@ -87,3 +87,26 @@ export async function verifyAdminRequest(req: Request) {
     }
 }
 
+/**
+ * Vérifie si une requête provient d'un utilisateur connecté (authentifié Firebase).
+ * Retourne le jeton décodé si valide, ou null si anonyme, non connecté ou expiré.
+ */
+export async function getAuthenticatedUser(req: Request) {
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return null;
+    }
+    
+    const idToken = authHeader.substring(7).trim();
+    if (!idToken) return null;
+
+    try {
+        getFirebaseAdminApp();
+        const authAdmin = require("firebase-admin/auth").getAuth();
+        const decodedToken = await authAdmin.verifyIdToken(idToken);
+        return decodedToken;
+    } catch {
+        return null;
+    }
+}
+

@@ -6,12 +6,31 @@
 // =============================================
 
 /**
+ * Détails de personnalisation pour une boîte à histoires Naaya.
+ * Permet d'associer un conte sur-mesure à une boîte physique commandée.
+ */
+export interface StoryCustomization {
+  /** Prénom de l'enfant bénéficiaire */
+  childName?: string;
+  /** Titre attribué au conte */
+  storyTitle?: string;
+  /** Texte intégral ou extrait du conte généré */
+  storyText?: string;
+  /** Région ou culture choisie (ex: Afrique, Asie...) */
+  culture?: string;
+  /** Thème central (ex: Animaux, Courage...) */
+  theme?: string;
+  /** Tranche d'âge cible (ex: 3-5 ans, 6-8 ans) */
+  ageGroup?: string;
+}
+
+/**
  * Un article dans le panier.
  * Contient les infos dénormalisées du produit
  * (prix figé au moment de l'ajout).
  */
 export interface CartItem {
-  /** Identifiant unique du produit */
+  /** Identifiant unique du produit (ou de l'exemplaire personnalisé) */
   id: string;
   /** Nom du produit affiché */
   name: string;
@@ -21,6 +40,8 @@ export interface CartItem {
   quantity: number;
   /** URL de l'image du produit */
   image: string;
+  /** Personnalisation optionnelle pour la conteuse */
+  customization?: StoryCustomization;
 }
 
 /**
@@ -40,7 +61,7 @@ export type CartAction =
 export interface CartContextType {
   /** Liste des articles dans le panier */
   items: CartItem[];
-  /** Ajouter un article (si déjà présent, augmente la quantité) */
+  /** Ajouter un article (si déjà présent sans personnalisation, augmente la quantité) */
   addItem: (item: CartItem) => void;
   /** Supprimer un article par son id */
   removeItem: (id: string) => void;

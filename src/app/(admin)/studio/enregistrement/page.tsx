@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { generateAudioAndSendEmail } from "@/services/audioService";
 import { Play, Pause, ChevronDown, Mic, Square, RotateCcw, Download, Volume2, Send, CheckCircle } from 'lucide-react';
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
+import AuthGuard from "@/components/auth/AuthGuard";
 
 export default function RecordingStudioPage() {
     const router = useRouter();
@@ -119,7 +120,8 @@ export default function RecordingStudioPage() {
     };
 
     return (
-        <div className="flex-grow flex flex-col items-center justify-center relative w-full h-full pb-32 pt-8 px-4 bg-naaya-cream text-slate-900 overflow-hidden font-display">
+        <AuthGuard>
+            <div className="flex-grow flex flex-col items-center justify-center relative w-full h-full pb-32 pt-8 px-4 bg-naaya-cream text-slate-900 overflow-hidden font-display">
             <style>{`
                 .custom-scrollbar::-webkit-scrollbar { width: 6px; }
                 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -325,5 +327,6 @@ export default function RecordingStudioPage() {
                 </div>
             </footer>
         </div>
+        </AuthGuard>
     );
 }

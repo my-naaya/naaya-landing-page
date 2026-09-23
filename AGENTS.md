@@ -81,6 +81,21 @@ L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si
 3. Tester : Suivre TESTING.md.
 4. Sécuriser : Suivre SECURITY.md.
 5. Déployer : npm run build puis firebase deploy (si demandé).
+6. Journaliser dans Obsidian : Créer obligatoirement une note de synthèse dans Obsidian après chaque mission finalisée.
+
+## 6.1 Automatisation Obsidian (Obligatoire après chaque mission)
+- **Emplacement cible** : `/Users/swen/Library/Mobile Documents/iCloud~md~obsidian/Documents/Big/H. Notes Antigravity`
+- **Format du nom de fichier** : `YYYY-MM-DD - Journal Antigravity.md` (1 seule note par jour).
+- **Règle multi-missions** : S'il y a plusieurs missions dans la même journée, **ne pas créer de nouveau fichier** mais **ajouter une nouvelle section** à la suite dans le fichier du jour.
+- **Règle de rédaction** : Style ultra-concis (bullet points directs, sans verbiage). Pas d'heure dans les titres.
+- **Structure exacte de chaque entrée** :
+  ```markdown
+  ### [Titre court de la mission]
+
+  - **Objectif** : 1 phrase simple.
+  - **Fait** : actions clés en quelques puces.
+  - **Fichiers** : liste des fichiers touchés.
+  ```
 
 ## 7. Convention de Code (Vibe-Coding)
 - Complet : Toujours fournir le code entier des fichiers modifiés, prêt à copier-coller.

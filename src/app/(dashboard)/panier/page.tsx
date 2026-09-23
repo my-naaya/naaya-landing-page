@@ -16,6 +16,7 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
+import type { CartItem } from '@/types/cart';
 import { stories } from '@/data/stories';
 import {
     X,
@@ -29,6 +30,7 @@ import {
     Lock,
     Truck,
     Headset,
+    Sparkles,
 } from 'lucide-react';
 
 export default function PanierPage() {
@@ -180,7 +182,7 @@ function CartItemCard({
     onUpdateQuantity,
     onRemove,
 }: {
-    item: { id: string; name: string; price: number; quantity: number; image: string };
+    item: CartItem;
     onUpdateQuantity: (id: string, quantity: number) => void;
     onRemove: (id: string) => void;
 }) {
@@ -206,15 +208,30 @@ function CartItemCard({
                     {/* Bouton supprimer */}
                     <button
                         onClick={() => onRemove(item.id)}
-                        className="text-naaya-dark/30 hover:text-red-500 transition-colors flex-shrink-0 p-1"
+                        className="text-naaya-dark/30 hover:text-red-500 transition-colors flex-shrink-0 p-1 cursor-pointer"
                         aria-label={`Supprimer ${item.name}`}
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
+                {/* Badge de personnalisation Naaya si présent */}
+                {item.customization && (
+                    <div className="mt-2.5 p-3 rounded-xl bg-naaya-cream/80 border border-naaya-dark/10 text-xs text-naaya-dark flex items-start gap-2.5">
+                        <Sparkles className="w-4 h-4 text-naaya-terracotta flex-shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0 leading-relaxed">
+                            <p className="font-bold text-naaya-dark font-quicksand text-sm">
+                                Conte personnalisé pour {item.customization.childName}
+                            </p>
+                            <p className="text-stone-600 mt-0.5">
+                                Thème : <span className="font-semibold text-naaya-dark">{item.customization.theme}</span> · Univers : <span className="font-semibold text-naaya-dark">{item.customization.culture}</span> ({item.customization.ageGroup})
+                            </p>
+                        </div>
+                    </div>
+                )}
+
                 {/* Prix unitaire */}
-                <p className="text-sm text-text-muted mt-1">
+                <p className="text-sm text-text-muted mt-2">
                     {item.price.toFixed(2).replace('.', ',')}€ / unité
                 </p>
 

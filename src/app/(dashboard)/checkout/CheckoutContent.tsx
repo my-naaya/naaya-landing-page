@@ -18,7 +18,7 @@ import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/Cart
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError, onAuthStateChanged, signOut } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
-import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail } from 'lucide-react';
+import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail, Sparkles } from 'lucide-react';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -398,8 +398,14 @@ export default function CheckoutContent() {
                                                     <h4 className="font-bold text-naaya-dark font-quicksand leading-tight text-sm line-clamp-2">
                                                         {item.name}
                                                     </h4>
+                                                    {item.customization && (
+                                                        <div className="inline-flex items-center gap-1.5 mt-1.5 text-xs text-naaya-terracotta font-medium bg-naaya-terracotta/10 px-2 py-0.5 rounded-md">
+                                                            <Sparkles className="w-3 h-3 flex-shrink-0" />
+                                                            <span>Personnalisée pour {item.customization.childName} ({item.customization.culture})</span>
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <div className="flex justify-between items-end">
+                                                <div className="flex justify-between items-end mt-2">
                                                     <p className="text-sm text-text-muted">
                                                         Qté : {item.quantity}
                                                     </p>
