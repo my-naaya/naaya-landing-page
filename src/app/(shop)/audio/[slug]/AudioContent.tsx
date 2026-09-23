@@ -165,7 +165,7 @@ export default function AudioContent({ slug }: AudioContentProps) {
 
     if (loading) {
         return (
-            <div className="bg-naaya-cream min-h-screen pt-12">
+            <div className="bg-naaya-cream min-h-screen pt-8 md:pt-12">
                 <div className="max-w-5xl mx-auto px-4 space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-pulse">
                         <div className="aspect-[2/3] bg-gray-200 rounded-xl" />

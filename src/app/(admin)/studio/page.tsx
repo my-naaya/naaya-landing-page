@@ -25,6 +25,12 @@ import {
     ShoppingBag,
     HelpCircle,
     Mic,
+    Play,
+    Square,
+    Mail,
+    X,
+    Send,
+    Loader2,
 } from 'lucide-react';
 
 // ── Données des sélecteurs guidés du Studio ──
@@ -117,6 +123,123 @@ export default function StudioPage() {
     const hasStory = !!lastAssistantMessage && lastAssistantMessage !== welcomeText;
     const currentStory = isEditing || editedStory ? editedStory : (hasStory ? lastAssistantMessage : "");
 
+    // ── Restauration automatique d'un brouillon sauvegardé via ?draftId= ──
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const params = new URLSearchParams(window.location.search);
+        const draftId = params.get("draftId");
+        if (!draftId) return;
+
+        fetch(`/api/get-draft?draftId=${encodeURIComponent(draftId)}`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.success && data.draft) {
+                    const { childName: dName, ageGroup, culture, theme, storyText } = data.draft;
+                    if (dName) setChildName(dName);
+                    if (ageGroup) setSelectedAge(ageGroup);
+                    if (culture) setSelectedCulture(culture);
+                    if (theme) setSelectedTheme(theme);
+                    if (storyText) setEditedStory(storyText);
+                    toast.success(`✨ Le brouillon de ${dName || "votre enfant"} a été restauré avec succès !`);
+                }
+            })
+            .catch((err) => console.error("[Studio] Erreur récupération brouillon :", err));
+    }, []);
+
+    // ── État et fonction de sauvegarde de brouillon par e-mail (Priorité 5) ──
+    const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
+    const [draftEmail, setDraftEmail] = useState("");
+    const [isSavingDraft, setIsSavingDraft] = useState(false);
+
+    const handleSaveDraft = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const targetStory = currentStory.trim();
+        if (!draftEmail.trim() || !targetStory) {
+            toast.error("Veuillez renseigner une adresse email et générer une histoire.");
+            return;
+        }
+
+        setIsSavingDraft(true);
+        try {
+            const res = await fetch("/api/save-draft", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: draftEmail.trim(),
+                    childName: childName.trim() || "Mon enfant",
+                    culture: selectedCulture,
+                    theme: selectedTheme,
+                    ageGroup: selectedAge,
+                    storyText: targetStory,
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "Erreur lors de la sauvegarde.");
+            }
+
+            toast.success(`✨ Brouillon sauvegardé ! Un lien magique a été envoyé à ${draftEmail.trim()}.`);
+            setIsDraftModalOpen(false);
+        } catch (err: any) {
+            toast.error(err.message || "Erreur lors de l'enregistrement du brouillon.");
+        } finally {
+            setIsSavingDraft(false);
+        }
+    };
+
+    // ── Lecteur Audio "Coup de cœur" (10 secondes) via Web Speech API (Priorité 6) ──
+    const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+    const handleToggleAudioPreview = () => {
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+            toast.error("La synthèse vocale n'est pas supportée par votre navigateur.");
+            return;
+        }
+
+        if (isPlayingAudio) {
+            window.speechSynthesis.cancel();
+            setIsPlayingAudio(false);
+            return;
+        }
+
+        const targetStory = currentStory.trim();
+        if (!targetStory) {
+            toast.error("Veuillez d'abord générer une histoire.");
+            return;
+        }
+
+        // Découper les 2 premières phrases ou ~160 caractères
+        const sentences = targetStory.split(/([.!?])/).slice(0, 4).join("").trim();
+        const previewText = sentences || targetStory.slice(0, 160);
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(previewText);
+        utterance.lang = "fr-FR";
+        utterance.pitch = 1.05;
+        utterance.rate = 0.92;
+
+        const voices = window.speechSynthesis.getVoices();
+        const frVoice = voices.find(v => v.lang.startsWith("fr") && (v.name.includes("Audrey") || v.name.includes("Thomas") || v.name.includes("Natural") || v.name.includes("Google")));
+        if (frVoice) {
+            utterance.voice = frVoice;
+        }
+
+        utterance.onstart = () => setIsPlayingAudio(true);
+        utterance.onend = () => setIsPlayingAudio(false);
+        utterance.onerror = () => setIsPlayingAudio(false);
+
+        window.speechSynthesis.speak(utterance);
+    };
+
+    useEffect(() => {
+        return () => {
+            if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        };
+    }, []);
+
     // ── Déclenchement de la génération guidée ──
     const handleGenerate = (e: React.FormEvent) => {
         e.preventDefault();
@@ -202,7 +325,7 @@ export default function StudioPage() {
     };
 
     return (
-        <div className="flex-grow flex flex-col justify-start items-center py-6 px-4 md:px-8 bg-naaya-cream text-naaya-dark font-sans">
+        <div className="flex-grow flex flex-col justify-start items-center pt-8 md:pt-10 pb-12 px-4 md:px-8 bg-naaya-cream text-naaya-dark font-sans">
             
             {/* ── En-tête du Studio ── */}
             <header className="w-full max-w-[1240px] mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/70 backdrop-blur-md p-6 rounded-3xl border border-stone-200/60 shadow-sm">
@@ -405,6 +528,35 @@ export default function StudioPage() {
                             <div className="flex items-center gap-2">
                                 {hasStory && (
                                     <>
+                                        {/* Bouton Pré-écoute audio 10s (Priorité 6) */}
+                                        <button
+                                            type="button"
+                                            onClick={handleToggleAudioPreview}
+                                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs ${
+                                                isPlayingAudio
+                                                    ? 'bg-naaya-terracotta text-white shadow-sm animate-pulse'
+                                                    : 'bg-white text-stone-700 hover:text-naaya-terracotta border border-stone-200 hover:border-naaya-terracotta/40'
+                                            }`}
+                                            title="Écouter un extrait de 10 secondes lu par la voix du conteur"
+                                        >
+                                            {isPlayingAudio ? (
+                                                <>
+                                                    <Square className="w-3 h-3 fill-current" />
+                                                    <span>Pause</span>
+                                                    <span className="flex items-center gap-0.5 ml-0.5">
+                                                        <span className="w-0.5 h-2 bg-white animate-bounce" style={{ animationDelay: '0ms' }} />
+                                                        <span className="w-0.5 h-3 bg-white animate-bounce" style={{ animationDelay: '150ms' }} />
+                                                        <span className="w-0.5 h-2 bg-white animate-bounce" style={{ animationDelay: '300ms' }} />
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Play className="w-3 h-3 fill-current text-naaya-terracotta" />
+                                                    <span>Écouter l&apos;extrait (10s)</span>
+                                                </>
+                                            )}
+                                        </button>
+
                                         <button
                                             type="button"
                                             onClick={handleCopy}
@@ -492,8 +644,8 @@ export default function StudioPage() {
                         {/* ── Pied de page du Récit & Actions de Conversion ── */}
                         <div className="p-6 bg-stone-50 border-t border-stone-100 flex flex-col sm:flex-row justify-between items-center gap-4">
                             
-                            {/* Action secondaire : Enregistrement de voix (ou connexion) */}
-                            <div>
+                            {/* Action secondaire : Enregistrement de voix (ou connexion) + Sauvegarde brouillon */}
+                            <div className="flex flex-wrap items-center gap-2.5">
                                 {currentUser ? (
                                     /* Utilisateur CONNECTÉ : Accès au studio d'enregistrement */
                                     <button
@@ -503,7 +655,7 @@ export default function StudioPage() {
                                         className="inline-flex items-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer"
                                     >
                                         <Mic className="w-4 h-4 text-naaya-terracotta" />
-                                        <span>Enregistrer ma voix avec ce texte</span>
+                                        <span>Enregistrer ma voix</span>
                                     </button>
                                 ) : (
                                     /* Utilisateur NON CONNECTÉ : Incitation à la connexion */
@@ -512,9 +664,27 @@ export default function StudioPage() {
                                         className="inline-flex items-center gap-2 text-stone-600 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all"
                                     >
                                         <Lock className="w-3.5 h-3.5 text-stone-400" />
-                                        <span>Se connecter pour enregistrer sa voix</span>
+                                        <span>Se connecter</span>
                                     </Link>
                                 )}
+
+                                {/* Bouton Sauvegarder par email (Priorité 5) */}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (!hasStory) {
+                                            toast.error("Générez d'abord une histoire pour pouvoir la sauvegarder.");
+                                            return;
+                                        }
+                                        setIsDraftModalOpen(true);
+                                    }}
+                                    disabled={!hasStory || isLoading}
+                                    className="inline-flex items-center gap-1.5 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+                                    title="Recevoir un lien magique par email pour reprendre ce conte plus tard"
+                                >
+                                    <Mail className="w-4 h-4 text-amber-600" />
+                                    <span>Sauvegarder par e-mail</span>
+                                </button>
                             </div>
 
                             {/* CTA PRINCIPAL : Commander la conteuse physique avec ce conte pré-intégré */}
@@ -534,6 +704,76 @@ export default function StudioPage() {
                 </section>
 
             </main>
+
+            {/* ── Modal de Sauvegarde de Brouillon par Email (Priorité 5) ── */}
+            {isDraftModalOpen && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border border-stone-200 relative animate-in fade-in zoom-in-95 duration-200 font-sans">
+                        <button
+                            type="button"
+                            onClick={() => setIsDraftModalOpen(false)}
+                            className="absolute top-5 right-5 text-stone-400 hover:text-stone-700 p-1 rounded-full cursor-pointer"
+                            aria-label="Fermer la boîte de dialogue"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+
+                        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                            <Mail className="w-6 h-6" />
+                        </div>
+
+                        <h3 className="font-quicksand font-bold text-xl text-naaya-dark mb-2">
+                            Sauvegarder mon histoire
+                        </h3>
+                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6">
+                            Recevez un lien magique sécurisé par email pour retrouver le conte de <strong>{childName.trim() || "votre enfant"}</strong> à tout moment et le commander plus tard au calme.
+                        </p>
+
+                        <form onSubmit={handleSaveDraft} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5 font-quicksand">
+                                    Votre adresse e-mail
+                                </label>
+                                <input
+                                    type="email"
+                                    required
+                                    placeholder="exemple@email.com"
+                                    value={draftEmail}
+                                    onChange={(e) => setDraftEmail(e.target.value)}
+                                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-naaya-terracotta/30 focus:border-naaya-terracotta transition-all"
+                                />
+                            </div>
+
+                            <div className="flex gap-3 justify-end pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsDraftModalOpen(false)}
+                                    className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-600 font-quicksand font-semibold text-sm hover:bg-stone-50 transition-colors cursor-pointer"
+                                >
+                                    Annuler
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={isSavingDraft}
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                                >
+                                    {isSavingDraft ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            <span>Envoi...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>M&apos;envoyer le lien</span>
+                                            <Send className="w-3.5 h-3.5" />
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

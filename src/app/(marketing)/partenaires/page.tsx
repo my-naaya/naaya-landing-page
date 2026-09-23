@@ -22,7 +22,7 @@ export default function PartnersPage() {
                 {/* Main Content */}
                 <div className="flex-grow flex flex-col items-center w-full">
                     {/* Hero Section */}
-                    <section className="w-full max-w-[1200px] px-6 py-12 md:py-20 flex flex-col md:flex-row gap-12 items-start">
+                    <section className="w-full max-w-[1200px] px-6 pt-8 md:pt-12 pb-12 md:pb-20 flex flex-col md:flex-row gap-12 items-start">
                         <div className="flex-1 flex flex-col gap-6 max-w-2xl">
                             <h1 className="text-naaya-dark text-4xl md:text-5xl font-extrabold leading-[1.1] tracking-tight font-heading">
                                 Un réseau au service de l'imaginaire

@@ -46,7 +46,7 @@ export default function ContactPage() {
             />
 
             {/* Hero Section */}
-            <section className="w-full max-w-[1200px] mx-auto px-6 pt-16 pb-12 text-left md:text-center">
+            <section className="w-full max-w-[1200px] mx-auto px-6 pt-8 md:pt-12 pb-12 text-left md:text-center">
                 <div className="flex flex-col gap-2 mb-4">
                     <span className="text-primary font-medium tracking-wide uppercase text-xs">Contact</span>
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-naaya-text font-heading">

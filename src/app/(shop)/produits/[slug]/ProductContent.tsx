@@ -203,7 +203,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
     if (loading) {
         return (
             <div className="bg-background-light text-naaya-green">
-                <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32">
+                <section className="relative bg-naaya-cream overflow-hidden pt-8 md:pt-12 pb-16 lg:pb-24">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
                             <div className="w-full">
@@ -243,7 +243,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
             {/* ════════════════════════════════════════ */}
             {/* 1. HERO — Image + Titre + Prix + CTA    */}
             {/* ════════════════════════════════════════ */}
-            <section className="relative bg-naaya-cream overflow-hidden pt-12 pb-20 lg:pt-24 lg:pb-32 transition-colors duration-300">
+            <section className="relative bg-naaya-cream overflow-hidden pt-8 md:pt-12 pb-16 lg:pb-24 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
 

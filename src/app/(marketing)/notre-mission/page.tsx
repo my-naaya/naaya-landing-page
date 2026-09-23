@@ -20,7 +20,7 @@ export default function NotreMissionPage() {
         <div className="bg-background-light text-text-main flex flex-col">
 
             {/* Hero Section */}
-            <section className="bg-naaya-cream py-20 md:py-32 relative overflow-hidden">
+            <section className="bg-naaya-cream pt-8 md:pt-12 pb-16 md:pb-20 relative overflow-hidden">
                 {/* Decorative blur */}
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-naaya-yellow/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 

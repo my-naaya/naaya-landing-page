@@ -14,7 +14,7 @@ export default function AbonnementContent() {
         <div className="bg-naaya-cream text-naaya-green min-h-screen">
 
             {/* HERO */}
-            <section className="pt-20 pb-8 lg:pt-28 lg:pb-12 text-center">
+            <section className="pt-8 md:pt-12 pb-8 lg:pb-12 text-center">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <span className="inline-flex items-center gap-2 text-primary font-bold text-sm uppercase tracking-wider mb-4">
                         {/* Icône étoile */}

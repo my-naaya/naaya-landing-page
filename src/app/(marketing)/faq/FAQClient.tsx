@@ -60,7 +60,7 @@ export default function FAQClient() {
   return (
     <div className="bg-naaya-cream flex flex-col font-sans">
       
-      <main className="flex-grow pt-24 md:pt-32 pb-16">
+      <div className="flex-grow pt-8 md:pt-12 pb-16">
         {/* Section Héros : Recherche */}
         <section className="px-6 mb-16 text-center max-w-4xl mx-auto">
           <h1 className="mb-6 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
@@ -183,7 +183,7 @@ export default function FAQClient() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

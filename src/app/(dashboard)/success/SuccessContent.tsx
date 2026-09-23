@@ -218,7 +218,7 @@ export default function SuccessContent() {
             {/* ════════════════════════════════════════ */}
             {/* 1. EN-TÊTE — Confirmation                */}
             {/* ════════════════════════════════════════ */}
-            <section className="pt-20 pb-10 lg:pt-28 lg:pb-14 text-center">
+            <section className="pt-8 md:pt-12 pb-10 lg:pb-14 text-center">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Icône de succès */}
                     <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">

@@ -27,7 +27,7 @@ export default function NotreHistoirePage() {
                Seul le contenu du <main> est intégré ici.
             */}
 
-            <section className="min-h-[80vh] flex flex-col items-center justify-center text-center py-20 bg-[#fffce8] w-full">
+            <section className="min-h-[60vh] flex flex-col items-center justify-center text-center pt-8 md:pt-12 pb-16 md:pb-20 bg-[#fffce8] w-full">
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full">
                     <div className="max-w-4xl mx-auto">
                         <span className="text-[#e94e16] font-bold tracking-[0.3em] uppercase mb-6 block">Notre Histoire</span>

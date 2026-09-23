@@ -28,7 +28,7 @@ export default function CategoryClient() {
   return (
     <div className="bg-naaya-cream flex flex-col font-sans">
       
-      <main className="flex-grow pt-24 md:pt-32 pb-16">
+      <div className="flex-grow pt-8 md:pt-12 pb-16">
         {/* Fil d'Ariane */}
         <nav className="px-6 mb-8 max-w-3xl mx-auto">
           <Link 
@@ -115,7 +115,7 @@ export default function CategoryClient() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

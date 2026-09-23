@@ -3,7 +3,7 @@ import { IconSparkles } from '@/components/Icons';
 
 const BlogHero: React.FC = () => {
     return (
-        <section className="relative pt-32 pb-16 text-left md:text-center px-6 md:px-4 overflow-hidden bg-naaya-cream">
+        <section className="relative pt-8 md:pt-12 pb-12 md:pb-16 text-left md:text-center px-6 md:px-4 overflow-hidden bg-naaya-cream">
             {/* Background Texture (Simulated) */}
             <div className="absolute inset-0 opacity-10 pointer-events-none" style={{
                 backgroundImage: 'radial-gradient(#E94E16 1px, transparent 1px)',
@@ -11,11 +11,11 @@ const BlogHero: React.FC = () => {
             }}></div>
 
             {/* Decorative Elements */}
-            <div className="absolute top-20 left-4 md:left-1/4 opacity-20 transform -rotate-12 pointer-events-none">
-                <IconSparkles className="w-12 h-12 text-naaya-terracotta" />
+            <div className="absolute top-8 left-4 md:left-1/4 opacity-20 transform -rotate-12 pointer-events-none">
+                <IconSparkles className="w-10 h-10 text-naaya-terracotta" />
             </div>
-            <div className="absolute top-32 right-4 md:right-1/4 opacity-20 transform rotate-12 pointer-events-none">
-                <div className="w-12 h-12 rounded-full border-4 border-naaya-terracotta"></div>
+            <div className="absolute top-12 right-4 md:right-1/4 opacity-20 transform rotate-12 pointer-events-none">
+                <div className="w-10 h-10 rounded-full border-4 border-naaya-terracotta"></div>
             </div>
 
             <div className="relative z-10 max-w-3xl mx-auto">

@@ -26,7 +26,7 @@ export default function CategoryClient() {
 
   return (
     <div className="bg-naaya-cream flex flex-col font-sans">
-      <main className="flex-grow pt-24 md:pt-32 pb-16">
+      <div className="flex-grow pt-8 md:pt-12 pb-16">
         <nav className="px-6 mb-8 max-w-3xl mx-auto">
           <Link href="/faq" className="inline-flex items-center text-naaya-terracotta font-bold hover:underline gap-1 group">
             <ChevronLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
@@ -88,7 +88,7 @@ export default function CategoryClient() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

@@ -26,10 +26,10 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
     return (
-        <main className="min-h-screen bg-naaya-cream pb-12">
+        <div className="min-h-screen bg-naaya-cream pb-12">
             <BlogHero />
             <BlogContent />
             <BlogNewsletter />
-        </main>
+        </div>
     );
 }

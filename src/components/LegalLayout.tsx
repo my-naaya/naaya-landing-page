@@ -12,7 +12,7 @@ interface LegalLayoutProps {
 const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated }) => {
     return (
         <div className="min-h-screen bg-white">
-            <div className="bg-naaya-dark text-naaya-cream py-20 pt-32 md:py-32 px-4 text-center relative overflow-hidden">
+            <div className="bg-naaya-dark text-naaya-cream pt-10 md:pt-14 pb-14 md:pb-20 px-4 text-center relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-64 h-64 bg-naaya-terracotta rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
                 <div className="absolute bottom-0 right-0 w-80 h-80 bg-naaya-green rounded-full mix-blend-multiply filter blur-3xl opacity-20 translate-x-1/2 translate-y-1/2"></div>
 

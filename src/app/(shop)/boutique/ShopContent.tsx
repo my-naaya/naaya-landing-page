@@ -72,7 +72,7 @@ export default function ShopContent() {
     return (
         <div className="bg-naaya-cream text-naaya-dark min-h-screen">
             {/* Hero Section - La Boîte Magique */}
-            <section className="px-4 lg:px-20 py-8 pt-24 md:pt-32">
+            <section className="px-4 lg:px-20 pt-8 md:pt-12 pb-12">
                 <div className="max-w-7xl mx-auto">
                     <div className="relative overflow-hidden rounded-[40px] bg-naaya-yellow/20 min-h-[400px] flex flex-col md:flex-row items-center justify-between p-8 md:p-16 gap-8 border border-naaya-yellow/30">
                         <div className="flex-1 space-y-6 z-10">

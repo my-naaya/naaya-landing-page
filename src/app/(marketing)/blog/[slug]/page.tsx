@@ -79,7 +79,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     }
 
     return (
-        <article className="min-h-screen bg-naaya-cream text-naaya-dark font-sans pt-12 pb-24">
+        <article className="min-h-screen bg-naaya-cream text-naaya-dark font-sans pt-8 md:pt-12 pb-24">
             {/* Navigation retour */}
             <div className="max-w-4xl mx-auto px-6 mb-8">
                 <Link
