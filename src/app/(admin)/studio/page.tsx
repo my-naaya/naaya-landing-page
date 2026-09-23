@@ -45,11 +45,11 @@ const CULTURES = [
 ];
 
 const THEMES = [
-    { id: "Amitié & Partage", label: "Amitié & Partage", emoji: "🤝" },
-    { id: "Nature & Animaux", label: "Nature & Animaux", emoji: "🦁" },
-    { id: "Courage & Confiance", label: "Courage & Confiance", emoji: "⭐" },
-    { id: "Douce nuit & Étoiles", label: "Douce nuit & Étoiles", emoji: "🌙" },
-    { id: "Magie & Découverte", label: "Magie & Découverte", emoji: "✨" },
+    { id: "Amitié & partage", label: "Amitié & partage", emoji: "🤝" },
+    { id: "Nature & animaux", label: "Nature & animaux", emoji: "🦁" },
+    { id: "Courage & confiance", label: "Courage & confiance", emoji: "⭐" },
+    { id: "Douce nuit & étoiles", label: "Douce nuit & étoiles", emoji: "🌙" },
+    { id: "Magie & découverte", label: "Magie & découverte", emoji: "✨" },
 ];
 
 const AGES = [
@@ -332,7 +332,7 @@ export default function StudioPage() {
                 <div>
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs font-bold uppercase tracking-wider mb-2">
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>L&apos;Atelier des Histoires</span>
+                        <span>L&apos;atelier des histoires</span>
                     </div>
                     <h1 className="font-quicksand font-bold text-2xl md:text-3xl text-naaya-dark tracking-tight">
                         Le Studio <span className="text-naaya-terracotta">Naaya</span>
@@ -492,13 +492,13 @@ export default function StudioPage() {
                                 className="w-full flex items-center justify-center gap-2 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-orange-200"
                             >
                                 <Sparkles className="w-5 h-5 animate-pulse" />
-                                <span>{isLoading ? "La Plume Magique écrit..." : (childName.trim() ? `Générer l'histoire de ${childName.trim()}` : "Générer l'histoire")}</span>
+                                <span>{isLoading ? "La plume magique écrit..." : (childName.trim() ? `Générer l'histoire de ${childName.trim()}` : "Générer l'histoire")}</span>
                             </button>
 
                             {/* Note de réassurance pour le public non connecté */}
                             {!currentUser && (
                                 <p className="text-[11px] text-stone-500 text-center leading-relaxed">
-                                    💡 <strong>Mode Découverte Gratuit</strong> : Vous générez un aperçu de conte (1 paragraphe). Connectez-vous pour débloquer l&apos;histoire complète et l&apos;enregistrer !
+                                    💡 <strong>Mode découverte gratuit</strong> : Vous générez un aperçu de conte (1 paragraphe). Connectez-vous pour débloquer l&apos;histoire complète et l&apos;enregistrer !
                                 </p>
                             )}
                         </form>
@@ -517,7 +517,7 @@ export default function StudioPage() {
                                 </div>
                                 <div>
                                     <h3 className="font-quicksand font-bold text-base text-naaya-dark">
-                                        {childName.trim() ? `L'histoire de ${childName.trim()}` : "Le Conte Naaya"}
+                                        {childName.trim() ? `L'histoire de ${childName.trim()}` : "Le conte Naaya"}
                                     </h3>
                                     <span className="text-[11px] text-stone-500 font-medium">
                                         {currentUser ? "✨ Histoire complète" : "🔒 Aperçu gratuit (1 paragraphe)"}
@@ -592,7 +592,7 @@ export default function StudioPage() {
                             <div className="bg-amber-50/80 border-b border-amber-200/60 px-6 py-3 flex items-start gap-3 text-amber-900">
                                 <Lock className="w-4 h-4 text-naaya-terracotta flex-shrink-0 mt-0.5" />
                                 <div className="text-xs leading-relaxed">
-                                    <strong className="font-bold">Extrait Découverte (1 paragraphe) :</strong> Pour protéger notre service, l&apos;enregistrement micro et le téléchargement audio sont réservés aux membres.{' '}
+                                    <strong className="font-bold">Extrait découverte (1 paragraphe) :</strong> Pour protéger notre service, l&apos;enregistrement micro et le téléchargement audio sont réservés aux membres.{' '}
                                     <Link href="/connexion?redirect=/studio" className="underline font-bold text-naaya-terracotta hover:text-naaya-dark">
                                         Connectez-vous gratuitement
                                     </Link>{' '}
@@ -628,7 +628,7 @@ export default function StudioPage() {
                                         <div className="text-stone-400 italic text-center py-24 flex flex-col items-center gap-3">
                                             <Sparkles className="w-8 h-8 text-stone-300 animate-pulse" />
                                             <p className="max-w-md text-sm">
-                                                Remplissez le formulaire à gauche et cliquez sur <strong>&quot;Générer l&apos;histoire&quot;</strong> pour voir La Plume Magique rédiger le conte sous vos yeux.
+                                                Remplissez le formulaire à gauche et cliquez sur <strong>&quot;Générer l&apos;histoire&quot;</strong> pour voir la plume magique rédiger le conte sous vos yeux.
                                             </p>
                                         </div>
                                     )}

@@ -51,17 +51,17 @@ export const falfaCampaign: ContestCampaign = {
   visionFeatures: [
     {
       id: "01",
-      title: "L'Art de l'Animation",
+      title: "L'art de l'animation",
       description: "Comme au FALFA, nous célébrons le mouvement et le récit visuel qui donnent vie à nos contes ancestraux.",
     },
     {
       id: "02",
-      title: "Livres & Objets",
+      title: "Livres & objets",
       description: "Des trésors uniques soigneusement sélectionnés pour éveiller votre imagination et nourrir votre esprit.",
     },
     {
       id: "03",
-      title: "Transmission Culturelle",
+      title: "Transmission culturelle",
       description: "Créer des moments de partage intergénérationnels autour de notre héritage commun.",
     }
   ],

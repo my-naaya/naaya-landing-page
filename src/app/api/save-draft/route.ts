@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
             email: cleanedEmail,
             childName: cleanedChildName,
             culture: culture || "Afrique",
-            theme: theme || "Amitié & Partage",
+            theme: theme || "Amitié & partage",
             ageGroup: ageGroup || "3-5 ans",
             storyText: String(storyText).trim(),
             createdAt: new Date().toISOString(),

@@ -36,7 +36,7 @@ const categories = [
   },
   {
     id: "technique",
-    title: "Réparer & Transmettre",
+    title: "Réparer & transmettre",
     description: "Tutoriels simples et schémas pour offrir une seconde vie à votre objet préféré.",
     icon: Wrench
   },

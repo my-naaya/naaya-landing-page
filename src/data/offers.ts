@@ -66,7 +66,7 @@ export const offers: PricingOffer[] = [
             "Catalogue à tarif réduit (-30%)",
             "Enregistrement illimité & IA",
             "Assurance casse & vol incluse",
-            "Livraison & Retour prioritaire"
+            "Livraison & retour prioritaire"
         ],
         highlighted: false
     }

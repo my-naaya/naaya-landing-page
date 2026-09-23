@@ -45,7 +45,7 @@ const ComparisonTable: React.FC = () => {
         {
             criterion: "Matériaux éco-conçus",
             description: "Utilisation de bois noble issu de forêts durables et de plastiques recyclés.",
-            naayaValue: "Bois certifié FSC & Plastique 100% recyclé",
+            naayaValue: "Bois certifié FSC & plastique 100% recyclé",
             naayaPass: true,
             competitorA: "Plastique vierge standard",
             competitorAPass: false,

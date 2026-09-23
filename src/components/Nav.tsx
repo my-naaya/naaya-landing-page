@@ -30,7 +30,6 @@ const Nav: React.FC = () => {
     const navLinks = [
         { label: "Boutique", href: "/boutique/" },
         { label: "Notre histoire", href: "/notre-histoire/" },
-        { label: "Professionnels", href: "/professionnels" },
         { label: "Blog", href: "/blog/" },
         { label: "Contact", href: "/contact/" },
     ];

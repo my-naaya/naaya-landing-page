@@ -36,7 +36,7 @@ export default function CategoryClient() {
 
         <section className="px-6 mb-12 text-center max-w-4xl mx-auto">
           <h1 className="mb-4 font-heading font-bold text-naaya-dark text-4xl md:text-5xl">
-            Réparer & Transmettre
+            Réparer & transmettre
           </h1>
           <p className="text-lg md:text-xl text-naaya-dark/70 max-w-2xl mx-auto font-medium leading-relaxed">
             Parce qu'un bel objet mérite de durer toujours, découvrez nos guides pour soigner et entretenir votre naaya.

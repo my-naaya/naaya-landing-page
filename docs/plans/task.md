@@ -1,17 +1,13 @@
-# Suivi des Tâches — Harmonisation de l'espacement Menu - Header
+# Suivi des Tâches — Harmonisation typographique et suppression des capitalisations abusives
 
-| # | Page / Composant | Fichiers concernés | Spécification d'espacement harmonisé | Statut |
+| # | Tâche | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | **Boutique** | `src/app/(shop)/boutique/ShopContent.tsx` | Remplacement de `pt-24 md:pt-32` par `pt-8 md:pt-12 pb-12` | ✅ Terminé |
-| 2 | **Professionnels (B2B)** | `src/app/(marketing)/professionnels/page.tsx` | Remplacement du double padding `pt-24 md:pt-28` et `py-12 md:py-20` par `pt-8 md:pt-12 pb-12 md:pb-16` | ✅ Terminé |
-| 3 | **FAQ & Sous-catégories** | `src/app/(marketing)/faq/FAQClient.tsx`, `commandes/CategoryClient.tsx`, `technique/CategoryClient.tsx`, `utilisation/CategoryClient.tsx` | Remplacement de `<main className="... pt-24 md:pt-32 ...">` par `<div className="... pt-8 md:pt-12 pb-16 ...">` (suppression balise `<main>` redondante) | ✅ Terminé |
-| 4 | **Blog (Accueil & Articles)** | `src/components/blog/BlogHero.tsx`, `src/app/(marketing)/blog/page.tsx`, `src/app/(marketing)/blog/[slug]/page.tsx` | Remplacement de `pt-32` par `pt-8 md:pt-12 pb-12 md:pb-16` et harmonisation du layout | ✅ Terminé |
-| 5 | **Contact** | `src/app/(marketing)/contact/page.tsx` | Remplacement de `pt-16 pb-12` par `pt-8 md:pt-12 pb-12` | ✅ Terminé |
-| 6 | **Notre Histoire & Notre Mission** | `src/app/(marketing)/notre-histoire/page.tsx`, `src/app/(marketing)/notre-mission/page.tsx` | Remplacement de `py-20` et `py-20 md:py-32` par `pt-8 md:pt-12 pb-16 md:pb-20` | ✅ Terminé |
-| 7 | **Partenaires** | `src/app/(marketing)/partenaires/page.tsx` | Remplacement de `py-12 md:py-20` par `pt-8 md:pt-12 pb-12 md:pb-20` | ✅ Terminé |
-| 8 | **Abonnement & Succès** | `src/app/(dashboard)/abonnement/AbonnementContent.tsx`, `src/app/(dashboard)/success/SuccessContent.tsx` | Remplacement de `pt-20 lg:pt-28` par `pt-8 md:pt-12` | ✅ Terminé |
-| 9 | **Fiche Produit & Audio** | `src/app/(shop)/produits/[slug]/ProductContent.tsx`, `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Harmonisation du padding haut (`pt-8 md:pt-12`) | ✅ Terminé |
-| 10 | **Pages Légales** | `src/components/LegalLayout.tsx` | Remplacement de `py-20 pt-32 md:py-32` par `pt-10 md:pt-14 pb-14 md:pb-20` | ✅ Terminé |
-| 11 | **Studio Naaya** | `src/app/(admin)/studio/page.tsx` | Ajustement de `py-6` vers `pt-8 md:pt-10 pb-12` pour une respiration équilibrée | ✅ Terminé |
-| 12 | **Validation & Tests** | `npm run test:api`, `npx tsc --noEmit`, `npm run build` | Vérification absence de régressions ou de linter errors | ✅ Terminé |
-| 13 | **Serveur Dev & Obsidian** | `npm run dev` & journal Obsidian | Démarrage localhost:3000 et mise à jour de la note quotidienne | ✅ Terminé |
+| 1 | **Page Professionnels** | `src/app/(marketing)/professionnels/page.tsx` | Correction de toutes les majuscules abusives en milieu de titre ou phrase ("Matériel collectif & flotte", "Accompagnement dédié", "Cas pratiques", etc.) | ✅ Terminé |
+| 2 | **Formulaire de devis B2B** | `src/app/(marketing)/professionnels/DevisForm.tsx` | Correction des libellés et champs ("École maternelle (cycle 1)", "Nom & prénom du référent", "Code postal", etc.) | ✅ Terminé |
+| 3 | **Studio Naaya** | `src/app/(admin)/studio/page.tsx` | Correction des thèmes, badges et bannières ("Amitié & partage", "L'atelier des histoires", "Mode découverte gratuit", etc.) | ✅ Terminé |
+| 4 | **Footer du site** | `src/components/Footer.tsx` | Correction des liens ("Le journal / blog", "FAQ & aide", "Espace collectivités & pros") | ✅ Terminé |
+| 5 | **Composants transverses & Données** | Blog, Offres, Histoire, Contact, FAQ, etc. | Harmonisation typographique de l'ensemble des titres et options | ✅ Terminé |
+| 6 | **Validation & Tests** | TypeScript & Tests API | `npx tsc --noEmit` et `npx vitest run tests/api.*` validés (24/24 tests) | ✅ Terminé |
+| 7 | **Build de production** | `npm run build` | Compilation complète Next.js réussie (45/45 pages) | ✅ Terminé |
+| 8 | **Serveur local dev** | `npm run dev` | Serveur de développement relancé et opérationnel sur http://localhost:3000 | ✅ Terminé |
+| 9 | **Journalisation Obsidian** | `2026-09-23 - Journal Antigravity.md` | Ajout de la note de synthèse quotidienne obligatoire | ✅ Terminé |

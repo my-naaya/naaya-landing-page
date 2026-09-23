@@ -15,8 +15,8 @@ export enum CultureOption {
 }
 
 export enum ThemeOption {
-  NATURE = 'Nature & Animaux',
-  LEGENDS = 'Légendes Anciennes',
-  DAILY_LIFE = 'Vie Quotidienne',
+  NATURE = 'Nature & animaux',
+  LEGENDS = 'Légendes anciennes',
+  DAILY_LIFE = 'Vie quotidienne',
   MAGIC = 'Magie'
 }

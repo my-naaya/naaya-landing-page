@@ -16,7 +16,7 @@ import {
 
 const STRUCTURE_TYPES = [
     { id: "creche", label: "Crèche / Micro-crèche / RPE" },
-    { id: "ecole", label: "École Maternelle (Cycle 1)" },
+    { id: "ecole", label: "École maternelle (cycle 1)" },
     { id: "mediatheque", label: "Médiathèque / Bibliothèque" },
     { id: "sante_transport", label: "Santé / Transport / Lieu d'attente" },
     { id: "autre", label: "Autre collectivité / Entreprise" },
@@ -26,7 +26,7 @@ const QUANTITY_RANGES = [
     { id: "1-3", label: "1 à 3 boîtes", badge: "Découverte" },
     { id: "4-10", label: "4 à 10 boîtes", badge: "-10% remisé" },
     { id: "11-30", label: "11 à 30 boîtes", badge: "-15% & pack multi-câbles" },
-    { id: "30+", label: "Plus de 30 boîtes", badge: "Grand compte / Sur-mesure" },
+    { id: "30+", label: "Plus de 30 boîtes", badge: "Grand compte / sur-mesure" },
 ];
 
 export default function DevisForm() {
@@ -198,7 +198,7 @@ export default function DevisForm() {
                     {/* Nom du contact */}
                     <div>
                         <label className="block text-xs font-semibold text-stone-600 mb-1">
-                            Nom &amp; Prénom du référent <span className="text-naaya-terracotta">*</span>
+                            Nom &amp; prénom du référent <span className="text-naaya-terracotta">*</span>
                         </label>
                         <div className="relative">
                             <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -252,7 +252,7 @@ export default function DevisForm() {
                     {/* Code Postal */}
                     <div>
                         <label className="block text-xs font-semibold text-stone-600 mb-1">
-                            Code Postal
+                            Code postal
                         </label>
                         <div className="relative">
                             <MapPin className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -288,7 +288,7 @@ export default function DevisForm() {
                     </label>
                     <textarea
                         rows={3}
-                        placeholder="Ex: Projet d'éveil au langage pour la rentrée de septembre, besoin de packs multi-chargeurs, facturation Chorus Pro demandée..."
+                        placeholder="Ex: Projet d'éveil au langage pour la rentrée de septembre, besoin de packs multi-chargeurs, livraison échelonnée..."
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         className="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-naaya-terracotta/30 focus:border-naaya-terracotta transition-all resize-none"

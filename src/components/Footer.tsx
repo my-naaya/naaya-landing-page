@@ -51,10 +51,10 @@ const Footer: React.FC = () => {
                             <li><Link href="/boutique/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Boutique</Link></li>
                             <li><Link href="/notre-histoire/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre histoire</Link></li>
                             <li><Link href="/notre-mission/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Notre mission</Link></li>
-                            <li><Link href="/blog/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Le Journal / Blog</Link></li>
-                            <li><Link href="/faq/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">FAQ & Aide</Link></li>
+                            <li><Link href="/blog/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Le journal / blog</Link></li>
+                            <li><Link href="/faq/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">FAQ & aide</Link></li>
                             <li><Link href="/partenaires/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Partenaires</Link></li>
-                            <li><Link href="/professionnels" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Espace Collectivités &amp; Pros</Link></li>
+                            <li><Link href="/professionnels" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Espace collectivités &amp; pros</Link></li>
                             <li><Link href="/contact/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Contact</Link></li>
                         </ul>
                     </div>

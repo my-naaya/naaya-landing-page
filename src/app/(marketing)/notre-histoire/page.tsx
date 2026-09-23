@@ -106,7 +106,7 @@ export default function NotreHistoirePage() {
                                 />
                             </div>
                             <h3 className="text-2xl font-bold font-heading mb-2 text-[#1a281f]">Christopher Nsiangani</h3>
-                            <p className="text-[#e94e16] font-bold uppercase tracking-widest text-sm mb-4">Co-fondateur & Visionnaire</p>
+                            <p className="text-[#e94e16] font-bold uppercase tracking-widest text-sm mb-4">Co-fondateur & visionnaire</p>
                             <p className="text-[#1a281f]/80 leading-relaxed max-w-sm mx-auto">
                                 « Je voulais laisser un héritage à mes enfants. naaya est né de ce désir de transmission. »
                             </p>
@@ -122,7 +122,7 @@ export default function NotreHistoirePage() {
                                 />
                             </div>
                             <h3 className="text-2xl font-bold font-heading mb-2 text-[#1a281f]">Swen Ravelontsalama</h3>
-                            <p className="text-[#e94e16] font-bold uppercase tracking-widest text-sm mb-4">Co-fondateur & Bâtisseur</p>
+                            <p className="text-[#e94e16] font-bold uppercase tracking-widest text-sm mb-4">Co-fondateur & bâtisseur</p>
                             <p className="text-[#1a281f]/80 leading-relaxed max-w-sm mx-auto">
                                 « Deux amis, une même vision : célébrer la diversité par le récit. »
                             </p>

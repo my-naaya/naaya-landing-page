@@ -17,55 +17,55 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-    title: "Naaya pour les Professionnels | Crèches, Écoles & Collectivités",
-    description: "La boîte à histoires sans écran et éco-conçue pour l'éveil culturel et l'autonomie dans vos structures d'accueil. Devis sous 24h, mandats administratifs et Chorus Pro.",
+    title: "Naaya pour les professionnels | Crèches, écoles & collectivités",
+    description: "La boîte à histoires sans écran et éco-conçue pour l'éveil culturel et l'autonomie dans vos structures d'accueil. Devis sous 24h et accompagnement sur-mesure.",
 };
 
 const PILIERS = [
     {
         icon: ShieldCheck,
-        title: "Conformité & Sécurité Totale",
-        desc: "Certifiée Norme Jouet européenne (CE / EN 71). Zéro onde en diffusion, matériaux sains, lavables et conçus pour résister aux chutes répétées.",
+        title: "Conformité & sécurité totale",
+        desc: "Certifiée norme jouet européenne (CE / EN 71). Zéro onde en diffusion, matériaux sains, lavables et conçus pour résister aux chutes répétées.",
     },
     {
         icon: BookOpen,
-        title: "Pédagogie & Inclusion (Cycle 1)",
+        title: "Pédagogie & inclusion (cycle 1)",
         desc: "Développe l'écoute active, le vocabulaire et l'éveil aux sonorités du monde. Outil idéal pour les ateliers de langage et les enfants allophones.",
     },
     {
         icon: BatteryCharging,
-        title: "Matériel Collectif & Flotte",
+        title: "Matériel collectif & flotte",
         desc: "10 heures d'autonomie, recharge USB-C, options de packs multi-chargeurs. Utilisation intuitive par les enfants en toute autonomie dès 3 ans.",
     },
     {
         icon: Building2,
-        title: "Simplicité Administrative",
-        desc: "Paiement par mandat administratif, facturation via Chorus Pro, devis officiel remis sous 24h ouvrées et tarifs dégressifs par volume.",
+        title: "Accompagnement dédié",
+        desc: "Étude de vos besoins, devis officiel remis sous 24h ouvrées, facturation claire et tarifs dégressifs par volume.",
     },
 ];
 
 const CAS_USAGE = [
     {
         icon: Users,
-        title: "Crèches & Micro-Crèches",
-        subtitle: "Rituels calmes & Temps calme",
+        title: "Crèches & micro-crèches",
+        subtitle: "Rituels calmes & temps calme",
         desc: "Facilite l'endormissement et apaise les tout-petits avec des berceuses et contes doux, sans aucune lumière bleue perturbatrice.",
     },
     {
         icon: School,
-        title: "Écoles Maternelles",
-        subtitle: "Ateliers de langage (Cycle 1)",
+        title: "Écoles maternelles",
+        subtitle: "Ateliers de langage (cycle 1)",
         desc: "Permet aux enseignants d'animer des groupes autonomes de compréhension orale, d'imagination et de découverte interculturelle.",
     },
     {
         icon: Library,
-        title: "Médiathèques & Réseaux",
+        title: "Médiathèques & réseaux",
         subtitle: "Espace d'écoute immersif",
         desc: "Proposez un point audio en libre accès pour valoriser votre fond jeunesse et faire voyager les jeunes lecteurs de façon ludique.",
     },
     {
         icon: HeartHandshake,
-        title: "Santé, Gares & Transports",
+        title: "Santé, gares & transports",
         subtitle: "Déstresser les temps d'attente",
         desc: "Occupe sainement les enfants dans les salles d'attente hospitalières ou les salons voyageurs, réduisant l'anxiété par le pouvoir des contes.",
     },
@@ -79,7 +79,7 @@ export default function ProfessionnelsPage() {
             <section className="max-w-7xl mx-auto px-6 pt-8 md:pt-12 pb-12 md:pb-16 text-center flex flex-col items-center">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-6 font-quicksand">
                     <Sparkles className="w-4 h-4" />
-                    <span>Espace Collectivités &amp; Structures d&apos;Accueil</span>
+                    <span>Espace collectivités &amp; structures d&apos;accueil</span>
                 </div>
 
                 <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-quicksand max-w-4xl leading-tight text-naaya-dark">
@@ -122,8 +122,8 @@ export default function ProfessionnelsPage() {
                         <p className="text-xs text-stone-600 mt-1">Conforme EN 71 (sécurité des jouets petite enfance)</p>
                     </div>
                     <div className="bg-white/60 p-4 rounded-2xl border border-stone-200/50">
-                        <p className="font-quicksand font-bold text-2xl text-naaya-terracotta">Chorus Pro</p>
-                        <p className="text-xs text-stone-600 mt-1">Paiement par mandat administratif accepté</p>
+                        <p className="font-quicksand font-bold text-2xl text-naaya-terracotta">Devis 24h</p>
+                        <p className="text-xs text-stone-600 mt-1">Tarifs dégressifs et accompagnement sur-mesure</p>
                     </div>
                 </div>
             </section>
@@ -168,7 +168,7 @@ export default function ProfessionnelsPage() {
             <section className="bg-white/70 border-y border-stone-200/60 py-16">
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-12">
-                        <span className="text-xs uppercase font-bold tracking-widest text-naaya-terracotta">Cas Pratiques</span>
+                        <span className="text-xs uppercase font-bold tracking-widest text-naaya-terracotta">Cas pratiques</span>
                         <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark mt-2">
                             Adaptée à chaque environnement professionnel
                         </h2>
@@ -207,7 +207,7 @@ export default function ProfessionnelsPage() {
                     <div className="text-center max-w-2xl mx-auto mb-10">
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-naaya-terracotta uppercase tracking-wider mb-2">
                             <FileText className="w-4 h-4" />
-                            <span>Devis Express Gratuit</span>
+                            <span>Devis express gratuit</span>
                         </div>
                         <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark">
                             Demandez votre devis sur-mesure
@@ -231,10 +231,10 @@ export default function ProfessionnelsPage() {
                     <div className="bg-white p-6 rounded-2xl border border-stone-200/60">
                         <h4 className="font-quicksand font-bold text-base text-naaya-dark flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-naaya-green" />
-                            Acceptez-vous les paiements par mandat administratif et Chorus Pro ?
+                            Comment fonctionne la facturation pour les commandes professionnelles ?
                         </h4>
                         <p className="text-sm text-stone-600 mt-2 pl-6 leading-relaxed">
-                            Oui, parfaitement. Nous fournissons nos coordonnées bancaires, numéro de SIRET et déposons directement les factures sur la plateforme Chorus Pro dès réception de votre bon de commande officiel.
+                            Nous émettons un devis officiel détaillé sous 24h ouvrées. Dès validation de votre commande, nous vous transmettons la facture avec toutes nos coordonnées bancaires pour un règlement simple par virement.
                         </p>
                     </div>
                     <div className="bg-white p-6 rounded-2xl border border-stone-200/60">
@@ -252,7 +252,7 @@ export default function ProfessionnelsPage() {
                             Les histoires sont-elles adaptées aux programmes scolaires ?
                         </h4>
                         <p className="text-sm text-stone-600 mt-2 pl-6 leading-relaxed">
-                            Oui. Nos récits sont spécialement calibrés pour le Cycle 1 (Éducation Nationale) et les crèches : travail de l&apos;écoute active, enrichissement lexical, contes de tous les continents et inclusion bienveillante.
+                            Oui. Nos récits sont spécialement calibrés pour le cycle 1 (Éducation nationale) et les crèches : travail de l&apos;écoute active, enrichissement lexical, contes de tous les continents et inclusion bienveillante.
                         </p>
                     </div>
                 </div>

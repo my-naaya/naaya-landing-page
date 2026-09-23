@@ -104,7 +104,7 @@ export default function ContactForm() {
                             <option disabled value="">De quoi s'agit-il ?</option>
                             <option value="commande">Une question sur ma commande</option>
                             <option value="produit">Conseil produit</option>
-                            <option value="presse">Presse & Partenariats</option>
+                            <option value="presse">Presse & partenariats</option>
                             <option value="autre">Autre chose</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">

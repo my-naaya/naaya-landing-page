@@ -20,7 +20,7 @@ const BlogHero: React.FC = () => {
 
             <div className="relative z-10 max-w-3xl mx-auto">
                 <div className="inline-flex items-center justify-start md:justify-center mb-6 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta px-4 py-1.5 text-sm font-medium font-heading">
-                    <span className="mr-2">✨</span> Histoires & Inspirations
+                    <span className="mr-2">✨</span> Histoires & inspirations
                 </div>
                 <h1 className="text-5xl md:text-7xl font-bold text-naaya-dark mb-6 tracking-tight font-heading">
                     Le Journal de naaya
