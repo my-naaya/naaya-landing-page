@@ -43,6 +43,10 @@ functions/.env.*
 # Keys and Certs
 *.pem
 *.key
+*service-account*.json
+*-credentials.json
+google-service-account.json
+
 
 # System Files
 .DS_Store
@@ -103,4 +107,7 @@ next-env.d.ts
 scratch/backup-before-migration.json
 scratch/count-documents.js
 scratch/inspect-schemas.js
+scratch/*.mjs
 backend_info.json
+
+
