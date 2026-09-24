@@ -116,10 +116,15 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────
-    // 6. Collection "products" (Catalogue matériel)
+    // 6. Collection "products" & "audios" (Catalogues publics)
     // ─────────────────────────────────────────────────────
-    // Lecture publique pour tout le monde. Écriture admin uniquement.
+    // Lecture publique pour tout le monde (Boutique, Fiche produit, Fiche audio). Écriture admin uniquement.
     match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /audios/{audioId} {
       allow read: if true;
       allow write: if false;
     }
@@ -141,7 +146,7 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────
-    // 9. Collections historiques & techniques VERROUILLÉES (Admin SDK uniquement)
+    // 9. Collections techniques & serveur VERROUILLÉES (Admin SDK uniquement)
     // ─────────────────────────────────────────────────────
     match /contest_entries/{docId} {
       allow read, write: if false;
@@ -161,6 +166,26 @@ service cloud.firestore {
 
     match /audio_generations/{docId} {
       allow read, write: if false;
+    }
+
+    match /order_confirmations/{docId} {
+      allow read, write: if false; // Dédoublonnage e-mails Brevo
+    }
+
+    match /story_drafts/{docId} {
+      allow read, write: if false; // Brouillons de conte du Studio
+    }
+
+    match /b2b_leads/{docId} {
+      allow read, write: if false; // Leads professionnels
+    }
+
+    match /gift_generations/{docId} {
+      allow read, write: if false; // Cartes cadeaux / contes offerts
+    }
+
+    match /inventory/{docId} {
+      allow read, write: if false; // Gestion des stocks admin
     }
 
     // ─────────────────────────────────────────────────────
