@@ -150,6 +150,24 @@ export default function CheckoutContent() {
 
         startTransition(async () => {
             try {
+                // Sauvegarde locale des articles et personnalisations pour la page /success
+                if (typeof window !== 'undefined') {
+                    const pendingOrderData = {
+                        items: items.map((it) => ({
+                            id: it.id,
+                            name: it.name,
+                            price: it.price,
+                            quantity: it.quantity,
+                            image: it.image,
+                            customization: it.customization,
+                        })),
+                        totalPrice: orderTotal,
+                        email: email.trim() || user?.email || '',
+                        createdAt: Date.now(),
+                    };
+                    localStorage.setItem('naaya_pending_order', JSON.stringify(pendingOrderData));
+                }
+
                 // Appel via le service centralisé (plus de fetch direct ici)
                 const { url } = await createCheckoutSession({
                     items: stripeItems,

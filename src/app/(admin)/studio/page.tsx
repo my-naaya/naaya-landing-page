@@ -30,8 +30,10 @@ import {
     Mail,
     X,
     Send,
+    Crown,
     Loader2,
 } from 'lucide-react';
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import {
     trackStudioOpened,
     trackStoryGenerationStarted,
@@ -69,6 +71,9 @@ export default function StudioPage() {
     const router = useRouter();
     const { addItem } = useCart();
 
+    // ── Statut d'abonnement utilisateur (Premium) ──
+    const { isPremium, isLoading: isPremiumLoading } = usePremiumStatus();
+
     // ── État d'authentification utilisateur ──
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [isAuthLoading, setIsAuthLoading] = useState(true);
@@ -103,7 +108,7 @@ export default function StudioPage() {
 
     // ── Transport AI SDK avec passage dynamique du token Firebase Auth ──
     const transport = useMemo(() => new DefaultChatTransport({
-        api: "/api/generate-story",
+        api: "/api/generate-story/",
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
     }), [authToken]);
 
@@ -308,7 +313,7 @@ export default function StudioPage() {
         sendMessage({ text: prompt });
     };
 
-    // ── Sauvegarde et navigation vers le studio d'enregistrement (Réservé connectés) ──
+    // ── Sauvegarde et navigation vers le studio d'enregistrement (Réservé abonnés) ──
     const handleSaveAndContinue = () => {
         const finalStory = currentStory.trim();
         if (!finalStory) return;
@@ -319,12 +324,18 @@ export default function StudioPage() {
             return;
         }
 
+        if (!isPremium) {
+            toast.error("L'enregistrement de voix et le téléchargement audio sont réservés aux membres abonnés.");
+            router.push("/abonnement/");
+            return;
+        }
+
         localStorage.setItem("naaya_studio_story", finalStory);
         localStorage.setItem("naaya_child_name", childName.trim() || "Mon enfant");
         router.push("/studio/enregistrement");
     };
 
-    // ── Ajout au panier : Boîte Naaya avec histoire personnalisée intégrée (69,99€) ──
+    // ── Ajout au panier : Boîte naaya avec histoire personnalisée intégrée (69,99€) ──
     const handleOrderBoxWithStory = () => {
         const cleanedName = childName.trim() || "Mon enfant";
         const finalStory = currentStory.trim();
@@ -344,7 +355,7 @@ export default function StudioPage() {
         // Création d'une ligne d'article dédiée avec personnalisation
         addItem({
             id: `boite-naaya-${Date.now()}`,
-            name: `La boîte à histoires Naaya (Personnalisée pour ${cleanedName})`,
+            name: `La boîte à histoires naaya (Personnalisée pour ${cleanedName})`,
             price: 69.99,
             quantity: 1,
             image: 'https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54',
@@ -358,7 +369,7 @@ export default function StudioPage() {
             }
         });
 
-        toast.success(`✨ La boîte Naaya personnalisée pour ${cleanedName} a été ajoutée à votre panier !`);
+        toast.success(`✨ La boîte naaya personnalisée pour ${cleanedName} a été ajoutée à votre panier !`);
         router.push("/panier");
     };
 
@@ -373,7 +384,7 @@ export default function StudioPage() {
 
     const handleCopy = () => {
         if (!currentStory) return;
-        const textToCopy = currentUser
+        const textToCopy = isPremium
             ? currentStory
             : `${currentStory}\n\n(Extrait de conte naaya — Découvrez la suite sur https://my-naaya.com)`;
         navigator.clipboard.writeText(textToCopy);
@@ -391,28 +402,43 @@ export default function StudioPage() {
                         <span>L&apos;atelier des histoires</span>
                     </div>
                     <h1 className="font-quicksand font-bold text-2xl md:text-3xl text-naaya-dark tracking-tight">
-                        Le Studio <span className="text-naaya-terracotta">Naaya</span>
+                        Le Studio <span className="text-naaya-terracotta">naaya</span>
                     </h1>
                     <p className="text-sm text-stone-600 mt-1 max-w-xl">
                         Créez un conte magique et bienveillant, inspiré des cultures du monde, spécialement conçu pour être écouté sans écran.
                     </p>
                 </div>
 
-                {/* État de connexion dans l'en-tête */}
+                {/* État de connexion et statut d'abonnement dans l'en-tête */}
                 <div className="flex items-center gap-3">
-                    {!isAuthLoading && (
+                    {!isAuthLoading && !isPremiumLoading && (
                         currentUser ? (
-                            <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-full text-emerald-800 text-xs font-semibold">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                <span>Connecté : {currentUser.displayName || currentUser.email?.split('@')[0]}</span>
-                            </div>
+                            isPremium ? (
+                                <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-full text-emerald-800 text-xs font-semibold">
+                                    <Crown className="w-4 h-4 text-emerald-600" />
+                                    <span>Membre abonné : {currentUser.displayName || currentUser.email?.split('@')[0]}</span>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-2.5">
+                                    <span className="hidden sm:inline text-xs text-stone-500 font-medium">
+                                        Compte gratuit
+                                    </span>
+                                    <Link
+                                        href="/abonnement/"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full text-xs font-bold transition-all shadow-xs active:scale-95"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5" />
+                                        <span>Passer à l&apos;abonnement</span>
+                                    </Link>
+                                </div>
+                            )
                         ) : (
                             <Link
                                 href="/connexion?redirect=/studio"
                                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-naaya-green hover:bg-naaya-dark text-white rounded-full text-xs font-bold transition-all shadow-sm active:scale-95"
                             >
                                 <LogIn className="w-4 h-4" />
-                                <span>Se connecter pour débloquer l&apos;intégrale</span>
+                                <span>Se connecter</span>
                             </Link>
                         )
                     )}
@@ -551,10 +577,10 @@ export default function StudioPage() {
                                 <span>{isLoading ? "La plume magique écrit..." : (childName.trim() ? `Générer l'histoire de ${childName.trim()}` : "Générer l'histoire")}</span>
                             </button>
 
-                            {/* Note de réassurance pour le public non connecté */}
-                            {!currentUser && (
+                            {/* Note de réassurance pour les utilisateurs non abonnés */}
+                            {!isPremium && (
                                 <p className="text-[11px] text-stone-500 text-center leading-relaxed">
-                                    💡 <strong>Mode découverte gratuit</strong> : Vous générez un aperçu de conte (1 paragraphe). Connectez-vous pour débloquer l&apos;histoire complète et l&apos;enregistrer !
+                                    💡 <strong>Mode découverte</strong> : Vous générez un aperçu de conte (1 paragraphe). Abonnez-vous pour débloquer l&apos;histoire complète et l&apos;enregistrer !
                                 </p>
                             )}
                         </form>
@@ -573,10 +599,10 @@ export default function StudioPage() {
                                 </div>
                                 <div>
                                     <h3 className="font-quicksand font-bold text-base text-naaya-dark">
-                                        {childName.trim() ? `L'histoire de ${childName.trim()}` : "Le conte Naaya"}
+                                        {childName.trim() ? `L'histoire de ${childName.trim()}` : "Le conte naaya"}
                                     </h3>
                                     <span className="text-[11px] text-stone-500 font-medium">
-                                        {currentUser ? "✨ Histoire complète" : "🔒 Aperçu gratuit (1 paragraphe)"}
+                                        {isPremium ? "✨ Conte intégral (abonné)" : "🔒 Extrait découverte (1 paragraphe)"}
                                     </span>
                                 </div>
                             </div>
@@ -623,7 +649,7 @@ export default function StudioPage() {
                                             <span className="hidden sm:inline">Copier</span>
                                         </button>
 
-                                        {currentUser && (
+                                        {isPremium && (
                                             <button
                                                 type="button"
                                                 onClick={handleToggleEdit}
@@ -643,16 +669,16 @@ export default function StudioPage() {
                             </div>
                         </div>
 
-                        {/* Bannière incitative si utilisateur non connecté */}
-                        {!currentUser && hasStory && (
+                        {/* Bannière incitative si utilisateur non abonné */}
+                        {!isPremium && hasStory && (
                             <div className="bg-amber-50/80 border-b border-amber-200/60 px-6 py-3 flex items-start gap-3 text-amber-900">
                                 <Lock className="w-4 h-4 text-naaya-terracotta flex-shrink-0 mt-0.5" />
                                 <div className="text-xs leading-relaxed">
-                                    <strong className="font-bold">Extrait découverte (1 paragraphe) :</strong> Pour protéger notre service, l&apos;enregistrement micro et le téléchargement audio sont réservés aux membres.{' '}
-                                    <Link href="/connexion?redirect=/studio" className="underline font-bold text-naaya-terracotta hover:text-naaya-dark">
-                                        Connectez-vous gratuitement
+                                    <strong className="font-bold">Extrait découverte (1 paragraphe) :</strong> Le conte intégral (3 à 5 chapitres), l&apos;enregistrement micro et le téléchargement audio sont réservés aux abonnés.{' '}
+                                    <Link href="/abonnement/" className="underline font-bold text-naaya-terracotta hover:text-naaya-dark">
+                                        Rejoindre l&apos;abonnement naaya
                                     </Link>{' '}
-                                    pour débloquer le conte intégral (3 à 5 chapitres) !
+                                    pour débloquer tous les contes en illimité !
                                 </div>
                             </div>
                         )}
@@ -698,33 +724,33 @@ export default function StudioPage() {
                         </div>
 
                         {/* ── Pied de page du Récit & Actions de Conversion ── */}
-                        <div className="p-6 bg-stone-50 border-t border-stone-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div className="p-4 sm:p-5 bg-stone-50 border-t border-stone-100 flex flex-col gap-3 w-full">
                             
-                            {/* Action secondaire : Enregistrement de voix (ou connexion) + Sauvegarde brouillon */}
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                {currentUser ? (
-                                    /* Utilisateur CONNECTÉ : Accès au studio d'enregistrement */
+                            {/* Rangée 1 : Les 2 actions secondaires côte à côte */}
+                            <div className="flex flex-row items-center gap-3 w-full">
+                                {/* 1. Action : Enregistrement de voix (ou invitation abonnement) */}
+                                {isPremium ? (
                                     <button
                                         type="button"
                                         onClick={handleSaveAndContinue}
                                         disabled={!hasStory || isLoading}
-                                        className="inline-flex items-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
                                     >
-                                        <Mic className="w-4 h-4 text-naaya-terracotta" />
+                                        <Mic className="w-4 h-4 text-naaya-terracotta shrink-0" />
                                         <span>Enregistrer ma voix</span>
                                     </button>
                                 ) : (
-                                    /* Utilisateur NON CONNECTÉ : Incitation à la connexion */
                                     <Link
-                                        href="/connexion?redirect=/studio"
-                                        className="inline-flex items-center gap-2 text-stone-600 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all"
+                                        href="/abonnement/"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-600 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all shadow-xs text-center"
+                                        title="L'enregistrement audio est réservé aux abonnés"
                                     >
-                                        <Lock className="w-3.5 h-3.5 text-stone-400" />
-                                        <span>Se connecter</span>
+                                        <Lock className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                        <span>Enregistrer ma voix (abonnement)</span>
                                     </Link>
                                 )}
 
-                                {/* Bouton Sauvegarder par email (Priorité 5) */}
+                                {/* 2. Action : Sauvegarder par email */}
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -735,23 +761,23 @@ export default function StudioPage() {
                                         setIsDraftModalOpen(true);
                                     }}
                                     disabled={!hasStory || isLoading}
-                                    className="inline-flex items-center gap-1.5 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+                                    className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
                                     title="Recevoir un lien magique par email pour reprendre ce conte plus tard"
                                 >
-                                    <Mail className="w-4 h-4 text-amber-600" />
-                                    <span>Sauvegarder par e-mail</span>
+                                    <Mail className="w-4 h-4 text-amber-600 shrink-0" />
+                                    <span>Sauvegarder par email</span>
                                 </button>
                             </div>
 
-                            {/* CTA PRINCIPAL : Commander la conteuse physique avec ce conte pré-intégré */}
+                            {/* Rangée 2 : CTA Principal dont la largeur est égale au cumul des 2 boutons du dessus */}
                             <button
                                 type="button"
                                 onClick={handleOrderBoxWithStory}
                                 disabled={!hasStory || isLoading}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md shadow-naaya-terracotta/20 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                className="w-full inline-flex items-center justify-center gap-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md shadow-naaya-terracotta/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-center"
                             >
-                                <ShoppingBag className="w-4 h-4" />
-                                <span>Commander la boîte Naaya avec cette histoire (69,99€)</span>
+                                <ShoppingBag className="w-5 h-5 shrink-0" />
+                                <span>Commander la boîte naaya avec cette histoire (69,99€)</span>
                             </button>
 
                         </div>

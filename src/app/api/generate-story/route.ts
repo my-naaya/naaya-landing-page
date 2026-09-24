@@ -14,7 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { streamText, convertToModelMessages } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { getAuthenticatedUser } from "@/lib/firebase-admin";
+import { getAuthenticatedUser, getAdminFirestore } from "@/lib/firebase-admin";
 
 // ── Configuration de l'environnement d'exécution Next.js ──
 // "force-dynamic" garantit que cette route n'est jamais mise en cache statique.
@@ -117,17 +117,31 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // 4. Détection du statut d'authentification de l'utilisateur
+        // 4. Vérification de l'authentification et de l'abonnement actif (Premium)
         const user = await getAuthenticatedUser(req);
-        const isAuthenticated = !!user && !user.anonymous;
+        let isSubscribed = false;
 
-        // 5. Sélection du prompt et des quotas de tokens en fonction de la connexion
-        // Si non connecté : 1 seul paragraphe court (max 180 tokens pour protéger l'API)
-        // Si connecté : histoire complète (max 800 tokens)
-        const systemPrompt = isAuthenticated ? SYSTEM_PROMPT_FULL : SYSTEM_PROMPT_PREVIEW;
-        const maxTokens = isAuthenticated ? 800 : 180;
+        if (user && !user.anonymous) {
+            try {
+                const db = getAdminFirestore();
+                const subSnap = await db.collection("subscriptions")
+                    .where("parentId", "==", user.uid)
+                    .where("status", "in", ["active", "trialing"])
+                    .limit(1)
+                    .get();
+                isSubscribed = !subSnap.empty;
+            } catch (subErr) {
+                console.warn("[generate-story] Vérification abonnement Firestore omise :", subErr);
+            }
+        }
 
-        console.info(`[generate-story] Requête traitée - Mode: ${isAuthenticated ? "AUTHENTIFIÉ (Histoire complète)" : "PUBLIC (Aperçu 1 paragraphe)"}`);
+        // 5. Sélection du prompt et des quotas :
+        // - Visiteur public OU compte gratuit (non abonné) : extrait découverte (1 paragraphe, max 600 tokens)
+        // - Membre abonné : conte intégral complet en 3 actes (max 1800 tokens)
+        const systemPrompt = isSubscribed ? SYSTEM_PROMPT_FULL : SYSTEM_PROMPT_PREVIEW;
+        const maxTokens = isSubscribed ? 1800 : 600;
+
+        console.info(`[generate-story] Requête traitée - Statut: ${isSubscribed ? "ABONNÉ (Conte intégral)" : "DÉCOUVERTE (Aperçu 1 paragraphe)"}`);
 
         // 6. Normalisation et conversion des messages pour l'IA
         const normalized = normalizeUIMessages(messagesToProcess);
@@ -136,13 +150,18 @@ export async function POST(req: NextRequest) {
         // 7. Initialisation du client Google Gemini
         const google = createGoogleGenerativeAI({ apiKey });
 
-        // 8. Génération en streaming avec Gemini
+        // 8. Génération en streaming avec Gemini 3.8 Flash (réflexion rapide calibrée sur 'low')
         const result = streamText({
-            model: google("gemini-2.5-flash"),
+            model: google("gemini-3.8-flash"),
             system: systemPrompt.trim(),
             messages: modelMessages,
             temperature: 0.7,
             maxOutputTokens: maxTokens,
+            providerOptions: {
+                google: {
+                    thinkingConfig: { thinkingLevel: "low" },
+                },
+            },
         });
 
         // 9. Retour de la réponse en flux continu (stream compatible avec useChat)

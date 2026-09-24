@@ -6,6 +6,8 @@
 // Lit le session_id Stripe depuis l'URL (?session_id=cs_...)
 // Vérifie le paiement côté serveur via la Cloud Function
 // Firebase et affiche les vraies informations de commande.
+// Déclenche l'e-mail de confirmation transactionnel Brevo
+// et affiche l'histoire personnalisée de l'enfant s'il y en a une.
 //
 // 🔒 SÉCURITÉ :
 // - Le montant affiché vient de Stripe, pas du localStorage
@@ -13,10 +15,12 @@
 // - Aucune carte bancaire n'est stockée ou affichée
 // =============================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useCart } from '@/contexts/CartContext';
+import type { StoryCustomization } from '@/types/cart';
 import {
     CheckCircle,
     Receipt,
@@ -26,6 +30,9 @@ import {
     Home,
     Loader2,
     AlertCircle,
+    Sparkles,
+    BookOpen,
+    MailCheck,
 } from 'lucide-react';
 
 // ── Types pour les données de session Stripe ──
@@ -38,6 +45,22 @@ interface StripeSessionSummary {
     status: string;           // "complete" | "expired" | "open"
 }
 
+interface PendingOrderItem {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    image: string;
+    customization?: StoryCustomization;
+}
+
+interface PendingOrderData {
+    items: PendingOrderItem[];
+    totalPrice?: number;
+    email?: string;
+    createdAt?: number;
+}
+
 // ── Formater un montant en centimes vers €€ ──
 function formatCents(cents: number, currency: string = 'eur'): string {
     return new Intl.NumberFormat('fr-FR', {
@@ -47,11 +70,9 @@ function formatCents(cents: number, currency: string = 'eur'): string {
 }
 
 // ── Générer un numéro de commande lisible depuis l'ID Stripe ──
-// Exemple : cs_test_AbCdEf... → NAA-AbCd (4 premiers chars après "cs_test_" ou "cs_live_")
 function generateOrderNumber(sessionId: string): string {
     const now = new Date();
     const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-    // On utilise les 6 derniers caractères de l'ID Stripe pour unicité
     const suffix = sessionId.slice(-6).toUpperCase();
     return `NAA-${datePart}-${suffix}`;
 }
@@ -89,22 +110,22 @@ export default function SuccessContent() {
     // ── État de chargement / données session ──
     const [loading, setLoading] = useState(true);
     const [sessionData, setSessionData] = useState<StripeSessionSummary | null>(null);
+    const [pendingOrder, setPendingOrder] = useState<PendingOrderData | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [cartCleared, setCartCleared] = useState(false);
+    const [emailSent, setEmailSent] = useState(false);
+
+    // Ref pour éviter le double appel de confirmation en mode StrictMode de React
+    const confirmationSentRef = useRef(false);
 
     // Lire le session_id depuis l'URL (?session_id=cs_test_...)
     const sessionId = searchParams.get('session_id');
 
     // ── Vérification du paiement côté serveur ──
-    // On appelle la Cloud Function Firebase pour confirmer que le paiement
-    // est bien "paid" chez Stripe. Cela évite qu'un client accède à cette
-    // page sans avoir vraiment payé.
     const verifySession = useCallback(async (id: string) => {
         try {
             const baseUrl = process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL;
             if (!baseUrl) {
-                // Si la variable n'est pas configurée, on affiche un message simple sans erreur
-                // (cas du mode statique ou build local)
                 setSessionData({
                     sessionId: id,
                     amountTotal: 0,
@@ -134,11 +155,7 @@ export default function SuccessContent() {
 
             setSessionData(data.session as StripeSessionSummary);
         } catch (err) {
-            // En cas d'erreur de vérification, on affiche quand même la page
-            // de confirmation (le paiement a été accepté par Stripe, c'est suffisant)
-            // mais on logue l'erreur pour investigation.
             console.error('[Success] Erreur vérification session:', err);
-            // On affiche des données minimales si la vérification échoue
             setSessionData({
                 sessionId: id,
                 amountTotal: 0,
@@ -152,9 +169,23 @@ export default function SuccessContent() {
         }
     }, []);
 
+    // ── Récupérer la commande en attente dans le localStorage ──
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const stored = localStorage.getItem('naaya_pending_order');
+            if (stored) {
+                try {
+                    const parsed: PendingOrderData = JSON.parse(stored);
+                    setPendingOrder(parsed);
+                } catch (e) {
+                    console.error('[Success] Erreur lecture commande locale:', e);
+                }
+            }
+        }
+    }, []);
+
     // ── Montage : vider le panier + vérifier la session ──
     useEffect(() => {
-        // Vider le panier local une seule fois pour éviter les doubles commandes
         if (!cartCleared) {
             clearCart();
             setCartCleared(true);
@@ -163,16 +194,59 @@ export default function SuccessContent() {
         if (sessionId) {
             verifySession(sessionId);
         } else {
-            // Pas de session_id dans l'URL → accès direct à /success
             setLoading(false);
             setError('Aucune session de paiement trouvée. Veuillez vérifier votre email de confirmation.');
         }
     }, [sessionId, clearCart, cartCleared, verifySession]);
 
+    // ── Envoi automatique de l'e-mail de confirmation via Brevo ──
+    useEffect(() => {
+        if (!sessionId || !sessionData || confirmationSentRef.current) return;
+
+        const effectiveEmail = sessionData.customerEmail || pendingOrder?.email;
+        if (!effectiveEmail) return;
+
+        // Marquer l'envoi pour éviter toute duplication
+        confirmationSentRef.current = true;
+
+        const sendConfirmation = async () => {
+            try {
+                const res = await fetch('/api/send-order-confirmation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId,
+                        customerEmail: effectiveEmail,
+                        amountTotal: sessionData.amountTotal,
+                        items: pendingOrder?.items || [],
+                    }),
+                });
+
+                if (res.ok) {
+                    setEmailSent(true);
+                    // Nettoyer la commande en attente après validation
+                    if (typeof window !== 'undefined') {
+                        localStorage.removeItem('naaya_pending_order');
+                    }
+                }
+            } catch (err) {
+                console.error('[Success] Erreur déclenchement email Brevo :', err);
+            }
+        };
+
+        sendConfirmation();
+    }, [sessionId, sessionData, pendingOrder]);
+
     // ── Numéro de commande ──
     const orderNumber = sessionData
         ? generateOrderNumber(sessionData.sessionId)
         : '—';
+
+    // Détection d'une personnalisation pour l'affichage
+    const customizedItem = pendingOrder?.items?.find(
+        (it) => it.customization && it.customization.childName
+    );
+    const customStory = customizedItem?.customization;
 
     // ── État de chargement ──
     if (loading) {
@@ -212,6 +286,8 @@ export default function SuccessContent() {
         );
     }
 
+    const recipientEmail = sessionData?.customerEmail || pendingOrder?.email;
+
     return (
         <div className="bg-naaya-cream text-naaya-green min-h-screen">
 
@@ -221,7 +297,7 @@ export default function SuccessContent() {
             <section className="pt-8 md:pt-12 pb-10 lg:pb-14 text-center">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Icône de succès */}
-                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
                         <CheckCircle className="w-10 h-10 text-green-600" />
                     </div>
 
@@ -231,17 +307,61 @@ export default function SuccessContent() {
 
                     <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-xl mx-auto">
                         Votre commande est confirmée.
-                        {sessionData?.customerEmail && (
-                            <> Un email récapitulatif a été envoyé à{' '}
-                                <strong className="text-naaya-green">{sessionData.customerEmail}</strong>.
+                        {recipientEmail && (
+                            <> Un e-mail récapitulatif a été envoyé à{' '}
+                                <strong className="text-naaya-green">{recipientEmail}</strong>.
                             </>
                         )}
-                        {!sessionData?.customerEmail && (
-                            <> Un email récapitulatif vous a été envoyé.</>
+                        {!recipientEmail && (
+                            <> Un e-mail récapitulatif vous a été envoyé.</>
                         )}
                     </p>
+
+                    {emailSent && (
+                        <div className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-xs font-semibold">
+                            <MailCheck className="w-4 h-4 text-emerald-600" />
+                            <span>E-mail de confirmation Brevo envoyé</span>
+                        </div>
+                    )}
                 </div>
             </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* 1. BIS : MISE EN VALEUR DU CONTE CRÉÉ    */}
+            {/* ════════════════════════════════════════ */}
+            {customStory && (
+                <section className="pb-8">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="bg-gradient-to-br from-white to-naaya-yellow/10 rounded-2xl p-6 lg:p-8 shadow-sm border-2 border-naaya-yellow/40 relative overflow-hidden">
+                            <div className="flex items-center gap-2.5 mb-3 text-naaya-terracotta">
+                                <Sparkles className="w-5 h-5 flex-shrink-0 animate-pulse" />
+                                <span className="text-xs font-bold uppercase tracking-wider">
+                                    Conte personnalisé en cours d&apos;atelier
+                                </span>
+                            </div>
+
+                            <h3 className="text-xl md:text-2xl font-bold font-quicksand text-naaya-green mb-2">
+                                {customStory.storyTitle || `L'aventure de ${customStory.childName}`}
+                            </h3>
+
+                            <p className="text-sm text-text-muted mb-4">
+                                Pour <strong>{customStory.childName}</strong> &bull; Univers : <strong>{customStory.culture || 'Monde magique'}</strong> &bull; Thème : <strong>{customStory.theme || 'Découverte'}</strong>
+                            </p>
+
+                            {customStory.storyText && (
+                                <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-naaya-yellow/30 text-sm italic text-gray-700 leading-relaxed mb-4">
+                                    « {customStory.storyText.slice(0, 240)}... »
+                                </div>
+                            )}
+
+                            <div className="flex items-center gap-2 text-xs font-medium text-naaya-green bg-naaya-green/5 py-2 px-3 rounded-lg">
+                                <BookOpen className="w-4 h-4 text-naaya-terracotta flex-shrink-0" />
+                                <span>Cette histoire personnalisée sera intégrée directement dans votre conteuse naaya.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {/* ════════════════════════════════════════ */}
             {/* 2. RÉSUMÉ DE COMMANDE                    */}
@@ -274,6 +394,41 @@ export default function SuccessContent() {
                             </div>
                         )}
 
+                        {/* Liste des articles commandés s'ils sont disponibles */}
+                        {pendingOrder?.items && pendingOrder.items.length > 0 && (
+                            <div className="mb-6 border-b border-gray-100 pb-5">
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+                                    Articles commandés
+                                </h3>
+                                <div className="flex flex-col gap-3">
+                                    {pendingOrder.items.map((item, idx) => (
+                                        <div key={idx} className="flex items-center justify-between text-sm">
+                                            <div className="flex items-center gap-3">
+                                                {item.image && (
+                                                    <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-naaya-cream shrink-0">
+                                                        <Image
+                                                            src={item.image}
+                                                            alt={item.name}
+                                                            fill
+                                                            className="object-cover"
+                                                            sizes="40px"
+                                                        />
+                                                    </div>
+                                                )}
+                                                <div>
+                                                    <p className="font-medium text-naaya-dark">{item.name}</p>
+                                                    <p className="text-xs text-text-muted">Quantité : {item.quantity}</p>
+                                                </div>
+                                            </div>
+                                            <span className="font-semibold text-naaya-dark">
+                                                {(item.price * item.quantity).toFixed(2).replace('.', ',')} €
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         {/* Statut du paiement */}
                         <div className="flex items-center gap-2 mb-6">
                             <div className="w-2 h-2 rounded-full bg-green-500" />
@@ -289,7 +444,9 @@ export default function SuccessContent() {
                                 <span className="text-2xl font-bold text-naaya-terracotta">
                                     {sessionData && sessionData.amountTotal > 0
                                         ? formatCents(sessionData.amountTotal, sessionData.currency)
-                                        : '—'
+                                        : pendingOrder?.totalPrice
+                                            ? `${pendingOrder.totalPrice.toFixed(2).replace('.', ',')} €`
+                                            : '—'
                                     }
                                 </span>
                             </div>

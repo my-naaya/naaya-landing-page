@@ -7,8 +7,9 @@ L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si
 `npx skills update --all`
 
 ## Mission du Projet
-**Nom** : Naaya - La boîte à histoires qui fait voyager les enfants.
-**Objectif** : Développer et maintenir le site vitrine (Landing Page) pour "Naaya", une conteuse audio sans écran et éco-conçue pour les enfants de 3 à 8 ans.
+**Nom** : naaya - La boîte à histoires qui fait voyager les enfants.
+**Objectif** : Développer et maintenir le site vitrine (Landing Page) pour "naaya", une conteuse audio sans écran et éco-conçue pour les enfants de 3 à 8 ans.
+**Règle de marque** : Toujours écrire "naaya" en minuscules (jamais "Naaya"), y compris en début de phrase ou dans les titres selon l'identité de marque.
 **Valeurs Clés** : Diversité culturelle, sans écran, sans ondes, éco-conception, éducation.
 **Cibles** : Parents soucieux de l'éveil culturel et de la santé numérique de leurs enfants.
 

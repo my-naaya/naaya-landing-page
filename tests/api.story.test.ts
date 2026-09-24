@@ -22,12 +22,21 @@ vi.mock("@ai-sdk/google", () => ({
     createGoogleGenerativeAI: vi.fn(() => vi.fn((modelName: string) => ({ modelId: modelName })))
 }));
 
-// Mock firebase-admin getAuthenticatedUser
+// Mock Firestore pour les abonnements
+const mockSubGet = vi.fn().mockResolvedValue({ empty: true });
+
 vi.mock("../src/lib/firebase-admin", async (importOriginal) => {
     const actual = await importOriginal<any>();
     return {
         ...actual,
         getAuthenticatedUser: vi.fn(),
+        getAdminFirestore: vi.fn(() => ({
+            collection: vi.fn(() => ({
+                where: vi.fn().mockReturnThis(),
+                limit: vi.fn().mockReturnThis(),
+                get: mockSubGet,
+            })),
+        })),
     };
 });
 
@@ -36,6 +45,7 @@ describe("Route API /api/generate-story", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        mockSubGet.mockResolvedValue({ empty: true });
         process.env = { ...originalEnv, GEMINI_API_KEY: "fake-test-key" };
     });
 
@@ -92,8 +102,7 @@ describe("Route API /api/generate-story", () => {
         expect(data.error).toContain("trop long");
     });
 
-    test("4. Visiteur non connecté : limite stricte à 1 paragraphe (maxOutputTokens: 180)", async () => {
-        // Simule visiteur non connecté (getAuthenticatedUser retourne null)
+    test("4. Visiteur non connecté : limite stricte à 1 paragraphe (maxOutputTokens: 600)", async () => {
         vi.spyOn(firebaseAdmin, "getAuthenticatedUser").mockResolvedValue(null);
         const { streamText } = await import("ai");
 
@@ -114,22 +123,21 @@ describe("Route API /api/generate-story", () => {
         const res = await generateStoryPost(req);
         expect(res.status).toBe(200);
 
-        // Vérifier que streamText a été appelé avec le quota restreint de 180 tokens
         expect(streamText).toHaveBeenCalledWith(
             expect.objectContaining({
-                maxOutputTokens: 180,
+                maxOutputTokens: 600,
                 system: expect.stringContaining("UN SEUL PARAGRAPHE")
             })
         );
     });
 
-    test("5. Utilisateur connecté : débloque l'histoire complète (maxOutputTokens: 800)", async () => {
-        // Simule utilisateur connecté avec token valide
+    test("5. Utilisateur connecté mais sans abonnement actif (compte gratuit) : reste limité à 1 paragraphe (maxOutputTokens: 600)", async () => {
         vi.spyOn(firebaseAdmin, "getAuthenticatedUser").mockResolvedValue({
-            uid: "user-123",
-            email: "parent@exemple.com",
+            uid: "user-gratuit-123",
+            email: "gratuit@exemple.com",
             anonymous: false
         } as any);
+        mockSubGet.mockResolvedValueOnce({ empty: true }); // Aucun abonnement
         const { streamText } = await import("ai");
 
         const req = new NextRequest("http://localhost:3000/api/generate-story", {
@@ -137,25 +145,63 @@ describe("Route API /api/generate-story", () => {
             body: JSON.stringify({
                 messages: [
                     {
-                        id: "msg-2",
+                        id: "msg-gratuit",
                         role: "user",
-                        parts: [{ type: "text", text: "Histoire complète pour Léo" }]
+                        parts: [{ type: "text", text: "Histoire pour un compte gratuit" }]
                     }
                 ]
             }),
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer valid-firebase-token"
+                "Authorization": "Bearer gratuit-token"
             }
         });
 
         const res = await generateStoryPost(req);
         expect(res.status).toBe(200);
 
-        // Vérifier que streamText a été appelé avec le quota complet de 800 tokens et le prompt complet
+        // Doit rester sur le quota découverte d'un seul paragraphe
         expect(streamText).toHaveBeenCalledWith(
             expect.objectContaining({
-                maxOutputTokens: 800,
+                maxOutputTokens: 600,
+                system: expect.stringContaining("UN SEUL PARAGRAPHE")
+            })
+        );
+    });
+
+    test("6. Utilisateur connecté avec abonnement actif (abonné) : débloque le conte complet (maxOutputTokens: 1800)", async () => {
+        vi.spyOn(firebaseAdmin, "getAuthenticatedUser").mockResolvedValue({
+            uid: "user-abonne-456",
+            email: "abonne@exemple.com",
+            anonymous: false
+        } as any);
+        mockSubGet.mockResolvedValueOnce({ empty: false }); // Abonnement actif trouvé !
+        const { streamText } = await import("ai");
+
+        const req = new NextRequest("http://localhost:3000/api/generate-story", {
+            method: "POST",
+            body: JSON.stringify({
+                messages: [
+                    {
+                        id: "msg-abonne",
+                        role: "user",
+                        parts: [{ type: "text", text: "Histoire complète pour enfant abonné" }]
+                    }
+                ]
+            }),
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer abonne-token"
+            }
+        });
+
+        const res = await generateStoryPost(req);
+        expect(res.status).toBe(200);
+
+        // Débloque l'histoire complète en 3 actes
+        expect(streamText).toHaveBeenCalledWith(
+            expect.objectContaining({
+                maxOutputTokens: 1800,
                 system: expect.stringContaining("3 à 5 paragraphes")
             })
         );
