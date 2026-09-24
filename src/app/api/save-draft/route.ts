@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
                         "content-type": "application/json",
                     },
                     body: JSON.stringify({
-                        sender: { name: "La Plume Magique Naaya", email: "contact@my-naaya.com" },
+                        sender: { name: "La Plume Magique naaya", email: "contact@my-naaya.com" },
                         to: [{ email: cleanedEmail, name: cleanedChildName }],
                         subject: `✨ Votre conte magique pour ${cleanedChildName} est bien au chaud !`,
                         htmlContent: `

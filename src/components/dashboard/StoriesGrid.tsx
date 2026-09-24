@@ -51,7 +51,7 @@ export default function StoriesGrid() {
 
         const ordersQuery = query(
             collection(db, 'orders'),
-            where('customer_id', '==', user.uid),
+            where('parentId', '==', user.uid),
             where('status', '==', 'paid')
         );
 
@@ -63,8 +63,9 @@ export default function StoriesGrid() {
                     snapshot.docs.forEach((orderDoc) => {
                         const orderData = orderDoc.data();
                         if (Array.isArray(orderData.items)) {
-                            orderData.items.forEach((item: { product_id?: string }) => {
-                                if (item.product_id) audioIds.add(item.product_id);
+                            orderData.items.forEach((item: { product_id?: string; id?: string }) => {
+                                const id = item.product_id || item.id;
+                                if (id) audioIds.add(id);
                             });
                         }
                     });

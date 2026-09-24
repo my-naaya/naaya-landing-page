@@ -80,7 +80,7 @@ service cloud.firestore {
     // Un parent ne peut lire et créer que ses propres commandes.
     // Les commandes ne peuvent pas être modifiées ou supprimées par le client.
     match /orders/{orderId} {
-      allow read: if request.auth != null && resource.data.parentId == request.auth.uid;
+      allow read: if request.auth != null && (resource.data.parentId == request.auth.uid || resource.data.customer_id == request.auth.uid);
       
       allow create: if request.auth != null 
                     && request.resource.data.parentId == request.auth.uid

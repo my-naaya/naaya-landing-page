@@ -35,8 +35,16 @@ export function usePremiumStatus(): UsePremiumStatusReturn {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let unsubscribeFirestore: (() => void) | null = null;
+
     // Étape 1 : écoute les changements d'authentification Firebase
     const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      // Nettoie l'écouteur précédent si l'utilisateur change ou se déconnecte
+      if (unsubscribeFirestore) {
+        unsubscribeFirestore();
+        unsubscribeFirestore = null;
+      }
+
       if (!user) {
         // Pas d'utilisateur connecté → pas premium
         setIsPremium(false);
@@ -53,7 +61,7 @@ export function usePremiumStatus(): UsePremiumStatusReturn {
         where("status", "in", ["active", "trialing"]),
       );
 
-      const unsubscribeFirestore = onSnapshot(
+      unsubscribeFirestore = onSnapshot(
         q,
         (snapshot) => {
           // Si on trouve au moins une souscription active, l'utilisateur est Premium
@@ -67,13 +75,13 @@ export function usePremiumStatus(): UsePremiumStatusReturn {
           setIsLoading(false);
         },
       );
-
-      // Nettoyage : arrête l'écoute Firestore quand le composant est démonté
-      return unsubscribeFirestore;
     });
 
-    // Nettoyage : arrête l'écoute Auth quand le composant est démonté
-    return () => unsubscribeAuth();
+    // Nettoyage complet au démontage du composant
+    return () => {
+      if (unsubscribeFirestore) unsubscribeFirestore();
+      unsubscribeAuth();
+    };
   }, []);
 
   return { isPremium, isLoading, error };
