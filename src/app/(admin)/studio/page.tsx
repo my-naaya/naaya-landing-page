@@ -32,6 +32,14 @@ import {
     Send,
     Loader2,
 } from 'lucide-react';
+import {
+    trackStudioOpened,
+    trackStoryGenerationStarted,
+    trackStoryGenerated,
+    trackStoryAudioPreview,
+    trackStoryDraftSaved,
+    trackStoryBoxAddedToCart,
+} from '@/lib/analytics';
 
 // ── Données des sélecteurs guidés du Studio ──
 const CULTURES = [
@@ -123,6 +131,30 @@ export default function StudioPage() {
     const hasStory = !!lastAssistantMessage && lastAssistantMessage !== welcomeText;
     const currentStory = isEditing || editedStory ? editedStory : (hasStory ? lastAssistantMessage : "");
 
+    // ── Analytics : Tracking d'ouverture du Studio ──
+    const hasTrackedOpenRef = useRef(false);
+    useEffect(() => {
+        if (!isAuthLoading && !hasTrackedOpenRef.current) {
+            trackStudioOpened({ authenticated: !!currentUser });
+            hasTrackedOpenRef.current = true;
+        }
+    }, [isAuthLoading, currentUser]);
+
+    // ── Analytics : Tracking de fin de génération de l'histoire ──
+    const prevStatusRef = useRef(status);
+    useEffect(() => {
+        if (prevStatusRef.current === "streaming" && status === "ready" && hasStory) {
+            trackStoryGenerated({
+                ageGroup: selectedAge,
+                culture: selectedCulture,
+                theme: selectedTheme,
+                length: currentStory.length,
+                authenticated: !!currentUser,
+            });
+        }
+        prevStatusRef.current = status;
+    }, [status, hasStory, selectedAge, selectedCulture, selectedTheme, currentStory, currentUser]);
+
     // ── Restauration automatique d'un brouillon sauvegardé via ?draftId= ──
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -179,6 +211,12 @@ export default function StudioPage() {
                 throw new Error(data.error || "Erreur lors de la sauvegarde.");
             }
 
+            // Analytics : Brouillon sauvegardé par email
+            trackStoryDraftSaved({
+                culture: selectedCulture,
+                theme: selectedTheme,
+            });
+
             toast.success(`✨ Brouillon sauvegardé ! Un lien magique a été envoyé à ${draftEmail.trim()}.`);
             setIsDraftModalOpen(false);
         } catch (err: any) {
@@ -208,6 +246,9 @@ export default function StudioPage() {
             toast.error("Veuillez d'abord générer une histoire.");
             return;
         }
+
+        // Analytics : Écoute de l'extrait audio
+        trackStoryAudioPreview();
 
         // Découper les 2 premières phrases ou ~160 caractères
         const sentences = targetStory.split(/([.!?])/).slice(0, 4).join("").trim();
@@ -254,6 +295,13 @@ export default function StudioPage() {
         setEditedStory("");
         setIsEditing(false);
 
+        // Analytics : Démarrage de la génération d'histoire
+        trackStoryGenerationStarted({
+            ageGroup: selectedAge,
+            culture: selectedCulture,
+            theme: selectedTheme,
+        });
+
         // Construction du prompt structuré transmis à l'IA
         const prompt = `Écris une histoire pour mon enfant ${trimmedName}, âgé(e) de ${selectedAge}. Univers culturel : ${selectedCulture}. Thème central : ${selectedTheme}.${customDetail.trim() ? ` Détail magique à inclure : ${customDetail.trim()}.` : ""}`;
         
@@ -284,6 +332,14 @@ export default function StudioPage() {
             toast.error("Veuillez d'abord générer une histoire pour la boîte !");
             return;
         }
+
+        // Analytics : Boîte personnalisée ajoutée au panier
+        trackStoryBoxAddedToCart({
+            childName: cleanedName,
+            culture: selectedCulture,
+            theme: selectedTheme,
+            price: 69.99,
+        });
 
         // Création d'une ligne d'article dédiée avec personnalisation
         addItem({

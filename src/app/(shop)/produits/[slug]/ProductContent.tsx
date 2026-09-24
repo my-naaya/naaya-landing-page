@@ -8,15 +8,17 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
 import {
     Package, Leaf, WifiOff, Flag, BookMarked, Truck,
     Headphones, Play, BadgeCheck, Star, ArrowRight,
-    Check, ShoppingCart, Ban, MousePointerClick, LibraryBig, Brain, Recycle, Handshake, BookOpen,
+    Check, ShoppingCart, Ban, MousePointerClick, LibraryBig, Brain, Recycle, Handshake, BookOpen, Sparkles,
     type LucideProps,
 } from 'lucide-react';
+import { trackStudioCtaClicked } from '@/lib/analytics';
 
 // ── Helper : mapping des noms Material Icons → composants Lucide ──
 // Utilisé pour les icônes stockées dynamiquement dans Firestore
@@ -358,6 +360,39 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     </span>
                                 </div>
                             )}
+
+                            {/* Option personnalisation avec le Studio Naaya (Priorité 9) */}
+                            <div className="mt-6 p-5 rounded-2xl bg-white/80 border border-naaya-terracotta/25 shadow-xs relative overflow-hidden">
+                                <div className="flex items-start gap-3.5">
+                                    <div className="w-10 h-10 rounded-xl bg-naaya-terracotta/10 text-naaya-terracotta flex-shrink-0 flex items-center justify-center mt-0.5">
+                                        <Sparkles className="w-5 h-5" />
+                                    </div>
+                                    <div className="flex-grow">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[11px] font-bold uppercase tracking-wider text-naaya-terracotta font-quicksand bg-naaya-terracotta/10 px-2.5 py-0.5 rounded-full">
+                                                Atelier magique
+                                            </span>
+                                            <span className="text-xs text-stone-500 font-medium">Offert avec la boîte</span>
+                                        </div>
+                                        <h4 className="font-quicksand font-bold text-base text-naaya-dark mt-1">
+                                            Personnalisez cette conteuse avec le prénom de votre enfant
+                                        </h4>
+                                        <p className="text-xs text-stone-600 mt-1 leading-relaxed">
+                                            Créez une histoire sur-mesure dans notre Studio. Elle sera directement chargée dans sa boîte avant expédition, sans aucun surcoût.
+                                        </p>
+                                        <div className="mt-3">
+                                            <Link
+                                                href="/studio"
+                                                onClick={() => trackStudioCtaClicked('product_page')}
+                                                className="inline-flex items-center gap-2 text-xs font-bold text-naaya-terracotta hover:text-naaya-dark font-quicksand group transition-colors"
+                                            >
+                                                <span>Personnaliser dans le Studio</span>
+                                                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
                             {/* Trust badges */}
                             <div className="pt-8 border-t border-gray-200/50 grid grid-cols-2 gap-6 text-sm text-naaya-green">

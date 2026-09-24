@@ -1,13 +1,12 @@
-# Suivi des Tâches — Harmonisation typographique et suppression des capitalisations abusives
+# Suivi des Tâches — Priorités 8 (Analytics Studio) & 9 (Mise en avant du Studio)
 
 | # | Tâche | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | **Page Professionnels** | `src/app/(marketing)/professionnels/page.tsx` | Correction de toutes les majuscules abusives en milieu de titre ou phrase ("Matériel collectif & flotte", "Accompagnement dédié", "Cas pratiques", etc.) | ✅ Terminé |
-| 2 | **Formulaire de devis B2B** | `src/app/(marketing)/professionnels/DevisForm.tsx` | Correction des libellés et champs ("École maternelle (cycle 1)", "Nom & prénom du référent", "Code postal", etc.) | ✅ Terminé |
-| 3 | **Studio Naaya** | `src/app/(admin)/studio/page.tsx` | Correction des thèmes, badges et bannières ("Amitié & partage", "L'atelier des histoires", "Mode découverte gratuit", etc.) | ✅ Terminé |
-| 4 | **Footer du site** | `src/components/Footer.tsx` | Correction des liens ("Le journal / blog", "FAQ & aide", "Espace collectivités & pros") | ✅ Terminé |
-| 5 | **Composants transverses & Données** | Blog, Offres, Histoire, Contact, FAQ, etc. | Harmonisation typographique de l'ensemble des titres et options | ✅ Terminé |
-| 6 | **Validation & Tests** | TypeScript & Tests API | `npx tsc --noEmit` et `npx vitest run tests/api.*` validés (24/24 tests) | ✅ Terminé |
-| 7 | **Build de production** | `npm run build` | Compilation complète Next.js réussie (45/45 pages) | ✅ Terminé |
-| 8 | **Serveur local dev** | `npm run dev` | Serveur de développement relancé et opérationnel sur http://localhost:3000 | ✅ Terminé |
-| 9 | **Journalisation Obsidian** | `2026-09-23 - Journal Antigravity.md` | Ajout de la note de synthèse quotidienne obligatoire | ✅ Terminé |
+| 1 | **Helper Analytics GTM / GA4** | `src/lib/analytics.ts` | Création d'un module centralisé sécurisé pour pousser les événements dataLayer GTM/GA4 | ✅ Terminé |
+| 2 | **Câblage Analytics Studio (Priorité 8)** | `src/app/(admin)/studio/page.tsx` | Câblage des événements du tunnel CRO : `studio_opened`, `story_generation_started`, `story_generated`, `story_audio_preview_played`, `story_draft_saved`, `story_customized_box_added_to_cart` | ✅ Terminé |
+| 3 | **Composant Mise en avant Studio Home (Priorité 9)** | `src/components/home/StudioHighlight.tsx` | Création du bloc d'appel à la personnalisation du Studio en 3 étapes avec design system Naaya | ✅ Terminé |
+| 4 | **Intégration sur la page d'accueil** | `src/app/(marketing)/page.tsx` | Intégration du bloc StudioHighlight entre l'écoute audio et WhyNaaya | ✅ Terminé |
+| 5 | **Mise en avant sur la fiche produit (Priorité 9)** | `src/app/(shop)/produits/[slug]/ProductContent.tsx` | Ajout de l'encadré de personnalisation gratuite au Studio avec bouton CTA et tracking | ✅ Terminé |
+| 6 | **Validation & Tests** | TypeScript & Vitest | Contrôle `tsc --noEmit`, 32/32 tests unitaires validés dont `analytics.test.ts` | ✅ Terminé |
+| 7 | **Build de production** | `npm run build` | Vérification de la compilation complète Next.js de toutes les 45 pages | ✅ Terminé |
+| 8 | **Journalisation Obsidian** | `2026-09-24 - Journal Antigravity.md` | Synthèse quotidienne enregistrée dans Obsidian | ✅ Terminé |

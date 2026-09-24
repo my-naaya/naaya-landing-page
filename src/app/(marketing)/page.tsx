@@ -22,6 +22,7 @@ import Reassurance from '@/components/Reassurance';
 import FaqAEO from '@/components/FaqAEO';
 import Newsletter from '@/components/Newsletter';
 import AudioPlayer from '@/components/naaya/AudioPlayer';
+import StudioHighlight from '@/components/home/StudioHighlight';
 
 export default function Home() {
   return (
@@ -79,6 +80,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Section Mise en avant du Studio de personnalisation */}
+      <StudioHighlight />
 
       <WhyNaaya />
       <ComparisonTable />
