@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 // ==========================================================
-// Configuration robots.txt de Production — Naaya
+// Configuration robots.txt de Production — naaya
 // Autorise l'indexation de tout le contenu public
 // Bloque strictement les accès aux routes privées, d'administration et tunnels
 // ==========================================================

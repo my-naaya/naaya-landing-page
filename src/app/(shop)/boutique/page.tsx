@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import ShopContent from './ShopContent';
 
 export const metadata: Metadata = {
-    title: 'La Boutique Naaya | Conteuse et Histoires Audio sans écran',
+    title: 'La boutique naaya | Conteuse et histoires audio sans écran',
     description: 'Découvrez la boîte à histoires naaya et notre collection de récits audio du monde. Pour un éveil ludique, éducatif et sans écrans.',
     robots: {
         index: true,
         follow: true,
     },
     alternates: {
-        canonical: "/boutique",
+        canonical: "https://my-naaya.com/boutique/",
     },
     openGraph: {
         title: 'Boutique naaya - Récits du monde et éveil sans écran',

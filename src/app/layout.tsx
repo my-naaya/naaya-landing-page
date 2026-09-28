@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   keywords: ["naaya", "conteuse", "enfant", "diversité", "éco-conçu", "sans écran"],
   authors: [{ name: "naaya" }],
   alternates: {
-    canonical: "https://my-naaya.com",
+    canonical: "https://my-naaya.com/",
   },
   openGraph: {
     title: "naaya - La boîte à histoires qui fait voyager les enfants",
@@ -115,6 +115,17 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": "https://my-naaya.com/#website",
+                  "url": "https://my-naaya.com",
+                  "name": "naaya",
+                  "description": "Boîte à histoires sans écran & Conteuse audio personnalisée pour les 3-8 ans.",
+                  "publisher": {
+                    "@id": "https://my-naaya.com/#organization"
+                  },
+                  "inLanguage": "fr-FR"
+                },
                 {
                   "@type": "Organization",
                   "@id": "https://my-naaya.com/#organization",

@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title: `${article.title} | Le Journal de naaya`,
         description: article.excerpt,
         alternates: {
-            canonical: `/blog/${slug}`,
+            canonical: `/blog/${slug}/`,
         },
         openGraph: {
             title: article.title,

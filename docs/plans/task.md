@@ -1,12 +1,11 @@
-# Suivi des Tâches — Priorités 8 (Analytics Studio) & 9 (Mise en avant du Studio)
+# Suivi des Tâches — Chantier 4 : Finitions de Performance et SEO
 
 | # | Tâche | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | **Helper Analytics GTM / GA4** | `src/lib/analytics.ts` | Création d'un module centralisé sécurisé pour pousser les événements dataLayer GTM/GA4 | ✅ Terminé |
-| 2 | **Câblage Analytics Studio (Priorité 8)** | `src/app/(admin)/studio/page.tsx` | Câblage des événements du tunnel CRO : `studio_opened`, `story_generation_started`, `story_generated`, `story_audio_preview_played`, `story_draft_saved`, `story_customized_box_added_to_cart` | ✅ Terminé |
-| 3 | **Composant Mise en avant Studio Home (Priorité 9)** | `src/components/home/StudioHighlight.tsx` | Création du bloc d'appel à la personnalisation du Studio en 3 étapes avec design system Naaya | ✅ Terminé |
-| 4 | **Intégration sur la page d'accueil** | `src/app/(marketing)/page.tsx` | Intégration du bloc StudioHighlight entre l'écoute audio et WhyNaaya | ✅ Terminé |
-| 5 | **Mise en avant sur la fiche produit (Priorité 9)** | `src/app/(shop)/produits/[slug]/ProductContent.tsx` | Ajout de l'encadré de personnalisation gratuite au Studio avec bouton CTA et tracking | ✅ Terminé |
-| 6 | **Validation & Tests** | TypeScript & Vitest | Contrôle `tsc --noEmit`, 32/32 tests unitaires validés dont `analytics.test.ts` | ✅ Terminé |
-| 7 | **Build de production** | `npm run build` | Vérification de la compilation complète Next.js de toutes les 45 pages | ✅ Terminé |
-| 8 | **Journalisation Obsidian** | `2026-09-24 - Journal Antigravity.md` | Synthèse quotidienne enregistrée dans Obsidian | ✅ Terminé |
+| 1 | **Enrichissement du Sitemap XML** | `src/app/sitemap.ts` | Ajout de `/professionnels/` et intégration dynamique des histoires audio du catalogue (`/audio/[slug]/`) | ✅ Terminé |
+| 2 | **Normalisation des Balises Canoniques** | `src/app/**/page.tsx`, `src/app/**/layout.tsx` | Harmonisation avec `trailingSlash: true` et ajout des balises canonical manquantes (`/audio/[slug]`, `/professionnels/`, `/faq/*`) | ✅ Terminé |
+| 3 | **Harmonisation de la Marque « naaya » en SEO** | `src/app/robots.ts`, `src/app/sitemap.ts`, métadonnées SEO | Remplacement de toutes les occurrences « Naaya » en « naaya » dans les titres, descriptions et boutons | ✅ Terminé |
+| 4 | **Enrichissement Schema.org JSON-LD** | `src/app/layout.tsx` | Ajout de la définition `WebSite` dans le graphe JSON-LD pour les moteurs de recherche | ✅ Terminé |
+| 5 | **Audit LCP & Images** | `src/components/Hero.tsx`, `ShopContent.tsx`, `ProductContent.tsx`, `AudioContent.tsx` | Vérification de la présence de `priority`, `sizes` adaptatifs et `alt` pertinents | ✅ Terminé |
+| 6 | **Validation & Tests** | TypeScript, Vitest, `npm run build` | Vérification zéro régression (45/45 tests réussis) et compilation complète des 45 pages | ✅ Terminé |
+| 7 | **Journalisation Obsidian** | `2026-09-28 - Journal Antigravity.md` | Ajout de la note de synthèse quotidienne dans Obsidian | ⏳ En cours |

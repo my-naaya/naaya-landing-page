@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         // pour ce type de génération de texte court.
         const google = createGoogleGenerativeAI({ apiKey: geminiKey });
         
-        const prompt = `Tu es Naaya, conteuse magique. Rédige un extrait court pour ${firstName}, culture ${culture}, thème ${theme}. Ton doux et bienveillant. Limite à 100 mots maximum.`;
+        const prompt = `Tu es naaya, conteuse magique. Rédige un extrait court pour ${firstName}, culture ${culture}, thème ${theme}. Ton doux et bienveillant. Limite à 100 mots maximum.`;
 
         const { text: storyText } = await generateText({
             model: google('gemini-2.5-flash'),
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>La surprise Naaya de ${firstName}</title>
+  <title>La surprise naaya de ${firstName}</title>
 </head>
 <body style="margin:0; padding:40px 20px; background-color:#fffce8; font-family: sans-serif;">
   <table width="600" align="center" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:20px; box-shadow: 0 4px 30px rgba(0,0,0,0.08); overflow:hidden;">
@@ -183,9 +183,9 @@ export async function POST(req: NextRequest) {
                 "Accept": "application/json",
             },
             body: JSON.stringify({
-                sender: { name: "Naaya · Le Salon", email: "contact@my-naaya.com" },
+                sender: { name: "naaya · Le Salon", email: "contact@my-naaya.com" },
                 to: [{ email: email, name: firstName }],
-                subject: `✨ La surprise Naaya de ${firstName} est arrivée !`,
+                subject: `✨ La surprise naaya de ${firstName} est arrivée !`,
                 htmlContent,
                 tags: ["naaya-salon"],
             }),

@@ -17,8 +17,19 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-    title: "Naaya pour les professionnels | Crèches, écoles & collectivités",
+    title: "naaya pour les professionnels | Crèches, écoles & collectivités",
     description: "La boîte à histoires sans écran et éco-conçue pour l'éveil culturel et l'autonomie dans vos structures d'accueil. Devis sous 24h et accompagnement sur-mesure.",
+    alternates: {
+        canonical: "https://my-naaya.com/professionnels/",
+    },
+    openGraph: {
+        title: "naaya pour les professionnels | Crèches, écoles & collectivités",
+        description: "La boîte à histoires sans écran et éco-conçue pour l'éveil culturel et l'autonomie dans vos structures d'accueil.",
+        url: "https://my-naaya.com/professionnels/",
+        siteName: "naaya",
+        locale: "fr_FR",
+        type: "website",
+    },
 };
 
 const PILIERS = [
@@ -132,7 +143,7 @@ export default function ProfessionnelsPage() {
             <section id="piliers" className="max-w-7xl mx-auto px-6 py-16">
                 <div className="text-center mb-14">
                     <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark">
-                        Pourquoi équiper votre structure avec Naaya ?
+                        Pourquoi équiper votre structure avec naaya ?
                     </h2>
                     <p className="text-stone-600 mt-3 max-w-xl mx-auto text-base">
                         Chaque détail de la boîte à histoires a été pensé pour simplifier le travail des équipes éducatives et sécuriser les enfants.

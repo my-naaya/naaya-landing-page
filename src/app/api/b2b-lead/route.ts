@@ -133,8 +133,8 @@ export async function POST(req: NextRequest) {
                         "content-type": "application/json",
                     },
                     body: JSON.stringify({
-                        sender: { name: "Naaya Collectivités", email: "contact@my-naaya.com" },
-                        to: [{ email: "contact@my-naaya.com", name: "Équipe Naaya B2B" }],
+                        sender: { name: "naaya Collectivités", email: "contact@my-naaya.com" },
+                        to: [{ email: "contact@my-naaya.com", name: "Équipe naaya B2B" }],
                         replyTo: { email: cleanedEmail, name: cleanedData.contactName },
                         subject: `🏛️ [Devis B2B] ${cleanedData.structureName} (${cleanedData.quantityRange} boîtes)`,
                         htmlContent: `

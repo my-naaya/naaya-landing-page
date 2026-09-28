@@ -361,7 +361,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 </div>
                             )}
 
-                            {/* Option personnalisation avec le Studio Naaya (Priorité 9) */}
+                            {/* Option personnalisation avec le Studio naaya (Priorité 9) */}
                             <div className="mt-6 p-5 rounded-2xl bg-white/80 border border-naaya-terracotta/25 shadow-xs relative overflow-hidden">
                                 <div className="flex items-start gap-3.5">
                                     <div className="w-10 h-10 rounded-xl bg-naaya-terracotta/10 text-naaya-terracotta flex-shrink-0 flex items-center justify-center mt-0.5">

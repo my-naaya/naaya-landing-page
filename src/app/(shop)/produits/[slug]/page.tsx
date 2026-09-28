@@ -114,7 +114,7 @@ export async function generateMetadata({
         description: "Découvrez nos produits naaya, conteuses audio éco-conçues pour enfants.",
         robots: { index: true, follow: true },
         alternates: {
-            canonical: `/produits/${slug}`,
+            canonical: `/produits/${slug}/`,
         }
     };
 
@@ -141,7 +141,7 @@ export async function generateMetadata({
                         follow: true,
                     },
                     alternates: {
-                        canonical: `/produits/${slug}`,
+                        canonical: `/produits/${slug}/`,
                     }
                 };
             }

@@ -215,7 +215,7 @@ function CartItemCard({
                     </button>
                 </div>
 
-                {/* Badge de personnalisation Naaya si présent */}
+                {/* Badge de personnalisation naaya si présent */}
                 {item.customization && (
                     <div className="mt-2.5 p-3 rounded-xl bg-naaya-cream/80 border border-naaya-dark/10 text-xs text-naaya-dark flex items-start gap-2.5">
                         <Sparkles className="w-4 h-4 text-naaya-terracotta flex-shrink-0 mt-0.5" />

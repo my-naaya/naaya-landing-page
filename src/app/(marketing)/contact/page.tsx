@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         follow: true,
     },
     alternates: {
-        canonical: "/contact",
+        canonical: "/contact/",
     }
 };
 

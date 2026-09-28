@@ -10,7 +10,7 @@ export const metadata: Metadata = {
         follow: true,
     },
     alternates: {
-        canonical: "/gestion-des-cookies",
+        canonical: "/gestion-des-cookies/",
     }
 };
 

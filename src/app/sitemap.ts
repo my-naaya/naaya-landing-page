@@ -3,7 +3,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
 
 // ==========================================================
-// Générateur Sitemap XML dynamique de Production — Naaya
+// Générateur Sitemap XML dynamique de Production — naaya
 // Référence l'ensemble des pages publiques, catégories et fiches produits
 // ==========================================================
 
@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const mainPages: MetadataRoute.Sitemap = [
         { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
         { url: `${baseUrl}/boutique/`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+        { url: `${baseUrl}/professionnels/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
         { url: `${baseUrl}/notre-histoire/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
         { url: `${baseUrl}/notre-mission/`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
         { url: `${baseUrl}/blog/`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
@@ -72,9 +73,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
     ];
 
+    // 5. Histoires audio dynamiques du catalogue public
+    let audioPages: MetadataRoute.Sitemap = [];
+
     try {
         const db = getFirestoreForBuild();
         if (db) {
+            // Récupération des produits
             const querySnapshot = await getDocs(collection(db, "products"));
             querySnapshot.forEach((doc) => {
                 const slug = doc.data().slug;
@@ -87,10 +92,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     });
                 }
             });
+
+            // Récupération des histoires audio publiques
+            const audioSnapshot = await getDocs(collection(db, "audios"));
+            audioSnapshot.forEach((doc) => {
+                const slug = doc.data().slug || doc.id;
+                if (slug) {
+                    audioPages.push({
+                        url: `${baseUrl}/audio/${slug}/`,
+                        lastModified: now,
+                        changeFrequency: 'weekly',
+                        priority: 0.8,
+                    });
+                }
+            });
         }
     } catch (error) {
-        console.warn("[Sitemap] Utilisation des fiches produits de secours :", error);
+        console.warn("[Sitemap] Utilisation des données statiques de secours :", error);
     }
 
-    return [...mainPages, ...productPages, ...blogPages, ...legalPages];
+    return [...mainPages, ...productPages, ...audioPages, ...blogPages, ...legalPages];
 }

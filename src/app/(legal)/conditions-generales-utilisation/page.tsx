@@ -10,7 +10,7 @@ export const metadata: Metadata = {
         follow: true,
     },
     alternates: {
-        canonical: "/conditions-generales-utilisation",
+        canonical: "/conditions-generales-utilisation/",
     }
 };
 

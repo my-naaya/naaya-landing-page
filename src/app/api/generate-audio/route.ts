@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
                     generatedAt: new Date().toISOString(),
                     recipientEmail,
                     recipientName,
-                    storyTitle: storyTitle || "Histoire Naaya",
+                    storyTitle: storyTitle || "Histoire naaya",
                 },
             },
         });
@@ -133,16 +133,16 @@ export async function POST(req: NextRequest) {
         // ─────────────────────────────────────────────
         console.log("[generate-audio] Étape 3 : Envoi email Brevo...");
 
-        const emailTitle = storyTitle || "votre histoire Naaya";
+        const emailTitle = storyTitle || "votre histoire naaya";
 
-        // Corps de l'email en HTML (format riche avec couleurs Naaya)
+        // Corps de l'email en HTML (format riche avec couleurs naaya)
         const htmlContent = `
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Votre histoire Naaya est prête !</title>
+  <title>Votre histoire naaya est prête !</title>
 </head>
 <body style="margin:0; padding:0; background-color:#fffce8; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#fffce8; padding: 40px 20px;">
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
           <!-- En-tête colorée -->
           <tr>
             <td style="background-color:#e94e16; padding: 40px 40px 30px; text-align:center;">
-              <p style="margin:0; color:#fffce8; font-size:13px; letter-spacing:3px; text-transform:uppercase; font-weight:600;">Naaya</p>
+              <p style="margin:0; color:#fffce8; font-size:13px; letter-spacing:3px; text-transform:uppercase; font-weight:600;">naaya</p>
               <h1 style="margin: 12px 0 0; color:#ffffff; font-size:28px; font-weight:800; line-height:1.3;">
                 🎙️ Votre histoire est prête !
               </h1>
@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
           <tr>
             <td style="background-color:#1a281f; padding: 24px 40px; text-align:center;">
               <p style="margin:0; color:#fffce8; font-size:13px; line-height:1.6; opacity:0.8;">
-                Naaya · La boîte à histoires qui fait voyager les enfants<br>
+                naaya · La boîte à histoires qui fait voyager les enfants<br>
                 <a href="https://my-naaya.com" style="color:#f6deae; text-decoration:none;">my-naaya.com</a>
               </p>
             </td>
@@ -210,7 +210,7 @@ export async function POST(req: NextRequest) {
 </html>`;
 
         // Version texte brut (alternative sans HTML)
-        const textContent = `Bonjour ${recipientName},\n\nVotre histoire Naaya "${emailTitle}" est prête !\n\nÉcoutez-la ici : ${signedUrl}\n\nCe lien est valable 7 jours.\n\nL'équipe Naaya\nhttps://my-naaya.com`;
+        const textContent = `Bonjour ${recipientName},\n\nVotre histoire naaya "${emailTitle}" est prête !\n\nÉcoutez-la ici : ${signedUrl}\n\nCe lien est valable 7 jours.\n\nL'équipe naaya\nhttps://my-naaya.com`;
 
         // Appel à l'API Brevo v3 — endpoint d'envoi transactionnel
         const brevoResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -221,9 +221,9 @@ export async function POST(req: NextRequest) {
                 "Accept": "application/json",
             },
             body: JSON.stringify({
-                // Expéditeur officiel Naaya
+                // Expéditeur officiel naaya
                 sender: {
-                    name: "Naaya · La boîte à histoires",
+                    name: "naaya · La boîte à histoires",
                     email: "contact@my-naaya.com",
                 },
                 // Destinataire
@@ -234,7 +234,7 @@ export async function POST(req: NextRequest) {
                     },
                 ],
                 // Objet de l'email
-                subject: `🎙️ Votre histoire Naaya est prête, ${recipientName} !`,
+                subject: `🎙️ Votre histoire naaya est prête, ${recipientName} !`,
                 // Corps HTML
                 htmlContent,
                 // Corps texte (fallback si le client mail ne supporte pas HTML)

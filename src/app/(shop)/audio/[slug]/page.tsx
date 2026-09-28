@@ -94,9 +94,13 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
     const { slug } = await params;
+    const canonicalUrl = `https://my-naaya.com/audio/${slug}/`;
     const DEFAULT_METADATA: Metadata = {
-        title: "Histoire audio naaya",
-        description: "Découvrez nos histoires audio pour enfants.",
+        title: "Histoire audio naaya | Conte audio pour enfants sans écran",
+        description: "Découvrez nos histoires audio et contes immersifs naaya pour enfants de 3 à 8 ans. Éveil culturel et imagination sans ondes.",
+        alternates: {
+            canonical: canonicalUrl,
+        },
     };
 
     try {
@@ -114,13 +118,24 @@ export async function generateMetadata({
         }
 
         if (audio) {
+            const title = audio.seo?.title || audio.title || audio.titre || "Histoire audio naaya";
+            const description = audio.seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.";
+            const images = audio.cover_image || audio.image_url ? [{ url: audio.cover_image || audio.image_url }] : [];
+
             return {
-                title: audio.seo?.title || audio.title || audio.titre || "Histoire audio naaya",
-                description: audio.seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.",
+                title,
+                description,
+                alternates: {
+                    canonical: canonicalUrl,
+                },
                 openGraph: {
-                    title: audio.seo?.title || audio.title || audio.titre,
-                    description: audio.seo?.description || audio.description,
-                    images: audio.cover_image || audio.image_url ? [{ url: audio.cover_image || audio.image_url }] : [],
+                    title,
+                    description,
+                    url: canonicalUrl,
+                    images,
+                    siteName: "naaya",
+                    locale: "fr_FR",
+                    type: "article",
                 },
             };
         }

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
         follow: true,
     },
     alternates: {
-        canonical: "/notre-histoire",
+        canonical: "/notre-histoire/",
     }
 };
 

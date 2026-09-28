@@ -105,7 +105,7 @@ export default function RecordingStudioPage() {
                 storyText,
                 recipientEmail: recipientEmail.trim(),
                 recipientName: recipientName.trim(),
-                storyTitle: "Histoire Naaya",
+                storyTitle: "Histoire naaya",
             });
             setAiAudioUrl(result.audioUrl);
             toast.dismiss();

@@ -66,7 +66,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         <div className="mx-auto bg-naaya-terracotta/10 w-16 h-16 rounded-full flex items-center justify-center">
                             <Lock className="w-8 h-8 text-naaya-terracotta" />
                         </div>
-                        <CardTitle className="text-2xl font-bold font-heading text-naaya-dark">Naaya Operations</CardTitle>
+                        <CardTitle className="text-2xl font-bold font-heading text-naaya-dark">naaya Operations</CardTitle>
                         <CardDescription>Zone sécurisée. Saisissez le mot de passe pour y accéder.</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -105,11 +105,11 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
             <aside className="w-64 bg-white border-r border-gray-100 flex flex-col py-8 shadow-sm">
                 <div className="flex items-center gap-3 mb-10 px-6">
                     <div className="w-10 h-10 bg-naaya-terracotta text-white rounded-[10px] flex items-center justify-center font-heading font-black text-2xl relative overflow-hidden shrink-0 shadow-md">
-                       <span className="relative z-10">N</span>
+                       <span className="relative z-10">n</span>
                        <div className="absolute -top-1 -left-1 w-4 h-4 bg-yellow-400 rounded-full blur-[2px]"></div>
                        <div className="absolute bottom-1 right-1 w-3 h-3 bg-white/30 rounded-full"></div>
                     </div>
-                    <span className="font-heading font-bold tracking-tight text-3xl text-naaya-dark">Naaya</span>
+                    <span className="font-heading font-bold tracking-tight text-3xl text-naaya-dark">naaya</span>
                 </div>
 
                 <nav className="flex-1 w-full px-3 space-y-1">
@@ -166,7 +166,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
             <main className="flex-1 overflow-auto p-8 lg:p-10">
                 <header className="flex justify-between items-center mb-8">
                     <h1 className="text-3xl font-heading font-bold text-gray-800 tracking-tight">
-                        {activeTab === 'dashboard' ? 'Bonjour, Équipe Naaya' :
+                        {activeTab === 'dashboard' ? 'Bonjour, Équipe naaya' :
                          activeTab === 'storyFactory' ? 'Atelier des histoires' :
                          activeTab === 'orders' ? 'Commandes' :
                          activeTab === 'inventory' ? 'Inventaire' :

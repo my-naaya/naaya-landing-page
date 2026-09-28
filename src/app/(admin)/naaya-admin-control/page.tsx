@@ -4,8 +4,8 @@ import DashboardClient from './DashboardClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-    title: 'Naaya Admin Dashboard',
-    description: 'Tableau de bord des opérations Naaya',
+    title: 'naaya Admin Dashboard',
+    description: 'Tableau de bord des opérations naaya',
     robots: 'noindex', // Très important pour la sécurité
 };
 

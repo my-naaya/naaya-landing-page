@@ -7,10 +7,10 @@ export const metadata: Metadata = {
         follow: true,
     },
     title: {
-        template: '%s | Studio Naaya',
-        default: 'Studio Naaya - Créez l\'histoire magique de votre enfant',
+        template: '%s | Studio naaya',
+        default: 'Studio naaya - Créez l\'histoire magique de votre enfant',
     },
-    description: "Personnalisez et donnez vie à un conte unique sans écran pour votre enfant avec La Plume Magique de Naaya.",
+    description: "Personnalisez et donnez vie à un conte unique sans écran pour votre enfant avec La Plume Magique de naaya.",
 };
 
 export default function StudioLayout({

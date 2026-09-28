@@ -9,8 +9,8 @@ import Founder from '@/components/Founder';
 import Reassurance from '@/components/Reassurance';
 
 export const metadata: Metadata = {
-  title: "Salon Naaya - Expérience Interactive",
-  description: "Découvrez l'expérience Naaya au salon : générez une histoire magique personnalisée et découvrez notre conteuse audio multiculturelle.",
+  title: "Salon naaya - Expérience interactive",
+  description: "Découvrez l'expérience naaya au salon : générez une histoire magique personnalisée et découvrez notre conteuse audio multiculturelle.",
   robots: {
     index: false,
     follow: false,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "/salon",
+    canonical: "/salon/",
   }
 };
 

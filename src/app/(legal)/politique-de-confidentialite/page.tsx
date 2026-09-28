@@ -10,7 +10,7 @@ export const metadata: Metadata = {
         follow: true,
     },
     alternates: {
-        canonical: "/politique-de-confidentialite",
+        canonical: "/politique-de-confidentialite/",
     }
 };
 

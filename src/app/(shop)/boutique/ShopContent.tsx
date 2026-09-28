@@ -250,7 +250,7 @@ export default function ShopContent() {
                         Offrez à vos enfants des milliers de mondes à explorer, le tout sans écran et en toute sécurité.
                     </p>
                     <Link href="/produits/boite-histoire-naaya" className="inline-block bg-naaya-terracotta text-white font-quicksand font-bold px-12 py-5 rounded-full hover:scale-105 transition-transform shadow-2xl">
-                        Acheter la boîte Naaya
+                        Acheter la boîte naaya
                     </Link>
                 </div>
             </section>
