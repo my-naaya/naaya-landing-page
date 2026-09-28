@@ -1,11 +1,10 @@
-# Suivi des Tâches — Chantier 4 : Finitions de Performance et SEO
+# Suivi des Tâches — Chantier 3 : Synchronisation réelle de la boîte naaya (/dashboard)
 
 | # | Tâche | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | **Enrichissement du Sitemap XML** | `src/app/sitemap.ts` | Ajout de `/professionnels/` et intégration dynamique des histoires audio du catalogue (`/audio/[slug]/`) | ✅ Terminé |
-| 2 | **Normalisation des Balises Canoniques** | `src/app/**/page.tsx`, `src/app/**/layout.tsx` | Harmonisation avec `trailingSlash: true` et ajout des balises canonical manquantes (`/audio/[slug]`, `/professionnels/`, `/faq/*`) | ✅ Terminé |
-| 3 | **Harmonisation de la Marque « naaya » en SEO** | `src/app/robots.ts`, `src/app/sitemap.ts`, métadonnées SEO | Remplacement de toutes les occurrences « Naaya » en « naaya » dans les titres, descriptions et boutons | ✅ Terminé |
-| 4 | **Enrichissement Schema.org JSON-LD** | `src/app/layout.tsx` | Ajout de la définition `WebSite` dans le graphe JSON-LD pour les moteurs de recherche | ✅ Terminé |
-| 5 | **Audit LCP & Images** | `src/components/Hero.tsx`, `ShopContent.tsx`, `ProductContent.tsx`, `AudioContent.tsx` | Vérification de la présence de `priority`, `sizes` adaptatifs et `alt` pertinents | ✅ Terminé |
-| 6 | **Validation & Tests** | TypeScript, Vitest, `npm run build` | Vérification zéro régression (45/45 tests réussis) et compilation complète des 45 pages | ✅ Terminé |
-| 7 | **Journalisation Obsidian** | `2026-09-28 - Journal Antigravity.md` | Ajout de la note de synthèse quotidienne dans Obsidian | ⏳ En cours |
+| 1 | **Modèle & Service de synchronisation** | `src/services/boxSync.ts` | Création du service Firestore pour lire/écrire l'état de la boîte (`syncedStoryIds`, `lastSyncedAt`, `storage`, `boxName`) | ✅ Terminé |
+| 2 | **Statut visuel & En-tête de la boîte naaya** | `src/components/dashboard/BoxStatusCard.tsx`, `SyncButton.tsx` | Composant d'état de la boîte (batterie, Wi-Fi, stockage utilisé, date de dernière synchro) | ✅ Terminé |
+| 3 | **Flux de synchronisation dans le Dashboard** | `src/app/(dashboard)/dashboard/page.tsx` | Remplacement de la simulation fictive par la synchronisation réelle des histoires achetées et créées au Studio | ✅ Terminé |
+| 4 | **Badges & Actions par histoire dans la bibliothèque** | `src/components/dashboard/StoriesGrid.tsx` | Ajout des badges "Sur la boîte" / "Prête à transférer" et boutons individuels d'ajout/retrait de la boîte | ✅ Terminé |
+| 5 | **Validation & Tests unitaires** | `tests/boxSync.test.ts`, Vitest, `npm run build` | Vérification de la persistance Firestore, 51/51 tests passés et build de production réussi | ✅ Terminé |
+| 6 | **Journalisation Obsidian** | `2026-09-28 - Journal Antigravity.md` | Ajout du compte-rendu dans le journal quotidien Obsidian | ✅ Terminé |
