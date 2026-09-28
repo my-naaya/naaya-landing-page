@@ -1,153 +1,318 @@
 rules_version = '2';
 
-// =========================================================
-// Règles de sécurité Firestore Cibles (v4) - Naaya E-Commerce
-// =========================================================
-// L'Admin SDK (serveur Next.js, Cloud Functions, scripts)
-// contourne TOUTES ces règles automatiquement.
-// Ces règles protègent uniquement les accès clients directs.
-// =========================================================
+// ===============================================================
+// Assumed Data Model — Naaya E-Commerce & Boîte à Histoires
+// ===============================================================
+//
+// Collection: parents/{parentId}
+// Document ID: UID Firebase Auth du parent (request.auth.uid)
+// Fields:
+//   - firstName: string (optionnel, max 50 chars) - Prénom du parent
+//   - lastName: string (optionnel, max 50 chars) - Nom de famille du parent
+//   - email: string (optionnel, max 100 chars) - Adresse email du parent
+//   - stripeCustomerId: string (optionnel, max 100 chars, immuable client) - ID client Stripe
+//   - newsletter: bool (optionnel) - Consentement à la newsletter
+//   - notifications: bool (optionnel) - Consentement aux notifications
+//   - authProvider: string (optionnel, max 30 chars) - Méthode de connexion
+//   - createdAt: timestamp (optionnel/requis, immuable client) - Date d'inscription
+//   - updatedAt: timestamp (optionnel, mis à jour par serveur ou client) - Date de modification
+//   - boxSync: map (optionnel) - État de synchronisation de la boîte physique :
+//       * boxName: string (optionnel, max 60 chars)
+//       * isOnline: bool (optionnel)
+//       * batteryLevel: int (optionnel, 0 à 100)
+//       * storageLimit: int (optionnel, 1 à 500)
+//       * syncedStoryIds: list (optionnel, max 500 éléments)
+//       * lastSyncedAt: timestamp (optionnel)
+//
+// Sous-collection: parents/{parentId}/children/{childId}
+// Document ID: ID auto-généré par Firestore
+// Fields:
+//   - firstName: string (requis, 1 à 50 chars) - Prénom de l'enfant
+//   - birthDate: timestamp | string (optionnel, max 30 chars) - Date de naissance
+//   - createdAt: timestamp (optionnel, immuable client) - Date d'ajout de l'enfant
+//   - avatar: string (optionnel, max 200 chars) - URL ou identifiant d'avatar
+//   - preferences: map (optionnel) - Préférences de lecture de l'enfant
+//
+// Sous-collection: parents/{parentId}/shipping_addresses/{addressId}
+// Document ID: ID auto-généré par Firestore
+// Fields:
+//   - street: string (optionnel, max 120 chars) - Numéro et nom de rue
+//   - city: string (optionnel, max 120 chars) - Ville
+//   - postalCode: string (optionnel, max 120 chars) - Code postal
+//   - country: string (optionnel, max 120 chars) - Pays
+//   - isDefault: bool (optionnel) - Adresse par défaut
+//   - createdAt: timestamp (optionnel, immuable client) - Date d'enregistrement
+//
+// Collection: orders/{orderId} & sous-collection orderItems/{itemId}
+// Document ID: ID auto-généré par Firestore
+// Lecture: Parent propriétaire uniquement (parentId == uid || customer_id == uid)
+// Écriture: Verrouillée côté client (création exclusive via Stripe Webhook / Admin SDK)
+//
+// Collection: subscriptions/{subscriptionId}
+// Document ID: ID d'abonnement Stripe ou auto-généré
+// Lecture: Parent propriétaire uniquement (parentId == uid)
+// Écriture: Verrouillée côté client (gestion Stripe / Admin SDK)
+//
+// Catalogues publics: storyTemplates/{templateId}, products/{productId}, audios/{audioId}
+// Lecture: Publique (allow read: if true;)
+// Écriture: Verrouillée (gérée via Admin SDK)
+//
+// Collection: generatedStories/{storyId}
+// Document ID: ID auto-généré par Firestore
+// Lecture: Parent propriétaire uniquement (parentId == uid)
+// Création: Parent propriétaire authentifié avec validation stricte du schéma
+// Mise à jour / Suppression: Verrouillées côté client
+//
+// Collection: Home_stories/{storyId}
+// Document ID: ID auto-généré par Firestore
+// Lecture: Administrateur authentifié avec Custom Claim (request.auth.token.admin == true)
+// Écriture: Verrouillée côté client
+//
+// Collections techniques et serveur verrouillées (Admin SDK uniquement) :
+// salon_feedback_2026, contest_entries, leads_salon, guest_orders,
+// stripe_events, audio_generations, order_confirmations, story_drafts,
+// b2b_leads, gift_generations, inventory, storyInvitations, registrations
+// Lecture et Écriture: Verrouillées (allow read, write: if false;)
+// ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ===============================================================
+    // Fonctions utilitaires d'authentification et de validation (Helpers)
+    // ===============================================================
+
+    // Vérifie si l'utilisateur est authentifié
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Vérifie si l'utilisateur est le propriétaire de la ressource ciblée
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Vérifie si l'utilisateur possède le rôle administrateur via Custom Claims
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    // Valide une chaîne obligatoire avec bornes de longueur strictes (anti-DoS / resource exhaustion)
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Valide une chaîne optionnelle (autorise null/absent ou chaîne respectant maxLen)
+    function isValidOptionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Validateurs de domaine (Pattern Domain Validators - Create & Update)
+    // ===============================================================
+
+    // Valide la structure de synchronisation de la boîte physique naaya
+    function isValidBoxSync(box) {
+      return box is map
+        && box.keys().hasOnly(['boxName', 'isOnline', 'batteryLevel', 'storageLimit', 'syncedStoryIds', 'lastSyncedAt'])
+        && isValidOptionalString(box.get('boxName', null), 60)
+        && (!('isOnline' in box) || box.isOnline is bool)
+        && (!('batteryLevel' in box) || (box.batteryLevel is int && box.batteryLevel >= 0 && box.batteryLevel <= 100))
+        && (!('storageLimit' in box) || (box.storageLimit is int && box.storageLimit >= 1 && box.storageLimit <= 500))
+        && (!('syncedStoryIds' in box) || (box.syncedStoryIds is list && box.syncedStoryIds.size() <= 500))
+        && (!('lastSyncedAt' in box) || box.lastSyncedAt is timestamp || box.lastSyncedAt == null);
+    }
+
+    // Valide le document profil d'un parent (incluant boxSync et updatedAt)
+    function isValidParent(data) {
+      return data.keys().hasOnly([
+        'firstName', 'lastName', 'email', 'stripeCustomerId',
+        'newsletter', 'notifications', 'authProvider', 'createdAt', 'updatedAt', 'boxSync'
+      ])
+      && isValidOptionalString(data.get('firstName', null), 50)
+      && isValidOptionalString(data.get('lastName', null), 50)
+      && isValidOptionalString(data.get('email', null), 100)
+      && isValidOptionalString(data.get('stripeCustomerId', null), 100)
+      && isValidOptionalString(data.get('authProvider', null), 30)
+      && (!('newsletter' in data) || data.newsletter is bool)
+      && (!('notifications' in data) || data.notifications is bool)
+      && (!('createdAt' in data) || data.createdAt is timestamp)
+      && (!('updatedAt' in data) || data.updatedAt is timestamp)
+      && (!('boxSync' in data) || isValidBoxSync(data.boxSync));
+    }
+
+    // Valide la sous-collection d'un enfant rattaché au parent
+    function isValidChild(data) {
+      return data.keys().hasOnly(['firstName', 'birthDate', 'createdAt', 'avatar', 'preferences'])
+        && isValidString(data.firstName, 1, 50)
+        && (!('birthDate' in data) || data.birthDate is timestamp || isValidOptionalString(data.get('birthDate', null), 30))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && isValidOptionalString(data.get('avatar', null), 200)
+        && (!('preferences' in data) || data.preferences is map);
+    }
+
+    // Valide une adresse de livraison enregistrée par le parent
+    function isValidShippingAddress(data) {
+      return data.keys().hasOnly(['street', 'city', 'postalCode', 'country', 'isDefault', 'createdAt'])
+        && isValidOptionalString(data.get('street', null), 120)
+        && isValidOptionalString(data.get('city', null), 120)
+        && isValidOptionalString(data.get('postalCode', null), 120)
+        && isValidOptionalString(data.get('country', null), 120)
+        && (!('isDefault' in data) || data.isDefault is bool)
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // Valide une histoire personnalisée générée pour un enfant
+    function isValidGeneratedStory(data) {
+      return data.keys().hasOnly([
+        'parentId', 'childId', 'templateId', 'title',
+        'personalization', 'audioUrl', 'expiresAt', 'createdAt'
+      ])
+      && data.parentId == request.auth.uid
+      && isValidString(data.childId, 1, 50)
+      && isValidString(data.templateId, 1, 100)
+      && isValidString(data.title, 1, 100)
+      && data.personalization is map
+      && isValidString(data.audioUrl, 1, 500)
+      && data.createdAt is timestamp
+      && data.expiresAt is timestamp;
+    }
+
     // ─────────────────────────────────────────────────────
-    // 1. Collection "parents" & sous-collections (RGPD)
+    // 1. Collection "parents" & sous-collections (RGPD & Profil)
     // ─────────────────────────────────────────────────────
-    // Seul le parent authentifié a accès à ses informations.
+    // Seul le parent authentifié a accès à ses informations personnelles.
     match /parents/{parentId} {
-      allow read: if request.auth != null && request.auth.uid == parentId;
-      
-      allow create: if request.auth != null 
-                    && request.auth.uid == parentId
-                    && request.resource.data.keys().hasOnly([
-                         'firstName', 'lastName', 'email', 'stripeCustomerId',
-                         'newsletter', 'notifications', 'authProvider', 'createdAt'
-                       ])
-                    && request.resource.data.createdAt is timestamp;
+      allow read: if isOwner(parentId);
 
-      allow update: if request.auth != null 
-                    && request.auth.uid == parentId
-                    // Interdiction de modifier les champs système critiques depuis le client
-                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
-                         'stripeCustomerId', 'createdAt'
-                       ]));
+      // Création : propriétaire authentifié avec validation de schéma.
+      // Autorise la création avec createdAt ou l'initialisation de boxSync seul.
+      allow create: if isOwner(parentId)
+                    && isValidParent(request.resource.data)
+                    && (
+                      ('createdAt' in request.resource.data && request.resource.data.createdAt is timestamp) ||
+                      ('boxSync' in request.resource.data)
+                    );
 
-      allow delete: if false; // Gestion via compte / support uniquement
+      // Mise à jour : schéma validé + protection stricte des champs système immuables (stripeCustomerId, createdAt)
+      allow update: if isOwner(parentId)
+                    && isValidParent(request.resource.data)
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['stripeCustomerId'])
+                    && (!('createdAt' in resource.data) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt']));
+
+      // Suppression client interdite : gérée exclusivement via procédure RGPD / support (Admin SDK)
+      allow delete: if false;
 
       // Sous-collection des enfants (RGPD : encapsulé sous le parent)
       match /children/{childId} {
-        allow read, write: if request.auth != null && request.auth.uid == parentId;
+        allow read: if isOwner(parentId);
+        allow create: if isOwner(parentId) && isValidChild(request.resource.data);
+        allow update: if isOwner(parentId)
+                      && isValidChild(request.resource.data)
+                      && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+        allow delete: if isOwner(parentId);
       }
 
       // Sous-collection des adresses de livraison courantes
       match /shipping_addresses/{addressId} {
-        allow read, write: if request.auth != null && request.auth.uid == parentId;
+        allow read: if isOwner(parentId);
+        allow create: if isOwner(parentId) && isValidShippingAddress(request.resource.data);
+        allow update: if isOwner(parentId)
+                      && isValidShippingAddress(request.resource.data)
+                      && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+        allow delete: if isOwner(parentId);
       }
     }
 
     // ─────────────────────────────────────────────────────
-    // 2. Collection "storyTemplates" (Catalogue d'histoires)
+    // 2. Collection "orders" & sous-collection "orderItems"
     // ─────────────────────────────────────────────────────
-    // Lecture publique pour tout le monde. Écriture admin uniquement.
+    // IMPORTANT : Les commandes sont créées UNIQUEMENT côté serveur par le webhook
+    // Stripe via l'Admin SDK (functions/index.js). Aucune écriture client n'est autorisée.
+    // Seul le parent propriétaire peut consulter ses commandes.
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (
+        resource.data.get('parentId', '') == request.auth.uid ||
+        resource.data.get('customer_id', '') == request.auth.uid
+      );
+      allow write: if false;
+
+      // Sous-collection des articles de la commande
+      match /orderItems/{itemId} {
+        allow read: if isAuthenticated() && (
+          get(/databases/$(database)/documents/orders/$(orderId)).data.get('parentId', '') == request.auth.uid ||
+          get(/databases/$(database)/documents/orders/$(orderId)).data.get('customer_id', '') == request.auth.uid
+        );
+        allow write: if false;
+      }
+    }
+
+    // Verrouillage de la collection globale orderItems si requêtée à la racine
+    match /orderItems/{itemId} {
+      allow read, write: if false;
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 3. Collection "subscriptions" (Abonnements récurrents)
+    // ─────────────────────────────────────────────────────
+    // Lecture seule par le parent concerné. Écriture réservée à Stripe / Backend (Admin SDK).
+    match /subscriptions/{subscriptionId} {
+      allow read: if isAuthenticated() && resource.data.get('parentId', '') == request.auth.uid;
+      allow write: if false;
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 4. Catalogues publics (Lecture publique, Écriture verrouillée)
+    // ─────────────────────────────────────────────────────
+    // Modèles d'histoires audio configurables
     match /storyTemplates/{templateId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // ─────────────────────────────────────────────────────
-    // 3. Collection "generatedStories" (Histoires personnalisées)
-    // ─────────────────────────────────────────────────────
-    // Un parent ne peut lire et créer que ses propres histoires générées.
-    match /generatedStories/{storyId} {
-      allow read: if request.auth != null && resource.data.parentId == request.auth.uid;
-      
-      allow create: if request.auth != null 
-                    && request.resource.data.parentId == request.auth.uid
-                    && request.resource.data.keys().hasAll([
-                         'parentId', 'childId', 'templateId', 'title',
-                         'personalization', 'audioUrl', 'expiresAt', 'createdAt'
-                       ])
-                    && request.resource.data.createdAt is timestamp
-                    && request.resource.data.expiresAt is timestamp;
-
-      allow update, delete: if false; // Seul le serveur ou script de nettoyage peut agir
-    }
-
-    // ─────────────────────────────────────────────────────
-    // 4. Collection "orders" & sous-collections
-    // ─────────────────────────────────────────────────────
-    // Un parent ne peut lire et créer que ses propres commandes.
-    // Les commandes ne peuvent pas être modifiées ou supprimées par le client.
-    match /orders/{orderId} {
-      allow read: if request.auth != null && (resource.data.parentId == request.auth.uid || resource.data.customer_id == request.auth.uid);
-      
-      allow create: if request.auth != null 
-                    && request.resource.data.parentId == request.auth.uid
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.keys().hasAll([
-                         'parentId', 'customerEmail', 'amountTotal',
-                         'status', 'shippingAddress', 'billingAddress', 'createdAt'
-                       ])
-                    && request.resource.data.createdAt is timestamp;
-
-      allow update, delete: if false; // Non modifiable après création (Stripe valide via Admin SDK)
-
-      // Sous-collection des articles de la commande
-      match /orderItems/{itemId} {
-        allow read: if request.auth != null 
-                    && get(/databases/$(database)/documents/orders/{orderId}).data.parentId == request.auth.uid;
-        
-        allow create: if request.auth != null 
-                      && get(/databases/$(database)/documents/orders/{orderId}).data.parentId == request.auth.uid
-                      && get(/databases/$(database)/documents/orders/{orderId}).data.status == 'pending';
-
-        allow update, delete: if false;
-      }
-    }
-
-    // ─────────────────────────────────────────────────────
-    // 5. Collection "subscriptions" (Abonnements récurrents)
-    // ─────────────────────────────────────────────────────
-    // Lecture seule par le parent concerné. Écriture réservée à Stripe/Backend.
-    match /subscriptions/{subscriptionId} {
-      allow read: if request.auth != null && resource.data.parentId == request.auth.uid;
-      allow write: if false;
-    }
-
-    // ─────────────────────────────────────────────────────
-    // 6. Collection "products" & "audios" (Catalogues publics)
-    // ─────────────────────────────────────────────────────
-    // Lecture publique pour tout le monde (Boutique, Fiche produit, Fiche audio). Écriture admin uniquement.
+    // Fiches produits de la boutique (Boîte naaya, accessoires)
     match /products/{productId} {
       allow read: if true;
       allow write: if false;
     }
 
+    // Histoires audio du catalogue (Extraits et métadonnées publiques)
     match /audios/{audioId} {
       allow read: if true;
       allow write: if false;
     }
 
     // ─────────────────────────────────────────────────────
-    // 7. Collection "registrations" (Newsletter)
+    // 5. Collection "generatedStories" (Histoires personnalisées)
     // ─────────────────────────────────────────────────────
-    // Inscriptions gérées uniquement via le serveur/Admin SDK.
-    match /registrations/{docId} {
-      allow read, write: if false;
+    // Un parent ne peut lire et créer que ses propres histoires générées.
+    // Les mises à jour et suppressions sont verrouillées côté client.
+    match /generatedStories/{storyId} {
+      allow read: if isAuthenticated() && resource.data.get('parentId', '') == request.auth.uid;
+      allow create: if isAuthenticated() && isValidGeneratedStory(request.resource.data);
+      allow update, delete: if false;
     }
 
     // ─────────────────────────────────────────────────────
-    // 8. Collection "salon_feedback_2026" (Formulaire Salon)
+    // 6. Collection "Home_stories" (Atelier des Histoires - Admin)
     // ─────────────────────────────────────────────────────
-    // Gérée uniquement via le serveur/Admin SDK.
+    // Lecture restreinte aux administrateurs vérifiés via Custom Claims.
+    // Écritures directes interdites (gérées via Server Actions / Admin SDK).
+    match /Home_stories/{storyId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ─────────────────────────────────────────────────────
+    // 7. Collections techniques & serveur VERROUILLÉES (Admin SDK uniquement)
+    // ─────────────────────────────────────────────────────
+    // Toutes ces collections sont manipulées exclusivement via le SDK Firebase Admin
+    // (Cloud Functions, Server Actions, webhooks Stripe/Brevo).
+    // Tout accès direct depuis le navigateur client est strictement interdit.
     match /salon_feedback_2026/{feedbackId} {
       allow read, write: if false;
     }
 
-    // ─────────────────────────────────────────────────────
-    // 9. Collections techniques & serveur VERROUILLÉES (Admin SDK uniquement)
-    // ─────────────────────────────────────────────────────
     match /contest_entries/{docId} {
       allow read, write: if false;
     }
@@ -169,52 +334,38 @@ service cloud.firestore {
     }
 
     match /order_confirmations/{docId} {
-      allow read, write: if false; // Dédoublonnage e-mails Brevo
+      allow read, write: if false;
     }
 
     match /story_drafts/{docId} {
-      allow read, write: if false; // Brouillons de conte du Studio
+      allow read, write: if false;
     }
 
     match /b2b_leads/{docId} {
-      allow read, write: if false; // Leads professionnels
+      allow read, write: if false;
     }
 
     match /gift_generations/{docId} {
-      allow read, write: if false; // Cartes cadeaux / contes offerts
+      allow read, write: if false;
     }
 
     match /inventory/{docId} {
-      allow read, write: if false; // Gestion des stocks admin
+      allow read, write: if false;
     }
 
-    // ─────────────────────────────────────────────────────
-    // 10. Collection "Home_stories" (Atelier des Histoires)
-    // ─────────────────────────────────────────────────────
-    // Lecture par l'admin connecté uniquement. Écritures via Server Action uniquement.
-    match /Home_stories/{storyId} {
-      allow read: if request.auth != null && request.auth.token.admin == true;
-      allow write: if false;
-    }
-
-    // ─────────────────────────────────────────────────────
-    // 11. Collection "storyInvitations" (Parcours invité)
-    // ─────────────────────────────────────────────────────
-    // Toutes les opérations (lecture ET écriture) passent exclusivement par
-    // les Server Actions Next.js via le SDK Firebase Admin.
-    // Le SDK Admin contourne ces règles, mais on les verrouille explicitement
-    // pour bloquer tout accès direct depuis le navigateur.
-    //
-    // Structure du document (token = ID du document) :
-    //   guestName, storyId, createdAt, expiresAt,
-    //   firstAccessAt, lastAccessAt, consumedAt, usedByUid, status
     match /storyInvitations/{tokenId} {
-      allow read, write: if false; // Server Actions (Admin SDK) uniquement
+      allow read, write: if false;
+    }
+
+    match /registrations/{docId} {
+      allow read, write: if false;
     }
 
     // ─────────────────────────────────────────────────────
-    // 12. Règle par défaut (Moindre privilège)
+    // 8. Règle par défaut (Moindre privilège absolu)
     // ─────────────────────────────────────────────────────
+    // Tout document ou chemin non explicitement autorisé ci-dessus
+    // est inaccessible en lecture et en écriture.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -132,33 +132,65 @@ describe("Firestore Security Rules", () => {
             await expect(getDoc(doc(db, "orders", "order_123"))).rejects.toThrow();
         });
 
-        test("La création d'une commande directe doit être 'pending'", async () => {
+        test("Toute création de commande directe depuis le client doit être rejetée (Admin SDK uniquement)", async () => {
             const context = testEnv.authenticatedContext("parent_123");
             const db = context.firestore();
             
             const docRef = doc(db, "orders", "order_new");
             
-            // Écritures refusées si status est "paid" à la création
+            // Écritures directes refusées même si status est "pending"
             await expect(setDoc(docRef, {
                 parentId: "parent_123",
                 customerEmail: "marie@gmail.com",
                 amountTotal: 4900,
-                status: "paid", // Devrait être bloqué
+                status: "pending",
                 shippingAddress: { street: "Rue", city: "Paris", postalCode: "75001", country: "FR" },
                 billingAddress: { street: "Rue", city: "Paris", postalCode: "75001", country: "FR" },
                 createdAt: new Date()
             })).rejects.toThrow();
+        });
 
-            // Écriture acceptée si status est "pending"
-            await expect(setDoc(docRef, {
-                parentId: "parent_123",
-                customerEmail: "marie@gmail.com",
-                amountTotal: 4900,
-                status: "pending", // Accepté
-                shippingAddress: { street: "Rue", city: "Paris", postalCode: "75001", country: "FR" },
-                billingAddress: { street: "Rue", city: "Paris", postalCode: "75001", country: "FR" },
-                createdAt: new Date()
+        test("Un parent peut mettre à jour la synchronisation de sa boîte avec des valeurs valides", async () => {
+            await testEnv.withSecurityRulesDisabled(async (context) => {
+                const db = context.firestore();
+                await setDoc(doc(db, "parents", "parent_123"), {
+                    firstName: "Marie",
+                    createdAt: new Date()
+                });
+            });
+
+            const context = testEnv.authenticatedContext("parent_123");
+            const db = context.firestore();
+            const docRef = doc(db, "parents", "parent_123");
+
+            // Mise à jour valide de boxSync
+            await expect(updateDoc(docRef, {
+                "boxSync.boxName": "Boîte de Marie",
+                "boxSync.isOnline": true,
+                "boxSync.batteryLevel": 85,
+                "boxSync.storageLimit": 30,
+                "boxSync.syncedStoryIds": ["story_1", "story_2"]
             })).resolves.toBeUndefined();
+        });
+
+        test("Un parent ne peut pas injecter de champs arbitraires inconnus dans son profil (Anti-Bypass)", async () => {
+            await testEnv.withSecurityRulesDisabled(async (context) => {
+                const db = context.firestore();
+                await setDoc(doc(db, "parents", "parent_123"), {
+                    firstName: "Marie",
+                    createdAt: new Date()
+                });
+            });
+
+            const context = testEnv.authenticatedContext("parent_123");
+            const db = context.firestore();
+            const docRef = doc(db, "parents", "parent_123");
+
+            // Injection d'un champ non autorisé
+            await expect(updateDoc(docRef, {
+                role: "admin",
+                unauthorizedField: "hacked"
+            })).rejects.toThrow();
         });
     });
 
