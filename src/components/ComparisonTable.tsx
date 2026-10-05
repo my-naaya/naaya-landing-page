@@ -123,7 +123,7 @@ const ComparisonTable: React.FC = () => {
                     <span className="text-naaya-terracotta font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-3 block">
                         Comparatif d'impact et de qualité
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 md:mb-6 font-heading">
+                    <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-dark mb-4 md:mb-6 font-heading">
                         Comment se situe <span className="text-naaya-terracotta">naaya</span> ?
                     </h2>
                     <p className="text-base md:text-lg text-naaya-dark/80 max-w-2xl md:mx-auto">

@@ -83,8 +83,8 @@ const Newsletter: React.FC = () => {
             <div className="max-w-2xl mx-auto relative z-10">
                 <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 animate-bounce" />
 
-                <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-cream mb-4 md:mb-6 font-heading">Ne manquez pas le lancement !</h2>
-                <p className="text-lg md:text-xl text-naaya-cream/70 mb-8">
+                <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-cream mb-4 md:mb-6 font-heading leading-tight">Ne manquez pas le lancement !</h2>
+                <p className="text-base sm:text-lg md:text-xl text-naaya-cream/70 mb-8 leading-relaxed">
                     Inscrivez-vous pour être alerté du lancement de la campagne de financement participatif et bénéficiez de <span className="text-white font-bold">-20% sur les premières boîtes ("Early Birds").</span>
                 </p>
 

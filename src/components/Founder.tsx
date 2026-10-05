@@ -32,7 +32,7 @@ const Founder: React.FC = () => {
                                 <p className="text-naaya-terracotta font-bold text-xs md:text-sm uppercase tracking-wider">Fondateur, naaya</p>
                             </div>
 
-                            <blockquote className="text-2xl md:text-4xl font-extrabold text-naaya-dark mb-4 md:mb-6 leading-tight">
+                            <blockquote className="text-[clamp(1.35rem,4vw,2.25rem)] font-extrabold text-naaya-dark mb-4 md:mb-6 leading-tight">
                                 "Je voulais laisser un héritage à mes enfants."
                             </blockquote>
 

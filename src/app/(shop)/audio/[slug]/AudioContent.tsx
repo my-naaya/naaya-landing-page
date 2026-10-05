@@ -287,7 +287,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                     {/* Infos */}
                     <div className="md:col-span-7 space-y-6">
-                        <h1 className="text-4xl md:text-5xl font-bold font-quicksand leading-tight">
+                        <h1 className="text-[clamp(1.85rem,5.5vw,3rem)] font-bold font-quicksand leading-tight">
                             {formatSentenceCase(audio.title || audio.titre)}
                         </h1>
 
@@ -350,7 +350,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                         <button
                             onClick={handleAddToCart}
-                            className={`w-full md:max-w-md py-4 px-8 rounded-full text-lg font-bold shadow-lg transition-all transform hover:-translate-y-1 cursor-pointer flex items-center justify-center gap-3 ${
+                            className={`w-full md:max-w-md py-4 px-8 rounded-full text-lg font-bold shadow-lg transition-all transform hover:-translate-y-1 cursor-pointer flex items-center justify-center gap-3 whitespace-nowrap ${
                                 addedToCart ? 'bg-green-500 text-white' : 'bg-naaya-green text-naaya-cream'
                             }`}
                         >

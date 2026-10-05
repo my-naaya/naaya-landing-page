@@ -46,12 +46,12 @@ const Hero: React.FC<HeroProps> = ({
                         <span>Bientôt sur Ulule</span>
                     </div>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-naaya-dark leading-tight mb-6 md:mb-8 tracking-tight font-heading">
+                    <h1 className="text-[clamp(2.1rem,6vw,3.75rem)] font-extrabold text-naaya-dark leading-[1.12] mb-6 md:mb-8 tracking-tight font-heading">
                         La boîte à histoires <span className="text-naaya-terracotta">sans écran</span>,<br />
                         pour vos enfants ❤️
                     </h1>
 
-                    <p className="text-lg md:text-2xl text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-medium">
+                    <p className="text-base sm:text-lg md:text-2xl text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-medium">
                         naaya est une <strong>conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
                     </p>
 
@@ -68,7 +68,7 @@ const Hero: React.FC<HeroProps> = ({
                         <a
                             href={`#${ctaId}`}
                             onClick={(e) => handleScroll(e, ctaId)}
-                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center"
+                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center whitespace-nowrap"
                             aria-label={ctaText}
                         >
                             {ctaText}
@@ -76,7 +76,7 @@ const Hero: React.FC<HeroProps> = ({
                         <a
                             href="#how-it-works"
                             onClick={(e) => handleScroll(e, 'how-it-works')}
-                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-lg rounded-2xl hover:bg-white transition-colors text-center shadow-sm hover:shadow-md"
+                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-2xl hover:bg-white transition-colors text-center shadow-sm hover:shadow-md whitespace-nowrap"
                             aria-label="Découvrir le fonctionnement"
                         >
                             Découvrir

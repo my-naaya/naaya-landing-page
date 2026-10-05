@@ -79,7 +79,7 @@ export default function ShopContent() {
                             <span className="inline-block px-4 py-1 rounded-full bg-naaya-terracotta text-white text-xs font-bold uppercase tracking-widest">
                                 En vedette
                             </span>
-                            <h1 className="font-quicksand text-4xl md:text-6xl font-bold leading-tight text-naaya-dark">
+                            <h1 className="font-quicksand text-[clamp(2rem,6vw,3.75rem)] font-bold leading-tight text-naaya-dark">
                                 L&apos;objet magique :<br />
                                 <span className="text-naaya-terracotta">La boîte naaya</span>
                             </h1>
@@ -87,7 +87,7 @@ export default function ShopContent() {
                                 L&apos;aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.
                             </p>
                             {/* Lien vers la page produit de la boîte */}
-                            <Link href="/produits/boite-histoire-naaya" className="inline-block bg-naaya-green text-naaya-cream font-quicksand font-bold px-10 py-4 rounded-full hover:bg-naaya-terracotta transition-all shadow-lg hover:-translate-y-1">
+                            <Link href="/produits/boite-histoire-naaya" className="inline-block bg-naaya-green text-naaya-cream font-quicksand font-bold px-10 py-4 rounded-full hover:bg-naaya-terracotta transition-all shadow-lg hover:-translate-y-1 whitespace-nowrap">
                                 Découvrir la boîte
                             </Link>
                         </div>

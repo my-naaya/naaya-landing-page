@@ -278,7 +278,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 </div>
 
                                 {/* Titre H1 principal */}
-                                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-quicksand text-naaya-green leading-[1.15] tracking-tight">
+                                <h1 className="text-[clamp(1.75rem,5vw,3rem)] font-bold font-quicksand text-naaya-green leading-[1.15] tracking-tight">
                                     La boîte à histoires qui fait grandir l&apos;imaginaire.
                                 </h1>
 
@@ -320,7 +320,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 {isInStock ? (
                                     <button
                                         onClick={handleAddToCart}
-                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-sm transition-all transform hover:-translate-y-1 cursor-pointer ${addedToCart
+                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-sm transition-all transform hover:-translate-y-1 cursor-pointer whitespace-nowrap ${addedToCart
                                             ? 'bg-green-500 text-white shadow-green-500/30'
                                             : 'bg-naaya-green hover:brightness-110 text-naaya-cream animate-soft-pulse'
                                             }`}
@@ -341,7 +341,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 ) : (
                                     <button
                                         disabled
-                                        className="flex items-center justify-center gap-3 bg-gray-300 text-gray-500 px-8 py-4 rounded-full text-lg font-semibold cursor-not-allowed"
+                                        className="flex items-center justify-center gap-3 bg-gray-300 text-gray-500 px-8 py-4 rounded-full text-lg font-semibold cursor-not-allowed whitespace-nowrap"
                                     >
                                         Rupture de stock
                                         <Ban className="w-5 h-5" />

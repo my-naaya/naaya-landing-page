@@ -60,7 +60,7 @@ const FaqAEO: React.FC = () => {
                     <span className="text-naaya-terracotta font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-3 block">
                         Des questions ?
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 font-heading">
+                    <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-dark mb-4 font-heading leading-tight">
                         Questions fréquentes (FAQ)
                     </h2>
                     <p className="text-base md:text-lg text-naaya-dark/70">

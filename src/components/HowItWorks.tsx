@@ -50,8 +50,8 @@ const HowItWorks: React.FC = () => {
 
             <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
                 <div className="text-left md:text-center mb-12 md:mb-20">
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 md:mb-6 font-heading">Comment fonctionne la boîte à histoires ?</h2>
-                    <p className="text-lg md:text-xl text-naaya-dark/80 max-w-3xl md:mx-auto">Un jeu d'enfant, littéralement.</p>
+                    <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-dark mb-4 md:mb-6 font-heading leading-tight">Comment fonctionne la boîte à histoires ?</h2>
+                    <p className="text-base sm:text-lg md:text-xl text-naaya-dark/80 max-w-3xl md:mx-auto">Un jeu d'enfant, littéralement.</p>
                 </div>
 
                 <div className="relative grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">

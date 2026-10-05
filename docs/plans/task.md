@@ -1,5 +1,6 @@
-# Suivi des Tâches — Espace Client & Synchronisation Boîte naaya
+# Suivi des Tâches — Projet naaya
 
+## 1. Espace Famille & Synchronisation Boîte naaya
 | # | Tâche / Évolution | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
 | 1 | **Fonction de renommage Firestore** | `src/services/boxSync.ts` | Ajout de `updateBoxName` pour enregistrer le nom personnalisé de la boîte dans Firestore | ✅ Terminé |
@@ -8,4 +9,18 @@
 | 4 | **Mini-Lecteur audio d'aperçu direct** | `src/components/dashboard/StoriesGrid.tsx` | Écoute directe des extraits sonores sur chaque carte de conte sans quitter le dashboard | ✅ Terminé |
 | 5 | **Francisation & Ambiance naaya** | `src/components/dashboard/Sidebar.tsx`, `page.tsx` | Remplacement de "Customer Dashboard" par "Espace Famille", badge boîte connectée | ✅ Terminé |
 | 6 | **Tests unitaires & non-régression** | `tests/boxSync.test.ts`, Vitest | 57/57 tests au vert (8/8 pour boxSync), 0 erreur TypeScript, build Next.js 100% OK | ✅ Terminé |
-| 7 | **Journalisation Obsidian** | `2026-10-05 - Journal Antigravity.md` | Enregistrement de la note de synthèse dans Obsidian | ⏳ En cours |
+
+## 2. Polissage Responsive & Mobile (Typographie Fluide)
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | **Hero principal** | `src/components/Hero.tsx` | Typographie fluide `clamp(2.1rem,6vw,3.75rem)` et `whitespace-nowrap` sur les CTA | ✅ Terminé |
+| 2 | **Comment ça marche** | `src/components/HowItWorks.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur le titre de section | ✅ Terminé |
+| 3 | **Newsletter** | `src/components/Newsletter.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur l'accroche newsletter | ✅ Terminé |
+| 4 | **Citation Fondatrice** | `src/components/Founder.tsx` | Typographie fluide `clamp(1.35rem,4vw,2.25rem)` sur la citation | ✅ Terminé |
+| 5 | **FAQ Référencement (AEO)** | `src/components/FaqAEO.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur le titre de la FAQ | ✅ Terminé |
+| 6 | **Tableau comparatif** | `src/components/ComparisonTable.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur le titre comparatif | ✅ Terminé |
+| 7 | **Page 404** | `src/app/not-found.tsx` | Tokens naaya, typographie fluide `clamp` sur 404/titre et `whitespace-nowrap` sur boutons | ✅ Terminé |
+| 8 | **Boutique en vedette** | `src/app/(shop)/boutique/ShopContent.tsx` | Typographie fluide `clamp(2rem,6vw,3.75rem)` et `whitespace-nowrap` sur CTA | ✅ Terminé |
+| 9 | **Fiche Produit Boîte** | `src/app/(shop)/produits/[slug]/ProductContent.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` et `whitespace-nowrap` sur panier | ✅ Terminé |
+| 10 | **Fiche Produit Audio** | `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Typographie fluide `clamp(1.85rem,5.5vw,3rem)` et `whitespace-nowrap` sur panier | ✅ Terminé |
+| 11 | **Validation & non-régression** | Types, Vitest, Build prod Next.js | 0 erreur tsc, 57/57 tests Vitest OK, 49/49 pages pré-générées avec succès | ✅ Terminé |
