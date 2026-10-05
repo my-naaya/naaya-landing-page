@@ -112,6 +112,7 @@ export default function CheckoutContent() {
     // Prévient un re-mapping inutile à chaque rendu (optimisation React)
     const stripeItems: StripeCheckoutItem[] = useMemo(() => {
         return items.map((item) => ({
+            id: item.id,
             name: item.name,
             price: item.price,
             quantity: item.quantity,

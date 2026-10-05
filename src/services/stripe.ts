@@ -8,6 +8,7 @@
 
 /** Structure d'un article envoyé à Stripe */
 export interface StripeCheckoutItem {
+    id: string;          // Identifiant ou slug produit (requis par le backend pour vérification du prix en base)
     name: string;
     price: number;       // En euros (ex: 69.99)
     quantity: number;

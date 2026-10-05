@@ -103,10 +103,12 @@ export default function RootLayout({
         <Script src="https://static.axept.io/sdk.js" strategy="afterInteractive" />
 
         {/* Google reCAPTCHA v3 */}
-        <Script
-          src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeJGGYsAAAAALy7PG_xvfwRSehzRIglzMUQv6AB'}`}
-          strategy="afterInteractive"
-        />
+        {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
+          <Script
+            src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
+            strategy="afterInteractive"
+          />
+        )}
 
         {/* JSON-LD Structured Data */}
         <script

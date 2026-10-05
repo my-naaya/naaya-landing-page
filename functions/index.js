@@ -136,7 +136,7 @@ exports.createCheckoutSession = onRequest(
                     });
                 }
 
-                // 3. Fallback: fetch missing products by slug in chunks of 30
+                // 3. Fallback: fetch missing products or stories by slug or ID in chunks of 30
                 if (missingSlugs.length > 0) {
                     const uniqueMissingSlugs = [...new Set(missingSlugs)];
                     const chunks = [];
@@ -145,6 +145,7 @@ exports.createCheckoutSession = onRequest(
                     }
 
                     await Promise.all(chunks.map(async (chunk) => {
+                        // 3.1 Chercher dans products par slug
                         const productsQuery = await db.collection("products")
                             .where("slug", "in", chunk)
                             .get();
@@ -154,8 +155,84 @@ exports.createCheckoutSession = onRequest(
                             if (data.slug) {
                                 productDataMap.set(data.slug, data);
                             }
+                            productDataMap.set(doc.id, data);
+                        });
+
+                        // 3.2 Chercher dans storyTemplates (modèles d'histoires audio)
+                        const templatesQuery = await db.collection("storyTemplates")
+                            .where("slug", "in", chunk)
+                            .get();
+
+                        templatesQuery.forEach(doc => {
+                            const data = doc.data();
+                            const normalized = {
+                                name: data.title || data.titre || data.name,
+                                price: data.price ?? data.prix,
+                                main_image: data.coverImage || data.cover_image || data.image_url,
+                                slug: data.slug || doc.id,
+                            };
+                            if (data.slug) productDataMap.set(data.slug, normalized);
+                            productDataMap.set(doc.id, normalized);
+                        });
+
+                        // 3.3 Chercher dans audios (catalogue audio)
+                        const audiosQuery = await db.collection("audios")
+                            .where("slug", "in", chunk)
+                            .get();
+
+                        audiosQuery.forEach(doc => {
+                            const data = doc.data();
+                            const normalized = {
+                                name: data.title || data.titre || data.name,
+                                price: data.price ?? data.prix,
+                                main_image: data.cover_image || data.image_url || data.coverImage,
+                                slug: data.slug || doc.id,
+                            };
+                            if (data.slug) productDataMap.set(data.slug, normalized);
+                            productDataMap.set(doc.id, normalized);
                         });
                     }));
+
+                    // 3.4 Récupération directe par Document ID dans storyTemplates et audios
+                    const stillMissing = uniqueMissingSlugs.filter(id => !productDataMap.has(id));
+                    if (stillMissing.length > 0) {
+                        const templateRefs = stillMissing.map(id => db.collection("storyTemplates").doc(id));
+                        const templateSnaps = await db.getAll(...templateRefs);
+                        templateSnaps.forEach((snap, idx) => {
+                            if (snap.exists) {
+                                const data = snap.data();
+                                const id = stillMissing[idx];
+                                const normalized = {
+                                    name: data.title || data.titre || data.name,
+                                    price: data.price ?? data.prix,
+                                    main_image: data.coverImage || data.cover_image || data.image_url,
+                                    slug: data.slug || snap.id,
+                                };
+                                productDataMap.set(id, normalized);
+                                if (data.slug) productDataMap.set(data.slug, normalized);
+                            }
+                        });
+
+                        const audioMissing = stillMissing.filter(id => !productDataMap.has(id));
+                        if (audioMissing.length > 0) {
+                            const audioRefs = audioMissing.map(id => db.collection("audios").doc(id));
+                            const audioSnaps = await db.getAll(...audioRefs);
+                            audioSnaps.forEach((snap, idx) => {
+                                if (snap.exists) {
+                                    const data = snap.data();
+                                    const id = audioMissing[idx];
+                                    const normalized = {
+                                        name: data.title || data.titre || data.name,
+                                        price: data.price ?? data.prix,
+                                        main_image: data.cover_image || data.image_url || data.coverImage,
+                                        slug: data.slug || snap.id,
+                                    };
+                                    productDataMap.set(id, normalized);
+                                    if (data.slug) productDataMap.set(data.slug, normalized);
+                                }
+                            });
+                        }
+                    }
                 }
 
                 // 4. Build line items with fetched product data

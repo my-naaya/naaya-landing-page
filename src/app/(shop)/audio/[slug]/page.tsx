@@ -6,15 +6,21 @@
 import { getAdminFirestore } from "@/lib/firebase-admin";
 import { initializeApp as initClient, getApps as getClientApps } from "firebase/app";
 import { getFirestore as getClientFirestore, collection, getDocs } from "firebase/firestore";
-import AudioContent from "./AudioContent";
+import type { Firestore as AdminFirestore, DocumentData } from "firebase-admin/firestore";
+import type { Firestore as ClientFirestore } from "firebase/firestore";
+import AudioContent, { type AudioData } from "./AudioContent";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+
+type DbConnection = 
+    | { type: 'admin'; db: AdminFirestore }
+    | { type: 'client'; db: ClientFirestore };
 
 /**
  * Initialisation hybride pour le build statique.
  * Priorité au SDK Admin (plus stable en Node), fallback sur SDK Client.
  */
-async function getDbForBuild() {
+async function getDbForBuild(): Promise<DbConnection | null> {
     // 1. Essai avec Firebase Admin (initialisation centralisée)
     try {
         const db = getAdminFirestore();
@@ -46,6 +52,78 @@ async function getDbForBuild() {
     return null;
 }
 
+/**
+ * Récupère les données d'une histoire par son slug côté serveur (Admin SDK prioritaire).
+ * Vérifie d'abord la collection "audios", puis "storyTemplates".
+ */
+async function fetchAudioBySlug(slug: string): Promise<AudioData | null> {
+    try {
+        const connection = await getDbForBuild();
+        if (!connection) return null;
+
+        const { type, db } = connection;
+
+        if (type === 'admin') {
+            // 1. Chercher dans audios
+            let snapshot = await db.collection("audios").where("slug", "==", slug).get();
+            if (snapshot.empty) {
+                const docSnap = await db.collection("audios").doc(slug).get();
+                if (docSnap.exists) {
+                    const d = docSnap.data() as DocumentData;
+                    return { ...d, id: docSnap.id, slug: d.slug || docSnap.id } as AudioData;
+                }
+            } else {
+                const docSnap = snapshot.docs[0];
+                const d = docSnap.data() as DocumentData;
+                return { ...d, id: docSnap.id, slug: d.slug || docSnap.id } as AudioData;
+            }
+
+            // 2. Chercher dans storyTemplates
+            snapshot = await db.collection("storyTemplates").where("slug", "==", slug).get();
+            if (snapshot.empty) {
+                const docSnap = await db.collection("storyTemplates").doc(slug).get();
+                if (docSnap.exists) {
+                    const d = docSnap.data() as DocumentData;
+                    return {
+                        id: docSnap.id,
+                        slug: d.slug || docSnap.id,
+                        title: d.title || d.titre,
+                        price: d.price ?? d.prix ?? 0,
+                        description: d.description || '',
+                        duration: d.duration || d.duree || '',
+                        age: d.ageRange || d.age || '',
+                        cover_image: d.coverImage || d.cover_image || d.image_url || '',
+                        preview_url: d.previewUrl || d.preview_url || '',
+                        author: d.author,
+                        narrator: d.narrator,
+                        univers: d.category || d.univers,
+                    };
+                }
+            } else {
+                const docSnap = snapshot.docs[0];
+                const d = docSnap.data() as DocumentData;
+                return {
+                    id: docSnap.id,
+                    slug: d.slug || docSnap.id,
+                    title: d.title || d.titre,
+                    price: d.price ?? d.prix ?? 0,
+                    description: d.description || '',
+                    duration: d.duration || d.duree || '',
+                    age: d.ageRange || d.age || '',
+                    cover_image: d.coverImage || d.cover_image || d.image_url || '',
+                    preview_url: d.previewUrl || d.preview_url || '',
+                    author: d.author,
+                    narrator: d.narrator,
+                    univers: d.category || d.univers,
+                };
+            }
+        }
+    } catch (e) {
+        console.warn("⚠️ fetchAudioBySlug: échec lors de la récupération serveur", e);
+    }
+    return null;
+}
+
 // Configuration ISR (Incremental Static Regeneration)
 // dynamicParams = true : Toute nouvelle histoire ajoutée dans Firestore s'affiche instantanément sans re-build
 export const dynamicParams = true;
@@ -66,13 +144,20 @@ export async function generateStaticParams() {
         const paths: { slug: string }[] = [];
 
         if (type === 'admin') {
-            const snapshot = await (db as any).collection("audios").get();
-            snapshot.forEach((doc: any) => {
+            const snapshot = await db.collection("audios").get();
+            snapshot.forEach((doc) => {
                 const slug = doc.data().slug || doc.id;
                 if (slug) paths.push({ slug });
             });
+
+            // Inclure également les storyTemplates préexistants
+            const templatesSnap = await db.collection("storyTemplates").get();
+            templatesSnap.forEach((doc) => {
+                const slug = doc.data().slug || doc.id;
+                if (slug && !paths.some(p => p.slug === slug)) paths.push({ slug });
+            });
         } else {
-            const querySnapshot = await getDocs(collection(db as any, "audios"));
+            const querySnapshot = await getDocs(collection(db, "audios"));
             querySnapshot.forEach((doc) => {
                 const slug = doc.data().slug || doc.id;
                 if (slug) paths.push({ slug });
@@ -104,23 +189,13 @@ export async function generateMetadata({
     };
 
     try {
-        const connection = await getDbForBuild();
-        if (!connection) return DEFAULT_METADATA;
-
-        const { type, db } = connection;
-        let audio: any = null;
-
-        if (type === 'admin') {
-            const snapshot = await (db as any).collection("audios").where("slug", "==", slug).get();
-            if (!snapshot.empty) audio = snapshot.docs[0].data();
-        } else {
-            // Implémentation client si nécessaire, mais au build on préfère admin
-        }
+        const audio = await fetchAudioBySlug(slug);
 
         if (audio) {
-            const title = audio.seo?.title || audio.title || audio.titre || "Histoire audio naaya";
-            const description = audio.seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.";
-            const images = audio.cover_image || audio.image_url ? [{ url: audio.cover_image || audio.image_url }] : [];
+            const title = (audio as any).seo?.title || audio.title || audio.titre || "Histoire audio naaya";
+            const description = (audio as any).seo?.description || audio.description || "Découvrez une nouvelle aventure naaya.";
+            const imageUrl = audio.cover_image || audio.image_url;
+            const images = imageUrl ? [{ url: imageUrl }] : [];
 
             return {
                 title,
@@ -140,7 +215,7 @@ export async function generateMetadata({
             };
         }
         return DEFAULT_METADATA;
-    } catch (error) {
+    } catch {
         return DEFAULT_METADATA;
     }
 }
@@ -156,5 +231,7 @@ export default async function AudioPage({ params }: Props) {
         notFound();
     }
 
-    return <AudioContent slug={slug} />;
+    const initialAudio = await fetchAudioBySlug(slug);
+
+    return <AudioContent slug={slug} initialAudio={initialAudio} />;
 }

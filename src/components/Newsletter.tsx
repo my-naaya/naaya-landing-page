@@ -45,7 +45,8 @@ const Newsletter: React.FC = () => {
             let recaptchaToken = '';
             const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
-            if (typeof (window as any).grecaptcha !== 'undefined' && siteKey) {                try {
+            if (typeof (window as any).grecaptcha !== 'undefined' && siteKey) {
+                try {
                     recaptchaToken = await (window as any).grecaptcha.execute(siteKey, { action: 'newsletter_signup' });
                     if (!recaptchaToken) {
                         console.warn("reCAPTCHA execute a renvoyé un token vide.");

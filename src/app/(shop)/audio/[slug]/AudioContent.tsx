@@ -6,7 +6,7 @@
 // Reçoit "slug" en prop depuis le Server Component page.tsx
 // =============================================
 
-import { useEffect, useState, useRef, useCallback, Suspense } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 // ── Type des données Firestore pour un audio ──
-interface AudioData {
+export interface AudioData {
     id?: string;
     slug: string;
     title: string;
@@ -66,11 +66,12 @@ function formatSentenceCase(text?: string): string {
 
 interface AudioContentProps {
     slug: string;
+    initialAudio?: AudioData | null;
 }
 
-export default function AudioContent({ slug }: AudioContentProps) {
-    const [audio, setAudio] = useState<AudioData | null>(null);
-    const [loading, setLoading] = useState(true);
+export default function AudioContent({ slug, initialAudio = null }: AudioContentProps) {
+    const [audio, setAudio] = useState<AudioData | null>(initialAudio);
+    const [loading, setLoading] = useState(!initialAudio);
     const [addedToCart, setAddedToCart] = useState(false);
     
     // États du lecteur
@@ -82,11 +83,16 @@ export default function AudioContent({ slug }: AudioContentProps) {
     const { addItem } = useCart();
 
     useEffect(() => {
+        // Si les données sont déjà initialisées et correspondent au slug/id, aucun fetch nécessaire
+        if (audio && (audio.slug === slug || audio.id === slug)) {
+            return;
+        }
+
         let isMounted = true;
 
         async function fetchAudio() {
             try {
-                // 1. Chercher par champ "slug"
+                // 1. Chercher par champ "slug" dans "audios"
                 const q = query(collection(db, 'audios'), where('slug', '==', slug));
                 const querySnap = await getDocs(q);
 
@@ -96,11 +102,54 @@ export default function AudioContent({ slug }: AudioContentProps) {
                     const docSnap = querySnap.docs[0];
                     data = { ...docSnap.data(), id: docSnap.id } as AudioData;
                 } else {
-                    // 2. Fallback ID
+                    // 2. Fallback ID dans "audios"
                     const docRef = doc(db, 'audios', slug);
                     const docSnap = await getDoc(docRef);
                     if (docSnap.exists()) {
                         data = { ...docSnap.data(), id: docSnap.id } as AudioData;
+                    }
+                }
+
+                // 3. Fallback dans "storyTemplates" si absent de "audios"
+                if (!data) {
+                    const stQuery = query(collection(db, 'storyTemplates'), where('slug', '==', slug));
+                    const stSnap = await getDocs(stQuery);
+                    if (!stSnap.empty) {
+                        const sData = stSnap.docs[0].data();
+                        data = {
+                            id: stSnap.docs[0].id,
+                            slug: sData.slug || stSnap.docs[0].id,
+                            title: sData.title || sData.titre,
+                            price: sData.price ?? sData.prix ?? 0,
+                            description: sData.description || '',
+                            duration: sData.duration || sData.duree || '',
+                            age: sData.ageRange || sData.age || '',
+                            cover_image: sData.coverImage || sData.cover_image || sData.image_url || '',
+                            preview_url: sData.previewUrl || sData.preview_url || '',
+                            author: sData.author,
+                            narrator: sData.narrator,
+                            univers: sData.category || sData.univers,
+                        };
+                    } else {
+                        const stDocRef = doc(db, 'storyTemplates', slug);
+                        const stDocSnap = await getDoc(stDocRef);
+                        if (stDocSnap.exists()) {
+                            const sData = stDocSnap.data();
+                            data = {
+                                id: stDocSnap.id,
+                                slug: sData.slug || stDocSnap.id,
+                                title: sData.title || sData.titre,
+                                price: sData.price ?? sData.prix ?? 0,
+                                description: sData.description || '',
+                                duration: sData.duration || sData.duree || '',
+                                age: sData.ageRange || sData.age || '',
+                                cover_image: sData.coverImage || sData.cover_image || sData.image_url || '',
+                                preview_url: sData.previewUrl || sData.preview_url || '',
+                                author: sData.author,
+                                narrator: sData.narrator,
+                                univers: sData.category || sData.univers,
+                            };
+                        }
                     }
                 }
 
@@ -118,7 +167,7 @@ export default function AudioContent({ slug }: AudioContentProps) {
 
         fetchAudio();
         return () => { isMounted = false; };
-    }, [slug]);
+    }, [slug, initialAudio]);
 
     // Gestion lecteur
     const togglePlay = useCallback(() => {
