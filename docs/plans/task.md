@@ -1,11 +1,11 @@
-# Suivi des Tâches — Audit & Validation de la Qualité du Code
+# Suivi des Tâches — Espace Client & Synchronisation Boîte naaya
 
-| # | Tâche / Vérification | Outil / Composants | Résultat | Statut |
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | **Typage TypeScript strict** | `npx tsc --noEmit` | 0 erreur TypeScript sur l'ensemble du projet | ✅ Validé |
-| 2 | **Tests unitaires & logique métier** | `vitest` (10 suites de test) | 55/55 tests au vert (boxSync, Stripe, admin, etc.) | ✅ Validé |
-| 3 | **Compilation de production (Build)** | `npm run build` (Turbopack) | 49/49 pages compilées avec succès (SSG & ISR) | ✅ Validé |
-| 4 | **Audit automatique E-commerce** | `audit_rules.py` | 0 faille critique détectée | ✅ Validé |
-| 5 | **Sécurité & Règles d'or** | `.env.local`, Firestore, Tailwind v4 | Règles v4 déployées, 0 clé privée exposée, 0 CDN | ✅ Validé |
-| 6 | **Parcours client (Panier & Checkout)** | `Nav.tsx`, `/panier`, `/checkout` | Pages présentes en code mais non exposées (prévu pour plus tard) | ⏸️ Reporté |
-| 7 | **Journalisation Obsidian** | `2026-10-05 - Journal Antigravity.md` | Synthèse de l'audit de qualité enregistrée | ⏳ En cours |
+| 1 | **Fonction de renommage Firestore** | `src/services/boxSync.ts` | Ajout de `updateBoxName` pour enregistrer le nom personnalisé de la boîte dans Firestore | ✅ Terminé |
+| 2 | **Édition inline du nom de la boîte** | `src/components/dashboard/BoxStatusCard.tsx` | Ajout du mode édition avec validation, sauvegarde Firestore et badge Zéro Onde | ✅ Terminé |
+| 3 | **Pack Découverte offert (3 contes)** | `src/components/dashboard/StoriesGrid.tsx` | Affichage immédiat d'un Pack Découverte offert pour tester le transfert même sans achats | ✅ Terminé |
+| 4 | **Mini-Lecteur audio d'aperçu direct** | `src/components/dashboard/StoriesGrid.tsx` | Écoute directe des extraits sonores sur chaque carte de conte sans quitter le dashboard | ✅ Terminé |
+| 5 | **Francisation & Ambiance naaya** | `src/components/dashboard/Sidebar.tsx`, `page.tsx` | Remplacement de "Customer Dashboard" par "Espace Famille", badge boîte connectée | ✅ Terminé |
+| 6 | **Tests unitaires & non-régression** | `tests/boxSync.test.ts`, Vitest | 57/57 tests au vert (8/8 pour boxSync), 0 erreur TypeScript, build Next.js 100% OK | ✅ Terminé |
+| 7 | **Journalisation Obsidian** | `2026-10-05 - Journal Antigravity.md` | Enregistrement de la note de synthèse dans Obsidian | ⏳ En cours |

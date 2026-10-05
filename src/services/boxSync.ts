@@ -141,3 +141,28 @@ export async function toggleStorySyncOnBox(
         syncedStoryIds: newSyncedIds,
     };
 }
+
+/**
+ * Met à jour le nom personnalisé de la boîte naaya dans Firestore.
+ */
+export async function updateBoxName(
+    userId: string,
+    newName: string
+): Promise<string> {
+    if (!userId) throw new Error("Utilisateur non authentifié.");
+    const cleanName = newName.trim() || DEFAULT_BOX_STATE.boxName;
+
+    const parentRef = doc(db, 'parents', userId);
+    const updatePayload = {
+        'boxSync.boxName': cleanName,
+    };
+
+    try {
+        await updateDoc(parentRef, updatePayload);
+    } catch (err: any) {
+        await setDoc(parentRef, { boxSync: { boxName: cleanName } }, { merge: true });
+    }
+
+    return cleanName;
+}
+

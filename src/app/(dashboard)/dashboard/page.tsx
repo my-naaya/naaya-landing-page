@@ -9,13 +9,14 @@ import {
     getBoxSyncState, 
     syncAllStoriesToBox, 
     toggleStorySyncOnBox, 
+    updateBoxName,
     BoxSyncState, 
     DEFAULT_BOX_STATE 
 } from '@/services/boxSync';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { toast } from 'sonner';
-import { BookOpen, Menu, Image as ImageIcon, Sparkles, CheckCircle2 } from 'lucide-react';
+import { BookOpen, Menu, Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface AudioStoryItem {
     id: string;
@@ -39,7 +40,7 @@ export default function ClientPage() {
     const [syncProgress, setSyncProgress] = useState(0);
     const [currentSyncStory, setCurrentSyncStory] = useState<string>('');
 
-    // 1. Écoute de l'authentification et chargement de la boîte
+    // 1. Écoute de l'authentification et chargement de l'état de la boîte
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
             setUser(currentUser);
@@ -57,12 +58,12 @@ export default function ClientPage() {
         return () => unsubscribe();
     }, []);
 
-    // 2. Callback déclenché par StoriesGrid lorsque les histoires sont chargées
+    // 2. Callback déclenché par StoriesGrid lorsque les histoires (achats + pack découverte) sont prêtes
     const handleStoriesLoaded = useCallback((loadedStories: AudioStoryItem[]) => {
         setStories(loadedStories);
     }, []);
 
-    // Calcul du nombre d'histoires en attente de synchronisation
+    // Calcul du nombre d'histoires en attente de synchronisation sur la boîte
     const unsyncedCount = stories.filter(s => !boxState.syncedStoryIds.includes(s.id)).length;
 
     // 3. Déclenchement de la synchronisation complète de la boîte
@@ -139,8 +140,28 @@ export default function ClientPage() {
         }
     };
 
+    // 5. Renommage personnalisé de la boîte naaya
+    const handleUpdateBoxName = async (newName: string) => {
+        if (!user) {
+            toast.error("Veuillez vous connecter pour renommer votre boîte.");
+            return;
+        }
+
+        try {
+            const updatedName = await updateBoxName(user.uid, newName);
+            setBoxState(prev => ({
+                ...prev,
+                boxName: updatedName,
+            }));
+            toast.success(`✨ La boîte s'appelle désormais "${updatedName}" !`);
+        } catch (error) {
+            console.error("Erreur renommage boîte :", error);
+            toast.error("Impossible de renommer la boîte.");
+        }
+    };
+
     return (
-        <div className="flex flex-1 bg-[#fdfdfd] text-[#1a281f]">
+        <div className="flex flex-1 bg-[#fdfdfd] text-[#1a281f] min-h-screen">
             {/* Sidebar de navigation */}
             <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
@@ -150,18 +171,20 @@ export default function ClientPage() {
 
                     {/* Header Mobile avec Menu Burger */}
                     <div className="md:hidden flex justify-between items-center mb-6">
-                        <div className="flex items-center gap-2">
-                            <div className="bg-primary size-8 rounded-full flex items-center justify-center">
+                        <div className="flex items-center gap-2.5">
+                            <div className="bg-naaya-terracotta size-8 rounded-full flex items-center justify-center shadow-xs">
                                 <BookOpen className="w-4 h-4 text-white" />
                             </div>
                             <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
+                            <span className="text-xs text-naaya-dark/60 font-medium">Espace Famille</span>
                         </div>
                         <button 
+                            type="button"
                             onClick={() => setIsSidebarOpen(true)} 
-                            className="p-2 text-naaya-dark"
+                            className="p-2 text-naaya-dark hover:text-naaya-terracotta transition-colors"
                             aria-label="Ouvrir le menu de navigation"
                         >
-                            <Menu className="w-7 h-7" />
+                            <Menu className="w-6 h-6" />
                         </button>
                     </div>
 
@@ -171,8 +194,8 @@ export default function ClientPage() {
                             <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">
                                 Ma bibliothèque
                             </h1>
-                            <p className="text-naaya-dark/70 font-medium">
-                                Gérez vos histoires audio et synchronisez votre boîte à contes naaya.
+                            <p className="text-naaya-dark/70 font-medium text-sm md:text-base">
+                                Gérez vos histoires audio et synchronisez votre boîte à contes <strong>naaya</strong>.
                             </p>
                         </div>
                         <SyncButton 
@@ -182,11 +205,12 @@ export default function ClientPage() {
                         />
                     </div>
 
-                    {/* Carte d'état réel de la boîte physique naaya */}
+                    {/* Carte d'état réel de la boîte physique naaya avec renommage */}
                     <BoxStatusCard 
                         boxState={boxState} 
                         totalStoriesCount={stories.length}
                         isSyncing={isSyncing}
+                        onUpdateBoxName={handleUpdateBoxName}
                     />
 
                     {/* Section interactive : Progression du transfert en cours */}
@@ -236,7 +260,7 @@ export default function ClientPage() {
                                 Mes contes ({stories.length})
                             </h2>
                             {boxState.lastSyncedAt && (
-                                <span className="text-xs text-naaya-dark/50 hidden sm:inline-flex items-center gap-1">
+                                <span className="text-xs text-naaya-dark/50 hidden sm:inline-flex items-center gap-1.5">
                                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                                     {boxState.syncedStoryIds.length} histoire{boxState.syncedStoryIds.length > 1 ? 's' : ''} sur la boîte
                                 </span>

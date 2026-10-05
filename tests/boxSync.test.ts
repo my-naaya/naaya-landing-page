@@ -3,7 +3,8 @@ import {
     DEFAULT_BOX_STATE, 
     getBoxSyncState, 
     syncAllStoriesToBox, 
-    toggleStorySyncOnBox 
+    toggleStorySyncOnBox,
+    updateBoxName 
 } from '@/services/boxSync';
 
 // Mock Firebase Firestore
@@ -94,4 +95,21 @@ describe('Box Synchronization Service (naaya)', () => {
         expect(result.syncedStoryIds).toEqual(['story-2']);
         expect(updateDoc).toHaveBeenCalled();
     });
+
+    it('met à jour le nom personnalisé de la boîte dans Firestore', async () => {
+        (updateDoc as any).mockResolvedValueOnce(undefined);
+
+        const newName = await updateBoxName('user-123', 'Boîte Magique de Léa');
+        expect(newName).toBe('Boîte Magique de Léa');
+        expect(updateDoc).toHaveBeenCalled();
+    });
+
+    it('utilise le nom par défaut si une chaîne vide est fournie', async () => {
+        (updateDoc as any).mockResolvedValueOnce(undefined);
+
+        const newName = await updateBoxName('user-123', '   ');
+        expect(newName).toBe(DEFAULT_BOX_STATE.boxName);
+        expect(updateDoc).toHaveBeenCalled();
+    });
 });
+
