@@ -433,6 +433,34 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
                     </div>
                 </div>
             </section>
+
+            {/* ════════════════════════════════════════ */}
+            {/* BOUTON STICKY MOBILE — Ajouter au panier */}
+            {/* ════════════════════════════════════════ */}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-naaya-dark/10 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col">
+                        <span className="text-lg font-bold text-naaya-green">
+                            {formatPrice(audio.price ?? audio.prix)}
+                        </span>
+                        <span className="text-xs text-text-muted">Audio numérique HD</span>
+                    </div>
+                    <button
+                        onClick={handleAddToCart}
+                        className={`flex items-center gap-2 px-6 py-3 min-h-[48px] rounded-full font-semibold text-sm shadow-sm transition-all cursor-pointer ${
+                            addedToCart
+                                ? 'bg-green-500 text-white'
+                                : 'bg-naaya-green text-naaya-cream active:scale-95'
+                        }`}
+                    >
+                        {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
+                        <span>{addedToCart ? 'Ajouté !' : 'Ajouter au panier'}</span>
+                    </button>
+                </div>
+            </div>
+
+            {/* Spacer pour le bouton sticky mobile */}
+            <div className="md:hidden h-20" />
         </div>
     );
 }

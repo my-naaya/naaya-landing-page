@@ -109,9 +109,12 @@ export default function PanierPage() {
                         {orderTotal.toFixed(2).replace('.', ',')}€
                     </span>
                 </div>
-                <button className="w-full bg-naaya-green text-naaya-cream font-bold py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide">
-                    Passer Commande
-                </button>
+                <Link
+                    href="/checkout"
+                    className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2"
+                >
+                    <span>Passer Commande</span>
+                </Link>
             </div>
 
             {/* Espace pour ne pas que le contenu soit caché par le bouton sticky mobile */}
@@ -187,28 +190,50 @@ function CartItemCard({
     onRemove: (id: string) => void;
 }) {
     return (
-        <div className="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-naaya-dark/5 flex gap-4 md:gap-6 items-start group hover:shadow-md transition-shadow">
-            {/* Image du produit */}
-            <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-xl overflow-hidden flex-shrink-0 bg-naaya-cream">
-                <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 80px, 112px"
-                />
+        <div className="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-naaya-dark/5 flex flex-col sm:flex-row gap-4 md:gap-6 items-start group hover:shadow-md transition-shadow">
+            <div className="flex gap-4 w-full sm:w-auto items-start">
+                {/* Image du produit */}
+                <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-xl overflow-hidden flex-shrink-0 bg-naaya-cream">
+                    <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 80px, 112px"
+                    />
+                </div>
+
+                {/* Titre & suppression sur mobile */}
+                <div className="flex-1 min-w-0 sm:hidden">
+                    <div className="flex justify-between items-start gap-1">
+                        <h3 className="font-quicksand font-bold text-base text-naaya-dark leading-tight line-clamp-2">
+                            {item.name}
+                        </h3>
+                        {/* Bouton supprimer (Zone tactile 44x44px minimum) */}
+                        <button
+                            onClick={() => onRemove(item.id)}
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-naaya-dark/40 hover:text-red-500 transition-colors -mr-2 -mt-2 cursor-pointer"
+                            aria-label={`Supprimer ${item.name}`}
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+                    <p className="text-xs text-text-muted mt-1">
+                        {item.price.toFixed(2).replace('.', ',')}€ / unité
+                    </p>
+                </div>
             </div>
 
             {/* Infos du produit */}
-            <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-start gap-2">
+            <div className="flex-1 min-w-0 w-full">
+                <div className="hidden sm:flex justify-between items-start gap-2">
                     <h3 className="font-quicksand font-bold text-base md:text-lg text-naaya-dark leading-tight line-clamp-2">
                         {item.name}
                     </h3>
-                    {/* Bouton supprimer */}
+                    {/* Bouton supprimer desktop */}
                     <button
                         onClick={() => onRemove(item.id)}
-                        className="text-naaya-dark/30 hover:text-red-500 transition-colors flex-shrink-0 p-1 cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-naaya-dark/40 hover:text-red-500 transition-colors p-2 cursor-pointer"
                         aria-label={`Supprimer ${item.name}`}
                     >
                         <X className="w-5 h-5" />
@@ -230,29 +255,29 @@ function CartItemCard({
                     </div>
                 )}
 
-                {/* Prix unitaire */}
-                <p className="text-sm text-text-muted mt-2">
+                {/* Prix unitaire desktop */}
+                <p className="hidden sm:block text-sm text-text-muted mt-2">
                     {item.price.toFixed(2).replace('.', ',')}€ / unité
                 </p>
 
                 {/* Contrôles quantité + prix total */}
-                <div className="flex items-center justify-between mt-3 md:mt-4">
-                    {/* Sélecteur de quantité */}
-                    <div className="flex items-center gap-0 bg-naaya-cream rounded-full border border-naaya-dark/10">
+                <div className="flex items-center justify-between mt-3 md:mt-4 pt-2 border-t sm:border-t-0 border-naaya-dark/5">
+                    {/* Sélecteur de quantité tactile (hauteur 48px) */}
+                    <div className="flex items-center gap-0 bg-naaya-cream rounded-full border border-naaya-dark/10 h-12">
                         <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
                             disabled={item.quantity <= 1}
-                            className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-full"
+                            className="w-12 h-12 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded-l-full cursor-pointer"
                             aria-label="Diminuer la quantité"
                         >
                             <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-10 text-center font-bold text-naaya-dark font-quicksand text-sm">
+                        <span className="w-10 text-center font-bold text-naaya-dark font-quicksand text-base select-none">
                             {item.quantity}
                         </span>
                         <button
                             onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                            className="w-9 h-9 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-r-full"
+                            className="w-12 h-12 flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-r-full cursor-pointer"
                             aria-label="Augmenter la quantité"
                         >
                             <Plus className="w-4 h-4" />
@@ -391,14 +416,14 @@ function OrderBumpCarousel({
                                         <button
                                             onClick={() => handleAdd(story)}
                                             disabled={isJustAdded}
-                                            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-all font-quicksand ${isJustAdded
+                                            className={`flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full text-xs font-bold transition-all font-quicksand cursor-pointer ${isJustAdded
                                                     ? 'bg-naaya-green text-naaya-cream scale-95'
-                                                    : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 hover:scale-105 shadow-sm'
+                                                    : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 hover:scale-105 active:scale-95 shadow-sm'
                                                 }`}
                                         >
                                             {isJustAdded
-                                                ? <Check className="w-3 h-3" />
-                                                : <Plus className="w-3 h-3" />
+                                                ? <Check className="w-3.5 h-3.5" />
+                                                : <Plus className="w-3.5 h-3.5" />
                                             }
                                             {isJustAdded ? 'Ajouté' : 'Ajouter'}
                                         </button>
@@ -466,9 +491,12 @@ function OrderSummary({
             </div>
 
             {/* Bouton de validation (visible uniquement sur desktop) */}
-            <button className="hidden lg:block w-full bg-naaya-green text-naaya-cream font-bold py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform">
+            <Link 
+                href="/checkout"
+                className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
+            >
                 Passer Commande
-            </button>
+            </Link>
 
             {/* ── Section réassurance ── */}
             <div className="mt-6 pt-6 border-t border-naaya-dark/10 space-y-4">

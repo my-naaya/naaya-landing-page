@@ -74,20 +74,20 @@ export default function ShopContent() {
             {/* Hero Section - La Boîte Magique */}
             <section className="px-4 lg:px-20 pt-8 md:pt-12 pb-12">
                 <div className="max-w-7xl mx-auto">
-                    <div className="relative overflow-hidden rounded-[40px] bg-naaya-yellow/20 min-h-[400px] flex flex-col md:flex-row items-center justify-between p-8 md:p-16 gap-8 border border-naaya-yellow/30">
-                        <div className="flex-1 space-y-6 z-10">
+                    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[40px] bg-naaya-yellow/20 min-h-[380px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-8 md:p-16 gap-6 sm:gap-8 border border-naaya-yellow/30">
+                        <div className="flex-1 space-y-6 z-10 w-full">
                             <span className="inline-block px-4 py-1 rounded-full bg-naaya-terracotta text-white text-xs font-bold uppercase tracking-widest">
                                 En vedette
                             </span>
-                            <h1 className="font-quicksand text-[clamp(2rem,6vw,3.75rem)] font-bold leading-tight text-naaya-dark">
+                            <h1 className="font-quicksand text-[clamp(1.85rem,6vw,3.75rem)] font-bold leading-tight text-naaya-dark">
                                 L&apos;objet magique :<br />
                                 <span className="text-naaya-terracotta">La boîte naaya</span>
                             </h1>
-                            <p className="font-sans text-lg text-naaya-dark/70 max-w-md">
+                            <p className="font-sans text-base sm:text-lg text-naaya-dark/70 max-w-md">
                                 L&apos;aventure commence ici. Une conteuse sans ondes et sans écran pour faire rêver vos enfants.
                             </p>
                             {/* Lien vers la page produit de la boîte */}
-                            <Link href="/produits/boite-histoire-naaya" className="inline-block bg-naaya-green text-naaya-cream font-quicksand font-bold px-10 py-4 rounded-full hover:bg-naaya-terracotta transition-all shadow-lg hover:-translate-y-1 whitespace-nowrap">
+                            <Link href="/produits/boite-histoire-naaya" className="inline-flex items-center justify-center bg-naaya-green text-naaya-cream font-quicksand font-bold px-8 sm:px-10 py-4 rounded-full hover:bg-naaya-terracotta transition-all shadow-lg hover:-translate-y-1 min-h-[48px] text-center w-full sm:w-auto">
                                 Découvrir la boîte
                             </Link>
                         </div>

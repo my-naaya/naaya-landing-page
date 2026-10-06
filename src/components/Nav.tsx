@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ShoppingBag } from 'lucide-react';
+import { useCart } from '@/contexts/CartContext';
 
 const Nav: React.FC = () => {
     const pathname = usePathname();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const { totalItems } = useCart();
 
     // Kiosk Mode: Masquer Nav sur certaines routes spécifiques (feedback, quiz, jeu-concours)
     if (pathname?.includes('/feedback') || pathname?.includes('/quiz') || pathname?.includes('/jeu-concours')) {
@@ -36,11 +38,11 @@ const Nav: React.FC = () => {
 
     return (
         <nav className="fixed top-0 w-full z-50 bg-naaya-cream/95 backdrop-blur-md border-b border-naaya-dark/5 transition-all duration-300">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-4">
                 {/* Logo */}
                 <Link
                     href="/"
-                    className="flex items-center cursor-pointer py-1"
+                    className="flex items-center cursor-pointer py-1 flex-shrink-0"
                     onClick={() => {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                         setMobileMenuOpen(false);
@@ -49,9 +51,9 @@ const Nav: React.FC = () => {
                     <Image
                         src="/assets/logo-naaya.webp"
                         alt="Logo naaya"
-                        width={140}
-                        height={45}
-                        className="h-8 md:h-11 w-auto object-contain"
+                        width={130}
+                        height={40}
+                        className="h-7 sm:h-8 md:h-11 w-auto object-contain"
                         priority
                     />
                 </Link>
@@ -74,22 +76,38 @@ const Nav: React.FC = () => {
                     })}
                 </div>
 
-                {/* Bouton CTA Desktop & Bouton Hamburger Mobile */}
-                <div className="flex items-center gap-3 font-heading">
+                {/* Boutons d'action (Panier + CTA + Burger) */}
+                <div className="flex items-center gap-1 sm:gap-3 font-heading">
+                    {/* Bouton Accès Panier avec Badge dynamique (Cible tactile 48x48px) */}
+                    <Link
+                        href="/panier"
+                        className="relative min-w-[48px] min-h-[48px] flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-full"
+                        aria-label={`Accéder à votre panier (${totalItems} article${totalItems > 1 ? 's' : ''})`}
+                    >
+                        <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
+                        {totalItems > 0 && (
+                            <span className="absolute top-1.5 right-1.5 bg-naaya-terracotta text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center animate-scale-in">
+                                {totalItems}
+                            </span>
+                        )}
+                    </Link>
+
+                    {/* Bouton CTA Desktop/Tablet */}
                     <a
                         href="/#newsletter"
                         onClick={(e) => handleScroll(e, 'newsletter')}
-                        className="px-4 py-2 md:px-6 md:py-2.5 bg-naaya-green text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-green/90 transition-all shadow-sm hover:shadow-md font-heading"
+                        className="hidden sm:inline-flex px-4 py-2 md:px-6 md:py-2.5 bg-naaya-green text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-green/90 transition-all shadow-sm hover:shadow-md font-heading min-h-[40px] items-center justify-center"
                     >
                         Pré-commander
                     </a>
 
-                    {/* Bouton Menu Mobile */}
+                    {/* Bouton Menu Mobile (Cible tactile 48x48px) */}
                     <button
                         type="button"
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="md:hidden p-2 text-naaya-dark hover:text-naaya-terracotta focus:outline-none"
-                        aria-label="Ouvrir le menu de navigation"
+                        className="md:hidden min-w-[48px] min-h-[48px] flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta focus:outline-none rounded-full"
+                        aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu de navigation"}
+                        aria-expanded={mobileMenuOpen}
                     >
                         {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                     </button>
@@ -99,23 +117,35 @@ const Nav: React.FC = () => {
             {/* Tiroir Menu Mobile */}
             {mobileMenuOpen && (
                 <div className="md:hidden bg-naaya-cream border-b border-naaya-dark/10 px-6 py-6 animate-in slide-in-from-top-4 duration-300 shadow-xl">
-                    <div className="flex flex-col gap-4 font-heading">
+                    <div className="flex flex-col gap-3 font-heading">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`text-lg font-bold py-2 border-b border-naaya-dark/5 hover:text-naaya-terracotta transition-colors ${
+                                className={`text-lg font-bold py-3 border-b border-naaya-dark/5 hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center ${
                                     pathname === link.href ? 'text-naaya-terracotta' : 'text-naaya-dark'
                                 }`}
                             >
                                 {link.label}
                             </Link>
                         ))}
+                        <Link
+                            href="/panier"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-lg font-bold py-3 border-b border-naaya-dark/5 text-naaya-dark hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center justify-between"
+                        >
+                            <span>Mon Panier</span>
+                            {totalItems > 0 && (
+                                <span className="bg-naaya-terracotta text-white text-xs px-2.5 py-1 rounded-full font-bold">
+                                    {totalItems}
+                                </span>
+                            )}
+                        </Link>
                         <a
                             href="/#newsletter"
                             onClick={(e) => handleScroll(e, 'newsletter')}
-                            className="mt-2 text-center py-3 bg-naaya-terracotta text-white rounded-xl font-bold text-base shadow-md font-heading"
+                            className="mt-3 text-center py-4 bg-naaya-terracotta text-white rounded-2xl font-bold text-base shadow-md font-heading min-h-[48px] flex items-center justify-center"
                         >
                             Pré-commander la boîte
                         </a>

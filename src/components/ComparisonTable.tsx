@@ -131,6 +131,11 @@ const ComparisonTable: React.FC = () => {
                     </p>
                 </div>
 
+                {/* Indication visuelle de défilement pour mobile */}
+                <div className="md:hidden flex items-center justify-end gap-1.5 text-xs font-semibold text-naaya-terracotta mb-2">
+                    <span>👉 Glisser pour comparer</span>
+                </div>
+
                 {/* Conteneur du tableau avec scroll horizontal sur mobile */}
                 <div className="w-full overflow-x-auto rounded-2xl border border-naaya-dark/10 shadow-lg">
                     <table className="w-full text-left border-collapse min-w-[800px]">
