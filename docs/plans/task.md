@@ -34,3 +34,12 @@
 | 4 | **Nettoyage clé reCAPTCHA** | `src/components/Newsletter.tsx` | Suppression de toute clé en dur au profit de la variable d'environnement | ✅ Terminé |
 | 5 | **Optimisation LCP détail audio** | `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Chargement prioritaire `priority` actif sur la couverture de conte | ✅ Terminé |
 | 6 | **Protection Tableau de bord Admin** | `apphosting.yaml`, `src/app/(admin)/` | Secret `ADMIN_PASSWORD` configuré dans Secret Manager et authentification validée | ✅ Terminé |
+
+## 4. Perfectionnement & Expérience Boutique (/boutique)
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | **Consolidation multi-collections** | `src/app/(shop)/boutique/ShopContent.tsx` | Chargement hybride `audios` + `storyTemplates` pour afficher l'ensemble des récits | ✅ Terminé |
+| 2 | **Filtres combinés Âge & Thématiques** | `src/app/(shop)/boutique/ShopContent.tsx` | Filtres pills interactifs (3-5 ans, 5-8 ans, 7-10 ans + Univers & Catégories) | ✅ Terminé |
+| 3 | **Écoute audio directe sur carte** | `src/app/(shop)/boutique/ShopContent.tsx` | Bouton Play/Pause instantané sur chaque conte avec lecteur unique et animations | ✅ Terminé |
+| 4 | **Ajout rapide au panier (Quick Add)** | `src/app/(shop)/boutique/ShopContent.tsx` | Bouton d'ajout direct au panier sur la boîte et les contes avec toast Sonner | ✅ Terminé |
+| 5 | **Bandeau de réassurance e-commerce** | `src/app/(shop)/boutique/ShopContent.tsx` | 4 piliers naaya (Livraison 80€, Garantie 2 ans, 30j remboursé, Zéro onde) | ✅ Terminé |
