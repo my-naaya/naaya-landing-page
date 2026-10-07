@@ -2,7 +2,7 @@
 
 ## 1. Espace Famille & Synchronisation Boîte naaya
 | # | Tâche / Évolution | Fichiers concernés | Action | Statut |
-| :---: | :--- | :--- | :--- | :---: |
+| :---: | :--- | :--- | :--- | :--- | :---: |
 | 1 | **Fonction de renommage Firestore** | `src/services/boxSync.ts` | Ajout de `updateBoxName` pour enregistrer le nom personnalisé de la boîte dans Firestore | ✅ Terminé |
 | 2 | **Édition inline du nom de la boîte** | `src/components/dashboard/BoxStatusCard.tsx` | Ajout du mode édition avec validation, sauvegarde Firestore et badge Zéro Onde | ✅ Terminé |
 | 3 | **Pack Découverte offert (3 contes)** | `src/components/dashboard/StoriesGrid.tsx` | Affichage immédiat d'un Pack Découverte offert pour tester le transfert même sans achats | ✅ Terminé |
@@ -12,7 +12,7 @@
 
 ## 2. Polissage Responsive & Mobile (Typographie Fluide)
 | # | Tâche / Évolution | Fichiers concernés | Action | Statut |
-| :---: | :--- | :--- | :--- | :---: |
+| :---: | :--- | :--- | :--- | :--- | :---: |
 | 1 | **Hero principal** | `src/components/Hero.tsx` | Typographie fluide `clamp(2.1rem,6vw,3.75rem)` et `whitespace-nowrap` sur les CTA | ✅ Terminé |
 | 2 | **Comment ça marche** | `src/components/HowItWorks.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur le titre de section | ✅ Terminé |
 | 3 | **Newsletter** | `src/components/Newsletter.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` sur l'accroche newsletter | ✅ Terminé |
@@ -24,3 +24,12 @@
 | 9 | **Fiche Produit Boîte** | `src/app/(shop)/produits/[slug]/ProductContent.tsx` | Typographie fluide `clamp(1.75rem,5vw,3rem)` et `whitespace-nowrap` sur panier | ✅ Terminé |
 | 10 | **Fiche Produit Audio** | `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Typographie fluide `clamp(1.85rem,5.5vw,3rem)` et `whitespace-nowrap` sur panier | ✅ Terminé |
 | 11 | **Validation & non-régression** | Types, Vitest, Build prod Next.js | 0 erreur tsc, 57/57 tests Vitest OK, 49/49 pages pré-générées avec succès | ✅ Terminé |
+
+## 3. Sécurité Firestore, Paiement Stripe & Performance
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | **Durcissement des règles Firestore** | `firestore.rules` | 373 lignes de règles de sécurité (anti-falsification, isolation RGPD parents/enfants) | ✅ Terminé |
+| 2 | **Déploiement Firestore en production** | Firebase CLI / MCP | Déploiement réussi sur `naaya-landing-page-v37b8` et vérification des règles actives | ✅ Terminé |
+| 3 | **Sécurisation du flux Stripe** | `src/services/stripe.ts`, `functions/index.js` | Vérification stricte des prix en base Firestore côté serveur et tests unitaires Stripe | ✅ Terminé |
+| 4 | **Nettoyage clé reCAPTCHA** | `src/components/Newsletter.tsx` | Suppression de toute clé en dur au profit de la variable d'environnement | ✅ Terminé |
+| 5 | **Optimisation LCP détail audio** | `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Chargement prioritaire `priority` actif sur la couverture de conte | ✅ Terminé |
