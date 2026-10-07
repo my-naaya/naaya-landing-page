@@ -33,3 +33,4 @@
 | 3 | **Sécurisation du flux Stripe** | `src/services/stripe.ts`, `functions/index.js` | Vérification stricte des prix en base Firestore côté serveur et tests unitaires Stripe | ✅ Terminé |
 | 4 | **Nettoyage clé reCAPTCHA** | `src/components/Newsletter.tsx` | Suppression de toute clé en dur au profit de la variable d'environnement | ✅ Terminé |
 | 5 | **Optimisation LCP détail audio** | `src/app/(shop)/audio/[slug]/AudioContent.tsx` | Chargement prioritaire `priority` actif sur la couverture de conte | ✅ Terminé |
+| 6 | **Protection Tableau de bord Admin** | `apphosting.yaml`, `src/app/(admin)/` | Secret `ADMIN_PASSWORD` configuré dans Secret Manager et authentification validée | ✅ Terminé |

@@ -39,6 +39,7 @@ Ces fonctionnalités sont codées, testées et déployées en production sur `ht
 
 ### ⚙️ Sécurité, Base de données & Infrastructure
 - **Règles Firestore durcies** (`firestore.rules`) : 373 lignes déployées en production sur le projet `naaya-landing-page-v37b8` (verrouillage anti-falsification des commandes, isolation RGPD des profils parents/enfants et collections serveur fermées).
+- **Tableau de bord Administrateur** (`/naaya-admin-control`) : Protection d'accès via le secret `ADMIN_PASSWORD` approvisionné dans Google Cloud Secret Manager et vérifié en production.
 - **Hébergement** : Firebase App Hosting (Support SSR/ISR).
 - **Gestion des Formulaires** :
   - Protection reCAPTCHA v3 propre sans clé de secours en dur (`Newsletter.tsx`, `src/services/newsletter.ts`).
@@ -57,7 +58,6 @@ Ces fonctionnalités sont codées, testées et déployées en production sur `ht
 ## 3. 📝 Ce qu'il reste à faire (To Do)
 
 - [ ] **Tests E2E** : Ajouter des tests automatisés Playwright pour le parcours d'achat complet (Audio / Boîte -> Panier -> Stripe).
-- [ ] **Secret Manager** : Vérifier la présence du secret `ADMIN_PASSWORD` dans la console Google Cloud si nécessaire.
 
 ---
 *Dernière mise à jour par l'Agent Antigravity le 07/10/2026.*
