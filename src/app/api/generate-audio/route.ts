@@ -13,16 +13,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdminApp } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
+import { getAudioThemeByCulture } from "@/config/audioThemes";
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-audio
-//    Reçoit : { storyText, recipientEmail, recipientName, storyTitle? }
+//    Reçoit : { storyText, recipientEmail, recipientName, storyTitle?, culture? }
 //    Retourne : { success, audioUrl } ou { error }
 // ─────────────────────────────────────────────
 export async function POST(req: NextRequest) {
     try {
         // Extraire les paramètres du corps de la requête
-        const { storyText, recipientEmail, recipientName, storyTitle } = await req.json();
+        const { storyText, recipientEmail, recipientName, storyTitle, culture } = await req.json();
 
         // ── Validation des paramètres ──
         if (!storyText || !recipientEmail || !recipientName) {
@@ -34,10 +35,10 @@ export async function POST(req: NextRequest) {
 
         // Vérifier les clés API
         const elevenLabsKey = process.env.ELEVENLABS_API_KEY;
-        const elevenLabsVoiceId = process.env.ELEVENLABS_VOICE_ID;
+        const elevenLabsVoiceId = process.env.ELEVENLABS_VOICE_ID || "pFZP5JQG7iQjIQuC4Bku"; // Voix Lily par défaut
         const brevoKey = process.env.BREVO_API_KEY;
 
-        if (!elevenLabsKey || !elevenLabsVoiceId) {
+        if (!elevenLabsKey) {
             return NextResponse.json(
                 { error: "Clés ElevenLabs manquantes dans .env.local" },
                 { status: 500 }
@@ -49,6 +50,8 @@ export async function POST(req: NextRequest) {
                 { status: 500 }
             );
         }
+
+        const audioTheme = getAudioThemeByCulture(culture);
 
         // ─────────────────────────────────────────────
         // ÉTAPE 1 : Générer l'audio avec ElevenLabs TTS
@@ -113,6 +116,9 @@ export async function POST(req: NextRequest) {
                     recipientEmail,
                     recipientName,
                     storyTitle: storyTitle || "Histoire naaya",
+                    culture: audioTheme.cultureName,
+                    themeTitle: audioTheme.title,
+                    voice: "Lily",
                 },
             },
         });
@@ -167,8 +173,9 @@ export async function POST(req: NextRequest) {
                 Bonjour <strong>${recipientName}</strong>,
               </p>
               <p style="margin:0 0 24px; color:#1a281f; font-size:16px; line-height:1.6;">
-                La version audio de <strong>${emailTitle}</strong> vient d'être créée avec magie ✨<br>
-                Elle est prête à être écoutée et partagée !
+                La version audio de <strong>${emailTitle}</strong> vient d&apos;être créée avec la voix douce de Lily ✨<br>
+                ${audioTheme.emoji} <strong>Univers sonore :</strong> ${audioTheme.cultureName} · ${audioTheme.title}<br>
+                Elle est prête à être écoutée et partagée avec votre enfant !
               </p>
 
               <!-- Bouton principal -->
