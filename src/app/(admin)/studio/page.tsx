@@ -42,6 +42,7 @@ import {
     trackStoryDraftSaved,
     trackStoryBoxAddedToCart,
 } from '@/lib/analytics';
+import { saveStudioStoryContext } from "@/lib/studioStorage";
 
 // ── Données des sélecteurs guidés du Studio ──
 const CULTURES = [
@@ -373,8 +374,12 @@ export default function StudioPage() {
             return;
         }
 
-        localStorage.setItem("naaya_studio_story", finalStory);
-        localStorage.setItem("naaya_child_name", childName.trim() || "Mon enfant");
+        saveStudioStoryContext({
+            storyText: finalStory,
+            childName: childName.trim() || "Mon enfant",
+            selectedCulture,
+            selectedTheme,
+        });
         router.push("/studio/enregistrement");
     };
 

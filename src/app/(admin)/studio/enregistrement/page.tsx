@@ -7,6 +7,7 @@ import { generateAudioAndSendEmail } from "@/services/audioService";
 import { Play, Pause, ChevronDown, Mic, Square, RotateCcw, Download, Volume2, Send, CheckCircle } from 'lucide-react';
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { getStudioStoryContext } from "@/lib/studioStorage";
 
 export default function RecordingStudioPage() {
     const router = useRouter();
@@ -30,6 +31,10 @@ export default function RecordingStudioPage() {
     const [aiAudioUrl, setAiAudioUrl] = useState<string | null>(null);
     const [showElevenLabsPanel, setShowElevenLabsPanel] = useState(false);
 
+    const [selectedCulture, setSelectedCulture] = useState("Afrique");
+    const [selectedTheme, setSelectedTheme] = useState("Amitié & partage");
+    const [childName, setChildName] = useState("Mon enfant");
+
     // Configuration statique pour le visualiseur audio
     const VISUALIZER_BARS = [
         { height: 24, delay: 100 }, { height: 14, delay: 300 },
@@ -51,9 +56,14 @@ export default function RecordingStudioPage() {
     const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
-        const savedStory = localStorage.getItem("naaya_studio_story");
-        if (savedStory) {
-            setTimeout(() => setStoryText(savedStory), 0);
+        const context = getStudioStoryContext();
+        if (context.storyText && context.storyText.trim()) {
+            setTimeout(() => {
+                setStoryText(context.storyText);
+                setSelectedCulture(context.selectedCulture);
+                setSelectedTheme(context.selectedTheme);
+                setChildName(context.childName);
+            }, 0);
         } else {
             router.push("/studio");
         }
@@ -105,7 +115,7 @@ export default function RecordingStudioPage() {
                 storyText,
                 recipientEmail: recipientEmail.trim(),
                 recipientName: recipientName.trim(),
-                storyTitle: "Histoire naaya",
+                storyTitle: `Conte naaya pour ${childName} (${selectedCulture})`,
             });
             setAiAudioUrl(result.audioUrl);
             toast.dismiss();

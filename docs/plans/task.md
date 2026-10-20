@@ -43,3 +43,13 @@
 | 3 | **Écoute audio directe sur carte** | `src/app/(shop)/boutique/ShopContent.tsx` | Bouton Play/Pause instantané sur chaque conte avec lecteur unique et animations | ✅ Terminé |
 | 4 | **Ajout rapide au panier (Quick Add)** | `src/app/(shop)/boutique/ShopContent.tsx` | Bouton d'ajout direct au panier sur la boîte et les contes avec toast Sonner | ✅ Terminé |
 | 5 | **Bandeau de réassurance e-commerce** | `src/app/(shop)/boutique/ShopContent.tsx` | 4 piliers naaya (Livraison 80€, Garantie 2 ans, 30j remboursé, Zéro onde) | ✅ Terminé |
+
+## 5. Moteur Audio & Habillage Sonore (Inspiré de Pipecat)
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **Transmission Contexte Culturel** | `src/lib/studioStorage.ts`, `src/app/(admin)/studio/` | Sauvegarde typée de `selectedCulture` et `selectedTheme` dans le localStorage pour l'enregistrement | ✅ Terminé |
+| 2 | **Banque Sonore Culturelle** | `src/config/audioThemes.ts`, `public/audio/ambiances/` | Cartographie et assets sonores par région (Afrique, Asie, Caraïbes, Maghreb, Europe) | ⏳ À faire |
+| 3 | **Mixeur Audio Web (SoundfileMixer)** | `src/lib/audioMixer.ts` | Superposition voix Lily + musique de fond avec ducking dynamique (18% musique) | ⏳ À faire |
+| 4 | **Lecteur Immersif & Téléchargement** | `src/app/(admin)/studio/enregistrement/page.tsx` | Sélecteur d'ambiance, pré-écoute binaurale et export direct MP3 pour la conteuse naaya | ⏳ À faire |
+| 5 | **Pipeline Serveur & Métadonnées** | `src/app/api/generate-audio/route.ts` | Prise en compte de la culture, tag Firebase Storage et personnalisation email Brevo | ⏳ À faire |
+| 6 | **Validation globale & Sécurité** | Vitest, Build Next.js, Obsidian | 0 erreur TypeScript, respect des règles naaya, journalisation | ⏳ À faire |
