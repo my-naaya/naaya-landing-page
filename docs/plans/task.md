@@ -48,7 +48,7 @@
 | # | Tâche / Évolution | Fichiers concernés | Action | Statut |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Transmission Contexte Culturel** | `src/lib/studioStorage.ts`, `src/app/(admin)/studio/` | Sauvegarde typée de `selectedCulture` et `selectedTheme` dans le localStorage pour l'enregistrement | ✅ Terminé |
-| 2 | **Banque Sonore Culturelle** | `src/config/audioThemes.ts`, `public/audio/ambiances/` | Cartographie et assets sonores par région (Afrique, Asie, Caraïbes, Maghreb, Europe) | ⏳ À faire |
+| 2 | **Banque Sonore Culturelle** | `src/config/audioThemes.ts`, `public/audio/ambiances/` | Cartographie et assets sonores par région (Afrique, Asie, Caraïbes, Maghreb, Europe) | ✅ Terminé |
 | 3 | **Mixeur Audio Web (SoundfileMixer)** | `src/lib/audioMixer.ts` | Superposition voix Lily + musique de fond avec ducking dynamique (18% musique) | ⏳ À faire |
 | 4 | **Lecteur Immersif & Téléchargement** | `src/app/(admin)/studio/enregistrement/page.tsx` | Sélecteur d'ambiance, pré-écoute binaurale et export direct MP3 pour la conteuse naaya | ⏳ À faire |
 | 5 | **Pipeline Serveur & Métadonnées** | `src/app/api/generate-audio/route.ts` | Prise en compte de la culture, tag Firebase Storage et personnalisation email Brevo | ⏳ À faire |
