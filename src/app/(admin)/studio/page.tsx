@@ -114,6 +114,10 @@ export default function StudioPage() {
 
     const { messages, status, sendMessage } = useChat({
         transport,
+        onError: (err) => {
+            console.error("[Studio] Erreur lors de la génération :", err);
+            toast.error(err.message || "Erreur lors de la génération de l'histoire.");
+        },
         messages: [
             {
                 id: "welcome-msg",
@@ -231,57 +235,96 @@ export default function StudioPage() {
         }
     };
 
-    // ── Lecteur Audio "Coup de cœur" (10 secondes) via Web Speech API (Priorité 6) ──
+    // ── Lecteur Audio "Coup de cœur" via ElevenLabs (Voix officielle Lily) ──
     const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+    const [isLoadingAudio, setIsLoadingAudio] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const cachedAudioUrlRef = useRef<string | null>(null);
+    const cachedStoryRef = useRef<string | null>(null);
 
-    const handleToggleAudioPreview = () => {
-        if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-            toast.error("La synthèse vocale n'est pas supportée par votre navigateur.");
-            return;
-        }
-
-        if (isPlayingAudio) {
-            window.speechSynthesis.cancel();
-            setIsPlayingAudio(false);
-            return;
-        }
-
+    const handleToggleAudioPreview = async () => {
         const targetStory = currentStory.trim();
         if (!targetStory) {
             toast.error("Veuillez d'abord générer une histoire.");
             return;
         }
 
-        // Analytics : Écoute de l'extrait audio
-        trackStoryAudioPreview();
-
-        // Découper les 2 premières phrases ou ~160 caractères
-        const sentences = targetStory.split(/([.!?])/).slice(0, 4).join("").trim();
-        const previewText = sentences || targetStory.slice(0, 160);
-
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(previewText);
-        utterance.lang = "fr-FR";
-        utterance.pitch = 1.05;
-        utterance.rate = 0.92;
-
-        const voices = window.speechSynthesis.getVoices();
-        const frVoice = voices.find(v => v.lang.startsWith("fr") && (v.name.includes("Audrey") || v.name.includes("Thomas") || v.name.includes("Natural") || v.name.includes("Google")));
-        if (frVoice) {
-            utterance.voice = frVoice;
+        // Si l'audio est déjà en cours de lecture, on met en pause
+        if (isPlayingAudio && audioRef.current) {
+            audioRef.current.pause();
+            setIsPlayingAudio(false);
+            return;
         }
 
-        utterance.onstart = () => setIsPlayingAudio(true);
-        utterance.onend = () => setIsPlayingAudio(false);
-        utterance.onerror = () => setIsPlayingAudio(false);
+        // Si un extrait est déjà chargé pour cette histoire exacte, on le rejoue directement
+        if (audioRef.current && cachedStoryRef.current === targetStory && cachedAudioUrlRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play().then(() => {
+                setIsPlayingAudio(true);
+            }).catch(() => {
+                setIsPlayingAudio(false);
+            });
+            return;
+        }
 
-        window.speechSynthesis.speak(utterance);
+        // Sinon, génération de l'extrait audio via ElevenLabs
+        setIsLoadingAudio(true);
+        try {
+            trackStoryAudioPreview();
+
+            const res = await fetch("/api/preview-audio", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: targetStory }),
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || "Impossible de générer l'extrait audio.");
+            }
+
+            const blob = await res.blob();
+            const audioUrl = URL.createObjectURL(blob);
+
+            // Nettoyage de l'ancien URL révoqué
+            if (cachedAudioUrlRef.current) {
+                URL.revokeObjectURL(cachedAudioUrlRef.current);
+            }
+
+            cachedAudioUrlRef.current = audioUrl;
+            cachedStoryRef.current = targetStory;
+
+            if (!audioRef.current) {
+                audioRef.current = new Audio();
+            }
+
+            const audio = audioRef.current;
+            audio.src = audioUrl;
+            audio.onplay = () => setIsPlayingAudio(true);
+            audio.onpause = () => setIsPlayingAudio(false);
+            audio.onended = () => setIsPlayingAudio(false);
+            audio.onerror = () => {
+                setIsPlayingAudio(false);
+                toast.error("Erreur lors de la lecture de l'extrait audio.");
+            };
+
+            await audio.play();
+            setIsPlayingAudio(true);
+        } catch (err: any) {
+            console.error("[Studio] Erreur aperçu audio :", err);
+            toast.error(err.message || "Erreur lors de la génération de l'extrait audio.");
+        } finally {
+            setIsLoadingAudio(false);
+        }
     };
 
     useEffect(() => {
         return () => {
-            if (typeof window !== "undefined" && "speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
+            if (cachedAudioUrlRef.current) {
+                URL.revokeObjectURL(cachedAudioUrlRef.current);
             }
         };
     }, []);
@@ -610,18 +653,26 @@ export default function StudioPage() {
                             <div className="flex items-center gap-2">
                                 {hasStory && (
                                     <>
-                                        {/* Bouton Pré-écoute audio 10s (Priorité 6) */}
+                                        {/* Bouton Pré-écoute audio avec voix ElevenLabs (Lily) */}
                                         <button
                                             type="button"
                                             onClick={handleToggleAudioPreview}
+                                            disabled={isLoadingAudio}
                                             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs ${
                                                 isPlayingAudio
                                                     ? 'bg-naaya-terracotta text-white shadow-sm animate-pulse'
+                                                    : isLoadingAudio
+                                                    ? 'bg-stone-100 text-stone-400 border border-stone-200 cursor-wait'
                                                     : 'bg-white text-stone-700 hover:text-naaya-terracotta border border-stone-200 hover:border-naaya-terracotta/40'
                                             }`}
-                                            title="Écouter un extrait de 10 secondes lu par la voix du conteur"
+                                            title="Écouter un extrait lu par la voix de la conteuse naaya"
                                         >
-                                            {isPlayingAudio ? (
+                                            {isLoadingAudio ? (
+                                                <>
+                                                    <Loader2 className="w-3 h-3 animate-spin text-naaya-terracotta" />
+                                                    <span>Génération voix...</span>
+                                                </>
+                                            ) : isPlayingAudio ? (
                                                 <>
                                                     <Square className="w-3 h-3 fill-current" />
                                                     <span>Pause</span>
@@ -634,7 +685,7 @@ export default function StudioPage() {
                                             ) : (
                                                 <>
                                                     <Play className="w-3 h-3 fill-current text-naaya-terracotta" />
-                                                    <span>Écouter l&apos;extrait (10s)</span>
+                                                    <span>Écouter l&apos;extrait</span>
                                                 </>
                                             )}
                                         </button>
