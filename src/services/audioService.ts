@@ -11,6 +11,7 @@ export interface GenerateAudioParams {
     recipientEmail: string;  // Email de la personne qui recevra le lien audio
     recipientName: string;   // Prénom (pour personnaliser l'email)
     storyTitle?: string;     // Titre optionnel de l'histoire
+    culture?: string;        // Région culturelle (ex: Afrique, Asie, etc.)
 }
 
 /** Résultat retourné par le pipeline */
@@ -20,6 +21,24 @@ export interface GenerateAudioResult {
     fileName: string;       // Nom du fichier dans Storage
     emailSent: boolean;     // Confirmation d'envoi Brevo
     brevoMessageId?: string; // ID du message dans Brevo (pour traçabilité)
+}
+
+/**
+ * Récupère un aperçu vocal express (voix Lily) pour le texte fourni.
+ */
+export async function fetchPreviewAudioBlob(storyText: string): Promise<Blob> {
+    const response = await fetch("/api/preview-audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: storyText }),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Erreur aperçu audio (${response.status})`);
+    }
+
+    return response.blob();
 }
 
 /**

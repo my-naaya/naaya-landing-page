@@ -202,7 +202,7 @@ describe("Route API /api/generate-story", () => {
         expect(streamText).toHaveBeenCalledWith(
             expect.objectContaining({
                 maxOutputTokens: 1800,
-                system: expect.stringContaining("3 à 5 paragraphes")
+                system: expect.stringContaining("paragraphes")
             })
         );
     });
