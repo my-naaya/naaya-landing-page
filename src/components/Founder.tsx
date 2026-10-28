@@ -20,7 +20,7 @@ const Founder: React.FC = () => {
                                     sizes="(max-width: 768px) 256px, 320px"
                                 />
                             </div>
-                            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-20 h-20 md:w-24 md:h-24 bg-naaya-sand/40 rounded-full blur-xl -z-0"></div>
+                            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-20 h-20 md:w-24 md:h-24 bg-naaya-yellow/30 rounded-full blur-xl -z-0"></div>
                             <div className="absolute bottom-0 left-0 -ml-4 -mb-4 w-24 h-24 md:w-32 md:h-32 bg-naaya-terracotta/10 rounded-full blur-xl -z-0"></div>
                         </div>
                     </div>

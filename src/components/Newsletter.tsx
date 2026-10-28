@@ -80,10 +80,10 @@ const Newsletter: React.FC = () => {
 
     return (
         <section id="newsletter" className="scroll-mt-24 py-16 md:py-24 bg-naaya-green text-naaya-cream text-left md:text-center px-4 md:px-6 relative overflow-hidden">
-            <div className="max-w-2xl mx-auto relative z-10">
-                <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 animate-bounce" />
+            <div className="max-w-3xl mx-auto relative z-10">
+                <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 hover:scale-110 transition-transform duration-300" />
 
-                <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-cream mb-4 md:mb-6 font-heading leading-tight">Ne manquez pas le lancement !</h2>
+                <h2 className="text-[clamp(1.2rem,4.2vw,2.75rem)] font-extrabold text-naaya-cream mb-4 md:mb-6 font-heading leading-tight whitespace-nowrap">Ne manquez pas le lancement !</h2>
                 <p className="text-base sm:text-lg md:text-xl text-naaya-cream/70 mb-8 leading-relaxed">
                     Inscrivez-vous pour être alerté du lancement de la campagne de financement participatif et bénéficiez de <span className="text-white font-bold">-20% sur les premières boîtes ("Early Birds").</span>
                 </p>
@@ -103,7 +103,7 @@ const Newsletter: React.FC = () => {
                                     type="text"
                                     required
                                     placeholder="Votre prénom"
-                                    className="w-full px-5 py-3 md:px-6 md:py-4 rounded-xl text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
+                                    className="w-full px-5 py-3 md:px-6 md:py-4 rounded-full text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
                                     value={firstName}
                                     onChange={(e) => setFirstName(e.target.value)}
                                     disabled={status === 'loading'}
@@ -117,7 +117,7 @@ const Newsletter: React.FC = () => {
                                         type="email"
                                         required
                                         placeholder="Votre email de parent génial"
-                                        className="w-full px-5 py-3 md:px-6 md:py-4 rounded-xl text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
+                                        className="w-full px-5 py-3 md:px-6 md:py-4 rounded-full text-naaya-dark bg-naaya-cream border-2 border-transparent focus:border-naaya-terracotta focus:outline-none transition-colors disabled:opacity-70 text-base md:text-lg"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         disabled={status === 'loading'}
@@ -126,7 +126,7 @@ const Newsletter: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={status === 'loading'}
-                                    className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:-translate-y-1 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg font-heading"
+                                    className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-500 text-white font-bold rounded-full shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg font-heading"
                                 >
                                     {status === 'loading' ? (
                                         <>

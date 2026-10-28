@@ -2,8 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Sword as SwordIcon } from 'lucide-react';
-import { IconSparkles } from './Icons';
+import { Sparkles, Heart, ShieldCheck, Compass } from 'lucide-react';
 
 interface HeroProps {
     ctaId?: string;
@@ -14,11 +13,12 @@ const Hero: React.FC<HeroProps> = ({
     ctaId = "newsletter", 
     ctaText = "Rejoindre l'aventure" 
 }) => {
-    const arguments_marketing = [
-        "Stimule l’imaginaire",
-        "Crée des moments de partage",
-        "Sans écran, sans onde",
-        "Renforce l’identité culturelle"
+    // Arguments marketing bienveillants avec leurs icônes dédiées (adieu l'épée de combat !)
+    const argumentsMarketing = [
+        { label: "Stimule l’imaginaire", icon: Sparkles },
+        { label: "Crée des moments de partage", icon: Heart },
+        { label: "Sans écran, sans onde", icon: ShieldCheck },
+        { label: "Renforce l’identité culturelle", icon: Compass }
     ];
 
     const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -33,9 +33,10 @@ const Hero: React.FC<HeroProps> = ({
         <section className="relative w-full overflow-hidden pt-[50px] pb-16 md:pt-[50px] md:pb-32 px-4 md:px-6 bg-gradient-to-b from-naaya-cream to-[#fff5d6]">
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
 
-                {/* Text Content */}
+                {/* Contenu textuel à gauche */}
                 <div className="order-1 flex flex-col items-start text-left">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-sm text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in backdrop-blur-sm font-heading">
+                    {/* Badge Ulule avec bordure vert sauge douce */}
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/80 border border-naaya-sage shadow-xs text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in backdrop-blur-sm font-heading">
                         <Image 
                             src="/assets/logo-ulule.webp" 
                             alt="Ulule" 
@@ -55,20 +56,27 @@ const Hero: React.FC<HeroProps> = ({
                         naaya est une <strong>conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-8 mb-8 md:mb-12 w-full max-w-2xl bg-naaya-cream/60 p-6 md:p-8 rounded-3xl border border-white/50 shadow-sm backdrop-blur-md">
-                        {arguments_marketing.map((arg, index) => (
-                            <div key={index} className="flex items-center gap-3 md:gap-4 text-left">
-                                <SwordIcon size={32} className="text-naaya-terracotta flex-shrink-0" />
-                                <span className="text-base md:text-lg font-bold text-naaya-dark leading-tight">{arg}</span>
-                            </div>
-                        ))}
+                    {/* Grille des 4 atouts phares avec icônes bienveillantes */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 gap-x-8 mb-8 md:mb-12 w-full max-w-2xl bg-naaya-cream/70 p-6 md:p-8 rounded-3xl border border-white/60 shadow-xs backdrop-blur-md">
+                        {argumentsMarketing.map((arg, index) => {
+                            const IconComponent = arg.icon;
+                            return (
+                                <div key={index} className="flex items-center gap-3 md:gap-4 text-left">
+                                    <div className="w-10 h-10 rounded-full bg-naaya-terracotta/10 flex items-center justify-center flex-shrink-0 text-naaya-terracotta">
+                                        <IconComponent size={20} />
+                                    </div>
+                                    <span className="text-sm md:text-base font-bold text-naaya-dark leading-tight">{arg.label}</span>
+                                </div>
+                            );
+                        })}
                     </div>
 
+                    {/* Boutons d'action harmonisés en rounded-full */}
                     <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto font-heading">
                         <a
                             href={`#${ctaId}`}
                             onClick={(e) => handleScroll(e, ctaId)}
-                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-2xl shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-1 active:translate-y-0 text-center whitespace-nowrap"
+                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-full shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(233,78,22,0.6)] transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-center whitespace-nowrap"
                             aria-label={ctaText}
                         >
                             {ctaText}
@@ -76,7 +84,7 @@ const Hero: React.FC<HeroProps> = ({
                         <a
                             href="#how-it-works"
                             onClick={(e) => handleScroll(e, 'how-it-works')}
-                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-2xl hover:bg-white transition-colors text-center shadow-sm hover:shadow-md whitespace-nowrap"
+                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white transition-colors text-center shadow-xs hover:shadow-sm whitespace-nowrap"
                             aria-label="Découvrir le fonctionnement"
                         >
                             Découvrir
@@ -84,11 +92,13 @@ const Hero: React.FC<HeroProps> = ({
                     </div>
                 </div>
 
-                {/* Hero Image */}
+                {/* Composition Visuelle : L'enfant qui écoute + La véritable boîte naaya */}
                 <div className="order-2 relative flex justify-center mt-8 md:mt-0">
-                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[130%] h-[130%] bg-naaya-sage/40 rounded-full blur-3xl -z-10 animate-pulse"></div>
+                    {/* Halo doux d'ambiance */}
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[130%] h-[130%] bg-naaya-yellow/30 rounded-full blur-3xl -z-10 animate-pulse"></div>
 
-                    <div className="relative w-full max-w-[280px] md:max-w-md animate-float">
+                    <div className="relative w-full max-w-[280px] md:max-w-md">
+                        {/* Photo principale de l'enfant émerveillé */}
                         <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border-4 md:border-8 border-white shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500 ease-out">
                             <Image
                                 src="/assets/header-child.webp"
@@ -100,14 +110,37 @@ const Hero: React.FC<HeroProps> = ({
                             />
                         </div>
 
-                        {/* Floating badge */}
-                        <div className="absolute -bottom-4 md:-bottom-6 -right-2 md:-right-4 bg-naaya-cream p-3 md:p-5 rounded-2xl shadow-xl flex items-center gap-3 md:gap-4 animate-float border border-naaya-dark/5 max-w-[160px] md:max-w-[200px]">
-                            <div className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0 rounded-full bg-naaya-green flex items-center justify-center text-white font-bold text-lg md:text-xl">
+                        {/* Carte produit en avant-plan : La conteuse naaya en bois durable */}
+                        <div className="absolute -bottom-6 -left-4 md:-bottom-8 md:-left-8 bg-white/95 p-2.5 md:p-3 rounded-2xl md:rounded-3xl shadow-xl flex items-center gap-3 border border-naaya-dark/10 max-w-[210px] md:max-w-[240px] z-20 backdrop-blur-md animate-float">
+                            <div className="w-14 h-14 md:w-16 md:h-16 relative rounded-xl overflow-hidden flex-shrink-0 bg-naaya-cream border border-naaya-dark/5">
+                                <Image
+                                    src="/assets/naaya_storyteller_box.png"
+                                    alt="La conteuse audio sans écran naaya en bois durable"
+                                    fill
+                                    className="object-cover"
+                                />
+                            </div>
+                            <div className="text-left">
+                                <span className="inline-block px-1.5 py-0.5 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta text-xs font-bold uppercase tracking-wider mb-0.5">
+                                    Objet en bois
+                                </span>
+                                <p className="text-naaya-dark font-extrabold text-xs md:text-sm leading-tight">
+                                    La boîte naaya
+                                </p>
+                                <p className="text-[11px] text-naaya-dark/70 font-medium leading-tight mt-0.5">
+                                    0 onde · 0 écran
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Badge de réassurance garantie réparable */}
+                        <div className="absolute -top-3 -right-2 md:-top-4 md:-right-4 bg-naaya-cream/95 p-3 md:p-4 rounded-2xl shadow-lg flex items-center gap-3 border border-naaya-dark/5 max-w-[170px] md:max-w-[190px] z-20 backdrop-blur-sm">
+                            <div className="w-9 h-9 md:w-10 md:h-10 flex-shrink-0 rounded-full bg-naaya-green flex items-center justify-center text-white font-bold text-base md:text-lg">
                                 ∞
                             </div>
-                            <div>
-                                <p className="text-[10px] md:text-xs text-naaya-dark/60 font-bold uppercase tracking-wider mb-0.5 md:mb-1">Garantie</p>
-                                <p className="text-naaya-dark font-extrabold text-base md:text-lg leading-none">Réparable</p>
+                            <div className="text-left">
+                                <p className="text-xs text-naaya-dark/70 font-bold uppercase tracking-wider mb-0.5">Garantie</p>
+                                <p className="text-naaya-dark font-extrabold text-sm md:text-base leading-none">100% réparable</p>
                             </div>
                         </div>
                     </div>

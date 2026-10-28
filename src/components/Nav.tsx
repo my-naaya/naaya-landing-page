@@ -145,7 +145,7 @@ const Nav: React.FC = () => {
                         <a
                             href="/#newsletter"
                             onClick={(e) => handleScroll(e, 'newsletter')}
-                            className="mt-3 text-center py-4 bg-naaya-terracotta text-white rounded-2xl font-bold text-base shadow-md font-heading min-h-[48px] flex items-center justify-center"
+                            className="mt-3 text-center py-4 bg-naaya-terracotta text-white rounded-full font-bold text-base shadow-md font-heading min-h-[48px] flex items-center justify-center"
                         >
                             Pré-commander la boîte
                         </a>

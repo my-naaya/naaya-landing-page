@@ -21,7 +21,7 @@ export default function StudioHighlight() {
                 <div className="text-center max-w-3xl mx-auto mb-14 md:mb-16">
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-4 font-quicksand">
                         <Sparkles className="w-4 h-4" />
-                        <span>Le Studio Naaya</span>
+                        <span>Le studio naaya</span>
                     </div>
 
                     <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-quicksand text-naaya-dark tracking-tight leading-tight">
@@ -30,7 +30,7 @@ export default function StudioHighlight() {
                     </h2>
 
                     <p className="mt-4 text-base sm:text-lg text-stone-700 leading-relaxed max-w-2xl mx-auto">
-                        Le prénom de votre enfant, son univers favori, ses héros... Notre atelier interactif donne vie à une aventure sur-mesure, prête à être écoutée dans sa boîte Naaya.
+                        Le prénom de votre enfant, son univers favori, ses héros... Notre atelier interactif donne vie à une aventure sur-mesure, prête à être écoutée dans sa boîte naaya.
                     </p>
                 </div>
 
@@ -79,7 +79,7 @@ export default function StudioHighlight() {
                                 <span>Recevez la boîte prête</span>
                             </h3>
                             <p className="text-sm text-stone-600 leading-relaxed">
-                                Commandez la conteuse Naaya : son histoire personnalisée est directement intégrée dans la boîte, sans aucun surcoût !
+                                Commandez la conteuse naaya : son histoire personnalisée est directement intégrée dans la boîte, sans aucun surcoût !
                             </p>
                         </div>
                     </div>

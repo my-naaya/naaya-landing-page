@@ -143,10 +143,10 @@ export default function AudioPlayer({
                 preload="metadata"
             />
 
-            {/* Décoration d'ambiance éco-conçue : une note qui s'anime doucement quand l'audio est en cours */}
+            {/* Indicateur d'ambiance : s'anime doucement uniquement quand l'audio est en cours */}
             <div className="absolute top-4 right-5 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-naaya-terracotta inline-block animate-soft-pulse"></span>
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-60">Démo</span>
+                <span className={`w-2 h-2 rounded-full bg-naaya-terracotta inline-block ${isPlaying ? 'animate-soft-pulse' : 'opacity-40'}`}></span>
+                <span className="text-xs uppercase font-bold tracking-wider text-naaya-dark/60">Extrait</span>
             </div>
 
             {/* Infos du titre de l'audio */}
