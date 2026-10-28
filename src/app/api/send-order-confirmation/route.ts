@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
                             <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #555; line-height: 1.8;">
                                 <li><strong>Préparation soignée :</strong> Votre conteuse est inspectée et assemblée sous 24 à 48 heures.</li>
                                 <li><strong>Expédition sécurisée :</strong> Dès la remise au transporteur, vous recevrez un e-mail avec votre numéro de suivi en direct.</li>
-                                <li><strong>Prête à l'écoute :</strong> Zéro écran, zéro onde, conçue en bois certifié FSC pour une utilisation autonome en toute sérénité.</li>
+                                <li><strong>Prête à l'écoute :</strong> Zéro écran, zéro onde, conçue avec des matériaux éco-responsables pour une utilisation autonome en toute sérénité.</li>
                             </ul>
                         </div>
 

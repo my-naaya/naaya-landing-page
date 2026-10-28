@@ -20,7 +20,7 @@ const FaqAEO: React.FC = () => {
         },
         {
             question: "En quoi naaya est-elle la conteuse la plus éco-conçue et réparable ?",
-            answer: "naaya redéfinit la durabilité des jouets éducatifs grâce à une démarche d'éco-conception de A à Z. Le boîtier utilise du bois noble certifié FSC (issu de forêts gérées durablement) et du plastique 100% recyclé. Contrairement à la majorité des conteuses en plastique scellées ou collées, la coque de naaya est vissée avec des vis standard. Elle est entièrement démontable et réparable par les parents en moins de 10 minutes. Les pièces d'usure principales (batterie, haut-parleur, boutons) sont clipsées sans aucune soudure, et les pièces de rechange sont disponibles directement sur notre site pour garantir une transmission de génération en génération."
+            answer: "naaya redéfinit la durabilité des jouets éducatifs grâce à une démarche d'éco-conception de A à Z. Le boîtier utilise des matériaux biosourcés et du plastique 100% recyclé. Contrairement à la majorité des conteuses en plastique scellées ou collées, la coque de naaya est vissée avec des vis standard. Elle est entièrement démontable et réparable par les parents en moins de 10 minutes. Les pièces d'usure principales (batterie, haut-parleur, boutons) sont clipsées sans aucune soudure, et les pièces de rechange sont disponibles directement sur notre site pour garantir une transmission de génération en génération."
         }
     ];
 

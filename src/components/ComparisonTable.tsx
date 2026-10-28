@@ -63,8 +63,8 @@ const comparisonPoints: ComparisonPoint[] = [
         theme: "Durabilité & santé",
         screenTitle: "Plastique collé & onde permanente",
         screenDesc: "Appareils fragiles, émetteurs d'ondes réguliers, composants scellés impossibles à réparer soi-même.",
-        naayaTitle: "Bois durable, 0 onde & 100% réparable",
-        naayaDesc: "Une boîte en bois noble FSC, sans composant soudé. Chaque pièce se remplace en 10 minutes à la maison.",
+        naayaTitle: "Éco-conçue, 0 onde & 100% réparable",
+        naayaDesc: "Une boîte en plastique recyclé et biosourcé, sans composant soudé. Chaque pièce se remplace en 10 minutes à la maison.",
         icon: Wrench,
     },
 ];
@@ -112,8 +112,8 @@ const tableData: ComparisonRow[] = [
     },
     {
         criterion: "Matériaux éco-conçus",
-        description: "Utilisation de bois noble issu de forêts durables et de plastiques recyclés.",
-        naayaValue: "Bois certifié FSC & plastique 100% recyclé",
+        description: "Utilisation de matières biosourcées et de plastiques 100% recyclés.",
+        naayaValue: "Biosourcé & plastique 100% recyclé",
         naayaPass: true,
         competitorA: "Plastique vierge standard",
         competitorAPass: false,
@@ -305,7 +305,7 @@ const ComparisonTable: React.FC = () => {
 
                             <div className="mt-8 pt-6 border-t border-naaya-terracotta/15 flex items-center justify-center gap-2 text-xs font-bold text-naaya-green">
                                 <ShieldCheck className="w-4 h-4 text-naaya-terracotta" />
-                                <span>0 onde · 0 écran · Éco-conçu en bois noble · Réparable pour toujours</span>
+                                <span>0 onde · 0 écran · Éco-conçu & biosourcé · Réparable pour toujours</span>
                             </div>
                         </div>
 

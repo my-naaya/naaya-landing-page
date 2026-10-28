@@ -110,19 +110,19 @@ const Hero: React.FC<HeroProps> = ({
                             />
                         </div>
 
-                        {/* Carte produit en avant-plan : La conteuse naaya en bois durable */}
+                        {/* Carte produit en avant-plan : La conteuse naaya éco-conçue */}
                         <div className="absolute -bottom-6 -left-4 md:-bottom-8 md:-left-8 bg-white/95 p-2.5 md:p-3 rounded-2xl md:rounded-3xl shadow-xl flex items-center gap-3 border border-naaya-dark/10 max-w-[210px] md:max-w-[240px] z-20 backdrop-blur-md animate-float">
                             <div className="w-14 h-14 md:w-16 md:h-16 relative rounded-xl overflow-hidden flex-shrink-0 bg-naaya-cream border border-naaya-dark/5">
                                 <Image
                                     src="/assets/naaya_storyteller_box.png"
-                                    alt="La conteuse audio sans écran naaya en bois durable"
+                                    alt="La conteuse audio sans écran naaya éco-conçue"
                                     fill
                                     className="object-cover"
                                 />
                             </div>
                             <div className="text-left">
                                 <span className="inline-block px-1.5 py-0.5 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta text-xs font-bold uppercase tracking-wider mb-0.5">
-                                    Objet en bois
+                                    Éco-conçue
                                 </span>
                                 <p className="text-naaya-dark font-extrabold text-xs md:text-sm leading-tight">
                                     La boîte naaya
