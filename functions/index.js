@@ -6,6 +6,7 @@ const { auth } = require("firebase-functions/v1");
 const SibApiV3Sdk = require("@getbrevo/brevo");
 const cors = require("cors")({ origin: true });
 const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { processOrderConfirmationEmail } = require("./utils/orderEmail");
 
 const strictCors = require("cors")({
     origin: function (origin, callback) {
@@ -116,7 +117,8 @@ exports.createCheckoutSession = onRequest(
                             error: "Identifiant de produit manquant dans le panier.",
                         });
                     }
-                    docRefs.push(db.collection("products").doc(item.id));
+                    const lookupId = item.id.startsWith("boite-naaya") ? "boite-histoire-naaya" : item.id;
+                    docRefs.push(db.collection("products").doc(lookupId));
                 }
 
                 const productDataMap = new Map();
@@ -318,6 +320,17 @@ exports.createCheckoutSession = onRequest(
                     }
                 };
 
+                // Ajout de la personnalisation dans les métadonnées Stripe si présente
+                const customizedItem = items.find(it => it.customization && it.customization.childName);
+                const customStory = customizedItem ? customizedItem.customization : null;
+                if (customStory) {
+                    sessionParams.metadata.hasCustomStory = 'true';
+                    if (customStory.childName) sessionParams.metadata.childName = String(customStory.childName).slice(0, 50);
+                    if (customStory.storyTitle) sessionParams.metadata.storyTitle = String(customStory.storyTitle).slice(0, 100);
+                    if (customStory.culture) sessionParams.metadata.culture = String(customStory.culture).slice(0, 50);
+                    if (customStory.theme) sessionParams.metadata.theme = String(customStory.theme).slice(0, 50);
+                }
+
                 // Ajout du lien déterministe Firebase <-> Stripe
                 if (firebaseUID) {
                     sessionParams.client_reference_id = firebaseUID;
@@ -325,6 +338,26 @@ exports.createCheckoutSession = onRequest(
                 }
 
                 const session = await stripe.checkout.sessions.create(sessionParams);
+
+                // Sauvegarde sécurisée côté serveur pour que le webhook dispose des détails vérifiés
+                try {
+                    await db.collection("pending_checkouts").doc(session.id).set({
+                        sessionId: session.id,
+                        customerEmail: email || null,
+                        firebaseUID: firebaseUID || null,
+                        items: items.map(it => ({
+                            id: it.id,
+                            name: productDataMap.get(it.id)?.name || it.name || "Article",
+                            price: productDataMap.get(it.id)?.price || it.price || 0,
+                            quantity: it.quantity || 1,
+                            customization: it.customization || null,
+                        })),
+                        customStory: customStory || null,
+                        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                    });
+                } catch (pendingErr) {
+                    console.warn("[createCheckoutSession] Sauvegarde pending_checkouts omise:", pendingErr.message);
+                }
 
                 // Renvoyer l'URL de la page Stripe Checkout
                 return res.status(200).json({
@@ -455,24 +488,20 @@ exports.handleStripeWebhook = onRequest(
             return res.status(400).send(`Webhook Error: ${err.message}`);
         }
 
-        const db = admin.firestore();
+        let eventId = null;
+        try {
+            const db = admin.firestore();
 
-        // ── Vérification d'idempotence ──
-        // On s'assure de ne pas traiter le même événement plusieurs fois (doublons Stripe)
-        const eventId = event.id;
-        const eventRef = db.collection("stripe_events").doc(eventId);
-        const eventDoc = await eventRef.get();
+            // ── Vérification d'idempotence ──
+            // On s'assure de ne pas traiter le même événement plusieurs fois (doublons Stripe)
+            eventId = event.id;
+            const eventRef = db.collection("stripe_events").doc(eventId);
+            const eventDoc = await eventRef.get();
 
-        if (eventDoc.exists) {
-            console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
-            return res.status(200).json({ received: true });
-        }
-
-        // Enregistre l'événement pour marquer comme traité
-        await eventRef.set({
-            processedAt: admin.firestore.FieldValue.serverTimestamp(),
-            type: event.type
-        });
+            if (eventDoc.exists && eventDoc.data()?.status === "completed") {
+                console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
+                return res.status(200).json({ received: true });
+            }
 
         // ── ⚡ OPTIMISATION: Early Return ──
         const allowedEvents = [
@@ -614,7 +643,7 @@ exports.handleStripeWebhook = onRequest(
                 batch.set(orderRef, orderData);
 
                 // Écriture de chaque article de la commande dans la sous-collection orderItems
-                for (const item of lineItems) {
+                lineItems.forEach((item, idx) => {
                     let productType = "other";
                     const desc = item.description?.toLowerCase() || "";
                     if (desc.includes("boîte") || desc.includes("conteuse")) {
@@ -625,7 +654,8 @@ exports.handleStripeWebhook = onRequest(
                         productType = "accessory";
                     }
 
-                    const itemRef = orderRef.collection("orderItems").doc();
+                    // ID déterministe pour éviter les doublons en cas de rejeu
+                    const itemRef = orderRef.collection("orderItems").doc(`item_${idx}`);
                     batch.set(itemRef, {
                         productId: item.price?.product || "unknown",
                         type: productType,
@@ -633,16 +663,16 @@ exports.handleStripeWebhook = onRequest(
                         price: item.price?.unit_amount || 0, // centimes
                         quantity: item.quantity || 1
                     });
-                }
+                });
 
                 await batch.commit();
                 console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès.`);
             } catch (err) {
-                console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err);
+                console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err.message);
                 throw err; // Permet de signaler l'échec à Stripe (qui relancera le webhook)
             }
 
-            // Sync avec Brevo
+            // Sync avec Brevo (Mise à jour du contact)
             if (customerEmail) {
                 try {
                     let firstName = "";
@@ -679,10 +709,63 @@ exports.handleStripeWebhook = onRequest(
                         })
                     });
                     if (response.ok) {
-                        console.log(`Webhook (Brevo): Contact ${customerEmail} mis à jour.`);
+                        console.log(`Webhook (Brevo): Contact mis à jour pour la session ${session.id}.`);
                     }
                 } catch (err) {
-                    console.error("Webhook: Erreur lors de la sync Brevo:", err);
+                    console.error("[Webhook] Erreur lors de la sync Brevo contact:", err.message);
+                }
+            }
+
+            // D. Expédition sécurisée de l'e-mail de confirmation (Server-side)
+            // Déclenché uniquement après validation réelle du paiement et création de la commande
+            if (session.payment_status === "paid" && customerEmail) {
+                let orderItemsForEmail = [];
+                let customStoryForEmail = null;
+
+                try {
+                    const pendingDoc = await db.collection("pending_checkouts").doc(session.id).get();
+                    if (pendingDoc.exists) {
+                        const pendingData = pendingDoc.data();
+                        orderItemsForEmail = pendingData.items || [];
+                        customStoryForEmail = pendingData.customStory || null;
+                    }
+                } catch (pendingErr) {
+                    console.warn(`[Webhook] Lecture pending_checkouts omise pour ${session.id}`);
+                }
+
+                // Fallback sur lineItems Stripe si pending_checkouts n'était pas disponible
+                if (orderItemsForEmail.length === 0 && lineItems.length > 0) {
+                    orderItemsForEmail = lineItems.map((li) => ({
+                        name: li.description || "Article naaya",
+                        price: (li.price?.unit_amount || 0) / 100,
+                        quantity: li.quantity || 1,
+                    }));
+                }
+
+                // Fallback customStory depuis metadata
+                if (!customStoryForEmail && session.metadata?.hasCustomStory === "true") {
+                    customStoryForEmail = {
+                        childName: session.metadata.childName || "",
+                        storyTitle: session.metadata.storyTitle || "",
+                        culture: session.metadata.culture || "",
+                        theme: session.metadata.theme || "",
+                    };
+                }
+
+                try {
+                    await processOrderConfirmationEmail({
+                        brevoApiKey: brevoApiKey.value(),
+                        sessionId: session.id,
+                        customerEmail,
+                        customerName: session.customer_details?.name || "",
+                        amountTotal: session.amount_total,
+                        items: orderItemsForEmail,
+                        customStory: customStoryForEmail,
+                        db
+                    });
+                } catch (emailErr) {
+                    console.error(`[Webhook] Échec envoi confirmation Brevo pour ${session.id}:`, emailErr.message);
+                    throw emailErr; // Relance pour que Stripe rejoue le webhook
                 }
             }
         } else if (event.type.startsWith("customer.subscription")) {
@@ -720,8 +803,23 @@ exports.handleStripeWebhook = onRequest(
             }
         }
 
+        // Marquer l'événement Stripe comme complètement traité (idempotence)
+        await eventRef.set({
+            processedAt: admin.firestore.FieldValue.serverTimestamp(),
+            type: event.type,
+            status: "completed",
+        });
+
         // Confirmer la réception à Stripe
         return res.status(200).json({ received: true });
+        } catch (webhookErr) {
+            console.error(`[Webhook Stripe] Échec critique du traitement de l'événement ${eventId}:`, webhookErr.message);
+            // Réponse 500 explicite pour que Stripe déclenche son mécanisme de rejeu automatique
+            return res.status(500).json({
+                error: "Erreur serveur lors du traitement du webhook Stripe",
+                message: webhookErr.message,
+            });
+        }
     }
 );
 

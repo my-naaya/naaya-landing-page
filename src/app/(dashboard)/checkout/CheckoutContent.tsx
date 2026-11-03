@@ -117,6 +117,7 @@ export default function CheckoutContent() {
             price: item.price,
             quantity: item.quantity,
             image: item.image,
+            customization: item.customization,
         }));
     }, [items]);
 

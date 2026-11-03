@@ -6,6 +6,8 @@
 // Aucun composant React ne doit faire de fetch() direct.
 // =============================================
 
+import type { StoryCustomization } from '@/types/cart';
+
 /** Structure d'un article envoyé à Stripe */
 export interface StripeCheckoutItem {
     id: string;          // Identifiant ou slug produit (requis par le backend pour vérification du prix en base)
@@ -13,6 +15,7 @@ export interface StripeCheckoutItem {
     price: number;       // En euros (ex: 69.99)
     quantity: number;
     image: string;
+    customization?: StoryCustomization;
 }
 
 /** Paramètres de la fonction */

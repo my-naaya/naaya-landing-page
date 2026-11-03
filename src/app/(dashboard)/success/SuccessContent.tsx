@@ -115,9 +115,6 @@ export default function SuccessContent() {
     const [cartCleared, setCartCleared] = useState(false);
     const [emailSent, setEmailSent] = useState(false);
 
-    // Ref pour éviter le double appel de confirmation en mode StrictMode de React
-    const confirmationSentRef = useRef(false);
-
     // Lire le session_id depuis l'URL (?session_id=cs_test_...)
     const sessionId = searchParams.get('session_id');
 
@@ -199,43 +196,15 @@ export default function SuccessContent() {
         }
     }, [sessionId, clearCart, cartCleared, verifySession]);
 
-    // ── Envoi automatique de l'e-mail de confirmation via Brevo ──
+    // ── Statut de l'e-mail (expédié de façon sécurisée côté serveur par le webhook Stripe) ──
     useEffect(() => {
-        if (!sessionId || !sessionData || confirmationSentRef.current) return;
-
-        const effectiveEmail = sessionData.customerEmail || pendingOrder?.email;
-        if (!effectiveEmail) return;
-
-        // Marquer l'envoi pour éviter toute duplication
-        confirmationSentRef.current = true;
-
-        const sendConfirmation = async () => {
-            try {
-                const res = await fetch('/api/send-order-confirmation', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        sessionId,
-                        customerEmail: effectiveEmail,
-                        amountTotal: sessionData.amountTotal,
-                        items: pendingOrder?.items || [],
-                    }),
-                });
-
-                if (res.ok) {
-                    setEmailSent(true);
-                    // Nettoyer la commande en attente après validation
-                    if (typeof window !== 'undefined') {
-                        localStorage.removeItem('naaya_pending_order');
-                    }
-                }
-            } catch (err) {
-                console.error('[Success] Erreur déclenchement email Brevo :', err);
+        if (sessionData?.paymentStatus === 'paid') {
+            setEmailSent(true);
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('naaya_pending_order');
             }
-        };
-
-        sendConfirmation();
-    }, [sessionId, sessionData, pendingOrder]);
+        }
+    }, [sessionData]);
 
     // ── Numéro de commande ──
     const orderNumber = sessionData
