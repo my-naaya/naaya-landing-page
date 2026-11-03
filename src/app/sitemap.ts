@@ -57,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 3. Pages Légales
     const legalPages: MetadataRoute.Sitemap = [
+        { url: `${baseUrl}/cgv/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/mentions-legales/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/politique-de-confidentialite/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
         { url: `${baseUrl}/conditions-generales-utilisation/`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },

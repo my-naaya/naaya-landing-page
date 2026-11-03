@@ -63,6 +63,7 @@ const Footer: React.FC = () => {
                     <div className="col-span-1 pt-1">
                         <h3 className="font-heading font-bold text-lg text-naaya-dark mb-6">Légal</h3>
                         <ul className="space-y-3">
+                            <li><Link href="/cgv/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions générales de vente</Link></li>
                             <li><Link href="/conditions-generales-utilisation/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Conditions d’utilisation</Link></li>
                             <li><Link href="/politique-de-confidentialite/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Politique de confidentialité</Link></li>
                             <li><Link href="/mentions-legales/" className="text-naaya-dark hover:text-naaya-terracotta transition-colors font-medium">Mentions légales</Link></li>
