@@ -450,6 +450,235 @@ exports.createCheckoutSession = onRequest(
 );
 
 // =============================================
+// Logique métier pure de création/régénération de session de solde
+// Permet la testabilité unitaire et l'exécution robuste dans la Cloud Function
+// =============================================
+async function handleCreateBalanceSessionLogic({ orderId, country, customerEmail, db, stripe, siteBaseUrl }) {
+    if (!orderId) {
+        return { statusCode: 400, body: { success: false, error: "Identifiant de commande manquant." } };
+    }
+
+    const orderDoc = await db.collection("orders").doc(orderId).get();
+    if (!orderDoc.exists) {
+        return { statusCode: 404, body: { success: false, error: "Commande introuvable." } };
+    }
+
+    const orderData = orderDoc.data();
+    if (orderData.status !== "deposit_paid" && !orderData.isReservation) {
+        return {
+            statusCode: 400,
+            body: {
+                success: false,
+                error: "Cette commande n'est pas une réservation en attente de solde.",
+            },
+        };
+    }
+
+    // Si la commande est déjà marquée payée en base
+    if (orderData.balanceStatus === "paid" || orderData.status === "paid") {
+        return {
+            statusCode: 409,
+            body: {
+                success: false,
+                code: "ORDER_ALREADY_PAID",
+                error: "Le solde de cette commande est déjà réglé.",
+                sessionId: orderData.balanceSessionId,
+            },
+        };
+    }
+
+    const destCountry = country || orderData.shippingAddress?.country || orderData.shipping_address?.country || "FR";
+    const shipping = calculateShippingFeeForCountry(destCountry);
+    const productBalance = 39.99;
+    const totalBalance = Math.round((productBalance + shipping.fee) * 100) / 100;
+
+    // ── Inspection et expiration sécurisée de l'ancienne session Stripe ──
+    if (orderData.balanceSessionId) {
+        let oldSession;
+        try {
+            oldSession = await stripe.checkout.sessions.retrieve(orderData.balanceSessionId);
+        } catch (retrieveErr) {
+            console.error(`[createBalanceSession] Erreur lors de la récupération de l'ancienne session ${orderData.balanceSessionId}:`, retrieveErr);
+            // Échoue de façon sûre : état incertain, on n'émet pas de nouveau lien
+            return {
+                statusCode: 502,
+                body: {
+                    success: false,
+                    code: "PREVIOUS_SESSION_STATE_UNCERTAIN",
+                    error: `Impossible de vérifier l'état de l'ancienne session Stripe (${orderData.balanceSessionId}) : ${retrieveErr.message}. Aucun nouveau lien n'a été créé par sécurité.`,
+                    sessionId: orderData.balanceSessionId,
+                },
+            };
+        }
+
+        if (!oldSession || typeof oldSession !== "object") {
+            return {
+                statusCode: 502,
+                body: {
+                    success: false,
+                    code: "PREVIOUS_SESSION_STATE_UNCERTAIN",
+                    error: "Données invalides reçues pour l'ancienne session Stripe. Aucun nouveau lien n'a été créé par sécurité.",
+                    sessionId: orderData.balanceSessionId,
+                },
+            };
+        }
+
+        const isPaid = oldSession.payment_status === "paid" || oldSession.status === "complete";
+        if (isPaid) {
+            console.warn(`[createBalanceSession] L'ancienne session ${orderData.balanceSessionId} est DÉJÀ PAYÉE (status: ${oldSession.status}, payment_status: ${oldSession.payment_status}).`);
+            return {
+                statusCode: 409,
+                body: {
+                    success: false,
+                    code: "SESSION_ALREADY_PAID",
+                    error: "L'ancienne session de paiement du solde a déjà été réglée par le client. Aucun nouveau lien n'a été créé pour éviter un double paiement. Veuillez réconcilier la commande.",
+                    sessionId: orderData.balanceSessionId,
+                    sessionStatus: oldSession.status,
+                    paymentStatus: oldSession.payment_status,
+                    amountPaid: oldSession.amount_total,
+                    paymentIntentId: oldSession.payment_intent,
+                },
+            };
+        }
+
+        if (oldSession.status === "open") {
+            // Tentative d'expiration de la session encore ouverte
+            try {
+                const expiredSession = await stripe.checkout.sessions.expire(orderData.balanceSessionId);
+                if (!expiredSession || expiredSession.status !== "expired") {
+                    console.error(`[createBalanceSession] L'expiration n'a pas mis la session en statut expired: ${expiredSession?.status}`);
+                    return {
+                        statusCode: 502,
+                        body: {
+                            success: false,
+                            code: "PREVIOUS_SESSION_NOT_EXPIRED",
+                            error: `La session Stripe précédente n'a pas pu être clôturée avec certitude (statut: ${expiredSession?.status}). Aucun nouveau lien n'a été créé.`,
+                            sessionId: orderData.balanceSessionId,
+                        },
+                    };
+                }
+                console.log(`[createBalanceSession] Ancienne session Stripe expirée avec succès: ${orderData.balanceSessionId}`);
+            } catch (expireErr) {
+                console.error(`[createBalanceSession] Échec lors de la tentative d'expiration de la session ${orderData.balanceSessionId}:`, expireErr);
+                // Ne pas masquer l'erreur d'expiration sans vérifier l'état réel de la session
+                let verifySession;
+                try {
+                    verifySession = await stripe.checkout.sessions.retrieve(orderData.balanceSessionId);
+                } catch (verifyErr) {
+                    return {
+                        statusCode: 502,
+                        body: {
+                            success: false,
+                            code: "PREVIOUS_SESSION_STATE_UNCERTAIN",
+                            error: `Échec de l'expiration et impossible de vérifier le statut de la session: ${expireErr.message}. Aucun nouveau lien n'a été créé.`,
+                            sessionId: orderData.balanceSessionId,
+                        },
+                    };
+                }
+
+                if (verifySession.payment_status === "paid" || verifySession.status === "complete") {
+                    return {
+                        statusCode: 409,
+                        body: {
+                            success: false,
+                            code: "SESSION_ALREADY_PAID",
+                            error: "L'ancienne session a été réglée pendant la tentative d'expiration. Aucun nouveau lien n'a été généré. Veuillez réconcilier la commande.",
+                            sessionId: orderData.balanceSessionId,
+                            sessionStatus: verifySession.status,
+                            paymentStatus: verifySession.payment_status,
+                        },
+                    };
+                }
+
+                if (verifySession.status !== "expired") {
+                    return {
+                        statusCode: 502,
+                        body: {
+                            success: false,
+                            code: "PREVIOUS_SESSION_NOT_EXPIRED",
+                            error: `Impossible de confirmer l'invalidation de l'ancienne session Stripe (statut actuel: ${verifySession.status}). Aucun nouveau lien n'a été créé.`,
+                            sessionId: orderData.balanceSessionId,
+                        },
+                    };
+                }
+            }
+        } else if (oldSession.status === "expired") {
+            console.log(`[createBalanceSession] L'ancienne session ${orderData.balanceSessionId} est déjà expirée.`);
+        } else {
+            console.error(`[createBalanceSession] Statut inattendu pour l'ancienne session ${orderData.balanceSessionId}: ${oldSession.status}`);
+            return {
+                statusCode: 502,
+                body: {
+                    success: false,
+                    code: "PREVIOUS_SESSION_STATE_UNCERTAIN",
+                    error: `Statut inattendu pour l'ancienne session Stripe (${oldSession.status}). Aucun nouveau lien n'a été créé par sécurité.`,
+                    sessionId: orderData.balanceSessionId,
+                },
+            };
+        }
+    }
+
+    const sessionParams = {
+        mode: "payment",
+        line_items: [
+            {
+                price_data: {
+                    currency: "eur",
+                    product_data: {
+                        name: "Solde - La boîte à histoires naaya (39,99 €)",
+                        description: "Règlement du solde restant pour votre conteuse naaya réservée",
+                    },
+                    unit_amount: 3999, // 39,99 €
+                },
+                quantity: 1,
+            },
+            {
+                price_data: {
+                    currency: "eur",
+                    product_data: {
+                        name: `Frais de livraison (${shipping.label})`,
+                        description: `Expédition vers ${destCountry} selon CGV art. 4`,
+                    },
+                    unit_amount: shipping.feeCents,
+                },
+                quantity: 1,
+            },
+        ],
+        success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}&balance=true`,
+        cancel_url: `${siteBaseUrl}/`,
+        locale: "fr",
+        ...( (customerEmail || orderData.customerEmail || orderData.customer_email) && {
+            customer_email: customerEmail || orderData.customerEmail || orderData.customer_email,
+        }),
+        metadata: {
+            isBalancePayment: "true",
+            originalOrderId: orderId,
+            balanceProductPrice: "39.99",
+            shippingFee: shipping.fee.toFixed(2),
+            totalBalance: totalBalance.toFixed(2),
+            destinationCountry: destCountry,
+        },
+    };
+
+    const session = await stripe.checkout.sessions.create(sessionParams);
+
+    return {
+        statusCode: 200,
+        body: {
+            success: true,
+            url: session.url,
+            sessionId: session.id,
+            productBalance: 39.99,
+            shippingFee: shipping.fee,
+            totalBalance,
+            country: destCountry,
+        },
+    };
+}
+
+exports.handleCreateBalanceSessionLogic = handleCreateBalanceSessionLogic;
+
+// =============================================
 // Cloud Function — Création de session Stripe Solde Réservation
 // =============================================
 // Reçoit l'identifiant d'une commande deposit_paid et crée une session
@@ -466,96 +695,20 @@ exports.createBalanceSession = onRequest(
 
             try {
                 const { orderId, country, customerEmail } = req.body;
-                if (!orderId) {
-                    return res.status(400).json({ success: false, error: "Identifiant de commande manquant." });
-                }
-
                 const db = admin.firestore();
-                const orderDoc = await db.collection("orders").doc(orderId).get();
-                if (!orderDoc.exists) {
-                    return res.status(404).json({ success: false, error: "Commande introuvable." });
-                }
-
-                const orderData = orderDoc.data();
-                if (orderData.status !== "deposit_paid" && !orderData.isReservation) {
-                    return res.status(400).json({
-                        success: false,
-                        error: "Cette commande n'est pas une réservation en attente de solde.",
-                    });
-                }
-
-                const destCountry = country || orderData.shippingAddress?.country || orderData.shipping_address?.country || "FR";
-                const shipping = calculateShippingFeeForCountry(destCountry);
-                const productBalance = 39.99;
-                const totalBalance = Math.round((productBalance + shipping.fee) * 100) / 100;
-
                 const stripe = getStripe();
                 const siteBaseUrl = SITE_BASE_URL.value();
 
-                // Expiration sécurisée de l'ancienne session Stripe si elle existe et est encore ouverte
-                if (orderData.balanceSessionId) {
-                    try {
-                        await stripe.checkout.sessions.expire(orderData.balanceSessionId);
-                        console.log(`[createBalanceSession] Ancienne session Stripe expirée avec succès: ${orderData.balanceSessionId}`);
-                    } catch (expireErr) {
-                        // Si la session est déjà terminée ou expirée, Stripe retourne une erreur 400 (ex. resource_missing)
-                        console.warn(`[createBalanceSession] Info: impossible d'expirer l'ancienne session ${orderData.balanceSessionId}:`, expireErr.message);
-                    }
-                }
-
-                const sessionParams = {
-                    mode: "payment",
-                    line_items: [
-                        {
-                            price_data: {
-                                currency: "eur",
-                                product_data: {
-                                    name: "Solde - La boîte à histoires naaya (39,99 €)",
-                                    description: "Règlement du solde restant pour votre conteuse naaya réservée",
-                                },
-                                unit_amount: 3999, // 39,99 €
-                            },
-                            quantity: 1,
-                        },
-                        {
-                            price_data: {
-                                currency: "eur",
-                                product_data: {
-                                    name: `Frais de livraison (${shipping.label})`,
-                                    description: `Expédition vers ${destCountry} selon CGV art. 4`,
-                                },
-                                unit_amount: shipping.feeCents,
-                            },
-                            quantity: 1,
-                        },
-                    ],
-                    success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}&balance=true`,
-                    cancel_url: `${siteBaseUrl}/`,
-                    locale: "fr",
-                    ...( (customerEmail || orderData.customerEmail || orderData.customer_email) && {
-                        customer_email: customerEmail || orderData.customerEmail || orderData.customer_email,
-                    }),
-                    metadata: {
-                        isBalancePayment: "true",
-                        originalOrderId: orderId,
-                        balanceProductPrice: "39.99",
-                        shippingFee: shipping.fee.toFixed(2),
-                        totalBalance: totalBalance.toFixed(2),
-                        destinationCountry: destCountry,
-                    },
-                };
-
-                const session = await stripe.checkout.sessions.create(sessionParams);
-
-                return res.status(200).json({
-                    success: true,
-                    url: session.url,
-                    sessionId: session.id,
-                    productBalance: 39.99,
-                    shippingFee: shipping.fee,
-                    totalBalance,
-                    country: destCountry,
+                const result = await handleCreateBalanceSessionLogic({
+                    orderId,
+                    country,
+                    customerEmail,
+                    db,
+                    stripe,
+                    siteBaseUrl,
                 });
+
+                return res.status(result.statusCode).json(result.body);
             } catch (err) {
                 console.error("[createBalanceSession] Erreur:", err);
                 return res.status(500).json({ success: false, error: err.message });

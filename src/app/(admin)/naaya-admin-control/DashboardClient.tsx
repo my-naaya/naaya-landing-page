@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Lock, LayoutDashboard, Wand2, Package, ShoppingBag, Users, BarChart3, AlertTriangle, TrendingUp, TrendingDown, Coins, Activity, Headphones } from 'lucide-react';
+import { Lock, LayoutDashboard, Wand2, Package, ShoppingBag, Users, BarChart3, AlertTriangle, TrendingUp, TrendingDown, Coins, Activity, Headphones, ShieldAlert } from 'lucide-react';
 import StoryFactory from './StoryFactory';
 import OrdersTab from './OrdersTab';
 import InventoryTab from './InventoryTab';
 import CustomersTab from './CustomersTab';
+import PaymentAnomaliesTab from './PaymentAnomaliesTab';
 import { useDashboardStats } from '@/lib/firebase/admin-stats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PieChart, Pie, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
@@ -21,7 +22,7 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [activeTab, setActiveTab] = useState<'dashboard' | 'storyFactory' | 'orders' | 'inventory' | 'customers'>('dashboard');
+    const [activeTab, setActiveTab] = useState<'dashboard' | 'storyFactory' | 'orders' | 'inventory' | 'customers' | 'anomalies'>('dashboard');
     const [triggerReload, setTriggerReload] = useState(0);
     const stats = useDashboardStats(triggerReload);
     const hashPassword = async (pwd: string) => {
@@ -159,6 +160,15 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                         <Users className="w-5 h-5" />
                         Clients
                     </button>
+                    <button
+                        onClick={() => setActiveTab('anomalies')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium text-sm mt-4 ${
+                            activeTab === 'anomalies' ? 'bg-rose-50 text-rose-700' : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                    >
+                        <ShieldAlert className="w-5 h-5 text-rose-600" />
+                        Anomalies de paiement
+                    </button>
                 </nav>
             </aside>
 
@@ -170,7 +180,8 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                          activeTab === 'storyFactory' ? 'Atelier des histoires' :
                          activeTab === 'orders' ? 'Commandes' :
                          activeTab === 'inventory' ? 'Inventaire' :
-                         'Clients'}
+                         activeTab === 'customers' ? 'Clients' :
+                         'Anomalies de paiement'}
                     </h1>
                     <div className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 font-medium shadow-sm flex items-center gap-2">
                         📅 {new Date().toLocaleDateString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })}
@@ -306,8 +317,10 @@ export default function DashboardClient({ adminPasswordHash }: { adminPasswordHa
                     <OrdersTab />
                 ) : activeTab === 'inventory' ? (
                     <InventoryTab />
-                ) : (
+                ) : activeTab === 'customers' ? (
                     <CustomersTab />
+                ) : (
+                    <PaymentAnomaliesTab />
                 )}
             </main>
         </div>

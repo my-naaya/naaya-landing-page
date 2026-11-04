@@ -389,45 +389,305 @@ describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlemen
         });
     });
 
-    // ── 5. Expiration de l’ancienne session Stripe Checkout ──
-    describe('5. Expiration préventive des sessions Stripe précédentes', () => {
-        it('simule l’appel d’expiration de la session active précédente lors de la création d’une nouvelle session', async () => {
-            const expireSessionMock = vi.fn(async (sessionId: string) => ({ id: sessionId, status: 'expired' }));
+    // ── 5. Récupération de l'état réel et expiration sécurisée dans createBalanceSession ──
+    describe('5. Récupération de l’état réel de l’ancienne session Stripe et régénération sécurisée', () => {
+        // Import de la logique serveur exacte de functions/index.js
+        const { handleCreateBalanceSessionLogic } = require('../functions/index.js');
 
-            // Logique de simulation de createBalanceSession (functions/index.js)
-            const previousSessionId = 'cs_old_active_session_111';
-            const orderData = {
-                status: 'deposit_paid',
-                isReservation: true,
-                balanceSessionId: previousSessionId,
+        const mockDb = {
+            collection: (colName: string) => ({
+                doc: (docId: string) => ({
+                    get: vi.fn(async () => {
+                        const data = mockStore[colName]?.[docId];
+                        return {
+                            id: docId,
+                            exists: !!data,
+                            data: () => (data ? { ...data } : undefined),
+                        };
+                    }),
+                }),
+            }),
+        };
+
+        it('1. Session ouverte : expire l’ancienne session avec succès puis crée la nouvelle session', async () => {
+            const orderId = 'order_test_open_session';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_open_session_1',
+                    customerEmail: 'parent.test@example.com',
+                    shippingAddress: { country: 'FR' },
+                },
             };
 
-            if (orderData.balanceSessionId) {
-                await expireSessionMock(orderData.balanceSessionId);
-            }
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        retrieve: vi.fn().mockResolvedValue({
+                            id: 'cs_open_session_1',
+                            status: 'open',
+                            payment_status: 'unpaid',
+                        }),
+                        expire: vi.fn().mockResolvedValue({
+                            id: 'cs_open_session_1',
+                            status: 'expired',
+                        }),
+                        create: vi.fn().mockResolvedValue({
+                            id: 'cs_new_session_2',
+                            url: 'https://checkout.stripe.com/pay/cs_new_session_2',
+                        }),
+                    },
+                },
+            };
 
-            expect(expireSessionMock).toHaveBeenCalledWith('cs_old_active_session_111');
-        });
-
-        it('absorbe l’erreur sans bloquer la création si l’ancienne session Stripe était déjà fermée ou expirée', async () => {
-            const expireSessionMock = vi.fn(async () => {
-                const err = new Error('This session has already expired.');
-                (err as any).statusCode = 400;
-                throw err;
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
             });
 
-            let errorSwallowed = false;
-            try {
-                try {
-                    await expireSessionMock();
-                } catch (expireErr: any) {
-                    errorSwallowed = true; // Absorbé comme dans functions/index.js
-                }
-            } catch (fatalErr) {
-                errorSwallowed = false;
-            }
+            expect(result.statusCode).toBe(200);
+            expect(result.body.success).toBe(true);
+            expect(result.body.sessionId).toBe('cs_new_session_2');
+            expect(mockStripe.checkout.sessions.retrieve).toHaveBeenCalledWith('cs_open_session_1');
+            expect(mockStripe.checkout.sessions.expire).toHaveBeenCalledWith('cs_open_session_1');
+            expect(mockStripe.checkout.sessions.create).toHaveBeenCalled();
+        });
 
-            expect(errorSwallowed).toBe(true);
+        it('2. Session déjà expirée : crée la nouvelle session directement sans tenter d’expiration redondante', async () => {
+            const orderId = 'order_test_already_expired';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_expired_session_1',
+                    customerEmail: 'parent.test@example.com',
+                    shippingAddress: { country: 'FR' },
+                },
+            };
+
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        retrieve: vi.fn().mockResolvedValue({
+                            id: 'cs_expired_session_1',
+                            status: 'expired',
+                            payment_status: 'unpaid',
+                        }),
+                        expire: vi.fn(),
+                        create: vi.fn().mockResolvedValue({
+                            id: 'cs_new_session_3',
+                            url: 'https://checkout.stripe.com/pay/cs_new_session_3',
+                        }),
+                    },
+                },
+            };
+
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
+            });
+
+            expect(result.statusCode).toBe(200);
+            expect(result.body.success).toBe(true);
+            expect(result.body.sessionId).toBe('cs_new_session_3');
+            expect(mockStripe.checkout.sessions.retrieve).toHaveBeenCalledWith('cs_expired_session_1');
+            expect(mockStripe.checkout.sessions.expire).not.toHaveBeenCalled();
+            expect(mockStripe.checkout.sessions.create).toHaveBeenCalled();
+        });
+
+        it('3. Session complétée / payée : NE CRÉE AUCUN nouveau lien et retourne un statut 409 explicite pour réconciliation', async () => {
+            const orderId = 'order_test_paid_session';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_paid_session_already',
+                    customerEmail: 'parent.test@example.com',
+                    shippingAddress: { country: 'FR' },
+                },
+            };
+
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        retrieve: vi.fn().mockResolvedValue({
+                            id: 'cs_paid_session_already',
+                            status: 'complete',
+                            payment_status: 'paid',
+                            amount_total: 4489,
+                            payment_intent: 'pi_test_paid_123',
+                        }),
+                        expire: vi.fn(),
+                        create: vi.fn(),
+                    },
+                },
+            };
+
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
+            });
+
+            // Rejet avec code explicite 409 Conflict
+            expect(result.statusCode).toBe(409);
+            expect(result.body.success).toBe(false);
+            expect(result.body.code).toBe('SESSION_ALREADY_PAID');
+            expect(result.body.error).toContain('déjà été réglée');
+            expect(result.body.sessionId).toBe('cs_paid_session_already');
+            expect(result.body.paymentStatus).toBe('paid');
+            expect(result.body.amountPaid).toBe(4489);
+
+            // VÉRIFICATION CRITIQUE : aucun appel expire ni create
+            expect(mockStripe.checkout.sessions.expire).not.toHaveBeenCalled();
+            expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
+        });
+
+        it('4. État impossible à déterminer (erreur réseau / API Stripe sur retrieve) : échoue de façon sûre (HTTP 502) sans émettre de lien', async () => {
+            const orderId = 'order_test_retrieve_error';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_unreachable_session',
+                    customerEmail: 'parent.test@example.com',
+                },
+            };
+
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        retrieve: vi.fn().mockRejectedValue(new Error('Stripe API network timeout (ETIMEDOUT)')),
+                        expire: vi.fn(),
+                        create: vi.fn(),
+                    },
+                },
+            };
+
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
+            });
+
+            expect(result.statusCode).toBe(502);
+            expect(result.body.success).toBe(false);
+            expect(result.body.code).toBe('PREVIOUS_SESSION_STATE_UNCERTAIN');
+            expect(result.body.error).toContain('Aucun nouveau lien n\'a été créé par sécurité');
+            expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
+        });
+
+        it('5. Échec d’expiration avec statut non confirmé : ne masque pas l’erreur et n’émet aucun nouveau lien', async () => {
+            const orderId = 'order_test_expire_failure';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_expire_fail_session',
+                    customerEmail: 'parent.test@example.com',
+                },
+            };
+
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        // 1er retrieve : session open
+                        // 2eme retrieve après échec expire : session toujours open !
+                        retrieve: vi.fn()
+                            .mockResolvedValueOnce({
+                                id: 'cs_expire_fail_session',
+                                status: 'open',
+                                payment_status: 'unpaid',
+                            })
+                            .mockResolvedValueOnce({
+                                id: 'cs_expire_fail_session',
+                                status: 'open',
+                                payment_status: 'unpaid',
+                            }),
+                        expire: vi.fn().mockRejectedValue(new Error('Stripe rate limit exceeded on expire')),
+                        create: vi.fn(),
+                    },
+                },
+            };
+
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
+            });
+
+            expect(result.statusCode).toBe(502);
+            expect(result.body.success).toBe(false);
+            expect(result.body.code).toBe('PREVIOUS_SESSION_NOT_EXPIRED');
+            expect(result.body.error).toContain('statut actuel: open');
+            expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
+        });
+
+        it('6. Session payée pendant la tentative d’expiration : détectée lors de la re-vérification, bloque l’émission', async () => {
+            const orderId = 'order_test_race_during_expire';
+            mockStore['orders'] = {
+                [orderId]: {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceSessionId: 'cs_race_session',
+                    customerEmail: 'parent.test@example.com',
+                },
+            };
+
+            const mockStripe = {
+                checkout: {
+                    sessions: {
+                        // 1er retrieve : session open
+                        retrieve: vi.fn()
+                            .mockResolvedValueOnce({
+                                id: 'cs_race_session',
+                                status: 'open',
+                                payment_status: 'unpaid',
+                            })
+                            // 2eme retrieve : le client a payé entre-temps !
+                            .mockResolvedValueOnce({
+                                id: 'cs_race_session',
+                                status: 'complete',
+                                payment_status: 'paid',
+                            }),
+                        expire: vi.fn().mockRejectedValue(new Error('You cannot expire a Checkout Session that is already completed.')),
+                        create: vi.fn(),
+                    },
+                },
+            };
+
+            const result = await handleCreateBalanceSessionLogic({
+                orderId,
+                country: 'FR',
+                customerEmail: 'parent.test@example.com',
+                db: mockDb,
+                stripe: mockStripe,
+                siteBaseUrl: 'https://my-naaya.com',
+            });
+
+            expect(result.statusCode).toBe(409);
+            expect(result.body.success).toBe(false);
+            expect(result.body.code).toBe('SESSION_ALREADY_PAID');
+            expect(result.body.error).toContain('pendant la tentative d\'expiration');
+            expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
         });
     });
 

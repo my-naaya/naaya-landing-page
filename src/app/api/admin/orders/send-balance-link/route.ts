@@ -88,15 +88,27 @@ export async function POST(request: Request) {
                     }),
                 });
 
-                if (stripeRes.ok) {
-                    const stripeData = await stripeRes.json();
-                    if (stripeData.success && stripeData.url) {
-                        balancePaymentUrl = stripeData.url;
-                        balanceSessionId = stripeData.sessionId;
-                    }
+                const stripeData = await stripeRes.json().catch(() => ({}));
+                if (!stripeRes.ok || !stripeData.success) {
+                    console.warn("[send-balance-link] Erreur retournée par createBalanceSession:", stripeData);
+                    return NextResponse.json({
+                        error: stripeData.error || "Impossible de générer le lien de solde Stripe.",
+                        code: stripeData.code,
+                        sessionId: stripeData.sessionId,
+                        sessionStatus: stripeData.sessionStatus,
+                        paymentStatus: stripeData.paymentStatus,
+                    }, { status: stripeRes.status || 400 });
+                }
+
+                if (stripeData.success && stripeData.url) {
+                    balancePaymentUrl = stripeData.url;
+                    balanceSessionId = stripeData.sessionId;
                 }
             } catch (err: any) {
                 console.warn("[send-balance-link] Erreur lors de l'appel createBalanceSession:", err.message);
+                return NextResponse.json({
+                    error: `Erreur de communication avec le service de paiement: ${err.message}`,
+                }, { status: 502 });
             }
         }
 
