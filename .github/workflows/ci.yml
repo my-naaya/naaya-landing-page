@@ -32,11 +32,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: 📦 Installation des dépendances (selon package-lock.json)
+      - name: 📦 Installation des dépendances racine (selon package-lock.json)
         run: npm ci
+
+      - name: 📦 Installation des dépendances Cloud Functions
+        run: npm ci --prefix functions
 
       - name: 🛡️ Exécution des tests de règles de sécurité Firestore avec émulateur
         run: npx firebase-tools emulators:exec --only firestore --project naaya-landing-page "npm run test:rules"
 
       - name: 🧪 Exécution de l'ensemble de la suite de tests Vitest
+        env:
+          NODE_PATH: functions/node_modules
         run: npx vitest run --exclude "tests/firestore.rules.test.ts"
