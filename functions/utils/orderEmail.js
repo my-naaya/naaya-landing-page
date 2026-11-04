@@ -382,14 +382,197 @@ async function finalizeOrderEmailSent({
 }
 
 /**
- * Construit le sujet et le HTML de l'e-mail de confirmation.
+ * Construit le sujet et le HTML de l'e-mail de confirmation spécifique aux réservations avec acompte (deposit_paid).
+ * 
+ * Règles métier strictes (Étape 4) :
+ * - Confirme les 30,00 € reçus au titre de l'acompte.
+ * - Indique le solde produit restant dû de 39,99 € et les frais de livraison différés (4,90 € selon CGV art. 5).
+ * - Précise que le lien de paiement sera envoyé dès confirmation de la production.
+ * - Précise que le solde sera dû dans les 30 jours suivant cette notification.
+ * - Précise expressément qu'aucun prélèvement automatique n'a lieu.
+ * - Ne promet ni expédition sous 24-48h ni priorité de fabrication.
  */
-function buildOrderEmail({ sessionId, cleanEmail, customerName, items, customStory }) {
+function buildDepositOrderEmail({
+    sessionId,
+    cleanEmail,
+    customerName,
+    items,
+    customStory,
+    depositAmount = 30.00,
+    balanceDue = 39.99,
+    shippingFeeDue = 4.90,
+    totalBalanceDue = 44.89,
+}) {
+    const emailSubject = customStory?.childName
+        ? `✨ Réservation confirmée : l'aventure de ${customStory.childName} commence !`
+        : "✨ Confirmation de votre réservation naaya (Acompte bien reçu)";
+
+    const safeItems = Array.isArray(items) ? items : [];
+
+    const itemsHtml = safeItems.length > 0
+        ? safeItems.map((item) => `
+            <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #fae8c8; font-size: 14px;">
+                <div>
+                    <strong style="color: #1a281f;">${item.name || item.title || "Acompte réservation - La boîte à histoires naaya"}</strong>
+                    <div style="color: #777; font-size: 12px; margin-top: 2px;">Quantité : ${item.quantity || 1} &bull; Formule avec acompte</div>
+                </div>
+                <div style="font-weight: bold; color: #1a281f; text-align: right;">
+                    ${depositAmount.toFixed(2).replace(".", ",")} €
+                </div>
+            </div>
+        `).join("")
+        : `<div style="font-size: 14px; color: #666; padding: 12px 0;">Acompte réservation boîte à histoires naaya (30,00 €)</div>`;
+
+    const customStoryHtml = customStory?.childName ? `
+        <div style="background-color: #fffce8; border: 2px solid #f6deae; border-radius: 16px; padding: 20px; margin: 24px 0; text-align: left;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <span style="font-size: 20px;">🌟</span>
+                <span style="font-size: 14px; font-weight: bold; color: #e94e16; text-transform: uppercase; letter-spacing: 0.5px;">Conte sur-mesure inclus</span>
+            </div>
+            <h3 style="margin: 0 0 6px 0; font-size: 18px; color: #1a281f;">
+                ${customStory.storyTitle || `L'aventure de ${customStory.childName}`}
+            </h3>
+            <p style="margin: 0 0 14px 0; font-size: 13px; color: #666;">
+                Monde culturel : <strong>${customStory.culture || "Voyage autour du monde"}</strong> &bull; Thème : <strong>${customStory.theme || "Découverte"}</strong>
+            </p>
+            ${customStory.storyText ? `
+                <div style="background: #ffffff; border-radius: 12px; padding: 14px; border-left: 3px solid #e94e16; font-size: 13px; color: #444; font-style: italic; line-height: 1.6;">
+                    « ${customStory.storyText.slice(0, 320)}${customStory.storyText.length > 320 ? "..." : ""} »
+                </div>
+            ` : ""}
+            <p style="margin: 14px 0 0 0; font-size: 12px; line-height: 1.5; color: #1a281f;">
+                💡 <em>Cette histoire personnalisée sera intégrée dans la conteuse naaya de ${customStory.childName} dès sa fabrication en atelier !</em>
+            </p>
+        </div>
+    ` : "";
+
+    const emailHtml = `
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>${emailSubject}</title>
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #fffce8; font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a281f;">
+            <div style="max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 24px; border: 1px solid #fae8c8; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.04);">
+                <div style="background-color: #1a281f; padding: 32px 24px; text-align: center;">
+                    <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 1px;">NAAYA</h1>
+                    <p style="color: #f6deae; margin: 6px 0 0 0; font-size: 14px;">La boîte à histoires qui fait voyager les enfants</p>
+                </div>
+                <div style="padding: 32px 28px;">
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <span style="display: inline-block; font-size: 40px; margin-bottom: 8px;">✨</span>
+                        <h2 style="margin: 0; color: #e94e16; font-size: 22px; font-weight: 700;">Merci pour votre réservation !</h2>
+                        <p style="color: #555; font-size: 15px; margin: 8px 0 0 0; line-height: 1.6;">
+                            Votre acompte de <strong>${depositAmount.toFixed(2).replace(".", ",")} €</strong> a bien été reçu et validé. Votre boîte à histoires naaya est désormais réservée.
+                        </p>
+                    </div>
+                    <div style="background-color: #f9f9f6; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #666; display: flex; justify-content: space-between;">
+                        <span>Référence de réservation :</span>
+                        <strong style="color: #1a281f; font-family: monospace;">${sessionId.slice(0, 18)}...</strong>
+                    </div>
+                    ${customStoryHtml}
+                    <div style="margin-top: 24px;">
+                        <h4 style="margin: 0 0 12px 0; color: #1a281f; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px;">Détail de votre réservation</h4>
+                        <div style="background-color: #ffffff; border: 1px solid #fae8c8; border-radius: 12px; padding: 8px 16px;">
+                            ${itemsHtml}
+                            <div style="padding: 12px 0; border-top: 1px solid #fae8c8; font-size: 14px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="color: #555;">Acompte réglé aujourd'hui :</span>
+                                    <strong style="color: #1a281f;">${depositAmount.toFixed(2).replace(".", ",")} €</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="color: #555;">Solde produit restant dû :</span>
+                                    <strong style="color: #e94e16;">${balanceDue.toFixed(2).replace(".", ",")} €</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="color: #555;">Frais de livraison applicables (différés) :</span>
+                                    <strong style="color: #1a281f;">${shippingFeeDue.toFixed(2).replace(".", ",")} €</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px dashed #fae8c8; font-size: 15px;">
+                                    <span style="color: #1a281f; font-weight: bold;">Total du solde à régler ultérieurement :</span>
+                                    <strong style="color: #e94e16; font-size: 16px;">${totalBalanceDue.toFixed(2).replace(".", ",")} €</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 28px; background-color: #fcfbf7; border-radius: 16px; padding: 20px; border: 1px solid #eee;">
+                        <h4 style="margin: 0 0 12px 0; color: #1a281f; font-size: 15px;">📦 Prochaines étapes de votre réservation</h4>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #555; line-height: 1.8;">
+                            <li><strong>Confirmation de production :</strong> Dès que la production de votre conteuse est confirmée dans notre atelier, nous vous enverrons un e-mail dédié contenant votre lien de paiement sécurisé pour le solde.</li>
+                            <li><strong>Règlement du solde (30 jours) :</strong> Conformément à nos Conditions Générales de Vente (art. 5), vous disposerez de <strong>30 jours</strong> suivant cette notification pour régler le solde restant de ${balanceDue.toFixed(2).replace(".", ",")} € (majoré des ${shippingFeeDue.toFixed(2).replace(".", ",")} € de frais de livraison différés).</li>
+                            <li><strong>Aucun prélèvement automatique :</strong> Votre carte ne sera jamais débitée automatiquement. Vous conservez la pleine maîtrise du règlement de votre solde via le lien sécurisé reçu par e-mail.</li>
+                            <li><strong>Expédition après règlement du solde :</strong> Dès validation du paiement de votre solde, votre conteuse sera soigneusement expédiée et vous recevrez votre numéro de suivi en direct.</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 30px; text-align: center; border-top: 1px solid #fae8c8; padding-top: 20px;">
+                        <p style="margin: 0; font-size: 13px; color: #777;">Une question sur votre réservation ?</p>
+                        <p style="margin: 6px 0 0 0; font-size: 14px; font-weight: bold; color: #e94e16;">
+                            <a href="mailto:contact@my-naaya.com" style="color: #e94e16; text-decoration: none;">contact@my-naaya.com</a>
+                        </p>
+                    </div>
+                </div>
+                <div style="background-color: #f7f5ed; padding: 20px; text-align: center; font-size: 12px; color: #888;">
+                    <p style="margin: 0 0 4px 0;">naaya &copy; ${new Date().getFullYear()} — Tous droits réservés.</p>
+                    <p style="margin: 0;">L'éveil culturel et l'imaginaire des enfants, sans écran et sans onde.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+    `;
+
+    return { emailSubject, emailHtml };
+}
+
+/**
+ * Construit le sujet et le HTML de l'e-mail de confirmation.
+ * Aiguille automatiquement vers le gabarit d'acompte (deposit_paid)
+ * ou préserve le gabarit intégral existant.
+ */
+function buildOrderEmail({
+    sessionId,
+    cleanEmail,
+    customerName,
+    items,
+    customStory,
+    orderStatus,
+    isReservation,
+    depositAmount,
+    balanceDue,
+    shippingFeeDue,
+    totalBalanceDue,
+}) {
+    const safeItems = Array.isArray(items) ? items : [];
+
+    // Détection stricte d'une réservation avec acompte
+    const isDepositOrder =
+        orderStatus === "deposit_paid" ||
+        isReservation === true ||
+        safeItems.some((item) => {
+            const id = (item.id || item.productId || "").toLowerCase();
+            const name = (item.name || item.title || "").toLowerCase();
+            return id === "acompte-boite-naaya" || name.includes("acompte") || name.includes("réservation");
+        });
+
+    if (isDepositOrder) {
+        return buildDepositOrderEmail({
+            sessionId,
+            cleanEmail,
+            customerName,
+            items: safeItems,
+            customStory,
+            depositAmount: typeof depositAmount === "number" ? depositAmount : 30.00,
+            balanceDue: typeof balanceDue === "number" ? balanceDue : 39.99,
+            shippingFeeDue: typeof shippingFeeDue === "number" ? shippingFeeDue : 4.90,
+            totalBalanceDue: typeof totalBalanceDue === "number" ? totalBalanceDue : 44.89,
+        });
+    }
+
+    // ── GABARIT STANDARD DES COMMANDES INTÉGRALEMENT PAYÉES (PRÉSERVÉ À L'IDENTIQUE) ──
     const emailSubject = customStory?.childName
         ? `✨ Commande confirmée : l'aventure de ${customStory.childName} commence !`
         : "✨ Confirmation de votre commande naaya";
-
-    const safeItems = Array.isArray(items) ? items : [];
 
     const itemsHtml = safeItems.length > 0
         ? safeItems.map((item) => `
@@ -552,13 +735,32 @@ async function processOrderConfirmationEmail({
         return resolution;
     }
 
-    // 2. Construction du template
+    // 1.8 Recherche de données de commande complémentaires (ex: réservation deposit_paid)
+    let orderData = null;
+    if (db && sessionId) {
+        try {
+            const orderDoc = await db.collection("orders").doc(sessionId).get();
+            if (orderDoc && (orderDoc.exists || typeof orderDoc.data === "function")) {
+                orderData = typeof orderDoc.data === "function" ? orderDoc.data() : orderDoc;
+            }
+        } catch (readErr) {
+            // Tolérance aux pannes : fallback transparent
+        }
+    }
+
+    // 2. Construction du template (acompte ou intégral)
     const { emailSubject, emailHtml } = buildOrderEmail({
         sessionId,
         cleanEmail,
         customerName,
         items,
         customStory,
+        orderStatus: orderData?.status,
+        isReservation: orderData?.isReservation,
+        depositAmount: orderData?.depositAmount || orderData?.deposit_amount,
+        balanceDue: orderData?.balanceDue || orderData?.balance_due,
+        shippingFeeDue: orderData?.shippingFeeDue || orderData?.shipping_fee_due,
+        totalBalanceDue: orderData?.totalBalanceDue || orderData?.total_balance_due,
     });
 
     // 2.5 Ultime vérification de l'historique juste avant l'appel réseau Brevo
@@ -702,5 +904,6 @@ module.exports = {
     resolveCanonicalWithConflictFromHistory,
     getAcceptedAttempts,
     buildOrderEmail,
+    buildDepositOrderEmail,
     processOrderConfirmationEmail,
 };

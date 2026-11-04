@@ -190,25 +190,82 @@ export interface OrderItem {
 }
 
 /** Statuts possibles d'une commande */
-export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'paid' | 'deposit_paid' | 'shipped' | 'delivered' | 'cancelled';
 
 /**
  * Une commande client.
  * Collection Firestore : `orders`
  */
 export interface Order {
+    /** Identifiant du document Firestore (= session.id Stripe) */
+    id?: string;
     /** UID Firebase du client (= clé de parents/{userId}) */
-    customer_id: string;
+    customer_id?: string;
+    parentId?: string;
+    customerEmail?: string;
+    customer_email?: string;
     /** Articles commandés (prix figés à l'achat) */
-    items: OrderItem[];
+    items?: OrderItem[];
     /** Montant total en euros */
-    total_amount: number;
+    total_amount?: number;
+    amount_total?: number;
+    amountTotal?: number;
     /** Statut actuel de la commande */
     status: OrderStatus;
     /** ID du PaymentIntent Stripe (renseigné par le backend) */
     stripe_payment_intent_id?: string;
+
+    // ── Champs spécifiques aux réservations avec acompte ──
+    /** Indique si la commande est une réservation avec acompte */
+    isReservation?: boolean;
+    /** Type de réservation ('deposit' = acompte de 30 €) */
+    reservationType?: 'deposit' | 'full';
+    /** Montant de l'acompte versé en euros (30.00 €) */
+    depositAmount?: number;
+    deposit_amount?: number;
+    depositAmountCents?: number;
+    /** Montant du solde restant dû pour le produit en euros (39.99 €) */
+    balanceDue?: number;
+    balance_due?: number;
+    balanceDueCents?: number;
+    /** Frais de livraison différés au solde en euros (4.90 €) */
+    shippingFeeDue?: number;
+    shipping_fee_due?: number;
+    shippingFeeDueCents?: number;
+    /** Montant total du solde dû (produit + livraison) en euros (44.89 €) */
+    totalBalanceDue?: number;
+    total_balance_due?: number;
+    totalBalanceDueCents?: number;
+    /** Statut du solde restant dû ('pending' | 'payment_requested' | 'paid' | 'cancelled') */
+    balanceStatus?: 'pending' | 'payment_requested' | 'paid' | 'cancelled';
+    balance_status?: 'pending' | 'payment_requested' | 'paid' | 'cancelled';
+
+    /** URL de la session de paiement Stripe pour le solde */
+    balancePaymentUrl?: string;
+    /** Identifiant de la session Stripe du solde */
+    balanceSessionId?: string;
+    /** Date d'envoi du lien de paiement du solde par e-mail */
+    balanceNotificationSentAt?: string | Timestamp | any;
+    /** Date d'échéance impérative de 30 jours pour le règlement du solde (CGV art. 5) */
+    balanceDueDeadline?: string | Timestamp | any;
+    /** Date effective de paiement et confirmation du solde */
+    balancePaidAt?: string | Timestamp | any;
+    /** Montant total réglé lors du solde en centimes */
+    balanceAmountPaid?: number;
+    /** Historique des notifications de solde envoyées (audit et réessais sans doublon) */
+    balanceNotificationsHistory?: Array<{
+        sentAt: string;
+        deadline: string;
+        paymentUrl: string;
+        shippingFee: number;
+        totalBalance: number;
+        recipientEmail: string;
+        sentBy?: string;
+    }>;
+
     /** Date de création de la commande */
-    created_at: Timestamp;
+    created_at?: Timestamp | any;
+    createdAt?: Timestamp | any;
 }
 
 // ── Collection: parents ────────────────────────

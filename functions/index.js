@@ -66,6 +66,36 @@ function getBrevoContactsApi() {
     return brevoContactsApiInstance;
 }
 
+// ── Catalogue certifié serveur (Produits officiels naaya & réservations) ──
+// Garantit la reconnaissance immédiate et la certification stricte du prix serveur
+// même si la réplication Firestore n'a pas encore été synchronisée.
+const CERTIFIED_SERVER_PRODUCTS = {
+    "acompte-boite-naaya": {
+        name: "Acompte réservation - La boîte à histoires naaya (30 €)",
+        price: 30.00,
+        main_image: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54",
+        slug: "acompte-boite-naaya",
+    },
+};
+
+// ── Grille tarifaire de livraison par pays (CGV Art. 4 et 7) ──
+const EU_COUNTRY_CODES = [
+    "BE", "LU", "DE", "ES", "IT", "NL", "PT", "AT", "IE", "GR",
+    "FI", "SE", "DK", "PL", "CZ", "SK", "HU", "RO", "BG", "HR",
+    "SI", "EE", "LV", "LT", "CY", "MT"
+];
+
+function calculateShippingFeeForCountry(countryCode) {
+    const raw = (countryCode || "FR").toUpperCase().trim();
+    if (raw === "FR" || raw === "MC") {
+        return { countryCode: raw, fee: 4.90, feeCents: 490, label: "France métropolitaine (4,90 €)" };
+    }
+    if (EU_COUNTRY_CODES.includes(raw)) {
+        return { countryCode: raw, fee: 12.60, feeCents: 1260, label: `Union Européenne - ${raw} (12,60 €)` };
+    }
+    return { countryCode: raw, fee: 14.90, feeCents: 1490, label: `International - ${raw} (14,90 €)` };
+}
+
 // =============================================
 // Cloud Function — Création de session Stripe
 // =============================================
@@ -95,6 +125,20 @@ exports.createCheckoutSession = onRequest(
                     return res.status(400).json({
                         success: false,
                         error: "Le panier est vide.",
+                    });
+                }
+
+                // ── Validation Panier Mixte (Acompte Réservation) ──
+                // Selon le document de cadrage et les CGV (Art. 5), la réservation industrielle avec acompte (30 €)
+                // engage un cycle de fabrication et un solde manuel différé. Elle ne peut être combinée dans le même
+                // panier avec d'autres articles à expédition immédiate.
+                const hasDepositItem = items.some(it => it.id === "acompte-boite-naaya");
+                const hasOtherItems = items.some(it => it.id !== "acompte-boite-naaya");
+
+                if (hasDepositItem && hasOtherItems) {
+                    return res.status(400).json({
+                        success: false,
+                        error: "La réservation avec acompte (30 €) ne peut pas être combinée avec d'autres articles. Veuillez finaliser votre réservation séparément.",
                     });
                 }
 
@@ -132,6 +176,8 @@ exports.createCheckoutSession = onRequest(
                         const itemId = items[index].id;
                         if (snap.exists) {
                             productDataMap.set(itemId, snap.data());
+                        } else if (CERTIFIED_SERVER_PRODUCTS[itemId]) {
+                            productDataMap.set(itemId, CERTIFIED_SERVER_PRODUCTS[itemId]);
                         } else {
                             missingSlugs.push(itemId);
                         }
@@ -237,6 +283,14 @@ exports.createCheckoutSession = onRequest(
                     }
                 }
 
+                // 3.5 Catalogue certifié serveur de secours
+                // Sécurise la reconnaissance immédiate des produits de réservation officiels
+                for (const item of items) {
+                    if (!productDataMap.has(item.id) && CERTIFIED_SERVER_PRODUCTS[item.id]) {
+                        productDataMap.set(item.id, CERTIFIED_SERVER_PRODUCTS[item.id]);
+                    }
+                }
+
                 // 4. Build line items with fetched product data
                 for (const item of items) {
                     const productData = productDataMap.get(item.id);
@@ -273,11 +327,15 @@ exports.createCheckoutSession = onRequest(
                     subtotal += realPrice * item.quantity;
                 }
 
-                // Calculer si la livraison est gratuite (seuil : 80€)
+                // Calculer les frais de livraison
+                // Règle CGV Art. 5 : Pour une réservation avec acompte seule, les frais de livraison ne sont
+                // pas facturés à la commande initiale mais seront ajoutés au lien de paiement du solde de 39,99 €.
+                const isDepositOnly = hasDepositItem && !hasOtherItems;
                 const FREE_SHIPPING_THRESHOLD = 80;
                 const SHIPPING_COST = 4.9;
-                const shippingCost =
-                    subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+                const shippingCost = isDepositOnly
+                    ? 0
+                    : (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST);
 
                 // Ajouter les frais de port si nécessaire
                 if (shippingCost > 0) {
@@ -317,6 +375,14 @@ exports.createCheckoutSession = onRequest(
                     ...(email && { customer_email: email }),
                     metadata: {
                         newsletter: newsletter ? 'true' : 'false',
+                        ...(isDepositOnly && {
+                            isReservation: 'true',
+                            reservationType: 'deposit',
+                            depositAmount: '30.00',
+                            balanceDue: '39.99',
+                            shippingFeeDue: '4.90',
+                            totalBalanceDue: '44.89',
+                        }),
                     }
                 };
 
@@ -353,6 +419,14 @@ exports.createCheckoutSession = onRequest(
                             customization: it.customization || null,
                         })),
                         customStory: customStory || null,
+                        isReservation: isDepositOnly,
+                        ...(isDepositOnly && {
+                            reservationType: 'deposit',
+                            depositAmount: 30.00,
+                            balanceDue: 39.99,
+                            shippingFeeDue: 4.90,
+                            totalBalanceDue: 44.89,
+                        }),
                         createdAt: admin.firestore.FieldValue.serverTimestamp(),
                     });
                 } catch (pendingErr) {
@@ -370,6 +444,121 @@ exports.createCheckoutSession = onRequest(
                     success: false,
                     error: "Une erreur est survenue lors de la création du paiement.",
                 });
+            }
+        });
+    }
+);
+
+// =============================================
+// Cloud Function — Création de session Stripe Solde Réservation
+// =============================================
+// Reçoit l'identifiant d'une commande deposit_paid et crée une session
+// Stripe Checkout hébergée pour le solde produit (39,99 €) et les frais
+// de port applicables selon le pays de destination (CGV Art. 4 et 5).
+// =============================================
+exports.createBalanceSession = onRequest(
+    { region: "europe-west1", invoker: "public", secrets: [stripeSecretKey] },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method !== "POST") {
+                return res.status(405).json({ success: false, error: "Méthode non autorisée" });
+            }
+
+            try {
+                const { orderId, country, customerEmail } = req.body;
+                if (!orderId) {
+                    return res.status(400).json({ success: false, error: "Identifiant de commande manquant." });
+                }
+
+                const db = admin.firestore();
+                const orderDoc = await db.collection("orders").doc(orderId).get();
+                if (!orderDoc.exists) {
+                    return res.status(404).json({ success: false, error: "Commande introuvable." });
+                }
+
+                const orderData = orderDoc.data();
+                if (orderData.status !== "deposit_paid" && !orderData.isReservation) {
+                    return res.status(400).json({
+                        success: false,
+                        error: "Cette commande n'est pas une réservation en attente de solde.",
+                    });
+                }
+
+                const destCountry = country || orderData.shippingAddress?.country || orderData.shipping_address?.country || "FR";
+                const shipping = calculateShippingFeeForCountry(destCountry);
+                const productBalance = 39.99;
+                const totalBalance = Math.round((productBalance + shipping.fee) * 100) / 100;
+
+                const stripe = getStripe();
+                const siteBaseUrl = SITE_BASE_URL.value();
+
+                // Expiration sécurisée de l'ancienne session Stripe si elle existe et est encore ouverte
+                if (orderData.balanceSessionId) {
+                    try {
+                        await stripe.checkout.sessions.expire(orderData.balanceSessionId);
+                        console.log(`[createBalanceSession] Ancienne session Stripe expirée avec succès: ${orderData.balanceSessionId}`);
+                    } catch (expireErr) {
+                        // Si la session est déjà terminée ou expirée, Stripe retourne une erreur 400 (ex. resource_missing)
+                        console.warn(`[createBalanceSession] Info: impossible d'expirer l'ancienne session ${orderData.balanceSessionId}:`, expireErr.message);
+                    }
+                }
+
+                const sessionParams = {
+                    mode: "payment",
+                    line_items: [
+                        {
+                            price_data: {
+                                currency: "eur",
+                                product_data: {
+                                    name: "Solde - La boîte à histoires naaya (39,99 €)",
+                                    description: "Règlement du solde restant pour votre conteuse naaya réservée",
+                                },
+                                unit_amount: 3999, // 39,99 €
+                            },
+                            quantity: 1,
+                        },
+                        {
+                            price_data: {
+                                currency: "eur",
+                                product_data: {
+                                    name: `Frais de livraison (${shipping.label})`,
+                                    description: `Expédition vers ${destCountry} selon CGV art. 4`,
+                                },
+                                unit_amount: shipping.feeCents,
+                            },
+                            quantity: 1,
+                        },
+                    ],
+                    success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}&balance=true`,
+                    cancel_url: `${siteBaseUrl}/`,
+                    locale: "fr",
+                    ...( (customerEmail || orderData.customerEmail || orderData.customer_email) && {
+                        customer_email: customerEmail || orderData.customerEmail || orderData.customer_email,
+                    }),
+                    metadata: {
+                        isBalancePayment: "true",
+                        originalOrderId: orderId,
+                        balanceProductPrice: "39.99",
+                        shippingFee: shipping.fee.toFixed(2),
+                        totalBalance: totalBalance.toFixed(2),
+                        destinationCountry: destCountry,
+                    },
+                };
+
+                const session = await stripe.checkout.sessions.create(sessionParams);
+
+                return res.status(200).json({
+                    success: true,
+                    url: session.url,
+                    sessionId: session.id,
+                    productBalance: 39.99,
+                    shippingFee: shipping.fee,
+                    totalBalance,
+                    country: destCountry,
+                });
+            } catch (err) {
+                console.error("[createBalanceSession] Erreur:", err);
+                return res.status(500).json({ success: false, error: err.message });
             }
         });
     }
@@ -591,6 +780,155 @@ exports.handleStripeWebhook = onRequest(
         // ── Logique de traitement par type d'événement ──
         if (event.type === "checkout.session.completed") {
             const session = event.data.object;
+
+            // ── Cas particulier : Règlement du solde d'une réservation existante ──
+            // Conforme à l'Étape 5 & Sécurisation renforcée :
+            // - Validation de l'existence de la commande, de la devise et du montant
+            // - Protection atomique par transaction Firestore contre les accès concurrents
+            // - Consignation idempotente dans payment_anomalies en cas de doublon (sans remboursement automatique)
+            // - Réponse 200 à Stripe pour éviter les rejeux infinis
+            // - AUCUNE seconde commande créée
+            const isBalancePayment = session.metadata?.isBalancePayment === "true";
+            const originalOrderId = session.metadata?.originalOrderId;
+
+            if (isBalancePayment && originalOrderId) {
+                console.log(`Webhook (Balance): Traitement du règlement du solde pour la commande ${originalOrderId} (Session: ${session.id})`);
+                const originalOrderRef = db.collection("orders").doc(originalOrderId);
+                const anomalyRef = db.collection("payment_anomalies").doc(session.id);
+
+                let transactionResult = null;
+
+                try {
+                    transactionResult = await db.runTransaction(async (transaction) => {
+                        const orderDoc = await transaction.get(originalOrderRef);
+
+                        // 1. Validation de l'existence de la commande d'origine
+                        if (!orderDoc.exists) {
+                            console.error(`Webhook (Balance): Commande d'origine introuvable: ${originalOrderId}`);
+                            transaction.set(anomalyRef, {
+                                type: "orphaned_balance_session",
+                                orderId: originalOrderId,
+                                sessionId: session.id,
+                                paymentIntentId: session.payment_intent || null,
+                                amountTotal: session.amount_total,
+                                currency: session.currency,
+                                status: "requires_investigation",
+                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                                autoRefundExecuted: false,
+                            }, { merge: true });
+                            return { status: "order_not_found" };
+                        }
+
+                        const orderData = orderDoc.data();
+
+                        // 2. Protection atomique contre le double paiement (Concurrence / Race condition)
+                        if (orderData.balanceStatus === "paid" || orderData.balance_status === "paid") {
+                            console.warn(`Webhook (Balance): DOUBLE PAIEMENT DÉTECTÉ pour la commande ${originalOrderId}. La commande est DÉJÀ réglée.`);
+
+                            // Consignation idempotente dans payment_anomalies (sans remboursement automatique)
+                            transaction.set(anomalyRef, {
+                                type: "duplicate_balance_payment",
+                                orderId: originalOrderId,
+                                sessionId: session.id,
+                                paymentIntentId: session.payment_intent || null,
+                                amountTotal: session.amount_total,
+                                currency: session.currency,
+                                customerEmail: session.customer_details?.email || session.customer_email || orderData.customerEmail || null,
+                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                                status: "requires_manual_action",
+                                actionRequired: "Examen manuel par l'administrateur pour remboursement (sans remboursement automatique)",
+                                autoRefundExecuted: false,
+                            }, { merge: true });
+
+                            // Enregistrement d'un drapeau d'alerte sur la commande pour l'admin
+                            transaction.update(originalOrderRef, {
+                                hasPaymentAnomaly: true,
+                                lastAnomalyType: "duplicate_balance_payment",
+                                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            });
+
+                            return { status: "duplicate_payment_detected", anomalyRecorded: true };
+                        }
+
+                        // 3. Validation de la devise
+                        const sessionCurrency = (session.currency || "").toLowerCase();
+                        if (sessionCurrency !== "eur") {
+                            console.error(`Webhook (Balance): Devise invalide (${sessionCurrency}) pour la commande ${originalOrderId}`);
+                            transaction.set(anomalyRef, {
+                                type: "invalid_currency",
+                                orderId: originalOrderId,
+                                sessionId: session.id,
+                                expectedCurrency: "eur",
+                                receivedCurrency: sessionCurrency,
+                                amountTotal: session.amount_total,
+                                status: "requires_investigation",
+                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                                autoRefundExecuted: false,
+                            }, { merge: true });
+
+                            return { status: "invalid_currency" };
+                        }
+
+                        // 4. Validation du montant (tolérance de 1 centime d'arrondi)
+                        const expectedTotalBalance = orderData.totalBalanceDue || orderData.total_balance_due || (39.99 + (orderData.shippingFeeDue || 4.90));
+                        const expectedCents = Math.round(expectedTotalBalance * 100);
+                        const receivedCents = session.amount_total || 0;
+
+                        if (Math.abs(receivedCents - expectedCents) > 1) {
+                            console.error(`Webhook (Balance): Montant non concordant pour ${originalOrderId}: attendu ${expectedCents} cts, reçu ${receivedCents} cts`);
+                            transaction.set(anomalyRef, {
+                                type: "amount_mismatch",
+                                orderId: originalOrderId,
+                                sessionId: session.id,
+                                paymentIntentId: session.payment_intent || null,
+                                expectedAmountCents: expectedCents,
+                                receivedAmountCents: receivedCents,
+                                status: "requires_investigation",
+                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                                autoRefundExecuted: false,
+                            }, { merge: true });
+
+                            return { status: "amount_mismatch" };
+                        }
+
+                        // 5. Tout est valide -> Marquer la commande comme intégralement payée
+                        transaction.update(originalOrderRef, {
+                            status: "paid",
+                            balanceStatus: "paid",
+                            balance_status: "paid",
+                            balancePaidAt: admin.firestore.FieldValue.serverTimestamp(),
+                            balanceAmountPaid: session.amount_total, // centimes
+                            balancePaymentIntentId: session.payment_intent || null,
+                            balanceSessionId: session.id,
+                            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        });
+
+                        return { status: "success" };
+                    });
+                } catch (txErr) {
+                    console.error(`Webhook (Balance): Erreur de transaction Firestore pour ${originalOrderId}:`, txErr);
+                    return res.status(500).json({ error: "Transaction Firestore échouée." });
+                }
+
+                // 6. Marquer l'événement Stripe comme complété pour idempotence
+                await eventRef.set({
+                    processedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    type: event.type,
+                    status: "completed",
+                    isBalancePayment: true,
+                    originalOrderId,
+                    result: transactionResult.status,
+                }, { merge: true });
+
+                console.log(`Webhook (Balance): Résultat pour commande ${originalOrderId} : ${transactionResult.status} (AUCUNE seconde commande créée).`);
+                return res.status(200).json({
+                    received: true,
+                    balanceUpdated: transactionResult.status === "success",
+                    orderId: originalOrderId,
+                    result: transactionResult.status,
+                });
+            }
+
             console.log(`Webhook (Session): Création de la commande pour la session ${session.id}`);
 
             // A. Si le client est connecté, on associe le Stripe Customer ID à son compte parent
@@ -616,11 +954,57 @@ exports.handleStripeWebhook = onRequest(
             }
 
             // C. Enregistrement de la commande structurée v4
+            // Détection fine d'une réservation avec acompte (metadata Stripe, identifiant produit ou description)
+            const isReservation = session.metadata?.isReservation === "true" ||
+                lineItems.some(item => {
+                    const desc = (item.description || "").toLowerCase();
+                    const prodId = item.price?.product || "";
+                    return prodId === "acompte-boite-naaya" || desc.includes("acompte") || desc.includes("réservation");
+                });
+
+            const depositAmount = isReservation
+                ? (parseFloat(session.metadata?.depositAmount) || 30.00)
+                : null;
+            const balanceDue = isReservation
+                ? (parseFloat(session.metadata?.balanceDue) || 39.99)
+                : null;
+            const shippingFeeDue = isReservation
+                ? (parseFloat(session.metadata?.shippingFeeDue) || 4.90)
+                : null;
+            const totalBalanceDue = isReservation
+                ? (parseFloat(session.metadata?.totalBalanceDue) || 44.89)
+                : null;
+
+            const orderStatus = isReservation
+                ? (session.payment_status === "paid" ? "deposit_paid" : "pending")
+                : (session.payment_status === "paid" ? "paid" : "pending");
+
             const orderData = {
                 parentId: uid || "guest",
                 customerEmail: customerEmail || session.customer_details?.email || "",
+                customer_email: customerEmail || session.customer_details?.email || "",
                 amountTotal: session.amount_total, // centimes
-                status: session.payment_status === "paid" ? "paid" : "pending",
+                amount_total: session.amount_total,
+                total_amount: Math.round(((session.amount_total || 0) / 100) * 100) / 100, // euros
+                status: orderStatus,
+                isReservation: !!isReservation,
+                ...(isReservation && {
+                    reservationType: "deposit",
+                    depositAmount: depositAmount,
+                    deposit_amount: depositAmount,
+                    depositAmountCents: Math.round(depositAmount * 100),
+                    balanceDue: balanceDue,
+                    balance_due: balanceDue,
+                    balanceDueCents: Math.round(balanceDue * 100),
+                    shippingFeeDue: shippingFeeDue,
+                    shipping_fee_due: shippingFeeDue,
+                    shippingFeeDueCents: Math.round(shippingFeeDue * 100),
+                    totalBalanceDue: totalBalanceDue,
+                    total_balance_due: totalBalanceDue,
+                    totalBalanceDueCents: Math.round(totalBalanceDue * 100),
+                    balanceStatus: "pending",
+                    balance_status: "pending",
+                }),
                 shippingAddress: {
                     street: session.shipping_details?.address?.line1 || "",
                     city: session.shipping_details?.address?.city || "",
@@ -633,20 +1017,21 @@ exports.handleStripeWebhook = onRequest(
                     postalCode: session.customer_details?.address?.postal_code || "",
                     country: session.customer_details?.address?.country || ""
                 },
-                createdAt: admin.firestore.FieldValue.serverTimestamp()
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                created_at: admin.firestore.FieldValue.serverTimestamp()
             };
 
             try {
                 const orderRef = db.collection("orders").doc(session.id);
                 const batch = db.batch();
 
-                batch.set(orderRef, orderData);
+                batch.set(orderRef, orderData, { merge: true });
 
                 // Écriture de chaque article de la commande dans la sous-collection orderItems
                 lineItems.forEach((item, idx) => {
                     let productType = "other";
                     const desc = item.description?.toLowerCase() || "";
-                    if (desc.includes("boîte") || desc.includes("conteuse")) {
+                    if (desc.includes("boîte") || desc.includes("conteuse") || desc.includes("acompte")) {
                         productType = "box";
                     } else if (desc.includes("carte") || desc.includes("conte")) {
                         productType = "card";
@@ -662,11 +1047,11 @@ exports.handleStripeWebhook = onRequest(
                         title: item.description || "Article",
                         price: item.price?.unit_amount || 0, // centimes
                         quantity: item.quantity || 1
-                    });
+                    }, { merge: true });
                 });
 
                 await batch.commit();
-                console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès.`);
+                console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès (${orderStatus}).`);
             } catch (err) {
                 console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err.message);
                 throw err; // Permet de signaler l'échec à Stripe (qui relancera le webhook)

@@ -18,7 +18,7 @@ import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/Cart
 import { auth, googleProvider } from '@/services/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError, onAuthStateChanged, signOut } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
-import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail, Sparkles } from 'lucide-react';
+import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail, Sparkles, AlertCircle } from 'lucide-react';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -96,9 +96,24 @@ export default function CheckoutContent() {
         }
     }
 
+    // ── Détection de la réservation avec acompte et du panier mixte ──
+    const hasDepositItem = useMemo(() => items.some(it => it.id === 'acompte-boite-naaya'), [items]);
+    const hasOtherItems = useMemo(() => items.some(it => it.id !== 'acompte-boite-naaya'), [items]);
+    const isDepositOnly = hasDepositItem && !hasOtherItems;
+    const isMixedCart = hasDepositItem && hasOtherItems;
+
     // ── Calculs dynamiques (mémoïsés) ──
     // Évite le recalcul des frais de port et du total lors d'autres changements d'état (ex: newsletter)
     const { isFreeShipping, shippingCost, orderTotal } = useMemo(() => {
+        // Règle CGV Art. 5 : Pour une réservation avec acompte seule, aucun frais de livraison immédiat
+        if (isDepositOnly) {
+            return {
+                isFreeShipping: false,
+                shippingCost: 0,
+                orderTotal: totalPrice, // Exactement 30,00 € pour 1 acompte
+            };
+        }
+
         const free = totalPrice >= FREE_SHIPPING_THRESHOLD;
         const cost = free ? 0 : SHIPPING_COST;
         return {
@@ -106,7 +121,7 @@ export default function CheckoutContent() {
             shippingCost: cost,
             orderTotal: totalPrice + cost,
         };
-    }, [totalPrice]);
+    }, [totalPrice, isDepositOnly]);
 
     // ── Articles formatés pour Stripe (mémoïsés) ──
     // Prévient un re-mapping inutile à chaque rendu (optimisation React)
@@ -148,6 +163,12 @@ export default function CheckoutContent() {
                 setError("Veuillez saisir une adresse e-mail valide.");
                 return;
             }
+        }
+
+        // ── Validation Panier Mixte : Acompte seul autorisé ──
+        if (isMixedCart) {
+            setError("La réservation avec acompte (30 €) ne peut pas être combinée avec d'autres articles. Veuillez finaliser votre réservation séparément.");
+            return;
         }
 
         startTransition(async () => {
@@ -464,14 +485,32 @@ export default function CheckoutContent() {
                                         <span className="font-medium text-naaya-dark">{formatPrice(totalPrice)}</span>
                                     </div>
                                     {/* Livraison */}
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between text-sm items-center">
                                         <span className="text-text-muted">Livraison</span>
-                                        {isFreeShipping ? (
+                                        {isDepositOnly ? (
+                                            <span className="font-bold text-naaya-green">0,00 € aujourd&apos;hui</span>
+                                        ) : isFreeShipping ? (
                                             <span className="font-bold text-naaya-green">Gratuit</span>
                                         ) : (
                                             <span className="font-medium text-naaya-dark">{formatPrice(shippingCost)}</span>
                                         )}
                                     </div>
+                                    {isDepositOnly && (
+                                        <div className="text-xs text-text-muted bg-naaya-cream/80 p-2.5 rounded-lg border border-naaya-dark/10 leading-relaxed">
+                                            📦 <strong>Frais de livraison :</strong> reportés sur le lien de paiement du solde de 39,99 € avant expédition (4,90 € en France métropolitaine selon l&apos;art. 5 des CGV).
+                                        </div>
+                                    )}
+                                    {isMixedCart && (
+                                        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3.5 text-xs flex items-start gap-2.5 my-1">
+                                            <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                                            <div>
+                                                <p className="font-bold">Panier mixte non autorisé</p>
+                                                <p className="mt-0.5 text-amber-800">
+                                                    La réservation avec acompte (30 €) doit être commandée seule. Veuillez séparer vos articles pour continuer.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
                                     {/* TVA */}
                                     <div className="flex justify-between text-sm">
                                         <span className="text-text-muted">TVA</span>

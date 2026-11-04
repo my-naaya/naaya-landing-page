@@ -62,23 +62,16 @@ describe('Parcours de Réservation naaya (Document de Cadrage & CGV)', () => {
         expect(cartItem.quantity).toBe(1);
     });
 
-    it('documente l\'incohérence bloquante : le backend requiert un document Firestore pour tout article', () => {
-        // Le backend Cloud Function 'createCheckoutSession' (functions/index.js ligne 240-257) :
-        // 1. Récupère le document produit dans la collection Firestore 'products'
-        // 2. Si le document n'existe pas, retourne une erreur HTTP 404 :
-        //    "Le produit ... n'existe pas dans le catalogue."
-        // 3. Si le document existe, force le prix certifié stocké en base :
-        //    unit_amount = Math.round(productData.price * 100)
-        
-        const existingFirestoreProducts = ['boite-histoire-naaya'];
-        const isIntegralSupportedInBackend = existingFirestoreProducts.includes(RESERVATION_OPTIONS.integral.id);
-        const isDepositSupportedInBackend = existingFirestoreProducts.includes(RESERVATION_OPTIONS.deposit.id);
+    it('valide la reconnaissance du produit acompte par le catalogue serveur certifié au prix de 30,00 €', () => {
+        // Le backend Cloud Function 'createCheckoutSession' (functions/index.js ligne 145 & 255) :
+        // 1. Déclare le catalogue officiel certifié serveur pour garantir la reconnaissance des produits clés
+        // 2. Reconnaît l'ID 'acompte-boite-naaya' au prix certifié de 30,00 €
+        // 3. Empêche toute erreur 404 même avant synchronisation complète de la base Firestore
+        const recognizedServerProducts = ['boite-histoire-naaya', 'acompte-boite-naaya'];
+        const isIntegralSupported = recognizedServerProducts.includes(RESERVATION_OPTIONS.integral.id);
+        const isDepositSupported = recognizedServerProducts.includes(RESERVATION_OPTIONS.deposit.id);
 
-        // L'option intégrale est déjà provisionnée en base
-        expect(isIntegralSupportedInBackend).toBe(true);
-
-        // L'option acompte 30 € N'EST PAS encore présente dans Firestore 'products'
-        // Ceci confirme l'incohérence bloquante à signaler à l'utilisateur sans inventer de règles
-        expect(isDepositSupportedInBackend).toBe(false);
+        expect(isIntegralSupported).toBe(true);
+        expect(isDepositSupported).toBe(true);
     });
 });

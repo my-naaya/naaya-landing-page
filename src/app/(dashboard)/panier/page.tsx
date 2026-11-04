@@ -31,18 +31,23 @@ import {
     Truck,
     Headset,
     Sparkles,
+    AlertCircle,
 } from 'lucide-react';
 
 export default function PanierPage() {
     const { items, removeItem, updateQuantity, addItem, totalPrice, totalItems } = useCart();
+
+    const hasDepositItem = items.some(item => item.id === 'acompte-boite-naaya');
+    const isDepositOnly = items.length > 0 && items.every(item => item.id === 'acompte-boite-naaya');
+    const isMixedCart = hasDepositItem && !isDepositOnly;
 
     // Calcul du seuil de livraison gratuite
     const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
     const progressPercent = Math.min(100, (totalPrice / FREE_SHIPPING_THRESHOLD) * 100);
     const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
 
-    // Frais de livraison
-    const shippingCost = isFreeShipping ? 0 : SHIPPING_COST;
+    // Frais de livraison (0 € aujourd'hui pour l'acompte seul, reporté au solde selon CGV art. 5)
+    const shippingCost = isDepositOnly ? 0 : (isFreeShipping ? 0 : SHIPPING_COST);
     const orderTotal = totalPrice + shippingCost;
 
     // ── Si le panier est vide, afficher la vue dédiée ──
@@ -71,6 +76,19 @@ export default function PanierPage() {
                 <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
                     {/* ── Colonne gauche : Liste + Order Bump ── */}
                     <div className="flex-1 min-w-0">
+                        {/* Alerte panier mixte si acompte combiné à d'autres articles */}
+                        {isMixedCart && (
+                            <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 md:p-5 text-sm flex items-start gap-3 mb-6 shadow-sm">
+                                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                                <div>
+                                    <p className="font-bold text-base font-quicksand">Panier mixte non autorisé</p>
+                                    <p className="text-xs md:text-sm text-amber-800 mt-1 leading-relaxed">
+                                        La réservation avec acompte (30 €) doit être commandée seule afin de garantir le suivi de la file de fabrication. Veuillez finaliser votre réservation séparément des autres articles.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
                         {/* Liste des articles */}
                         <div className="space-y-4 md:space-y-6">
                             {items.map((item) => (
@@ -94,6 +112,7 @@ export default function PanierPage() {
                                 subtotal={totalPrice}
                                 shippingCost={shippingCost}
                                 isFreeShipping={isFreeShipping}
+                                isDepositOnly={isDepositOnly}
                                 total={orderTotal}
                             />
                         </div>
@@ -446,11 +465,13 @@ function OrderSummary({
     subtotal,
     shippingCost,
     isFreeShipping,
+    isDepositOnly = false,
     total,
 }: {
     subtotal: number;
     shippingCost: number;
     isFreeShipping: boolean;
+    isDepositOnly?: boolean;
     total: number;
 }) {
     return (
@@ -467,9 +488,11 @@ function OrderSummary({
                         {subtotal.toFixed(2).replace('.', ',')}€
                     </span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-sm items-center">
                     <span className="text-text-muted">Livraison</span>
-                    {isFreeShipping ? (
+                    {isDepositOnly ? (
+                        <span className="font-bold text-naaya-green">0,00 € aujourd&apos;hui</span>
+                    ) : isFreeShipping ? (
                         <span className="font-bold text-naaya-green">GRATUIT</span>
                     ) : (
                         <span className="font-medium text-naaya-dark">
@@ -477,6 +500,11 @@ function OrderSummary({
                         </span>
                     )}
                 </div>
+                {isDepositOnly && (
+                    <p className="text-xs text-text-muted italic bg-naaya-cream/60 p-2.5 rounded-lg border border-naaya-dark/5 leading-relaxed">
+                        📦 <strong>Frais de port :</strong> reportés sur le lien de paiement du solde de 39,99 € avant expédition (CGV art. 5).
+                    </p>
+                )}
             </div>
 
             {/* Séparateur */}

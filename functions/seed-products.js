@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 
 // =============================================
-// Script de Seed — Premier Produit naaya
+// Script de Seed — Catalogue Produits naaya
 // =============================================
-// Utilise l'API REST Firestore avec le refresh token
-// de Firebase CLI (pas besoin de gcloud ni service account).
-// Usage : node functions/seed-products.js
+// Déclare les produits officiels naaya pour Firestore :
+// 1. La Boîte à Histoires naaya (Paiement intégral : 69,99 €)
+// 2. Acompte réservation naaya (Versement initial : 30,00 €)
+// Utilise l'API REST Firestore avec le refresh token de Firebase CLI.
 // =============================================
 
 const fs = require("fs");
@@ -20,20 +21,12 @@ async function getAccessToken() {
     return await getFirebaseAccessToken();
 }
 
-// ── 3. Insérer le document via l'API REST Firestore ──
+// ── 2. Déclaration du catalogue produit officiel ──
 
-async function seed() {
-    console.log("🌱 Insertion du produit « La Boîte à Histoires naaya »...\n");
-
-    const accessToken = await getAccessToken();
-    console.log("🔑 Access token obtenu avec succès.");
-
-    const projectId = "naaya-landing-page-v37b8";
-    const docId = "boite-histoire-naaya";
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/products?documentId=${docId}`;
-
-    // Firestore REST API utilise un format spécifique pour les valeurs
-    const body = {
+const PRODUCTS_TO_SEED = [
+    {
+        docId: "boite-histoire-naaya",
+        label: "La Boîte à Histoires naaya (Paiement intégral)",
         fields: {
             slug: { stringValue: "boite-histoire-naaya" },
             name: { stringValue: "La Boîte à Histoires naaya" },
@@ -69,33 +62,86 @@ async function seed() {
             created_at: { timestampValue: new Date().toISOString() },
             updated_at: { timestampValue: new Date().toISOString() },
         },
-    };
-
-    const resp = await fetch(url, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
+    },
+    {
+        docId: "acompte-boite-naaya",
+        label: "Acompte réservation - La boîte à histoires naaya (30 €)",
+        fields: {
+            slug: { stringValue: "acompte-boite-naaya" },
+            name: { stringValue: "Acompte réservation - La boîte à histoires naaya (30 €)" },
+            price: { doubleValue: 30.00 },
+            stock_quantity: { integerValue: "1000" },
+            description: {
+                stringValue:
+                    "Acompte de réservation prioritaire pour la boîte à histoires naaya sans écran et sans ondes (30 € versés à la commande, solde manuel de 39,99 € appelé avant expédition selon CGV art. 5).",
+            },
+            category: { stringValue: "Réservation / Précommande" },
+            main_image: { stringValue: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54" },
+            gallery: { arrayValue: { values: [] } },
+            pedagogical_features: {
+                mapValue: {
+                    fields: {
+                        mental_imagery: { booleanValue: true },
+                        cognitive_focus: { booleanValue: true },
+                        language_acquisition: { booleanValue: true },
+                        emotional_intelligence: { booleanValue: true },
+                        digital_detox: { booleanValue: true },
+                    },
+                },
+            },
+            characteristics: {
+                mapValue: {
+                    fields: {
+                        autonomie: { stringValue: "8h" },
+                        capacite: { stringValue: "10 histoires" },
+                        age: { stringValue: "3-10 ans" },
+                        type: { stringValue: "acompte" },
+                        solde_restant: { stringValue: "39.99 €" },
+                    },
+                },
+            },
+            created_at: { timestampValue: new Date().toISOString() },
+            updated_at: { timestampValue: new Date().toISOString() },
         },
-        body: JSON.stringify(body),
-    });
+    },
+];
 
-    if (resp.ok) {
-        const result = await resp.json();
-        console.log("\n✅ Produit inséré avec succès !");
-        console.log(`   → Document    : ${result.name}`);
-        console.log("   → Nom         : La Boîte à Histoires naaya");
-        console.log("   → Prix        : 69.99€");
-        console.log("   → Stock       : 1000");
-        console.log("   → Catégorie   : Éducatif / Sans écran");
-        console.log("   → Autonomie   : 8h");
-        console.log("   → Capacité    : 10 histoires");
-        console.log("   → Âge cible   : 3-10 ans");
-    } else {
-        const error = await resp.json();
-        console.error("❌ Erreur Firestore :", JSON.stringify(error, null, 2));
-        process.exit(1);
+// ── 3. Insérer les documents via l'API REST Firestore ──
+
+async function seed() {
+    console.log("🌱 Début de la synchronisation des produits naaya...\n");
+
+    const accessToken = await getAccessToken();
+    console.log("🔑 Access token obtenu avec succès.");
+
+    const projectId = "naaya-landing-page-v37b8";
+
+    for (const prod of PRODUCTS_TO_SEED) {
+        const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/products?documentId=${prod.docId}`;
+        const body = { fields: prod.fields };
+
+        const resp = await fetch(url, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (resp.ok) {
+            const result = await resp.json();
+            console.log(`\n✅ Produit inséré : ${prod.label}`);
+            console.log(`   → Document : ${result.name}`);
+            console.log(`   → Prix     : ${prod.fields.price.doubleValue} €`);
+        } else {
+            const error = await resp.json();
+            console.error(`❌ Erreur Firestore pour ${prod.docId} :`, JSON.stringify(error, null, 2));
+        }
     }
 }
 
-seed();
+// Ne pas exécuter automatiquement en import de module
+if (require.main === module) {
+    seed();
+}
