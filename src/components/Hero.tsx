@@ -10,8 +10,8 @@ interface HeroProps {
 }
 
 const Hero: React.FC<HeroProps> = ({ 
-    ctaId = "newsletter", 
-    ctaText = "Rejoindre l'aventure" 
+    ctaId = "reservation", 
+    ctaText = "Réserver ma naaya" 
 }) => {
     // Arguments marketing bienveillants avec leurs icônes dédiées
     const argumentsMarketing = [

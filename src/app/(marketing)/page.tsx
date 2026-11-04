@@ -7,7 +7,7 @@ import ComparisonTable from '@/components/ComparisonTable';
 import StudioHighlight from '@/components/home/StudioHighlight';
 import Founder from '@/components/Founder';
 import FaqAEO from '@/components/FaqAEO';
-import Newsletter from '@/components/Newsletter';
+import ReservationSection from '@/components/ReservationSection';
 
 export const metadata: Metadata = {
   title: "naaya - La boîte à histoires sans écran qui célèbre la diversité",
@@ -42,8 +42,8 @@ export default function Home() {
       {/* ── ACTE 4 : L'HÉRITAGE HUMAIN (Le Fondateur & Partenaires) ── */}
       <Founder />
 
-      {/* ── ACTE 5 : L'INVITATION AU LANCEMENT & FAQ ── */}
-      <Newsletter />
+      {/* ── ACTE 5 : LE PARCOURS DE RÉSERVATION & FAQ ── */}
+      <ReservationSection />
       <FaqAEO />
     </>
   );

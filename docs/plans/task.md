@@ -53,3 +53,12 @@
 | 4 | **Lecteur Immersif & Téléchargement** | `src/app/(admin)/studio/enregistrement/page.tsx` | Sélecteur d'ambiance, pré-écoute binaurale et export direct WAV pour la conteuse naaya | ✅ Terminé |
 | 5 | **Pipeline Serveur & Métadonnées** | `src/app/api/generate-audio/route.ts` | Prise en compte de la culture, tag Firebase Storage et personnalisation email Brevo | ✅ Terminé |
 | 6 | **Validation globale & Sécurité** | Vitest, Build Next.js, Obsidian | 0 erreur TypeScript, respect des règles naaya, journalisation | ✅ Terminé |
+
+## 6. Parcours de Réservation & Landing Page (Cadrage & CGV)
+| # | Tâche / Évolution | Fichiers concernés | Action | Statut |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **CTA Principal du Hero** | `src/components/Hero.tsx` | Remplacement de "Rejoindre l'aventure" par « Réserver ma naaya » avec ancre vers `#reservation` | ✅ Terminé |
+| 2 | **Composant Parcours de Réservation** | `src/components/ReservationSection.tsx` | Création de la section Acte 5 avec les 2 formules (Acompte 30 € + solde 39,99 € vs Intégral 69,99 €) | ✅ Terminé |
+| 3 | **Intégration Page d'Accueil** | `src/app/(marketing)/page.tsx` | Remplacement de la section "Ne manquez pas le lancement !" par `ReservationSection` | ✅ Terminé |
+| 4 | **Tests Unitaires Ciblés** | `tests/reservation.test.ts` | 4 tests validant les montants, les structures panier et documentant l'incohérence backend | ✅ Terminé |
+| 5 | **Audit Sécurité & Cohérence Backend** | `functions/index.js`, Firestore | Détection de l'incohérence bloquante : absence du produit 30 € dans Firestore pour Stripe | ✅ Terminé |
