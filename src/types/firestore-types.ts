@@ -236,15 +236,17 @@ export interface Order {
     totalBalanceDue?: number;
     total_balance_due?: number;
     totalBalanceDueCents?: number;
-    /** Statut du solde restant dû ('pending' | 'payment_requested' | 'paid' | 'cancelled') */
-    balanceStatus?: 'pending' | 'payment_requested' | 'paid' | 'cancelled';
-    balance_status?: 'pending' | 'payment_requested' | 'paid' | 'cancelled';
+    /** Statut du solde restant dû ('pending' | 'sending' | 'ambiguous' | 'payment_requested' | 'paid' | 'cancelled') */
+    balanceStatus?: 'pending' | 'sending' | 'ambiguous' | 'payment_requested' | 'paid' | 'cancelled';
+    balance_status?: 'pending' | 'sending' | 'ambiguous' | 'payment_requested' | 'paid' | 'cancelled';
 
     /** URL de la session de paiement Stripe pour le solde */
     balancePaymentUrl?: string;
     /** Identifiant de la session Stripe du solde */
     balanceSessionId?: string;
-    /** Date d'envoi du lien de paiement du solde par e-mail */
+    /** Identifiant de notification Brevo (Message ID) prouvant la prise en charge par Brevo */
+    balanceNotificationMessageId?: string;
+    /** Date d'envoi / d'acceptation du lien de paiement du solde par Brevo */
     balanceNotificationSentAt?: string | Timestamp | any;
     /** Date d'échéance impérative de 30 jours pour le règlement du solde (CGV art. 5) */
     balanceDueDeadline?: string | Timestamp | any;
@@ -252,6 +254,30 @@ export interface Order {
     balancePaidAt?: string | Timestamp | any;
     /** Montant total réglé lors du solde en centimes */
     balanceAmountPaid?: number;
+
+    /** Métadonnées de l'opération d'envoi en cours ou auditée (verrou préventif & réconciliation) */
+    balanceOperation?: {
+        operationId: string;
+        startedAt: string;
+        paymentUrl?: string;
+        balanceSessionId?: string;
+        shippingFee?: number;
+        productBalance?: number;
+        totalBalance?: number;
+        recipientEmail?: string;
+        destinationCountry?: string;
+        adminEmail?: string;
+        status?: 'in_progress' | 'completed' | 'failed' | 'abandoned' | 'accepted_time_uncertain';
+        errorMessage?: string;
+        brevoMessageId?: string;
+        brevoAcceptedAt?: string;
+        reconciledAt?: string;
+        reconciledBy?: string;
+        abandonedAt?: string;
+        abandonedBy?: string;
+        abandonNote?: string;
+    };
+
     /** Historique des notifications de solde envoyées (audit et réessais sans doublon) */
     balanceNotificationsHistory?: Array<{
         sentAt: string;
@@ -261,6 +287,9 @@ export interface Order {
         totalBalance: number;
         recipientEmail: string;
         sentBy?: string;
+        brevoMessageId?: string;
+        reconciled?: boolean;
+        reconciledNote?: string;
     }>;
 
     /** Date de création de la commande */

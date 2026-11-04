@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { calculateShippingFeeByCountry } from '@/lib/shipping';
 import { POST as sendBalanceLinkPost } from '@/app/api/admin/orders/send-balance-link/route';
+import { POST as reconcileBalanceLinkPost } from '@/app/api/admin/orders/reconcile-balance-link/route';
 
 // Mock pour firebase-admin
 let mockAdminUser: { admin: boolean; email: string; uid: string } | null = {
@@ -11,6 +12,8 @@ let mockAdminUser: { admin: boolean; email: string; uid: string } | null = {
 
 const mockStore: Record<string, Record<string, any>> = {};
 let shouldFailFirestoreWrite = false;
+let failFirestoreAfterBrevo = false;
+let transactionQueue = Promise.resolve();
 
 vi.mock('@/lib/firebase-admin', () => ({
     verifyAdminRequest: vi.fn(async (req: Request) => {
@@ -62,13 +65,29 @@ vi.mock('@/lib/firebase-admin', () => ({
             }),
         }),
         runTransaction: vi.fn(async (updateFunction: any) => {
-            const transaction = {
-                get: vi.fn(async (docRef: any) => docRef.get()),
-                set: vi.fn(async (docRef: any, data: any, options?: any) => docRef.set(data, options)),
-                update: vi.fn(async (docRef: any, data: any) => docRef.update(data)),
-                delete: vi.fn(async (docRef: any) => docRef.delete?.()),
+            const run = async () => {
+                const writes: Array<() => Promise<void>> = [];
+                const transaction = {
+                    get: vi.fn(async (docRef: any) => docRef.get()),
+                    set: vi.fn((docRef: any, data: any, options?: any) => {
+                        writes.push(() => docRef.set(data, options));
+                    }),
+                    update: vi.fn((docRef: any, data: any) => {
+                        writes.push(() => docRef.update(data));
+                    }),
+                    delete: vi.fn((docRef: any) => {
+                        writes.push(() => docRef.delete?.());
+                    }),
+                };
+                const result = await updateFunction(transaction);
+                for (const write of writes) {
+                    await write();
+                }
+                return result;
             };
-            return await updateFunction(transaction);
+            const res = transactionQueue.then(run);
+            transactionQueue = res.catch(() => {});
+            return res;
         }),
     })),
 }));
@@ -76,14 +95,19 @@ vi.mock('@/lib/firebase-admin', () => ({
 describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlement', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        transactionQueue = Promise.resolve();
         mockAdminUser = { admin: true, email: 'admin@my-naaya.com', uid: 'admin_123' };
         shouldFailFirestoreWrite = false;
+        failFirestoreAfterBrevo = false;
         for (const k in mockStore) delete mockStore[k];
 
         // Mock par défaut pour globalThis.fetch (Brevo SMTP & Stripe Functions)
         globalThis.fetch = vi.fn(async (url: any) => {
             const urlStr = typeof url === 'string' ? url : url?.url || '';
             if (urlStr.includes('api.brevo.com')) {
+                if (failFirestoreAfterBrevo) {
+                    shouldFailFirestoreWrite = true;
+                }
                 return {
                     ok: true,
                     status: 201,
@@ -317,11 +341,12 @@ describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlemen
             const data = await res.json();
             expect(data.error).toContain('Échec de l\'envoi de l\'e-mail via Brevo (HTTP 500)');
 
-            // L'échéance et la date d'envoi NE doivent PAS être enregistrées
+            // L'échéance et la date d'envoi NE doivent PAS être enregistrées, le verrou est libéré en pending
             const orderInDb = mockStore['orders']['order_fail_brevo'];
             expect(orderInDb.balanceNotificationSentAt).toBeUndefined();
             expect(orderInDb.balanceDueDeadline).toBeUndefined();
-            expect(orderInDb.balanceStatus).toBeUndefined();
+            expect(orderInDb.balanceStatus).toBe('pending');
+            expect(orderInDb.balanceOperation?.status).toBe('failed');
         });
 
         it('rejette avec HTTP 502 et ne démarre pas l’échéance si la connexion réseau vers Brevo échoue', async () => {
@@ -356,10 +381,43 @@ describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlemen
             const orderInDb = mockStore['orders']['order_net_fail'];
             expect(orderInDb.balanceNotificationSentAt).toBeUndefined();
             expect(orderInDb.balanceDueDeadline).toBeUndefined();
+            expect(orderInDb.balanceStatus).toBe('pending');
+            expect(orderInDb.balanceOperation?.status).toBe('failed');
         });
 
-        it('gère explicitement le cas ambigu (Brevo HTTP 201 mais échec de l’écriture Firestore) avec HTTP 500 et ambiguousState: true', async () => {
-            shouldFailFirestoreWrite = true; // Simule un crash ou timeout Firestore après l'appel Brevo
+        it('Frontière 1 : Panne avant Brevo (échec de l’écriture du verrou Firestore) : Brevo n’est jamais appelé', async () => {
+            shouldFailFirestoreWrite = true; // Simule une panne Firestore dès la tentative d'acquisition du verrou
+
+            mockStore['orders'] = {
+                'order_pre_brevo_fail': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    depositAmount: 30.00,
+                    customerEmail: 'pre.fail@example.com',
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_pre_brevo_fail' }),
+            });
+
+            const res = await sendBalanceLinkPost(req);
+            expect(res.status).toBe(500);
+            const data = await res.json();
+            expect(data.error).toContain("Impossible d'initialiser l'envoi dans la base de données");
+            expect(data.error).toContain("L'appel à Brevo n'a pas été déclenché");
+
+            // Vérification formelle : l'API Brevo n'a JAMAIS été appelée
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('Frontière 3 : gère explicitement le cas ambigu (Brevo HTTP 201 mais échec de l’écriture Firestore) avec HTTP 500 et conservation du verrou sending', async () => {
+            failFirestoreAfterBrevo = true; // Brevo réussit, mais l'enregistrement final Firestore échoue
 
             mockStore['orders'] = {
                 'order_ambiguous': {
@@ -386,6 +444,133 @@ describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlemen
             expect(data.brevoMessageId).toBe('msg_brevo_test_default');
             expect(data.error).toContain('CAS AMBIGU DÉTECTÉ');
             expect(data.error).toContain('Ne renvoyez pas l\'e-mail immédiatement');
+
+            // La commande en base conserve le statut sending préventif avec ses métadonnées
+            const orderInDb = mockStore['orders']['order_ambiguous'];
+            expect(orderInDb.balanceStatus).toBe('sending');
+            expect(orderInDb.balanceOperation?.operationId).toBeDefined();
+            expect(orderInDb.balanceOperation?.paymentUrl).toBeDefined();
+        });
+
+        it('Frontière 4 : Deux clics concurrents sur la même commande (< 5 minutes) bloqués avec HTTP 409', async () => {
+            const now = new Date().toISOString();
+            mockStore['orders'] = {
+                'order_concurrent': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    depositAmount: 30.00,
+                    customerEmail: 'concurrent@example.com',
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_active_123',
+                        startedAt: now,
+                        status: 'in_progress',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_concurrent' }),
+            });
+
+            const res = await sendBalanceLinkPost(req);
+            expect(res.status).toBe(409);
+            const data = await res.json();
+            expect(data.code).toBe('SENDING_IN_PROGRESS');
+            expect(data.error).toContain('Une opération d\'envoi est déjà en cours');
+
+            // Aucun second appel Brevo
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('Frontière 4 bis : Verrou suspendu depuis plus de 5 minutes (stale lock) bloque le renvoi aveugle avec HTTP 409', async () => {
+            const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+            mockStore['orders'] = {
+                'order_stale': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    depositAmount: 30.00,
+                    customerEmail: 'stale@example.com',
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_stale_999',
+                        startedAt: tenMinutesAgo,
+                        status: 'in_progress',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_stale' }),
+            });
+
+            const res = await sendBalanceLinkPost(req);
+            expect(res.status).toBe(409);
+            const data = await res.json();
+            expect(data.code).toBe('STALE_SENDING_LOCK');
+            expect(data.error).toContain('suspendu depuis plus de 5 minutes');
+            expect(data.error).toContain('Une vérification administrative manuelle est requise');
+
+            // Aucun appel Brevo automatique
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('Frontière 4 ter : Deux requêtes simultanées en course (Promise.all) sur une commande éligible : une seule acquiert le verrou (200), la seconde échoue (409) et Brevo n’est appelé qu’une seule fois', async () => {
+            mockStore['orders'] = {
+                'order_race_condition': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    depositAmount: 30.00,
+                    customerEmail: 'race@example.com',
+                    balanceStatus: 'pending',
+                },
+            };
+
+            const req1 = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_race_condition' }),
+            });
+
+            const req2 = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_race_condition' }),
+            });
+
+            // Exécution strictement concurrente des deux requêtes
+            const [res1, res2] = await Promise.all([
+                sendBalanceLinkPost(req1),
+                sendBalanceLinkPost(req2),
+            ]);
+
+            const statuses = [res1.status, res2.status].sort();
+            expect(statuses).toEqual([200, 409]);
+
+            const successRes = res1.status === 200 ? res1 : res2;
+            const conflictRes = res1.status === 409 ? res1 : res2;
+
+            const successData = await successRes.json();
+            expect(successData.success).toBe(true);
+
+            const conflictData = await conflictRes.json();
+            expect(conflictData.code).toBe('SENDING_IN_PROGRESS');
+
+            // Garantie absolue : Brevo n'a été appelé qu'une SEULE fois
+            const brevoCalls = (globalThis.fetch as any).mock.calls.filter((c: any) =>
+                (typeof c[0] === 'string' ? c[0] : c[0]?.url || '').includes('api.brevo.com')
+            );
+            expect(brevoCalls.length).toBe(1);
         });
     });
 
@@ -921,6 +1106,367 @@ describe('Étape 5 — Envoi du lien de paiement du solde & Webhook de règlemen
             const replayResultB = await processBalanceWebhook(sessionB, db);
             expect(replayResultB.status).toBe('duplicate_payment_detected');
             expect(Object.keys(mockStore['payment_anomalies'])).toHaveLength(1);
+        });
+    });
+
+    // ── 7. Réconciliation administrative durable & Déblocage sans renvoi (reconcile-balance-link) ──
+    describe('7. Réconciliation administrative durable & Déblocage sans renvoi', () => {
+        it('rejette avec HTTP 401 si le jeton Authorization est manquant', async () => {
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: 'cs_test_order_1', action: 'confirm_sent' }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(401);
+        });
+
+        it('rejette avec HTTP 403 si l’utilisateur n’a pas le statut admin', async () => {
+            mockAdminUser = { admin: false, email: 'user@example.com', uid: 'user_123' };
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer non_admin_token' },
+                body: JSON.stringify({ orderId: 'cs_test_order_1', action: 'confirm_sent' }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(403);
+        });
+
+        it('rejette avec HTTP 400 si l’action demandée est invalide ou manquante', async () => {
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'cs_test_order_1', action: 'unknown_action' }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.error).toContain('Action invalide');
+        });
+
+        it('action confirm_sent : rejette avec HTTP 400 si aucun messageId Brevo n’est fourni ni présent dans l’opération', async () => {
+            mockStore['orders'] = {
+                'order_no_proof': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_proof_missing',
+                        startedAt: new Date().toISOString(),
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_no_proof',
+                    action: 'confirm_sent',
+                    confirmedFromBrevoLogs: true,
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.error).toContain('Un identifiant de message Brevo (messageId) est requis');
+        });
+
+        it('action confirm_sent : rejette avec HTTP 400 si la confirmation explicite de vérification dans les logs Brevo est manquante', async () => {
+            mockStore['orders'] = {
+                'order_no_confirm': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_no_confirm',
+                        startedAt: '2026-11-04T10:00:00.000Z',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_no_confirm',
+                    action: 'confirm_sent',
+                    brevoMessageId: 'msg_brevo_123',
+                    brevoAcceptedAt: '2026-11-04T10:05:00.000Z',
+                    confirmedFromBrevoLogs: false, // Confirmation explicite manquante
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('BREVO_LOGS_CONFIRMATION_REQUIRED');
+            expect(data.error).toContain('Confirmation requise');
+        });
+
+        it('action confirm_sent : rejette avec HTTP 400 si l’horodatage précis d’acceptation Brevo est manquant', async () => {
+            mockStore['orders'] = {
+                'order_no_timestamp': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_time_missing',
+                        startedAt: '2026-11-04T10:00:00.000Z',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_no_timestamp',
+                    action: 'confirm_sent',
+                    brevoMessageId: 'msg_brevo_123',
+                    confirmedFromBrevoLogs: true,
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('BREVO_ACCEPTED_AT_REQUIRED');
+            expect(data.safeAlternative).toBe('mark_ambiguous_time_unknown');
+            expect(data.error).toContain('brevoAcceptedAt');
+            expect(data.error).toContain('mark_ambiguous_time_unknown');
+        });
+
+        it('action confirm_sent : réconcilie la commande avec messageId, calcule l’échéance exacte à 30 jours à partir de l’acceptation Brevo (et JAMAIS startedAt) et N’APPELLE JAMAIS Brevo', async () => {
+            const startedAt = '2026-11-04T10:00:00.000Z';
+            const brevoAcceptedAt = '2026-11-04T10:05:00.000Z'; // Heure certifiée dans les journaux Brevo (distincte de startedAt)
+
+            mockStore['orders'] = {
+                'order_reconcile_success': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    customerEmail: 'reconcile.client@example.com',
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_rec_123',
+                        startedAt,
+                        paymentUrl: 'https://my-naaya.com/checkout?session=cs_reconcile',
+                        balanceSessionId: 'cs_reconcile',
+                        shippingFee: 4.90,
+                        totalBalance: 44.89,
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_reconcile_success',
+                    action: 'confirm_sent',
+                    brevoMessageId: 'msg_brevo_verified_456',
+                    brevoAcceptedAt,
+                    confirmedFromBrevoLogs: true,
+                    note: 'Vérifié dans les journaux Brevo : envoi validé à 10h05',
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(200);
+            const data = await res.json();
+            expect(data.success).toBe(true);
+            expect(data.reconciled).toBe(true);
+            expect(data.balanceStatus).toBe('payment_requested');
+            expect(data.brevoMessageId).toBe('msg_brevo_verified_456');
+
+            // Vérifications en base :
+            const orderInDb = mockStore['orders']['order_reconcile_success'];
+            expect(orderInDb.balanceStatus).toBe('payment_requested');
+            expect(orderInDb.balanceNotificationMessageId).toBe('msg_brevo_verified_456');
+
+            // RÈGLE D'OR : l'horodatage d'envoi est STRICTEMENT l'acceptation Brevo, JAMAIS startedAt
+            expect(orderInDb.balanceNotificationSentAt).toBe(brevoAcceptedAt);
+            expect(orderInDb.balanceNotificationSentAt).not.toBe(startedAt);
+
+            // Échéance stricte à +30 jours après l'acceptation Brevo (brevoAcceptedAt)
+            const expectedDeadline = new Date(new Date(brevoAcceptedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            expect(orderInDb.balanceDueDeadline).toBe(expectedDeadline);
+
+            // Audit conservé dans l'historique
+            expect(orderInDb.balanceNotificationsHistory).toHaveLength(1);
+            expect(orderInDb.balanceNotificationsHistory[0].reconciled).toBe(true);
+            expect(orderInDb.balanceNotificationsHistory[0].brevoMessageId).toBe('msg_brevo_verified_456');
+            expect(orderInDb.balanceNotificationsHistory[0].sentAt).toBe(brevoAcceptedAt);
+
+            // Garantie absolue : aucun appel à l'API Brevo déclenché lors de la réconciliation !
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('action unlock_cancelled : rejette avec HTTP 400 si l’admin ne confirme pas explicitement la non-acceptation par Brevo', async () => {
+            mockStore['orders'] = {
+                'order_unlock_unconfirmed': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceStatus: 'sending',
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_unlock_unconfirmed',
+                    action: 'unlock_cancelled',
+                    confirmedNotAcceptedByBrevo: false, // Pas de confirmation
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('BREVO_NOT_ACCEPTED_CONFIRMATION_REQUIRED');
+            expect(data.error).toContain('Confirmation requise');
+        });
+
+        it('action unlock_cancelled : libère le verrou sans renvoi d’e-mail et replace la commande en pending lorsque la non-acceptation est confirmée', async () => {
+            const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+            mockStore['orders'] = {
+                'order_to_unlock': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_abandon_123',
+                        startedAt: tenMinutesAgo,
+                        status: 'in_progress',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_to_unlock',
+                    action: 'unlock_cancelled',
+                    confirmedNotAcceptedByBrevo: true, // Confirmation explicite sur les logs Brevo
+                    note: 'Vérifié dans Brevo : e-mail jamais reçu, réinitialisation pour réémission',
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(200);
+            const data = await res.json();
+            expect(data.success).toBe(true);
+            expect(data.unlocked).toBe(true);
+            expect(data.balanceStatus).toBe('pending');
+
+            // Vérifications en base :
+            const orderInDb = mockStore['orders']['order_to_unlock'];
+            expect(orderInDb.balanceStatus).toBe('pending');
+            expect(orderInDb.balanceOperation?.status).toBe('abandoned');
+            expect(orderInDb.balanceOperation?.brevoVerifiedNotAccepted).toBe(true);
+
+            // Garantie absolue : aucun appel à l'API Brevo déclenché lors du déblocage !
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('action mark_ambiguous_time_unknown : si l’e-mail a été accepté mais que l’heure exacte est inconnue, maintient la commande bloquée en état ambigu sans inventer d’échéance', async () => {
+            mockStore['orders'] = {
+                'order_time_unknown': {
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    customerEmail: 'time.unknown@example.com',
+                    balanceStatus: 'sending',
+                    balanceOperation: {
+                        operationId: 'op_time_unknown_123',
+                        startedAt: '2026-11-04T08:00:00.000Z',
+                    },
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_time_unknown',
+                    action: 'mark_ambiguous_time_unknown',
+                    brevoMessageId: 'msg_accepted_exact_time_lost',
+                    note: 'E-mail visible dans Brevo mais horodatage précis indisponible',
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(200);
+            const data = await res.json();
+            expect(data.success).toBe(true);
+            expect(data.balanceStatus).toBe('ambiguous');
+            expect(data.recoveryProcedure).toBeDefined();
+            expect(data.recoveryProcedure).toHaveLength(3);
+
+            // Vérifications d'intégrité en base :
+            const orderInDb = mockStore['orders']['order_time_unknown'];
+            expect(orderInDb.balanceStatus).toBe('ambiguous');
+            expect(orderInDb.balanceNotificationMessageId).toBe('msg_accepted_exact_time_lost');
+
+            // AUCUNE échéance inventée, AUCUN sentAt inventé !
+            expect(orderInDb.balanceDueDeadline).toBeUndefined();
+            expect(orderInDb.balanceNotificationSentAt).toBeUndefined();
+            expect(orderInDb.balanceOperation?.status).toBe('accepted_time_uncertain');
+
+            // Vérification de blocage absolu : toute tentative ultérieure de renvoi via send-balance-link est rejetée avec HTTP 409
+            const sendReq = new Request('http://localhost:3000/api/admin/orders/send-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({ orderId: 'order_time_unknown' }),
+            });
+
+            const sendRes = await sendBalanceLinkPost(sendReq);
+            expect(sendRes.status).toBe(409);
+            const sendData = await sendRes.json();
+            expect(sendData.code).toBe('AMBIGUOUS_STATE_LOCKED');
+            expect(sendData.error).toContain('verrouillée en état ambigu');
+
+            // Aucun e-mail renvoyé !
+            expect(globalThis.fetch).not.toHaveBeenCalledWith(
+                expect.stringContaining('api.brevo.com'),
+                expect.anything()
+            );
+        });
+
+        it('rejette avec HTTP 400 si le solde est déjà payé', async () => {
+            mockStore['orders'] = {
+                'order_already_paid': {
+                    status: 'paid',
+                    balanceStatus: 'paid',
+                    isReservation: true,
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/orders/reconcile-balance-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    orderId: 'order_already_paid',
+                    action: 'confirm_sent',
+                    brevoMessageId: 'msg_123',
+                }),
+            });
+
+            const res = await reconcileBalanceLinkPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.error).toContain('déjà été intégralement réglé');
         });
     });
 });
