@@ -790,6 +790,591 @@ exports.getCheckoutSession = onRequest(
 // Événements gérés :
 //   - checkout.session.completed → isPremium: true
 // =============================================
+/**
+ * Logique métier principale du traitement des webhooks Stripe.
+ * Séparée du contrôleur HTTP pour permettre un test unitaire et d'intégration
+ * strict et reproductible (notamment échec asynchrone, idempotence et concurrence).
+ */
+async function handleStripeWebhookLogic({
+    event,
+    db,
+    stripe,
+    brevoApiKeyVal,
+    adminAuth,
+}) {
+    if (!event || !event.id) {
+        return { status: 400, body: { error: "Événement ou identifiant Stripe invalide." } };
+    }
+
+    const eventId = event.id;
+    const eventRef = db.collection("stripe_events").doc(eventId);
+    const eventDoc = await eventRef.get();
+
+    // ── Vérification d'idempotence ──
+    if (eventDoc.exists && eventDoc.data()?.status === "completed") {
+        console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
+        return { status: 200, body: { received: true, alreadyProcessed: true } };
+    }
+
+    // ── ⚡ OPTIMISATION: Early Return ──
+    const allowedEvents = [
+        "checkout.session.completed",
+        "checkout.session.async_payment_failed",
+        "customer.subscription.created",
+        "customer.subscription.updated",
+        "customer.subscription.deleted"
+    ];
+
+    if (!allowedEvents.includes(event.type)) {
+        return { status: 200, body: { received: true, ignored: true } };
+    }
+
+    // ── 1. Échec de paiement asynchrone (checkout.session.async_payment_failed) ──
+    if (event.type === "checkout.session.async_payment_failed") {
+        const session = event.data?.object || {};
+        const isBalancePayment = session.metadata?.isBalancePayment === "true";
+        const originalOrderId = session.metadata?.originalOrderId;
+
+        if (isBalancePayment && originalOrderId) {
+            console.log(`Webhook (Async Failed): Règlement du solde échoué pour la commande ${originalOrderId} (Session: ${session.id})`);
+            const originalOrderRef = db.collection("orders").doc(originalOrderId);
+            const anomalyRef = db.collection("payment_anomalies").doc(session.id);
+
+            await db.runTransaction(async (transaction) => {
+                const orderDoc = await transaction.get(originalOrderRef);
+                if (orderDoc.exists) {
+                    transaction.update(originalOrderRef, {
+                        balanceStatus: "failed",
+                        balance_status: "failed",
+                        lastAsyncPaymentError: session.last_payment_error?.message || "Échec du paiement asynchrone",
+                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    });
+                }
+                transaction.set(anomalyRef, {
+                    type: "async_payment_failed",
+                    orderId: originalOrderId,
+                    sessionId: session.id,
+                    paymentIntentId: session.payment_intent || null,
+                    amountTotal: session.amount_total,
+                    currency: session.currency,
+                    status: "payment_failed",
+                    detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    autoRefundExecuted: false,
+                }, { merge: true });
+            });
+        } else {
+            console.log(`Webhook (Async Failed): Commande échouée pour la session ${session.id}`);
+            const orderRef = db.collection("orders").doc(session.id);
+            await orderRef.set({
+                status: "payment_failed",
+                paymentStatus: "failed",
+                payment_status: "failed",
+                lastAsyncPaymentError: session.last_payment_error?.message || "Échec du paiement asynchrone",
+                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true });
+        }
+
+        // Marquer l'événement Stripe comme complètement traité (idempotence)
+        await eventRef.set({
+            processedAt: admin.firestore.FieldValue.serverTimestamp(),
+            type: event.type,
+            status: "completed",
+        }, { merge: true });
+
+        return { status: 200, body: { received: true, handled: "async_payment_failed" } };
+    }
+
+    // ── Identification de l'utilisateur (Rattachement) ──
+    const dataObj = event.data.object;
+
+    // La stratégie de rattachement suit un ordre de priorité
+    // 1. firebaseUID via client_reference_id ou metadata
+    let firebaseUID = dataObj.client_reference_id || (dataObj.metadata && dataObj.metadata.firebaseUID);
+
+    // Si c'est un événement de souscription, on vérifie aussi les metadata de la souscription
+    if (!firebaseUID && event.type.startsWith("customer.subscription")) {
+        // Pour un abonnement, Stripe transmet parfois le firebaseUID via un metadata custom
+        firebaseUID = dataObj.metadata?.firebaseUID;
+    }
+
+    let stripeCustomerId = dataObj.customer;
+    // customer_email est pour checkout session, customer_details.email aussi
+    let customerEmail = dataObj.customer_details?.email || dataObj.customer_email || dataObj.email;
+
+    let uid = null;
+
+    // Étape 1 : Rattachement déterministe via firebaseUID
+    if (firebaseUID && adminAuth?.getUser) {
+        try {
+            const userRecord = await adminAuth.getUser(firebaseUID);
+            uid = userRecord.uid;
+            console.log(`Webhook: Rattachement réussi via firebaseUID pour ${uid}`);
+        } catch (err) {
+            console.error(`Webhook: Impossible de récupérer l'utilisateur Auth pour firebaseUID ${firebaseUID}:`, err);
+        }
+    }
+
+    // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
+    if (!uid && stripeCustomerId) {
+        // Recherche dans la collection parents
+        const parentsSnapshot = await db.collection("parents")
+            .where("stripeCustomerId", "==", stripeCustomerId)
+            .limit(1)
+            .get();
+
+        if (!parentsSnapshot.empty) {
+            uid = parentsSnapshot.docs[0].id;
+            console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /parents pour ${uid}`);
+        } else {
+            // Recherche alternative dans la collection subscriptions
+            const subsSnapshot = await db.collection("subscriptions")
+                .where("stripeCustomerId", "==", stripeCustomerId)
+                .limit(1)
+                .get();
+            if (!subsSnapshot.empty) {
+                uid = subsSnapshot.docs[0].data().parentId;
+                console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /subscriptions pour ${uid}`);
+            }
+        }
+    }
+
+    // Étape 3 : Rattachement de secours via l'email (dans la collection parents)
+    if (!uid && customerEmail) {
+        if (adminAuth?.getUserByEmail) {
+            try {
+                const userRecord = await adminAuth.getUserByEmail(customerEmail);
+                uid = userRecord.uid;
+                console.log(`Webhook: Rattachement réussi (secours) via Email pour ${uid}`);
+            } catch (err) {
+                // Ignore Auth error, continue to Firestore
+            }
+        }
+        if (!uid) {
+            const parentsEmailSnap = await db.collection("parents")
+                .where("email", "==", customerEmail)
+                .limit(1)
+                .get();
+            if (!parentsEmailSnap.empty) {
+                uid = parentsEmailSnap.docs[0].id;
+                console.log(`Webhook: Rattachement réussi (secours) via Email dans /parents pour ${uid}`);
+            }
+        }
+    }
+
+    // ── Logique de traitement par type d'événement ──
+    if (event.type === "checkout.session.completed") {
+        const session = event.data.object;
+
+        // ── Cas particulier : Règlement du solde d'une réservation existante ──
+        const isBalancePayment = session.metadata?.isBalancePayment === "true";
+        const originalOrderId = session.metadata?.originalOrderId;
+
+        if (isBalancePayment && originalOrderId) {
+            console.log(`Webhook (Balance): Traitement du règlement du solde pour la commande ${originalOrderId} (Session: ${session.id})`);
+            const originalOrderRef = db.collection("orders").doc(originalOrderId);
+            const anomalyRef = db.collection("payment_anomalies").doc(session.id);
+
+            let transactionResult = null;
+
+            try {
+                transactionResult = await db.runTransaction(async (transaction) => {
+                    const orderDoc = await transaction.get(originalOrderRef);
+
+                    // 1. Validation de l'existence de la commande d'origine
+                    if (!orderDoc.exists) {
+                        console.error(`Webhook (Balance): Commande d'origine introuvable: ${originalOrderId}`);
+                        transaction.set(anomalyRef, {
+                            type: "orphaned_balance_session",
+                            orderId: originalOrderId,
+                            sessionId: session.id,
+                            paymentIntentId: session.payment_intent || null,
+                            amountTotal: session.amount_total,
+                            currency: session.currency,
+                            status: "requires_investigation",
+                            detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            autoRefundExecuted: false,
+                        }, { merge: true });
+                        return { status: "order_not_found" };
+                    }
+
+                    const orderData = orderDoc.data();
+
+                    // 2. Protection atomique contre le double paiement (Concurrence / Race condition)
+                    if (orderData.balanceStatus === "paid" || orderData.balance_status === "paid") {
+                        console.warn(`Webhook (Balance): DOUBLE PAIEMENT DÉTECTÉ pour la commande ${originalOrderId}. La commande est DÉJÀ réglée.`);
+
+                        // Consignation idempotente dans payment_anomalies (sans remboursement automatique)
+                        transaction.set(anomalyRef, {
+                            type: "duplicate_balance_payment",
+                            orderId: originalOrderId,
+                            sessionId: session.id,
+                            paymentIntentId: session.payment_intent || null,
+                            amountTotal: session.amount_total,
+                            currency: session.currency,
+                            customerEmail: session.customer_details?.email || session.customer_email || orderData.customerEmail || null,
+                            detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            status: "requires_manual_action",
+                            actionRequired: "Examen manuel par l'administrateur pour remboursement (sans remboursement automatique)",
+                            autoRefundExecuted: false,
+                        }, { merge: true });
+
+                        // Enregistrement d'un drapeau d'alerte sur la commande pour l'admin
+                        transaction.update(originalOrderRef, {
+                            hasPaymentAnomaly: true,
+                            lastAnomalyType: "duplicate_balance_payment",
+                            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        });
+
+                        return { status: "duplicate_payment_detected", anomalyRecorded: true };
+                    }
+
+                    // 3. Validation de la devise
+                    const sessionCurrency = (session.currency || "").toLowerCase();
+                    if (sessionCurrency !== "eur") {
+                        console.error(`Webhook (Balance): Devise invalide (${sessionCurrency}) pour la commande ${originalOrderId}`);
+                        transaction.set(anomalyRef, {
+                            type: "invalid_currency",
+                            orderId: originalOrderId,
+                            sessionId: session.id,
+                            expectedCurrency: "eur",
+                            receivedCurrency: sessionCurrency,
+                            amountTotal: session.amount_total,
+                            status: "requires_investigation",
+                            detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            autoRefundExecuted: false,
+                        }, { merge: true });
+
+                        return { status: "invalid_currency" };
+                    }
+
+                    // 4. Validation du montant (tolérance de 1 centime d'arrondi)
+                    const expectedTotalBalance = orderData.totalBalanceDue || orderData.total_balance_due || (39.99 + (orderData.shippingFeeDue || 4.90));
+                    const expectedCents = Math.round(expectedTotalBalance * 100);
+                    const receivedCents = session.amount_total || 0;
+
+                    if (Math.abs(receivedCents - expectedCents) > 1) {
+                        console.error(`Webhook (Balance): Montant non concordant pour ${originalOrderId}: attendu ${expectedCents} cts, reçu ${receivedCents} cts`);
+                        transaction.set(anomalyRef, {
+                            type: "amount_mismatch",
+                            orderId: originalOrderId,
+                            sessionId: session.id,
+                            paymentIntentId: session.payment_intent || null,
+                            expectedAmountCents: expectedCents,
+                            receivedAmountCents: receivedCents,
+                            status: "requires_investigation",
+                            detectedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            autoRefundExecuted: false,
+                        }, { merge: true });
+
+                        return { status: "amount_mismatch" };
+                    }
+
+                    // 5. Tout est valide -> Marquer la commande comme intégralement payée
+                    transaction.update(originalOrderRef, {
+                        status: "paid",
+                        balanceStatus: "paid",
+                        balance_status: "paid",
+                        balancePaidAt: admin.firestore.FieldValue.serverTimestamp(),
+                        balanceAmountPaid: session.amount_total, // centimes
+                        balancePaymentIntentId: session.payment_intent || null,
+                        balanceSessionId: session.id,
+                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    });
+
+                    return { status: "success" };
+                });
+            } catch (txErr) {
+                console.error(`Webhook (Balance): Erreur de transaction Firestore pour ${originalOrderId}:`, txErr);
+                return { status: 500, body: { error: "Transaction Firestore échouée." } };
+            }
+
+            // 6. Marquer l'événement Stripe comme complété pour idempotence
+            await eventRef.set({
+                processedAt: admin.firestore.FieldValue.serverTimestamp(),
+                type: event.type,
+                status: "completed",
+                isBalancePayment: true,
+                originalOrderId,
+                result: transactionResult.status,
+            }, { merge: true });
+
+            console.log(`Webhook (Balance): Résultat pour commande ${originalOrderId} : ${transactionResult.status} (AUCUNE seconde commande créée).`);
+            return {
+                status: 200,
+                body: {
+                    received: true,
+                    balanceUpdated: transactionResult.status === "success",
+                    orderId: originalOrderId,
+                    result: transactionResult.status,
+                }
+            };
+        }
+
+        console.log(`Webhook (Session): Création de la commande pour la session ${session.id}`);
+
+        // A. Si le client est connecté, on associe le Stripe Customer ID à son compte parent
+        if (uid) {
+            try {
+                await db.collection("parents").doc(uid).set({
+                    stripeCustomerId: stripeCustomerId || null,
+                }, { merge: true });
+                console.log(`Webhook (Session): Parent ${uid} mis à jour avec stripeCustomerId.`);
+            } catch (err) {
+                console.error(`[Firestore Webhook Error] Échec de la mise à jour du parent ${uid}:`, err);
+            }
+        }
+
+        // B. Récupération des articles commandés auprès de Stripe
+        let lineItems = [];
+        try {
+            const stripeClient = stripe || getStripe();
+            const lineItemsSnapshot = await stripeClient.checkout.sessions.listLineItems(session.id);
+            lineItems = lineItemsSnapshot.data || [];
+        } catch (err) {
+            console.error(`[Stripe Webhook Error] Impossible de récupérer les articles pour la session ${session.id}:`, err);
+        }
+
+        // C. Enregistrement de la commande structurée v4
+        const isReservation = session.metadata?.isReservation === "true" ||
+            lineItems.some(item => {
+                const desc = (item.description || "").toLowerCase();
+                const prodId = item.price?.product || "";
+                return prodId === "acompte-boite-naaya" || desc.includes("acompte") || desc.includes("réservation");
+            });
+
+        const depositAmount = isReservation
+            ? (parseFloat(session.metadata?.depositAmount) || 30.00)
+            : null;
+        const balanceDue = isReservation
+            ? (parseFloat(session.metadata?.balanceDue) || 39.99)
+            : null;
+        const shippingFeeDue = isReservation
+            ? (parseFloat(session.metadata?.shippingFeeDue) || 4.90)
+            : null;
+        const totalBalanceDue = isReservation
+            ? (parseFloat(session.metadata?.totalBalanceDue) || 44.89)
+            : null;
+
+        const orderStatus = isReservation
+            ? (session.payment_status === "paid" ? "deposit_paid" : "pending")
+            : (session.payment_status === "paid" ? "paid" : "pending");
+
+        const orderData = {
+            parentId: uid || "guest",
+            customerEmail: customerEmail || session.customer_details?.email || "",
+            customer_email: customerEmail || session.customer_details?.email || "",
+            amountTotal: session.amount_total, // centimes
+            amount_total: session.amount_total,
+            total_amount: Math.round(((session.amount_total || 0) / 100) * 100) / 100, // euros
+            status: orderStatus,
+            isReservation: !!isReservation,
+            ...(isReservation && {
+                reservationType: "deposit",
+                depositAmount: depositAmount,
+                deposit_amount: depositAmount,
+                depositAmountCents: Math.round(depositAmount * 100),
+                balanceDue: balanceDue,
+                balance_due: balanceDue,
+                balanceDueCents: Math.round(balanceDue * 100),
+                shippingFeeDue: shippingFeeDue,
+                shipping_fee_due: shippingFeeDue,
+                shippingFeeDueCents: Math.round(shippingFeeDue * 100),
+                totalBalanceDue: totalBalanceDue,
+                total_balance_due: totalBalanceDue,
+                totalBalanceDueCents: Math.round(totalBalanceDue * 100),
+                balanceStatus: "pending",
+                balance_status: "pending",
+            }),
+            shippingAddress: {
+                street: session.shipping_details?.address?.line1 || "",
+                city: session.shipping_details?.address?.city || "",
+                postalCode: session.shipping_details?.address?.postal_code || "",
+                country: session.shipping_details?.address?.country || ""
+            },
+            billingAddress: {
+                street: session.customer_details?.address?.line1 || "",
+                city: session.customer_details?.address?.city || "",
+                postalCode: session.customer_details?.address?.postal_code || "",
+                country: session.customer_details?.address?.country || ""
+            },
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            created_at: admin.firestore.FieldValue.serverTimestamp()
+        };
+
+        try {
+            const orderRef = db.collection("orders").doc(session.id);
+            const batch = db.batch();
+
+            batch.set(orderRef, orderData, { merge: true });
+
+            // Écriture de chaque article de la commande dans la sous-collection orderItems
+            lineItems.forEach((item, idx) => {
+                let productType = "other";
+                const desc = item.description?.toLowerCase() || "";
+                if (desc.includes("boîte") || desc.includes("conteuse") || desc.includes("acompte")) {
+                    productType = "box";
+                } else if (desc.includes("carte") || desc.includes("conte")) {
+                    productType = "card";
+                } else if (desc.includes("housse")) {
+                    productType = "accessory";
+                }
+
+                // ID déterministe pour éviter les doublons en cas de rejeu
+                const itemRef = orderRef.collection("orderItems").doc(`item_${idx}`);
+                batch.set(itemRef, {
+                    productId: item.price?.product || "unknown",
+                    type: productType,
+                    title: item.description || "Article",
+                    price: item.price?.unit_amount || 0, // centimes
+                    quantity: item.quantity || 1
+                }, { merge: true });
+            });
+
+            await batch.commit();
+            console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès (${orderStatus}).`);
+        } catch (err) {
+            console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err.message);
+            throw err;
+        }
+
+        const effectiveBrevoApiKey = brevoApiKeyVal || (typeof brevoApiKey?.value === 'function' ? brevoApiKey.value() : null);
+
+        // Sync avec Brevo (Mise à jour du contact)
+        if (customerEmail && effectiveBrevoApiKey) {
+            try {
+                let firstName = "";
+                let lastName = "";
+                if (session.customer_details && session.customer_details.name) {
+                    const nameParts = session.customer_details.name.split(" ");
+                    firstName = nameParts[0];
+                    if (nameParts.length > 1) {
+                        lastName = nameParts.slice(1).join(" ");
+                    }
+                }
+
+                const brevoAttributes = {
+                    PLAN_STATUS: "premium",
+                    TAGS: "client_premium"
+                };
+                if (firstName) brevoAttributes.PRENOM = firstName;
+                if (lastName) brevoAttributes.NOM = lastName;
+
+                if (session.metadata && session.metadata.newsletter === "true") {
+                    brevoAttributes.NEWSLETTER_OPT_IN = true;
+                }
+                const response = await fetch("https://api.brevo.com/v3/contacts", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "api-key": effectiveBrevoApiKey,
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: customerEmail,
+                        attributes: brevoAttributes,
+                        updateEnabled: true
+                    })
+                });
+                if (response.ok) {
+                    console.log(`Webhook (Brevo): Contact mis à jour pour la session ${session.id}.`);
+                }
+            } catch (err) {
+                console.error("[Webhook] Erreur lors de la sync Brevo contact:", err.message);
+            }
+        }
+
+        // D. Expédition sécurisée de l'e-mail de confirmation (Server-side)
+        if (session.payment_status === "paid" && customerEmail && effectiveBrevoApiKey) {
+            let orderItemsForEmail = [];
+            let customStoryForEmail = null;
+
+            try {
+                const pendingDoc = await db.collection("pending_checkouts").doc(session.id).get();
+                if (pendingDoc.exists) {
+                    const pendingData = pendingDoc.data();
+                    orderItemsForEmail = pendingData.items || [];
+                    customStoryForEmail = pendingData.customStory || null;
+                }
+            } catch (pendingErr) {
+                console.warn(`[Webhook] Lecture pending_checkouts omise pour ${session.id}`);
+            }
+
+            // Fallback sur lineItems Stripe si pending_checkouts n'était pas disponible
+            if (orderItemsForEmail.length === 0 && lineItems.length > 0) {
+                orderItemsForEmail = lineItems.map((li) => ({
+                    name: li.description || "Article naaya",
+                    price: (li.price?.unit_amount || 0) / 100,
+                    quantity: li.quantity || 1,
+                }));
+            }
+
+            // Fallback customStory depuis metadata
+            if (!customStoryForEmail && session.metadata?.hasCustomStory === "true") {
+                customStoryForEmail = {
+                    childName: session.metadata.childName || "",
+                    storyTitle: session.metadata.storyTitle || "",
+                    culture: session.metadata.culture || "",
+                    theme: session.metadata.theme || "",
+                };
+            }
+
+            try {
+                await processOrderConfirmationEmail({
+                    brevoApiKey: effectiveBrevoApiKey,
+                    sessionId: session.id,
+                    customerEmail,
+                    customerName: session.customer_details?.name || "",
+                    amountTotal: session.amount_total,
+                    items: orderItemsForEmail,
+                    customStory: customStoryForEmail,
+                    db
+                });
+            } catch (emailErr) {
+                console.error(`[Webhook] Échec envoi confirmation Brevo pour ${session.id}:`, emailErr.message);
+                throw emailErr;
+            }
+        }
+    } else if (event.type.startsWith("customer.subscription")) {
+        // Traitement d'un abonnement
+        const subscription = event.data.object;
+
+        if (uid) {
+            const priceItem = subscription.items?.data?.[0]?.price;
+            const subscriptionData = {
+                parentId: uid,
+                status: subscription.status,
+                planId: priceItem?.id || null,
+                currentPeriodStart: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_start * 1000)),
+                currentPeriodEnd: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_end * 1000)),
+                createdAt: admin.firestore.Timestamp.fromDate(new Date(subscription.created * 1000)),
+                updatedAt: admin.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection("subscriptions").doc(subscription.id).set(subscriptionData, { merge: true });
+                await db.collection("parents").doc(uid).set({
+                    stripeCustomerId: subscription.customer,
+                }, { merge: true });
+                console.log(`Webhook (Abonnement): Abonnement ${subscription.id} mis à jour pour le parent ${uid} (${subscription.status}).`);
+            } catch (err) {
+                console.error(`[Firestore Webhook Error] Échec de la mise à jour de l'abonnement ${subscription.id}:`, err);
+                throw err;
+            }
+        } else {
+            console.warn(`Webhook (Abonnement): Aucun utilisateur trouvé pour le client Stripe ${stripeCustomerId}.`);
+        }
+    }
+
+    // Marquer l'événement Stripe comme complètement traité (idempotence)
+    await eventRef.set({
+        processedAt: admin.firestore.FieldValue.serverTimestamp(),
+        type: event.type,
+        status: "completed",
+    }, { merge: true });
+
+    return { status: 200, body: { received: true } };
+}
+
 exports.handleStripeWebhook = onRequest(
     {
         region: "europe-west1",
@@ -830,528 +1415,19 @@ exports.handleStripeWebhook = onRequest(
             return res.status(400).send(`Webhook Error: ${err.message}`);
         }
 
-        let eventId = null;
         try {
             const db = admin.firestore();
-
-            // ── Vérification d'idempotence ──
-            // On s'assure de ne pas traiter le même événement plusieurs fois (doublons Stripe)
-            eventId = event.id;
-            const eventRef = db.collection("stripe_events").doc(eventId);
-            const eventDoc = await eventRef.get();
-
-            if (eventDoc.exists && eventDoc.data()?.status === "completed") {
-                console.log(`Webhook: Événement ${eventId} déjà traité. Ignoré.`);
-                return res.status(200).json({ received: true });
-            }
-
-        // ── ⚡ OPTIMISATION: Early Return ──
-        const allowedEvents = [
-            "checkout.session.completed",
-            "customer.subscription.created",
-            "customer.subscription.updated",
-            "customer.subscription.deleted"
-        ];
-
-        if (!allowedEvents.includes(event.type)) {
-            return res.status(200).json({ received: true });
-        }
-
-        // ── Identification de l'utilisateur (Rattachement) ──
-        const dataObj = event.data.object;
-
-        // La stratégie de rattachement suit un ordre de priorité
-        // 1. firebaseUID via client_reference_id ou metadata
-        let firebaseUID = dataObj.client_reference_id || (dataObj.metadata && dataObj.metadata.firebaseUID);
-
-        // Si c'est un événement de souscription, on vérifie aussi les metadata de la souscription
-        if (!firebaseUID && event.type.startsWith("customer.subscription")) {
-            // Pour un abonnement, Stripe transmet parfois le firebaseUID via un metadata custom
-            firebaseUID = dataObj.metadata?.firebaseUID;
-        }
-
-        let stripeCustomerId = dataObj.customer;
-        // customer_email est pour checkout session, customer_details.email aussi
-        let customerEmail = dataObj.customer_details?.email || dataObj.customer_email || dataObj.email;
-
-        let uid = null;
-
-        // Étape 1 : Rattachement déterministe via firebaseUID
-        if (firebaseUID) {
-            try {
-                const userRecord = await admin.auth().getUser(firebaseUID);
-                uid = userRecord.uid;
-                console.log(`Webhook: Rattachement réussi via firebaseUID pour ${uid}`);
-            } catch (err) {
-                console.error(`Webhook: Impossible de récupérer l'utilisateur Auth pour firebaseUID ${firebaseUID}:`, err);
-            }
-        }
-
-        // Étape 2 : Rattachement via stripeCustomerId (si on a déjà un customer id en base)
-        if (!uid && stripeCustomerId) {
-            // Recherche dans la collection parents
-            const parentsSnapshot = await db.collection("parents")
-                .where("stripeCustomerId", "==", stripeCustomerId)
-                .limit(1)
-                .get();
-
-            if (!parentsSnapshot.empty) {
-                uid = parentsSnapshot.docs[0].id;
-                console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /parents pour ${uid}`);
-            } else {
-                // Recherche alternative dans la collection subscriptions
-                const subsSnapshot = await db.collection("subscriptions")
-                    .where("stripeCustomerId", "==", stripeCustomerId)
-                    .limit(1)
-                    .get();
-                if (!subsSnapshot.empty) {
-                    uid = subsSnapshot.docs[0].data().parentId;
-                    console.log(`Webhook: Rattachement réussi via stripeCustomerId dans /subscriptions pour ${uid}`);
-                }
-            }
-        }
-
-        // Étape 3 : Rattachement de secours via l'email (dans la collection parents)
-        if (!uid && customerEmail) {
-            try {
-                const userRecord = await admin.auth().getUserByEmail(customerEmail);
-                uid = userRecord.uid;
-                console.log(`Webhook: Rattachement réussi (secours) via Email pour ${uid}`);
-            } catch (err) {
-                // Si non trouvé dans Auth, on recherche dans la collection parents par email
-                const parentsEmailSnap = await db.collection("parents")
-                    .where("email", "==", customerEmail)
-                    .limit(1)
-                    .get();
-                if (!parentsEmailSnap.empty) {
-                    uid = parentsEmailSnap.docs[0].id;
-                    console.log(`Webhook: Rattachement réussi (secours) via Email dans /parents pour ${uid}`);
-                }
-            }
-        }
-
-        // ── Logique de traitement par type d'événement ──
-        if (event.type === "checkout.session.completed") {
-            const session = event.data.object;
-
-            // ── Cas particulier : Règlement du solde d'une réservation existante ──
-            // Conforme à l'Étape 5 & Sécurisation renforcée :
-            // - Validation de l'existence de la commande, de la devise et du montant
-            // - Protection atomique par transaction Firestore contre les accès concurrents
-            // - Consignation idempotente dans payment_anomalies en cas de doublon (sans remboursement automatique)
-            // - Réponse 200 à Stripe pour éviter les rejeux infinis
-            // - AUCUNE seconde commande créée
-            const isBalancePayment = session.metadata?.isBalancePayment === "true";
-            const originalOrderId = session.metadata?.originalOrderId;
-
-            if (isBalancePayment && originalOrderId) {
-                console.log(`Webhook (Balance): Traitement du règlement du solde pour la commande ${originalOrderId} (Session: ${session.id})`);
-                const originalOrderRef = db.collection("orders").doc(originalOrderId);
-                const anomalyRef = db.collection("payment_anomalies").doc(session.id);
-
-                let transactionResult = null;
-
-                try {
-                    transactionResult = await db.runTransaction(async (transaction) => {
-                        const orderDoc = await transaction.get(originalOrderRef);
-
-                        // 1. Validation de l'existence de la commande d'origine
-                        if (!orderDoc.exists) {
-                            console.error(`Webhook (Balance): Commande d'origine introuvable: ${originalOrderId}`);
-                            transaction.set(anomalyRef, {
-                                type: "orphaned_balance_session",
-                                orderId: originalOrderId,
-                                sessionId: session.id,
-                                paymentIntentId: session.payment_intent || null,
-                                amountTotal: session.amount_total,
-                                currency: session.currency,
-                                status: "requires_investigation",
-                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
-                                autoRefundExecuted: false,
-                            }, { merge: true });
-                            return { status: "order_not_found" };
-                        }
-
-                        const orderData = orderDoc.data();
-
-                        // 2. Protection atomique contre le double paiement (Concurrence / Race condition)
-                        if (orderData.balanceStatus === "paid" || orderData.balance_status === "paid") {
-                            console.warn(`Webhook (Balance): DOUBLE PAIEMENT DÉTECTÉ pour la commande ${originalOrderId}. La commande est DÉJÀ réglée.`);
-
-                            // Consignation idempotente dans payment_anomalies (sans remboursement automatique)
-                            transaction.set(anomalyRef, {
-                                type: "duplicate_balance_payment",
-                                orderId: originalOrderId,
-                                sessionId: session.id,
-                                paymentIntentId: session.payment_intent || null,
-                                amountTotal: session.amount_total,
-                                currency: session.currency,
-                                customerEmail: session.customer_details?.email || session.customer_email || orderData.customerEmail || null,
-                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
-                                status: "requires_manual_action",
-                                actionRequired: "Examen manuel par l'administrateur pour remboursement (sans remboursement automatique)",
-                                autoRefundExecuted: false,
-                            }, { merge: true });
-
-                            // Enregistrement d'un drapeau d'alerte sur la commande pour l'admin
-                            transaction.update(originalOrderRef, {
-                                hasPaymentAnomaly: true,
-                                lastAnomalyType: "duplicate_balance_payment",
-                                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-                            });
-
-                            return { status: "duplicate_payment_detected", anomalyRecorded: true };
-                        }
-
-                        // 3. Validation de la devise
-                        const sessionCurrency = (session.currency || "").toLowerCase();
-                        if (sessionCurrency !== "eur") {
-                            console.error(`Webhook (Balance): Devise invalide (${sessionCurrency}) pour la commande ${originalOrderId}`);
-                            transaction.set(anomalyRef, {
-                                type: "invalid_currency",
-                                orderId: originalOrderId,
-                                sessionId: session.id,
-                                expectedCurrency: "eur",
-                                receivedCurrency: sessionCurrency,
-                                amountTotal: session.amount_total,
-                                status: "requires_investigation",
-                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
-                                autoRefundExecuted: false,
-                            }, { merge: true });
-
-                            return { status: "invalid_currency" };
-                        }
-
-                        // 4. Validation du montant (tolérance de 1 centime d'arrondi)
-                        const expectedTotalBalance = orderData.totalBalanceDue || orderData.total_balance_due || (39.99 + (orderData.shippingFeeDue || 4.90));
-                        const expectedCents = Math.round(expectedTotalBalance * 100);
-                        const receivedCents = session.amount_total || 0;
-
-                        if (Math.abs(receivedCents - expectedCents) > 1) {
-                            console.error(`Webhook (Balance): Montant non concordant pour ${originalOrderId}: attendu ${expectedCents} cts, reçu ${receivedCents} cts`);
-                            transaction.set(anomalyRef, {
-                                type: "amount_mismatch",
-                                orderId: originalOrderId,
-                                sessionId: session.id,
-                                paymentIntentId: session.payment_intent || null,
-                                expectedAmountCents: expectedCents,
-                                receivedAmountCents: receivedCents,
-                                status: "requires_investigation",
-                                detectedAt: admin.firestore.FieldValue.serverTimestamp(),
-                                autoRefundExecuted: false,
-                            }, { merge: true });
-
-                            return { status: "amount_mismatch" };
-                        }
-
-                        // 5. Tout est valide -> Marquer la commande comme intégralement payée
-                        transaction.update(originalOrderRef, {
-                            status: "paid",
-                            balanceStatus: "paid",
-                            balance_status: "paid",
-                            balancePaidAt: admin.firestore.FieldValue.serverTimestamp(),
-                            balanceAmountPaid: session.amount_total, // centimes
-                            balancePaymentIntentId: session.payment_intent || null,
-                            balanceSessionId: session.id,
-                            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-                        });
-
-                        return { status: "success" };
-                    });
-                } catch (txErr) {
-                    console.error(`Webhook (Balance): Erreur de transaction Firestore pour ${originalOrderId}:`, txErr);
-                    return res.status(500).json({ error: "Transaction Firestore échouée." });
-                }
-
-                // 6. Marquer l'événement Stripe comme complété pour idempotence
-                await eventRef.set({
-                    processedAt: admin.firestore.FieldValue.serverTimestamp(),
-                    type: event.type,
-                    status: "completed",
-                    isBalancePayment: true,
-                    originalOrderId,
-                    result: transactionResult.status,
-                }, { merge: true });
-
-                console.log(`Webhook (Balance): Résultat pour commande ${originalOrderId} : ${transactionResult.status} (AUCUNE seconde commande créée).`);
-                return res.status(200).json({
-                    received: true,
-                    balanceUpdated: transactionResult.status === "success",
-                    orderId: originalOrderId,
-                    result: transactionResult.status,
-                });
-            }
-
-            console.log(`Webhook (Session): Création de la commande pour la session ${session.id}`);
-
-            // A. Si le client est connecté, on associe le Stripe Customer ID à son compte parent
-            if (uid) {
-                try {
-                    await db.collection("parents").doc(uid).set({
-                        stripeCustomerId: stripeCustomerId || null,
-                    }, { merge: true });
-                    console.log(`Webhook (Session): Parent ${uid} mis à jour avec stripeCustomerId.`);
-                } catch (err) {
-                    console.error(`[Firestore Webhook Error] Échec de la mise à jour du parent ${uid}:`, err);
-                }
-            }
-
-            // B. Récupération des articles commandés auprès de Stripe
-            let lineItems = [];
-            try {
-                const stripe = getStripe();
-                const lineItemsSnapshot = await stripe.checkout.sessions.listLineItems(session.id);
-                lineItems = lineItemsSnapshot.data || [];
-            } catch (err) {
-                console.error(`[Stripe Webhook Error] Impossible de récupérer les articles pour la session ${session.id}:`, err);
-            }
-
-            // C. Enregistrement de la commande structurée v4
-            // Détection fine d'une réservation avec acompte (metadata Stripe, identifiant produit ou description)
-            const isReservation = session.metadata?.isReservation === "true" ||
-                lineItems.some(item => {
-                    const desc = (item.description || "").toLowerCase();
-                    const prodId = item.price?.product || "";
-                    return prodId === "acompte-boite-naaya" || desc.includes("acompte") || desc.includes("réservation");
-                });
-
-            const depositAmount = isReservation
-                ? (parseFloat(session.metadata?.depositAmount) || 30.00)
-                : null;
-            const balanceDue = isReservation
-                ? (parseFloat(session.metadata?.balanceDue) || 39.99)
-                : null;
-            const shippingFeeDue = isReservation
-                ? (parseFloat(session.metadata?.shippingFeeDue) || 4.90)
-                : null;
-            const totalBalanceDue = isReservation
-                ? (parseFloat(session.metadata?.totalBalanceDue) || 44.89)
-                : null;
-
-            const orderStatus = isReservation
-                ? (session.payment_status === "paid" ? "deposit_paid" : "pending")
-                : (session.payment_status === "paid" ? "paid" : "pending");
-
-            const orderData = {
-                parentId: uid || "guest",
-                customerEmail: customerEmail || session.customer_details?.email || "",
-                customer_email: customerEmail || session.customer_details?.email || "",
-                amountTotal: session.amount_total, // centimes
-                amount_total: session.amount_total,
-                total_amount: Math.round(((session.amount_total || 0) / 100) * 100) / 100, // euros
-                status: orderStatus,
-                isReservation: !!isReservation,
-                ...(isReservation && {
-                    reservationType: "deposit",
-                    depositAmount: depositAmount,
-                    deposit_amount: depositAmount,
-                    depositAmountCents: Math.round(depositAmount * 100),
-                    balanceDue: balanceDue,
-                    balance_due: balanceDue,
-                    balanceDueCents: Math.round(balanceDue * 100),
-                    shippingFeeDue: shippingFeeDue,
-                    shipping_fee_due: shippingFeeDue,
-                    shippingFeeDueCents: Math.round(shippingFeeDue * 100),
-                    totalBalanceDue: totalBalanceDue,
-                    total_balance_due: totalBalanceDue,
-                    totalBalanceDueCents: Math.round(totalBalanceDue * 100),
-                    balanceStatus: "pending",
-                    balance_status: "pending",
-                }),
-                shippingAddress: {
-                    street: session.shipping_details?.address?.line1 || "",
-                    city: session.shipping_details?.address?.city || "",
-                    postalCode: session.shipping_details?.address?.postal_code || "",
-                    country: session.shipping_details?.address?.country || ""
-                },
-                billingAddress: {
-                    street: session.customer_details?.address?.line1 || "",
-                    city: session.customer_details?.address?.city || "",
-                    postalCode: session.customer_details?.address?.postal_code || "",
-                    country: session.customer_details?.address?.country || ""
-                },
-                createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                created_at: admin.firestore.FieldValue.serverTimestamp()
-            };
-
-            try {
-                const orderRef = db.collection("orders").doc(session.id);
-                const batch = db.batch();
-
-                batch.set(orderRef, orderData, { merge: true });
-
-                // Écriture de chaque article de la commande dans la sous-collection orderItems
-                lineItems.forEach((item, idx) => {
-                    let productType = "other";
-                    const desc = item.description?.toLowerCase() || "";
-                    if (desc.includes("boîte") || desc.includes("conteuse") || desc.includes("acompte")) {
-                        productType = "box";
-                    } else if (desc.includes("carte") || desc.includes("conte")) {
-                        productType = "card";
-                    } else if (desc.includes("housse")) {
-                        productType = "accessory";
-                    }
-
-                    // ID déterministe pour éviter les doublons en cas de rejeu
-                    const itemRef = orderRef.collection("orderItems").doc(`item_${idx}`);
-                    batch.set(itemRef, {
-                        productId: item.price?.product || "unknown",
-                        type: productType,
-                        title: item.description || "Article",
-                        price: item.price?.unit_amount || 0, // centimes
-                        quantity: item.quantity || 1
-                    }, { merge: true });
-                });
-
-                await batch.commit();
-                console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès (${orderStatus}).`);
-            } catch (err) {
-                console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err.message);
-                throw err; // Permet de signaler l'échec à Stripe (qui relancera le webhook)
-            }
-
-            // Sync avec Brevo (Mise à jour du contact)
-            if (customerEmail) {
-                try {
-                    let firstName = "";
-                    let lastName = "";
-                    if (session.customer_details && session.customer_details.name) {
-                        const nameParts = session.customer_details.name.split(" ");
-                        firstName = nameParts[0];
-                        if (nameParts.length > 1) {
-                            lastName = nameParts.slice(1).join(" ");
-                        }
-                    }
-
-                    const brevoAttributes = {
-                        PLAN_STATUS: "premium",
-                        TAGS: "client_premium"
-                    };
-                    if (firstName) brevoAttributes.PRENOM = firstName;
-                    if (lastName) brevoAttributes.NOM = lastName;
-
-                    if (session.metadata && session.metadata.newsletter === "true") {
-                        brevoAttributes.NEWSLETTER_OPT_IN = true;
-                    }
-                    const response = await fetch("https://api.brevo.com/v3/contacts", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "api-key": brevoApiKey.value(),
-                            "Accept": "application/json"
-                        },
-                        body: JSON.stringify({
-                            email: customerEmail,
-                            attributes: brevoAttributes,
-                            updateEnabled: true
-                        })
-                    });
-                    if (response.ok) {
-                        console.log(`Webhook (Brevo): Contact mis à jour pour la session ${session.id}.`);
-                    }
-                } catch (err) {
-                    console.error("[Webhook] Erreur lors de la sync Brevo contact:", err.message);
-                }
-            }
-
-            // D. Expédition sécurisée de l'e-mail de confirmation (Server-side)
-            // Déclenché uniquement après validation réelle du paiement et création de la commande
-            if (session.payment_status === "paid" && customerEmail) {
-                let orderItemsForEmail = [];
-                let customStoryForEmail = null;
-
-                try {
-                    const pendingDoc = await db.collection("pending_checkouts").doc(session.id).get();
-                    if (pendingDoc.exists) {
-                        const pendingData = pendingDoc.data();
-                        orderItemsForEmail = pendingData.items || [];
-                        customStoryForEmail = pendingData.customStory || null;
-                    }
-                } catch (pendingErr) {
-                    console.warn(`[Webhook] Lecture pending_checkouts omise pour ${session.id}`);
-                }
-
-                // Fallback sur lineItems Stripe si pending_checkouts n'était pas disponible
-                if (orderItemsForEmail.length === 0 && lineItems.length > 0) {
-                    orderItemsForEmail = lineItems.map((li) => ({
-                        name: li.description || "Article naaya",
-                        price: (li.price?.unit_amount || 0) / 100,
-                        quantity: li.quantity || 1,
-                    }));
-                }
-
-                // Fallback customStory depuis metadata
-                if (!customStoryForEmail && session.metadata?.hasCustomStory === "true") {
-                    customStoryForEmail = {
-                        childName: session.metadata.childName || "",
-                        storyTitle: session.metadata.storyTitle || "",
-                        culture: session.metadata.culture || "",
-                        theme: session.metadata.theme || "",
-                    };
-                }
-
-                try {
-                    await processOrderConfirmationEmail({
-                        brevoApiKey: brevoApiKey.value(),
-                        sessionId: session.id,
-                        customerEmail,
-                        customerName: session.customer_details?.name || "",
-                        amountTotal: session.amount_total,
-                        items: orderItemsForEmail,
-                        customStory: customStoryForEmail,
-                        db
-                    });
-                } catch (emailErr) {
-                    console.error(`[Webhook] Échec envoi confirmation Brevo pour ${session.id}:`, emailErr.message);
-                    throw emailErr; // Relance pour que Stripe rejoue le webhook
-                }
-            }
-        } else if (event.type.startsWith("customer.subscription")) {
-            // Traitement d'un abonnement
-            const subscription = event.data.object;
-
-            if (uid) {
-                const priceItem = subscription.items?.data?.[0]?.price;
-                const subscriptionData = {
-                    parentId: uid,
-                    status: subscription.status,
-                    planId: priceItem?.id || null,
-                    currentPeriodStart: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_start * 1000)),
-                    currentPeriodEnd: admin.firestore.Timestamp.fromDate(new Date(subscription.current_period_end * 1000)),
-                    createdAt: admin.firestore.Timestamp.fromDate(new Date(subscription.created * 1000)),
-                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
-                };
-
-                try {
-                    // Écrire dans la collection racine subscriptions
-                    await db.collection("subscriptions").doc(subscription.id).set(subscriptionData, { merge: true });
-
-                    // Associer stripeCustomerId à parents
-                    await db.collection("parents").doc(uid).set({
-                        stripeCustomerId: subscription.customer,
-                    }, { merge: true });
-
-                    console.log(`Webhook (Abonnement): Abonnement ${subscription.id} mis à jour pour le parent ${uid} (${subscription.status}).`);
-                } catch (err) {
-                    console.error(`[Firestore Webhook Error] Échec de la mise à jour de l'abonnement ${subscription.id}:`, err);
-                    throw err;
-                }
-            } else {
-                console.warn(`Webhook (Abonnement): Aucun utilisateur trouvé pour le client Stripe ${stripeCustomerId}.`);
-            }
-        }
-
-        // Marquer l'événement Stripe comme complètement traité (idempotence)
-        await eventRef.set({
-            processedAt: admin.firestore.FieldValue.serverTimestamp(),
-            type: event.type,
-            status: "completed",
-        });
-
-        // Confirmer la réception à Stripe
-        return res.status(200).json({ received: true });
+            const stripe = getStripe();
+            const result = await handleStripeWebhookLogic({
+                event,
+                db,
+                stripe,
+                brevoApiKeyVal: brevoApiKey.value(),
+                adminAuth: admin.auth(),
+            });
+            return res.status(result.status || 200).json(result.body || { received: true });
         } catch (webhookErr) {
-            console.error(`[Webhook Stripe] Échec critique du traitement de l'événement ${eventId}:`, webhookErr.message);
+            console.error(`[Webhook Stripe] Échec critique du traitement de l'événement ${event?.id}:`, webhookErr.message);
             // Réponse 500 explicite pour que Stripe déclenche son mécanisme de rejeu automatique
             return res.status(500).json({
                 error: "Erreur serveur lors du traitement du webhook Stripe",
@@ -1360,6 +1436,8 @@ exports.handleStripeWebhook = onRequest(
         }
     }
 );
+
+exports.handleStripeWebhookLogic = handleStripeWebhookLogic;
 
 // ── Configuration Brevo centralisée ──
 // Toutes les constantes Brevo (listes, templates) viennent de config/brevo.js

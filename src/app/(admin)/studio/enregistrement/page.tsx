@@ -26,6 +26,7 @@ import AuthGuard from "@/components/auth/AuthGuard";
 import { getStudioStoryContext } from "@/lib/studioStorage";
 import { getAudioThemeByCulture, getAllAudioThemes, AudioTheme } from "@/config/audioThemes";
 import { NaayaAudioMixer } from "@/lib/audioMixer";
+import VoiceConsentCheckbox from "@/components/studio/VoiceConsentCheckbox";
 
 export default function RecordingStudioPage() {
     const router = useRouter();
@@ -48,6 +49,7 @@ export default function RecordingStudioPage() {
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
     const [aiAudioUrl, setAiAudioUrl] = useState<string | null>(null);
     const [showElevenLabsPanel, setShowElevenLabsPanel] = useState(false);
+    const [hasVoiceConsent, setHasVoiceConsent] = useState(false);
 
     // Métadonnées culturelles naaya
     const [selectedCulture, setSelectedCulture] = useState("Afrique");
@@ -200,6 +202,10 @@ export default function RecordingStudioPage() {
         if (isRecording) {
             stopRecording();
         } else {
+            if (!hasVoiceConsent) {
+                toast.error("Veuillez cocher le consentement RGPD pour l'enregistrement vocal.");
+                return;
+            }
             // Mettre en pause la pré-écoute si elle tournait
             if (mixerRef.current && isPreviewPlaying) {
                 mixerRef.current.pause();
@@ -480,6 +486,15 @@ export default function RecordingStudioPage() {
                                 </a>
                             </div>
                         )}
+                    </div>
+
+                    {/* Consentement Biométrique RGPD Art. 9 pour l'enregistrement vocal */}
+                    <div className="w-full">
+                        <VoiceConsentCheckbox
+                            checked={hasVoiceConsent}
+                            onChange={setHasVoiceConsent}
+                            disabled={isRecording}
+                        />
                     </div>
 
                     {/* Panneau ElevenLabs & Envoi Email (accordéon) */}

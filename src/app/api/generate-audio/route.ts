@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdminApp } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
 import { getAudioThemeByCulture } from "@/config/audioThemes";
+import { sanitizeTextForTTS, generateAnonymousVoiceSessionId, hashIdentifier } from "@/lib/anonymizer";
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-audio
@@ -52,12 +53,15 @@ export async function POST(req: NextRequest) {
         }
 
         const audioTheme = getAudioThemeByCulture(culture);
+        const sanitizedStoryText = sanitizeTextForTTS(storyText);
+        const anonymousSessionId = generateAnonymousVoiceSessionId();
+        const hashedRecipient = hashIdentifier(recipientEmail);
 
         // ─────────────────────────────────────────────
         // ÉTAPE 1 : Générer l'audio avec ElevenLabs TTS
         //           L'API retourne un flux audio en MP3.
         // ─────────────────────────────────────────────
-        console.log("[generate-audio] Étape 1 : Appel ElevenLabs TTS...");
+        console.log(`[generate-audio] Étape 1 : Appel ElevenLabs TTS (session: ${anonymousSessionId})...`);
 
         const elevenLabsResponse = await fetch(
             `https://api.elevenlabs.io/v1/text-to-speech/${elevenLabsVoiceId}`,
@@ -69,7 +73,7 @@ export async function POST(req: NextRequest) {
                     "Accept": "audio/mpeg",
                 },
                 body: JSON.stringify({
-                    text: storyText,
+                    text: sanitizedStoryText,
                     model_id: "eleven_multilingual_v2", // Modèle multilingue (français compris)
                     voice_settings: {
                         stability: 0.5,        // Stabilité de la voix (0-1)
@@ -110,11 +114,11 @@ export async function POST(req: NextRequest) {
         await file.save(audioBuffer, {
             metadata: {
                 contentType: "audio/mpeg",
-                // Métadonnées personnalisées pour retrouver le fichier facilement
+                // Métadonnées pseudonymisées pour préserver la vie privée
                 metadata: {
                     generatedAt: new Date().toISOString(),
-                    recipientEmail,
-                    recipientName,
+                    anonymousSessionId,
+                    recipientHash: hashedRecipient,
                     storyTitle: storyTitle || "Histoire naaya",
                     culture: audioTheme.cultureName,
                     themeTitle: audioTheme.title,

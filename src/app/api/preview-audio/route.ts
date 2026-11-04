@@ -4,9 +4,14 @@
 // Cette route génère un court extrait audio (2 phrases)
 // à partir du texte de l'histoire naaya via ElevenLabs.
 // Utilisée pour l'écoute instantanée dans le Studio naaya.
+//
+// CONFORMITÉ RGPD :
+// - Le texte est nettoyé par `sanitizeTextForTTS` pour éliminer toute donnée personnelle
+// - Seule la voix officielle studio 'Lily' est utilisée (aucun traitement biométrique utilisateur)
 // =============================================
 
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeTextForTTS } from "@/lib/anonymizer";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +38,9 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // Nettoyer le markdown éventuel et extraire les 2 premières phrases (max 200 caractères)
-        const cleanedText = rawText
+        // Nettoyage RGPD et suppression du markdown
+        const sanitizedRaw = sanitizeTextForTTS(rawText);
+        const cleanedText = sanitizedRaw
             .replace(/\*\*/g, "")
             .replace(/[#*_~`]/g, "")
             .trim();

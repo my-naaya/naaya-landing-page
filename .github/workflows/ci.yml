@@ -1,0 +1,42 @@
+name: CI - Validation & Tests Automatisés
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Validation Tests & Firestore Rules
+    runs-on: ubuntu-latest
+
+    env:
+      CI: "true"
+      NEXT_PUBLIC_SITE_URL: "https://my-naaya.com"
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: "naaya-landing-page"
+
+    steps:
+      - name: 📥 Récupération du code source (Checkout)
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Configuration de Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: ☕ Configuration de Java (Temurin 21 headless pour l'émulateur Firestore)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 📦 Installation des dépendances (selon package-lock.json)
+        run: npm ci
+
+      - name: 🛡️ Exécution des tests de règles de sécurité Firestore avec émulateur
+        run: npx firebase-tools emulators:exec --only firestore --project naaya-landing-page "npm run test:rules"
+
+      - name: 🧪 Exécution de l'ensemble de la suite de tests Vitest
+        run: npx vitest run --exclude "tests/firestore.rules.test.ts"

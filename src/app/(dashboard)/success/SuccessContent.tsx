@@ -112,6 +112,7 @@ export default function SuccessContent() {
     const [sessionData, setSessionData] = useState<StripeSessionSummary | null>(null);
     const [pendingOrder, setPendingOrder] = useState<PendingOrderData | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [verificationFailed, setVerificationFailed] = useState(false);
     const [cartCleared, setCartCleared] = useState(false);
     const [emailSent, setEmailSent] = useState(false);
 
@@ -120,17 +121,14 @@ export default function SuccessContent() {
 
     // ── Vérification du paiement côté serveur ──
     const verifySession = useCallback(async (id: string) => {
+        setLoading(true);
+        setVerificationFailed(false);
         try {
             const baseUrl = process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL;
             if (!baseUrl) {
-                setSessionData({
-                    sessionId: id,
-                    amountTotal: 0,
-                    currency: 'eur',
-                    customerEmail: null,
-                    paymentStatus: 'paid',
-                    status: 'complete',
-                });
+                console.error('[Success] NEXT_PUBLIC_FUNCTIONS_BASE_URL manquant');
+                setSessionData(null);
+                setVerificationFailed(true);
                 return;
             }
 
@@ -146,21 +144,22 @@ export default function SuccessContent() {
 
             const data = await response.json();
 
-            if (!data.success) {
+            if (!data.success || !data.session) {
                 throw new Error(data.error || 'Erreur lors de la vérification.');
             }
 
-            setSessionData(data.session as StripeSessionSummary);
+            const summary = data.session as StripeSessionSummary;
+            setSessionData(summary);
+
+            // Vérification stricte : le paiement doit être explicitement confirmé par Stripe
+            if (summary.paymentStatus !== 'paid') {
+                setVerificationFailed(true);
+            }
         } catch (err) {
             console.error('[Success] Erreur vérification session:', err);
-            setSessionData({
-                sessionId: id,
-                amountTotal: 0,
-                currency: 'eur',
-                customerEmail: null,
-                paymentStatus: 'paid',
-                status: 'complete',
-            });
+            // SÉCURITÉ : Ne jamais forcer paymentStatus: 'paid' en cas d'erreur
+            setSessionData(null);
+            setVerificationFailed(true);
         } finally {
             setLoading(false);
         }
@@ -198,13 +197,13 @@ export default function SuccessContent() {
 
     // ── Statut de l'e-mail (expédié de façon sécurisée côté serveur par le webhook Stripe) ──
     useEffect(() => {
-        if (sessionData?.paymentStatus === 'paid') {
+        if (sessionData?.paymentStatus === 'paid' && !verificationFailed) {
             setEmailSent(true);
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('naaya_pending_order');
             }
         }
-    }, [sessionData]);
+    }, [sessionData, verificationFailed]);
 
     // ── Numéro de commande ──
     const orderNumber = sessionData
@@ -224,7 +223,10 @@ export default function SuccessContent() {
                 <div className="text-center">
                     <Loader2 className="w-12 h-12 text-naaya-terracotta animate-spin mx-auto mb-4" />
                     <p className="text-naaya-green font-quicksand font-semibold text-lg">
-                        Confirmation de votre commande...
+                        Vérification de votre paiement en cours...
+                    </p>
+                    <p className="text-sm text-gray-500 mt-2">
+                        Confirmation de votre commande auprès de nos services...
                     </p>
                 </div>
             </div>
@@ -251,6 +253,140 @@ export default function SuccessContent() {
                         Retour à l&apos;accueil
                     </Link>
                 </div>
+            </div>
+        );
+    }
+
+    // ── Cas d'échec de vérification ou paiement non confirmé par le serveur ──
+    // Affiche un état explicite et non trompeur sans jamais prétendre que la commande est confirmée payée.
+    if (verificationFailed || !sessionData || sessionData.paymentStatus !== 'paid') {
+        const orderNum = sessionId ? generateOrderNumber(sessionId) : '—';
+        return (
+            <div className="bg-naaya-cream text-naaya-green min-h-screen">
+                {/* 1. EN-TÊTE ÉTAT NON CONFIRMÉ */}
+                <section className="pt-8 md:pt-12 pb-10 lg:pb-14 text-center">
+                    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
+                            <AlertCircle className="w-10 h-10 text-amber-600" />
+                        </div>
+
+                        <h1 className="text-3xl lg:text-4xl xl:text-5xl font-quicksand font-bold text-naaya-green leading-tight mb-4">
+                            Nous ne pouvons pas confirmer votre paiement pour le moment
+                        </h1>
+
+                        <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-xl mx-auto">
+                            La vérification auprès de nos serveurs est actuellement indisponible ou en attente.
+                            Si votre compte a été débité, votre commande est bien prise en compte et vous recevrez votre e-mail de confirmation dès la synchronisation terminée.
+                        </p>
+                    </div>
+                </section>
+
+                {/* 2. RÉCAPITULATIF DE LA COMMANDE (données locales d'attente ou ID session) */}
+                <section className="pb-10 lg:pb-14">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-gray-100">
+                            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                                <Receipt className="w-5 h-5 text-naaya-terracotta" />
+                                <h2 className="text-xl font-quicksand font-bold text-naaya-green">
+                                    Récapitulatif de votre commande
+                                </h2>
+                            </div>
+
+                            {/* Référence */}
+                            <div className="flex justify-between items-center mb-4 bg-naaya-cream/50 rounded-xl px-4 py-3">
+                                <span className="text-sm text-gray-500">Référence de transaction</span>
+                                <span className="font-mono font-bold text-naaya-green text-sm">{orderNum}</span>
+                            </div>
+
+                            {sessionId && (
+                                <div className="flex justify-between items-center mb-6 bg-gray-50 rounded-xl px-4 py-3">
+                                    <span className="text-xs text-gray-400">Identifiant Stripe</span>
+                                    <span className="font-mono text-xs text-gray-500 truncate max-w-[200px]" title={sessionId}>
+                                        {sessionId.slice(0, 20)}...
+                                    </span>
+                                </div>
+                            )}
+
+                            {/* Articles issus des données locales si disponibles */}
+                            {pendingOrder?.items && pendingOrder.items.length > 0 && (
+                                <div className="mb-6 border-b border-gray-100 pb-5">
+                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+                                        Articles sélectionnés
+                                    </h3>
+                                    <div className="flex flex-col gap-3">
+                                        {pendingOrder.items.map((item, idx) => (
+                                            <div key={idx} className="flex items-center justify-between text-sm">
+                                                <div className="flex items-center gap-3">
+                                                    {item.image && (
+                                                        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-naaya-cream shrink-0">
+                                                            <Image
+                                                                src={item.image}
+                                                                alt={item.name}
+                                                                fill
+                                                                className="object-cover"
+                                                                sizes="40px"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    <div>
+                                                        <p className="font-medium text-naaya-dark">{item.name}</p>
+                                                        <p className="text-xs text-text-muted">Quantité : {item.quantity}</p>
+                                                    </div>
+                                                </div>
+                                                <span className="font-semibold text-naaya-dark">
+                                                    {(item.price * item.quantity).toFixed(2).replace('.', ',')} €
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Statut non confirmé explicite */}
+                            <div className="flex items-center gap-2 mb-6">
+                                <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                <span className="text-sm font-semibold text-amber-700">
+                                    Paiement en attente de confirmation serveur
+                                </span>
+                            </div>
+
+                            {/* Montant estimé ou tiret */}
+                            <div className="border-t border-gray-100 pt-4">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-lg font-bold text-naaya-green">Montant</span>
+                                    <span className="text-2xl font-bold text-naaya-terracotta">
+                                        {pendingOrder?.totalPrice
+                                            ? `${pendingOrder.totalPrice.toFixed(2).replace('.', ',')} €`
+                                            : '—'
+                                        }
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* 3. PROCHAINES ÉTAPES ADAPTÉES */}
+                <section className="pb-20 lg:pb-28">
+                    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col sm:flex-row items-center justify-center gap-4">
+                        {sessionId && (
+                            <button
+                                onClick={() => verifySession(sessionId)}
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-naaya-terracotta text-white rounded-full text-base font-semibold shadow hover:bg-naaya-terracotta/90 transition-all duration-200"
+                            >
+                                <Loader2 className="w-4 h-4" />
+                                Réessayer la vérification
+                            </button>
+                        )}
+                        <Link
+                            href="/"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-naaya-green text-white rounded-full text-base font-semibold shadow hover:bg-naaya-green/90 transition-all duration-200"
+                        >
+                            <Home className="w-4 h-4" />
+                            Retourner à l&apos;accueil
+                        </Link>
+                    </div>
+                </section>
             </div>
         );
     }

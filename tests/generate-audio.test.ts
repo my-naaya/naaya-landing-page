@@ -86,14 +86,16 @@ describe('Route API POST /api/generate-audio', () => {
         expect(data.audioUrl).toBe('https://storage.googleapis.com/naaya-audio.mp3');
         expect(data.emailSent).toBe(true);
 
-        // Vérification des métadonnées de stockage
+        // Vérification des métadonnées de stockage pseudonymisées (Privacy by Design)
         expect(mockSave).toHaveBeenCalledWith(
             expect.any(Buffer),
             expect.objectContaining({
                 metadata: expect.objectContaining({
                     metadata: expect.objectContaining({
                         culture: 'Afrique',
-                        recipientName: 'Léo',
+                        anonymousSessionId: expect.stringMatching(/^voice_anon_/),
+                        recipientHash: expect.any(String),
+                        voice: 'Lily',
                     }),
                 }),
             })
