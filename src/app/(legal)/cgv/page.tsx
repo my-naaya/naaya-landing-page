@@ -154,13 +154,13 @@ export default function CGVPage() {
             </section>
 
             <section>
-                <h2>9. Garanties : Légales et Garantie Commerciale 5 ans</h2>
+                <h2>9. Garanties légales (2 ans) et soutien à l'auto-réparation</h2>
                 <p>
-                    naaya est tenue des défauts de conformité du bien (articles L. 217-3 et suivants du Code de la consommation) et des vices cachés (articles 1641 et suivants du Code civil), permettant au Client d'obtenir la réparation ou le remplacement du bien pendant une durée légale de 2 ans.
+                    naaya est tenue des défauts de conformité du bien (articles L. 217-3 et suivants du Code de la consommation) et des vices cachés (articles 1641 et suivants du Code civil), permettant au Client d'obtenir la réparation ou le remplacement du bien pendant une durée légale de <strong>deux (2) ans</strong>.
                 </p>
-                <h3>Garantie commerciale naaya de 5 ans avec soutien à l'auto-réparation</h3>
+                <h3>Garantie légale de 2 ans et accompagnement à l'auto-réparation</h3>
                 <p>
-                    naaya accorde au premier acheteur une garantie commerciale d'une durée de <strong>cinq (5) ans</strong> à compter de la livraison de la conteuse naaya :
+                    naaya applique rigoureusement la garantie légale de conformité d'une durée de <strong>deux (2) ans</strong> à compter de la livraison de la conteuse naaya, enrichie d'une démarche active de durabilité et d'éco-conception :
                 </p>
                 <ul>
                     <li><strong>Accompagnement à l'auto-réparation :</strong> Fourniture gratuite de tutoriels et envoi de pièces détachées officielles. L'ouverture du boîtier pour suivre un tutoriel officiel naaya <strong>n'annule pas la garantie</strong>.</li>
@@ -168,7 +168,7 @@ export default function CGVPage() {
                     <li><strong>Retour atelier :</strong> En cas de défaillance non réparable localement, retour dans notre atelier central pour réparation ou remplacement.</li>
                 </ul>
                 <p>
-                    <strong>Exclusions de garantie :</strong> La garantie commerciale ne s'applique pas en cas d'immersion dans l'eau ou oxydation interne, de chute destructrice ou choc violent d'une intensité anormale, ou d'utilisation manifestement anormale (chargeurs électriques non conformes, manipulation logicielle non autorisée).
+                    <strong>Exclusions de garantie :</strong> La garantie légale ne s'applique pas en cas d'immersion dans l'eau ou oxydation interne, de chute destructrice ou choc violent d'une intensité anormale, ou d'utilisation manifestement anormale (chargeurs électriques non conformes, manipulation logicielle non autorisée).
                 </p>
             </section>
 

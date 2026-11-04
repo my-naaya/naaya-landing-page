@@ -8,8 +8,8 @@ import Link from 'next/link';
 
 const faqData = [
   {
-    question: "Quelle est la promesse de notre garantie 5 ans ?",
-    answer: "Votre tranquillité d'esprit est notre priorité. Notre garantie couvre tous les défauts de fabrication pendant 5 ans. Et parce que nous prônons la durabilité, sachez que réparer vous-même votre naaya n'annulera jamais votre garantie. Au contraire, nous vous encourageons à prendre soin de ce compagnon d'éveil sans écran."
+    question: "Quelle est la promesse de notre garantie légale de 2 ans ?",
+    answer: "Votre tranquillité d'esprit est notre priorité. Notre garantie légale couvre tous les défauts de fabrication et de conformité pendant 2 ans. Et parce que nous prônons la durabilité, sachez que réparer vous-même votre naaya n'annulera jamais votre garantie. Au contraire, nous vous encourageons à prendre soin de ce compagnon d'éveil sans écran."
   },
   {
     question: "Comment suivre le voyage de ma commande ?",
