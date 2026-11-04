@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ShoppingBag } from 'lucide-react';
+import { Menu, X, ShoppingBag, Sparkles } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 
 const Nav: React.FC = () => {
@@ -12,14 +12,17 @@ const Nav: React.FC = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { totalItems } = useCart();
 
-    // Kiosk Mode: Masquer Nav sur certaines routes spécifiques (feedback, quiz, jeu-concours)
+    // Kiosk Mode : Masquer Nav sur certaines routes spécifiques (feedback, quiz, jeu-concours)
     if (pathname?.includes('/feedback') || pathname?.includes('/quiz') || pathname?.includes('/jeu-concours')) {
         return null;
     }
 
+    // Détection du mode "Tunnel Ulule"
+    const isUluleCampaign = pathname?.startsWith('/campagne-ulule');
+
     const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-        // Si nous sommes sur la page d'accueil, scroll fluide vers la section
-        if (pathname === '/') {
+        // Scroll fluide vers l'ancre demandée
+        if (pathname === '/' || isUluleCampaign) {
             e.preventDefault();
             const element = document.getElementById(id);
             if (element) {
@@ -36,6 +39,66 @@ const Nav: React.FC = () => {
         { label: "Contact", href: "/contact/" },
     ];
 
+    // =========================================================================
+    // RENDU 1 : HEADER TUNNEL ULULE (Zéro distraction, focus 100% conversion)
+    // =========================================================================
+    if (isUluleCampaign) {
+        return (
+            <nav className="fixed top-0 w-full z-50 bg-naaya-cream/95 backdrop-blur-md border-b border-naaya-dark/5 transition-all duration-300">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-3">
+                    {/* Logo naaya + Badge Ulule (Clic = retour haut de page de la campagne) */}
+                    <div className="flex items-center gap-2.5 sm:gap-4">
+                        <Link
+                            href="/campagne-ulule/"
+                            className="flex items-center cursor-pointer py-1 flex-shrink-0"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            aria-label="Retour en haut de la page naaya x Ulule"
+                        >
+                            <Image
+                                src="/assets/logo-naaya.webp"
+                                alt="Logo naaya"
+                                width={130}
+                                height={40}
+                                className="h-7 sm:h-8 md:h-11 w-auto object-contain"
+                                priority
+                            />
+                        </Link>
+
+                        {/* Badge officiel Ulule */}
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-naaya-cream border border-naaya-sage/80 text-naaya-dark text-[11px] sm:text-xs font-bold uppercase tracking-wider font-heading shadow-2xs">
+                            <Image
+                                src="/assets/logo-ulule.webp"
+                                alt="Ulule"
+                                width={16}
+                                height={16}
+                                className="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain"
+                            />
+                            <span className="hidden xs:inline">Campagne</span>
+                            <span>Ulule</span>
+                        </div>
+                    </div>
+
+                    {/* Unique Call-to-Action (Desktop & Mobile) vers l'offre Early Birds */}
+                    <a
+                        href="#newsletter"
+                        onClick={(e) => handleScroll(e, 'newsletter')}
+                        className="inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 font-heading whitespace-nowrap"
+                        aria-label="Soutenir le projet sur Ulule"
+                    >
+                        <span>Soutenir le projet</span>
+                        <Sparkles className="w-3.5 h-3.5 text-naaya-yellow hidden sm:inline-block" />
+                    </a>
+                </div>
+            </nav>
+        );
+    }
+
+    // =========================================================================
+    // RENDU 2 : HEADER STANDARD DU SITE NAAYA
+    // =========================================================================
     return (
         <nav className="fixed top-0 w-full z-50 bg-naaya-cream/95 backdrop-blur-md border-b border-naaya-dark/5 transition-all duration-300">
             <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-4">
