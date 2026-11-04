@@ -46,40 +46,25 @@ const Nav: React.FC = () => {
         return (
             <nav className="fixed top-0 w-full z-50 bg-naaya-cream/95 backdrop-blur-md border-b border-naaya-dark/5 transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-3">
-                    {/* Logo naaya + Badge Ulule (Clic = retour haut de page de la campagne) */}
-                    <div className="flex items-center gap-2.5 sm:gap-4">
-                        <Link
-                            href="/campagne-ulule/"
-                            className="flex items-center cursor-pointer py-1 flex-shrink-0"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            aria-label="Retour en haut de la page naaya x Ulule"
-                        >
-                            <Image
-                                src="/assets/logo-naaya.webp"
-                                alt="Logo naaya"
-                                width={130}
-                                height={40}
-                                className="h-7 sm:h-8 md:h-11 w-auto object-contain"
-                                priority
-                            />
-                        </Link>
-
-                        {/* Badge officiel Ulule */}
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-naaya-cream border border-naaya-sage/80 text-naaya-dark text-[11px] sm:text-xs font-bold uppercase tracking-wider font-heading shadow-2xs">
-                            <Image
-                                src="/assets/logo-ulule.webp"
-                                alt="Ulule"
-                                width={16}
-                                height={16}
-                                className="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain"
-                            />
-                            <span className="hidden xs:inline">Campagne</span>
-                            <span>Ulule</span>
-                        </div>
-                    </div>
+                    {/* Logo naaya (Clic = retour haut de page de la campagne) */}
+                    <Link
+                        href="/campagne-ulule/"
+                        className="flex items-center cursor-pointer py-1 flex-shrink-0"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        aria-label="Retour en haut de la page naaya"
+                    >
+                        <Image
+                            src="/assets/logo-naaya.webp"
+                            alt="Logo naaya"
+                            width={130}
+                            height={40}
+                            className="h-7 sm:h-8 md:h-11 w-auto object-contain"
+                            priority
+                        />
+                    </Link>
 
                     {/* Unique Call-to-Action (Desktop & Mobile) vers l'offre Early Birds */}
                     <a
