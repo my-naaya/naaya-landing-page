@@ -29,6 +29,7 @@ vi.mock('@/lib/firebase-admin', () => ({
         collection: (colName: string) => ({
             doc: (docId: string) => ({
                 id: docId,
+                _colName: colName,
                 get: vi.fn(async () => {
                     const data = mockStore[colName]?.[docId];
                     return {
@@ -55,6 +56,31 @@ vi.mock('@/lib/firebase-admin', () => ({
                 return { docs };
             }),
         }),
+        runTransaction: vi.fn(async (updateFunction: any) => {
+            const transaction = {
+                get: vi.fn(async (docRef: any) => {
+                    const col = docRef._colName || 'orders';
+                    const id = docRef.id;
+                    const data = mockStore[col]?.[id];
+                    return {
+                        id,
+                        exists: !!data,
+                        data: () => (data ? { ...data } : undefined),
+                    };
+                }),
+                set: vi.fn(async (docRef: any, data: any, options?: any) => {
+                    const col = docRef._colName || 'orders';
+                    const id = docRef.id;
+                    if (!mockStore[col]) mockStore[col] = {};
+                    if (options?.merge && mockStore[col][id]) {
+                        mockStore[col][id] = { ...mockStore[col][id], ...data };
+                    } else {
+                        mockStore[col][id] = { ...data };
+                    }
+                }),
+            };
+            return await updateFunction(transaction);
+        }),
     })),
 }));
 
@@ -63,6 +89,33 @@ describe('Admin — Consultation et Traitement des Incidents payment_anomalies',
         vi.clearAllMocks();
         mockAdminUser = { admin: true, email: 'admin@my-naaya.com', uid: 'admin_123' };
         for (const k in mockStore) delete mockStore[k];
+
+        // Mock fetch Stripe pour retourner une session valide et un PaymentIntent réussi par défaut
+        globalThis.fetch = vi.fn(async (url: any) => {
+            const urlStr = String(url);
+            if (urlStr.includes('/checkout/sessions/')) {
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        id: 'cs_orphan_session_100',
+                        status: 'complete',
+                        payment_status: 'paid',
+                        amount_total: 4489,
+                        currency: 'eur',
+                        payment_intent: {
+                            id: 'pi_orphan_100',
+                            status: 'succeeded',
+                        },
+                    }),
+                } as any;
+            }
+            return {
+                ok: false,
+                status: 404,
+                json: async () => ({ error: 'Not found' }),
+            } as any;
+        });
     });
 
     // ── 1. Contrôles d'accès et autorisation ──
@@ -302,6 +355,337 @@ describe('Admin — Consultation et Traitement des Incidents payment_anomalies',
             expect(res.status).toBe(404);
             const data = await res.json();
             expect(data.error).toContain('introuvable');
+        });
+    });
+
+    // ── 4. Rapprochement vérifié d’un paiement Stripe orphelin vers une commande ──
+    describe('4. Rapprochement vérifié d’un paiement Stripe orphelin vers une commande', () => {
+        beforeEach(() => {
+            // Configuration d'une session orpheline de 44,89 €
+            mockStore['payment_anomalies'] = {
+                'cs_orphan_session_100': {
+                    id: 'cs_orphan_session_100',
+                    sessionId: 'cs_orphan_session_100',
+                    paymentIntentId: 'pi_orphan_100',
+                    type: 'orphaned_balance_session',
+                    amountTotal: 4489, // 44,89 €
+                    currency: 'eur',
+                    status: 'requires_investigation',
+                    detectedAt: '2026-11-04T12:00:00.000Z',
+                    auditTrail: [],
+                },
+            };
+
+            // Configuration d'une commande de réservation en attente de solde
+            mockStore['orders'] = {
+                'ord_reservation_legit_555': {
+                    id: 'ord_reservation_legit_555',
+                    status: 'deposit_paid',
+                    isReservation: true,
+                    depositAmount: 30.00,
+                    balanceDue: 39.99,
+                    shippingFeeDue: 4.90,
+                    totalBalanceDue: 44.89, // Attend 4 489 centimes
+                    balanceStatus: 'payment_requested',
+                    customerEmail: 'famille.legitime@naaya.com',
+                },
+            };
+        });
+
+        it('rapproche avec succès la session orpheline : commande mise à jour en paid sans doublon et incident résolu', async () => {
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                    auditNote: 'Rapprochement validé suite à contrôle de l’identifiant Stripe avec le client.',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(200);
+            const data = await res.json();
+
+            expect(data.success).toBe(true);
+            expect(data.status).toBe('resolved');
+            expect(data.targetOrderId).toBe('ord_reservation_legit_555');
+            expect(data.reconciledAmount).toBe(44.89);
+
+            // 1. Vérification de la commande cible : statut passé à paid sans créer de doublon
+            const updatedOrder = mockStore['orders']['ord_reservation_legit_555'];
+            expect(updatedOrder.status).toBe('paid');
+            expect(updatedOrder.balanceStatus).toBe('paid');
+            expect(updatedOrder.balanceAmountPaid).toBe(4489);
+            expect(updatedOrder.balanceSessionId).toBe('cs_orphan_session_100');
+            expect(updatedOrder.balancePaymentIntentId).toBe('pi_orphan_100');
+            expect(updatedOrder.reconciledFromAnomalyId).toBe('cs_orphan_session_100');
+            expect(updatedOrder.reconciledBy).toBe('admin@my-naaya.com');
+
+            // Aucune commande supplémentaire créée
+            const orderKeys = Object.keys(mockStore['orders']);
+            expect(orderKeys).toEqual(['ord_reservation_legit_555']);
+
+            // 2. Vérification de l'anomalie : résolue avec trace d'audit
+            const updatedAnomaly = mockStore['payment_anomalies']['cs_orphan_session_100'];
+            expect(updatedAnomaly.status).toBe('resolved');
+            expect(updatedAnomaly.reconciledOrderId).toBe('ord_reservation_legit_555');
+            expect(updatedAnomaly.lastHandledBy).toBe('admin@my-naaya.com');
+            expect(updatedAnomaly.auditTrail).toHaveLength(1);
+            expect(updatedAnomaly.auditTrail[0].action).toBe('reconcile_orphan');
+            expect(updatedAnomaly.auditTrail[0].targetOrderId).toBe('ord_reservation_legit_555');
+        });
+
+        it('refuse le rapprochement si le montant est discordant (rapprochement ambigu bloqué)', async () => {
+            // Session Stripe avec montant de 30,00 € (3 000 cts) au lieu des 44,89 € attendus
+            mockStore['payment_anomalies']['cs_orphan_session_100'].amountTotal = 3000;
+            globalThis.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    id: 'cs_orphan_session_100',
+                    status: 'complete',
+                    payment_status: 'paid',
+                    amount_total: 3000,
+                    currency: 'eur',
+                }),
+            } as any);
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+
+            expect(data.code).toBe('AMOUNT_MISMATCH');
+            expect(data.error).toContain('Rapprochement ambigu refusé');
+            expect(data.error).toContain('30.00 €');
+
+            // La commande d'origine n'a PAS été altérée
+            expect(mockStore['orders']['ord_reservation_legit_555'].status).toBe('deposit_paid');
+        });
+
+        it('refuse le rapprochement si la commande cible est déjà payée (évite les doublons de paiement)', async () => {
+            // Commande déjà réglée
+            mockStore['orders']['ord_reservation_legit_555'].status = 'paid';
+            mockStore['orders']['ord_reservation_legit_555'].balanceStatus = 'paid';
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+
+            expect(data.error).toContain('déjà marquée comme payée');
+        });
+
+        it('refuse le rapprochement si la commande cible est introuvable', async () => {
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_inexistante',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(404);
+            const data = await res.json();
+
+            expect(data.error).toContain('introuvable');
+        });
+
+        it('refuse le rapprochement si la devise de la session orpheline n’est pas en EUR', async () => {
+            mockStore['payment_anomalies']['cs_orphan_session_100'].currency = 'usd';
+
+            // Simulation Stripe qui renvoie usd
+            globalThis.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    id: 'cs_orphan_session_100',
+                    status: 'complete',
+                    payment_status: 'paid',
+                    amount_total: 4489,
+                    currency: 'usd',
+                }),
+            } as any);
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+
+            expect(data.error).toContain('Devise non supportée');
+        });
+
+        // ── Tests ciblés des 5 critères de sécurité ──
+
+        it('Critère 1 & 2 : refuse le rapprochement si la session Stripe n’est pas terminée (open) ou non payée (unpaid)', async () => {
+            globalThis.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    id: 'cs_orphan_session_100',
+                    status: 'open',
+                    payment_status: 'unpaid',
+                    amount_total: 4489,
+                    currency: 'eur',
+                }),
+            } as any);
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('STRIPE_VERIFICATION_FAILED');
+            expect(data.error).toContain('pas confirmée comme terminée et payée');
+        });
+
+        it('Critère 2 : refuse le rapprochement si le PaymentIntent Stripe n’a pas le statut succeeded', async () => {
+            globalThis.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    id: 'cs_orphan_session_100',
+                    status: 'complete',
+                    payment_status: 'paid',
+                    amount_total: 4489,
+                    currency: 'eur',
+                    payment_intent: {
+                        id: 'pi_orphan_100',
+                        status: 'requires_action', // Pas encore succeeded
+                    },
+                }),
+            } as any);
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('STRIPE_VERIFICATION_FAILED');
+            expect(data.error).toContain('pas le statut \'succeeded\'');
+        });
+
+        it('Critère 4 : empêche qu’une même session soit rapprochée de plusieurs commandes (verrou session_lock / 409)', async () => {
+            // Pose préalable d'un verrou sur cette session
+            mockStore['reconciled_payments'] = {
+                'cs_orphan_session_100': {
+                    type: 'session_lock',
+                    sessionId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_autre_commande_deja_rapprochee',
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(409);
+            const data = await res.json();
+            expect(data.code).toBe('SESSION_ALREADY_RECONCILED');
+            expect(data.error).toContain('Double rapprochement strictement interdit');
+        });
+
+        it('Critère 4 : empêche qu’un même PaymentIntent soit rapproché de plusieurs commandes (verrou payment_intent_lock / 409)', async () => {
+            // Pose préalable d'un verrou sur ce PaymentIntent
+            mockStore['reconciled_payments'] = {
+                'pi_orphan_100': {
+                    type: 'payment_intent_lock',
+                    paymentIntentId: 'pi_orphan_100',
+                    targetOrderId: 'ord_autre_commande_deja_rapprochee',
+                },
+            };
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(409);
+            const data = await res.json();
+            expect(data.code).toBe('PAYMENT_INTENT_ALREADY_RECONCILED');
+            expect(data.error).toContain('Double rapprochement strictement interdit');
+        });
+
+        it('Critère 5 : revalide atomiquement l’état de la commande au moment de l’écriture (rejet si payée entre-temps)', async () => {
+            // La commande était au départ 'deposit_paid', mais pendant la transaction atomique elle devient 'paid'
+            mockStore['orders']['ord_reservation_legit_555'].status = 'paid';
+
+            const req = new Request('http://localhost:3000/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer admin_token' },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: 'cs_orphan_session_100',
+                    targetOrderId: 'ord_reservation_legit_555',
+                }),
+            });
+
+            const res = await paymentAnomaliesPost(req);
+            expect(res.status).toBe(400);
+            const data = await res.json();
+            expect(data.code).toBe('ORDER_ALREADY_PAID');
+            expect(data.error).toContain('déjà marquée comme payée');
         });
     });
 });

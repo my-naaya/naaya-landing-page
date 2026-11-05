@@ -52,6 +52,13 @@ export default function PaymentAnomaliesTab() {
     const [typeFilter, setTypeFilter] = useState<string>('all');
     const [statusFilter, setStatusFilter] = useState<string>('all');
 
+    // État pour la modale de rapprochement de session orpheline
+    const [reconcileAnomaly, setReconcileAnomaly] = useState<PaymentAnomaly | null>(null);
+    const [targetOrderId, setTargetOrderId] = useState<string>('');
+    const [reconcileAuditNote, setReconcileAuditNote] = useState<string>('');
+    const [reconciling, setReconciling] = useState(false);
+    const [reconcileError, setReconcileError] = useState<string | null>(null);
+
     const fetchAnomalies = async () => {
         setLoading(true);
         setError(null);
@@ -96,6 +103,80 @@ export default function PaymentAnomaliesTab() {
         setNewStatus(anomaly.status === 'resolved' ? 'resolved' : 'in_progress');
         setAuditNote('');
         setActionMessage(null);
+    };
+
+    const handleOpenReconcileModal = (anomaly: PaymentAnomaly) => {
+        setReconcileAnomaly(anomaly);
+        setTargetOrderId(anomaly.orderId && anomaly.orderId !== 'order_non_existent' ? anomaly.orderId : '');
+        setReconcileAuditNote('');
+        setReconcileError(null);
+        setActionMessage(null);
+    };
+
+    const handleReconcileSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!reconcileAnomaly) return;
+        if (!targetOrderId.trim()) {
+            setReconcileError("L'identifiant de la commande cible est requis.");
+            return;
+        }
+
+        setReconciling(true);
+        setReconcileError(null);
+        try {
+            const idToken = await auth?.currentUser?.getIdToken();
+            const response = await fetch('/api/admin/payment-anomalies', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken || ''}`,
+                },
+                body: JSON.stringify({
+                    action: 'reconcile_orphan',
+                    anomalyId: reconcileAnomaly.id,
+                    targetOrderId: targetOrderId.trim(),
+                    auditNote: reconcileAuditNote.trim(),
+                }),
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Erreur lors du rapprochement');
+            }
+
+            // Met à jour localement l'anomalie
+            setAnomalies(prev => prev.map(item => {
+                if (item.id === reconcileAnomaly.id) {
+                    const existingTrail = item.auditTrail || [];
+                    return {
+                        ...item,
+                        status: 'resolved',
+                        lastAuditNote: reconcileAuditNote.trim() || `Rapproché avec la commande ${targetOrderId.trim()}`,
+                        updatedAt: data.updatedAt,
+                        auditTrail: [
+                            ...existingTrail,
+                            {
+                                status: 'resolved',
+                                auditNote: reconcileAuditNote.trim() || `Rapprochement avec commande ${targetOrderId.trim()}`,
+                                updatedBy: 'Moi (Admin)',
+                                updatedAt: data.updatedAt,
+                            },
+                        ],
+                    };
+                }
+                return item;
+            }));
+
+            setActionMessage(`Session orpheline rapprochée avec succès de la commande ${targetOrderId.trim()}. La commande est marquée comme payée et l'anomalie est résolue.`);
+            setReconcileAnomaly(null);
+            setTargetOrderId('');
+            setReconcileAuditNote('');
+        } catch (err: any) {
+            console.error('[PaymentAnomaliesTab] Erreur rapprochement:', err);
+            setReconcileError(err.message || 'Échec du rapprochement');
+        } finally {
+            setReconciling(false);
+        }
     };
 
     const handleSaveStatus = async (e: React.FormEvent) => {
@@ -466,14 +547,25 @@ export default function PaymentAnomaliesTab() {
                                             </TableCell>
 
                                             <TableCell className="align-top py-4 text-right">
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => handleOpenModal(item)}
-                                                    className="text-xs border-gray-200 hover:border-naaya-terracotta hover:text-naaya-terracotta"
-                                                >
-                                                    Traiter / Auditer
-                                                </Button>
+                                                <div className="flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1.5">
+                                                    {item.type === 'orphaned_balance_session' && item.status !== 'resolved' && (
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={() => handleOpenReconcileModal(item)}
+                                                            className="text-xs bg-naaya-terracotta hover:bg-[#cb420f] text-white"
+                                                        >
+                                                            Rapprocher
+                                                        </Button>
+                                                    )}
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        onClick={() => handleOpenModal(item)}
+                                                        className="text-xs border-gray-200 hover:border-naaya-terracotta hover:text-naaya-terracotta"
+                                                    >
+                                                        Traiter / Auditer
+                                                    </Button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -597,6 +689,117 @@ export default function PaymentAnomaliesTab() {
                                         disabled={updating}
                                     >
                                         {updating ? 'Enregistrement...' : 'Enregistrer la note d\'audit'}
+                                    </Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+
+            {/* Modal de rapprochement d'un paiement Stripe orphelin vers une commande */}
+            {reconcileAnomaly && (
+                <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+                    <Card className="w-full max-w-xl bg-white shadow-2xl border-none">
+                        <CardHeader className="border-b border-gray-100 pb-4">
+                            <div className="flex items-center justify-between">
+                                <CardTitle className="text-lg font-bold font-heading text-gray-900 flex items-center gap-2">
+                                    <ShieldAlert className="w-5 h-5 text-naaya-terracotta" />
+                                    Rapprochement d&apos;une session orpheline
+                                </CardTitle>
+                                <button
+                                    onClick={() => setReconcileAnomaly(null)}
+                                    className="text-gray-400 hover:text-gray-600 text-lg font-bold"
+                                    disabled={reconciling}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            <CardDescription className="text-xs text-gray-500 mt-1">
+                                Rapprocher ce paiement Stripe vérifié à la commande Naaya en attente de solde correspondante.
+                            </CardDescription>
+                        </CardHeader>
+
+                        <CardContent className="pt-5 space-y-4">
+                            {/* Récapitulatif technique */}
+                            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200/80 text-xs space-y-2 font-mono">
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500 font-sans">Session ID :</span>
+                                    <span className="font-semibold text-gray-900">{reconcileAnomaly.sessionId || reconcileAnomaly.id}</span>
+                                </div>
+                                {reconcileAnomaly.paymentIntentId && (
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-500 font-sans">Payment Intent :</span>
+                                        <span className="font-semibold text-gray-900">{reconcileAnomaly.paymentIntentId}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500 font-sans">Montant reçu certifié :</span>
+                                    <span className="font-semibold text-naaya-terracotta font-sans text-sm">
+                                        {formatAmount(reconcileAnomaly)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Alerte de sécurité */}
+                            <Alert className="bg-blue-50 border-blue-200 text-blue-900 text-xs">
+                                <AlertTriangle className="h-4 w-4 text-blue-600" />
+                                <AlertDescription>
+                                    Le serveur vérifiera que la commande cible existe, qu&apos;elle n&apos;est pas déjà payée, et que le montant reçu correspond exactement au solde dû. En cas de doute ou d&apos;écart, le rapprochement sera rejeté.
+                                </AlertDescription>
+                            </Alert>
+
+                            {reconcileError && (
+                                <Alert className="bg-red-50 border-red-200 text-red-900 text-xs">
+                                    <AlertTriangle className="h-4 w-4 text-red-600" />
+                                    <AlertDescription className="font-semibold">
+                                        {reconcileError}
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+
+                            <form onSubmit={handleReconcileSubmit} className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                                        Identifiant de la commande Naaya cible (orderId) * :
+                                    </label>
+                                    <Input
+                                        placeholder="Ex: cs_test_deposit_... ou id de commande"
+                                        value={targetOrderId}
+                                        onChange={(e) => setTargetOrderId(e.target.value)}
+                                        className="w-full text-sm font-mono"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                                        Note d&apos;audit explicative :
+                                    </label>
+                                    <Input
+                                        placeholder="Ex: Rapprochement suite à vérification des métadonnées Stripe et confirmation client"
+                                        value={reconcileAuditNote}
+                                        onChange={(e) => setReconcileAuditNote(e.target.value)}
+                                        className="w-full text-sm"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-3 pt-3 border-t border-gray-100">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setReconcileAnomaly(null)}
+                                        disabled={reconciling}
+                                    >
+                                        Annuler
+                                    </Button>
+                                    <Button
+                                        type="submit"
+                                        className="bg-naaya-terracotta hover:bg-[#cb420f] text-white font-medium"
+                                        disabled={reconciling}
+                                    >
+                                        {reconciling ? 'Rapprochement en cours...' : 'Confirmer le rapprochement'}
                                     </Button>
                                 </div>
                             </form>
