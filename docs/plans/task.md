@@ -1,11 +1,10 @@
-# Suivi de tâche : Intégration de la Conformité Données Biométriques & RGPD (naaya)
+# Suivi de tâche : Intégration de la PWA (Progressive Web App) naaya
 
 | Tâche | Description | Fichier(s) | Statut |
 | :--- | :--- | :--- | :--- |
-| **1. Politique de Confidentialité** | Mise à jour de la politique avec section dédiée biométrie & voix (TTS vs Clonage parent, droits RGPD Art. 9 et 17) | `src/app/(legal)/politique-de-confidentialite/page.tsx` | ✅ Terminé |
-| **2. Composant Consentement Biométrique** | Création du composant de consentement vocal explicite et non pré-coché (RGPD Art. 9) | `src/components/studio/VoiceConsentCheckbox.tsx` | ✅ Terminé |
-| **3. Module d'Anonymisation & Pseudonymisation** | Génération de sessions opaques et nettoyage des données personnelles avant transmission TTS | `src/lib/anonymizer.ts` | ✅ Terminé |
-| **4. Sécurisation des Routes API TTS** | Assainissement des requêtes et stockage avec métadonnées pseudonymisées (Privacy by Design) | `src/app/api/preview-audio/route.ts`, `src/app/api/generate-audio/route.ts` | ✅ Terminé |
-| **5. Droit à l'Oubli & Suppression (Art. 17)** | Route API de purge en 1 clic de l'empreinte et des fichiers audios avec sécurisation anti path-traversal | `src/app/api/user/delete-voice/route.ts` | ✅ Terminé |
-| **6. Tests & Validation Globale** | 10 tests de conformité vocale et RGPD validés à 100%, compilation Next.js réussie | `tests/*.test.ts` | ✅ Terminé |
-| **7. Fiche Investisseurs** | Document de synthèse officiel prêt à présenter aux comités d'investissement | `docs/rgpd-conformite-biometrique.md` | ✅ Terminé |
+| **1. Pack d'icônes PWA** | Génération des formats 192x192, 512x512, maskable et apple-touch-icon à partir du logo officiel | `public/icons/*`, `public/apple-touch-icon.png` | ✅ Terminé |
+| **2. Fichier Manifest Next.js** | Création du manifest typé Next.js avec métadonnées, charte couleur naaya et icônes | `src/app/manifest.ts` | ✅ Terminé |
+| **3. Métadonnées Apple & Viewport** | Configuration `viewport`, `themeColor` et métadonnées iOS dans le layout racine | `src/app/layout.tsx` | ✅ Terminé |
+| **4. Composant Bannière d'Installation** | Composant discret proposant l'installation aux parents (Android en 1 clic, Safari iOS guidé) | `src/components/pwa/PwaInstallBanner.tsx` | ✅ Terminé |
+| **5. Validation & Tests** | Vérification du typage, build de production (54/54 pages statiques) et inspection du manifest | `npm run build`, `manifest.webmanifest` | ✅ Terminé |
+| **6. Journalisation Obsidian Knox** | Journalisation de la mission dans la note du jour | `_Hermes/Journal/2026-11-06 - Journal Antigravity.md` | ✅ Terminé |

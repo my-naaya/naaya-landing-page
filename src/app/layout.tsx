@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Quicksand, Spline_Sans, Geist } from "next/font/google";
 import Script from "next/script";
 import { GoogleTagManager } from '@next/third-parties/google';
@@ -6,6 +6,7 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
+import PwaInstallBanner from "@/components/pwa/PwaInstallBanner";
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
@@ -19,6 +20,13 @@ const splineSans = Spline_Sans({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#e94e16",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://my-naaya.com'),
   title: "naaya - Boîte à histoires sans écran & Conteuse audio personnalisée",
@@ -27,6 +35,15 @@ export const metadata: Metadata = {
   authors: [{ name: "naaya" }],
   alternates: {
     canonical: "https://my-naaya.com/",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "naaya",
+  },
+  icons: {
+    icon: "/icons/icon-192x192.png",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: "naaya - La boîte à histoires qui fait voyager les enfants",
@@ -216,6 +233,7 @@ export default function RootLayout({
             {children}
           </MainWrapper>
           <Footer />
+          <PwaInstallBanner />
         </CartProvider>
       </body>
     </html>
