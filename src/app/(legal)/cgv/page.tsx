@@ -79,7 +79,7 @@ export default function CGVPage() {
                 </p>
             </section>
 
-            <section>
+            <section id="article-5" className="scroll-mt-24">
                 <h2>5. Commande et modalités de paiement</h2>
                 <p>
                     Le règlement des commandes s'effectue en ligne via la solution sécurisée <strong>Stripe</strong> par carte bancaire (Carte Bleue, Visa, MasterCard) ou portefeuilles compatibles (Apple Pay, Google Pay).

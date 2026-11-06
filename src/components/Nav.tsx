@@ -141,13 +141,13 @@ const Nav: React.FC = () => {
                     </Link>
 
                     {/* Bouton CTA Desktop/Tablet */}
-                    <a
-                        href="/#newsletter"
-                        onClick={(e) => handleScroll(e, 'newsletter')}
+                    <Link
+                        href="/#reservation"
+                        onClick={(e) => handleScroll(e, 'reservation')}
                         className="hidden sm:inline-flex px-4 py-2 md:px-6 md:py-2.5 bg-naaya-green text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-green/90 transition-all shadow-sm hover:shadow-md font-heading min-h-[40px] items-center justify-center"
                     >
                         Pré-commander
-                    </a>
+                    </Link>
 
                     {/* Bouton Menu Mobile (Cible tactile 48x48px) */}
                     <button
@@ -190,13 +190,13 @@ const Nav: React.FC = () => {
                                 </span>
                             )}
                         </Link>
-                        <a
-                            href="/#newsletter"
-                            onClick={(e) => handleScroll(e, 'newsletter')}
+                        <Link
+                            href="/#reservation"
+                            onClick={(e) => handleScroll(e, 'reservation')}
                             className="mt-3 text-center py-4 bg-naaya-terracotta text-white rounded-full font-bold text-base shadow-md font-heading min-h-[48px] flex items-center justify-center"
                         >
                             Pré-commander la boîte
-                        </a>
+                        </Link>
                     </div>
                 </div>
             )}

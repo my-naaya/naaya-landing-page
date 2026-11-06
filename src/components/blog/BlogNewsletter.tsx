@@ -5,7 +5,7 @@ import { IconSparkles } from '@/components/Icons';
 
 const BlogNewsletter: React.FC = () => {
     return (
-        <section className="max-w-5xl mx-auto px-4 mb-20">
+        <section id="newsletter" className="max-w-5xl mx-auto px-4 mb-20 scroll-mt-24">
             <div className="bg-[#f6deae] rounded-2xl p-8 md:p-12 relative overflow-hidden shadow-lg border-2 border-naaya-terracotta/20">
                 {/* Decorative Icon */}
                 <div className="absolute -top-6 -right-6 text-white/40 transform rotate-12 pointer-events-none">

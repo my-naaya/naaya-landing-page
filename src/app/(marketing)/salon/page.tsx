@@ -35,6 +35,8 @@ export default function SalonPage() {
       <Hero 
         ctaId="generator" 
         ctaText="Essayer maintenant" 
+        secondaryCtaId="how-it-works"
+        secondaryCtaText="Découvrir"
       />
       <Partners />
       <WhyNaaya />

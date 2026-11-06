@@ -147,7 +147,7 @@ export default function WorldExplorer() {
     }, []);
 
     return (
-        <section className="py-16 md:py-24 bg-gradient-to-b from-[#fffce8] via-white to-[#fffce8] border-b border-naaya-dark/5 relative overflow-hidden">
+        <section id="explorer" className="scroll-mt-20 md:scroll-mt-24 py-16 md:py-24 bg-gradient-to-b from-[#fffce8] via-white to-[#fffce8] border-b border-naaya-dark/5 relative overflow-hidden">
             {/* Audio masqué */}
             <audio 
                 ref={audioRef} 
