@@ -232,8 +232,8 @@ export default function ShopContent() {
             {/* 1. HERO VEDETTE — La Boîte à Histoires naaya       */}
             {/* ═══════════════════════════════════════════════════ */}
             <section className="px-4 lg:px-20 pt-8 md:pt-12 pb-10">
-                <div className="max-w-7xl mx-auto">
-                    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[40px] bg-gradient-to-br from-naaya-yellow/30 via-white/60 to-naaya-yellow/10 min-h-[420px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 md:p-14 gap-8 border border-naaya-yellow/40 shadow-sm">
+                <div className="max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] bg-[#f6deae]">
+                    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[40px] bg-[#f6deae] min-h-[420px] flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 md:p-14 gap-8 border border-naaya-yellow/40 shadow-sm">
                         
                         {/* Texte & CTA */}
                         <div className="flex-1 space-y-6 z-10 w-full">
@@ -265,7 +265,7 @@ export default function ShopContent() {
                             </div>
 
                             {/* Boutons d'action */}
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
                                 <button
                                     onClick={() => handleAddToCart({
                                         id: 'boite-histoire-naaya',
@@ -273,7 +273,7 @@ export default function ShopContent() {
                                         price: 69.99,
                                         image: 'https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54',
                                     })}
-                                    className={`inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-quicksand font-bold text-base shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer min-h-[52px] ${
+                                    className={`inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-quicksand font-bold text-sm sm:text-base shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer min-h-[52px] whitespace-nowrap ${
                                         addedId === 'boite-histoire-naaya'
                                             ? 'bg-green-600 text-white'
                                             : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90'
@@ -281,23 +281,23 @@ export default function ShopContent() {
                                 >
                                     {addedId === 'boite-histoire-naaya' ? (
                                         <>
-                                            <Check className="w-5 h-5" />
-                                            <span>Ajouté au panier !</span>
+                                            <Check className="w-5 h-5 flex-shrink-0" />
+                                            <span className="whitespace-nowrap">Ajouté au panier !</span>
                                         </>
                                     ) : (
                                         <>
-                                            <ShoppingCart className="w-5 h-5" />
-                                            <span>Ajouter la boîte (69,99 €)</span>
+                                            <ShoppingCart className="w-5 h-5 flex-shrink-0" />
+                                            <span className="whitespace-nowrap">Ajouter la boîte (69,99€)</span>
                                         </>
                                     )}
                                 </button>
 
                                 <Link 
                                     href="/produits/boite-histoire-naaya" 
-                                    className="inline-flex items-center justify-center gap-2 bg-white text-naaya-dark font-quicksand font-bold px-7 py-4 rounded-full hover:bg-naaya-green hover:text-naaya-cream transition-all border border-naaya-dark/10 shadow-sm min-h-[52px] text-center"
+                                    className="inline-flex items-center justify-center gap-2 bg-white text-naaya-dark font-quicksand font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full hover:bg-naaya-green hover:text-naaya-cream transition-all border border-naaya-dark/10 shadow-sm min-h-[52px] text-center whitespace-nowrap"
                                 >
-                                    <span>Découvrir en détail</span>
-                                    <ArrowRight className="w-4 h-4" />
+                                    <span className="whitespace-nowrap">La boîte à histoires en détail</span>
+                                    <ArrowRight className="w-4 h-4 flex-shrink-0" />
                                 </Link>
                             </div>
                         </div>
