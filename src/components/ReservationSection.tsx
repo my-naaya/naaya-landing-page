@@ -12,7 +12,8 @@ import {
     Wrench, 
     ArrowRight, 
     FileText,
-    CreditCard
+    CreditCard,
+    Calendar
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -30,6 +31,8 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
 
     // Option A : Paiement comptant intégral (69,99 €)
     // Connecté au produit officiel certifié en base Firestore ('boite-histoire-naaya')
+    // Conservé en réserve pour réactivation dès avril 2027 :
+    /*
     const handleReserveIntegral = () => {
         setLoadingOption('integral');
         try {
@@ -47,6 +50,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
             setLoadingOption(null);
         }
     };
+    */
 
     // Option B : Réservation avec acompte (30 € puis 39,99 €)
     // Conforme à l'article 5 des CGV et au document de cadrage
@@ -198,53 +202,60 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
 
                     {/* ═══════════════════════════════════════════════ */}
                     {/* CARTE 2 : OPTION A - PAIEMENT INTÉGRAL         */}
+                    {/* (Grisée : disponible à partir d'avril 2027)   */}
                     {/* ═══════════════════════════════════════════════ */}
-                    <div className="bg-white/5 backdrop-blur-md rounded-3xl p-6 sm:p-8 border border-white/15 flex flex-col justify-between transition-all hover:bg-white/[0.08]">
+                    <div className="relative bg-white/[0.03] backdrop-blur-md rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col justify-between opacity-60 grayscale-[20%] transition-all select-none">
                         <div>
                             <div className="mb-4 pt-1">
-                                <div className="inline-block px-3 py-0.5 rounded-full bg-white/10 text-naaya-cream/80 text-xs font-bold font-heading uppercase tracking-wider mb-2">
-                                    Paiement Comptant
+                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                    <span className="inline-block px-3 py-0.5 rounded-full bg-white/10 text-naaya-cream/60 text-xs font-bold font-heading uppercase tracking-wider">
+                                        Paiement Comptant
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/30 text-xs font-semibold">
+                                        <Calendar className="w-3.5 h-3.5 text-amber-300" />
+                                        Disponible en avril 2027
+                                    </span>
                                 </div>
-                                <h3 className="text-xl sm:text-2xl font-bold text-white font-heading">
+                                <h3 className="text-xl sm:text-2xl font-bold text-white/80 font-heading">
                                     Paiement intégral
                                 </h3>
-                                <p className="text-sm text-naaya-cream/70 mt-1">
-                                    Réglez l&apos;intégralité aujourd&apos;hui et ne vous souciez de rien d&apos;autre.
+                                <p className="text-sm text-naaya-cream/60 mt-1">
+                                    Ce mode de paiement ne sera possible qu&apos;à partir d&apos;avril 2027.
                                 </p>
                             </div>
 
-                            {/* Tarifs détaillés */}
+                            {/* Tarifs détaillés (grisés) */}
                             <div className="bg-black/20 rounded-2xl p-4 sm:p-5 mb-6 border border-white/10">
                                 <div className="flex items-baseline gap-2 mb-1">
-                                    <span className="text-3xl sm:text-4xl font-extrabold text-naaya-cream font-heading">
+                                    <span className="text-3xl sm:text-4xl font-extrabold text-naaya-cream/50 font-heading">
                                         69,99 €
                                     </span>
-                                    <span className="text-xs sm:text-sm text-naaya-cream/70 font-medium">
-                                        payés aujourd&apos;hui
+                                    <span className="text-xs sm:text-sm text-naaya-cream/50 font-medium">
+                                        tarif intégral
                                     </span>
                                 </div>
-                                <div className="text-sm text-green-300 font-bold flex items-center gap-1.5">
-                                    <Check className="w-3.5 h-3.5 flex-shrink-0" />
-                                    <span>Aucun paiement complémentaire</span>
+                                <div className="text-sm text-amber-200/90 font-medium flex items-center gap-1.5 mt-2">
+                                    <Calendar className="w-3.5 h-3.5 flex-shrink-0 text-amber-300" />
+                                    <span>Ouverture des commandes en avril 2027</span>
                                 </div>
-                                <div className="mt-2 pt-2 border-t border-white/10 text-xs text-naaya-cream/60 flex justify-between items-center">
+                                <div className="mt-2 pt-2 border-t border-white/10 text-xs text-naaya-cream/50 flex justify-between items-center">
                                     <span>Total de la boîte :</span>
-                                    <span className="font-bold text-naaya-cream">69,99 € TTC</span>
+                                    <span className="font-bold text-naaya-cream/60">69,99 € TTC</span>
                                 </div>
                             </div>
 
                             {/* Liste des engagements et avantages */}
-                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/90 mb-8 font-sans">
+                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/70 mb-8 font-sans">
                                 <li className="flex items-start gap-3">
-                                    <div className="w-5 h-5 rounded-full bg-white/10 text-green-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <div className="w-5 h-5 rounded-full bg-white/10 text-naaya-cream/40 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                                     </div>
                                     <span>
-                                        <strong>Règlement unique :</strong> votre commande est confirmée dès aujourd&apos;hui en un seul passage en caisse.
+                                        <strong>Règlement unique :</strong> votre commande confirmée en un seul passage en caisse.
                                     </span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <div className="w-5 h-5 rounded-full bg-white/10 text-green-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <div className="w-5 h-5 rounded-full bg-white/10 text-naaya-cream/40 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                                     </div>
                                     <span>
@@ -252,7 +263,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     </span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <div className="w-5 h-5 rounded-full bg-white/10 text-green-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <div className="w-5 h-5 rounded-full bg-white/10 text-naaya-cream/40 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                                     </div>
                                     <span>
@@ -260,7 +271,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     </span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <div className="w-5 h-5 rounded-full bg-white/10 text-green-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <div className="w-5 h-5 rounded-full bg-white/10 text-naaya-cream/40 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                                     </div>
                                     <span>
@@ -270,20 +281,20 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                             </ul>
                         </div>
 
-                        {/* Bouton d'action Option Intégrale */}
+                        {/* Bouton d'action Option Intégrale désactivé */}
                         <div>
                             <button
                                 type="button"
-                                onClick={handleReserveIntegral}
-                                disabled={loadingOption !== null}
-                                className="w-full py-4 px-6 rounded-full bg-naaya-cream hover:bg-white text-naaya-dark font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-[0.98] font-heading flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
-                                aria-label="Commander ma naaya pour 69,99 € aujourd'hui"
+                                disabled
+                                className="w-full py-4 px-6 rounded-full bg-white/10 text-naaya-cream/40 font-bold text-base sm:text-lg border border-white/10 font-heading flex items-center justify-center gap-2 cursor-not-allowed select-none shadow-none"
+                                aria-disabled="true"
+                                aria-label="Mode indisponible · Paiement comptant possible à partir d'avril 2027"
                             >
-                                <span>{loadingOption === 'integral' ? 'Redirection...' : 'Commander pour 69,99 €'}</span>
-                                <ArrowRight className="w-4 h-4 text-naaya-terracotta" />
+                                <Calendar className="w-4 h-4 text-naaya-cream/40" />
+                                <span>Disponible à partir d&apos;avril 2027</span>
                             </button>
-                            <p className="text-center text-xs text-naaya-cream/60 mt-2.5">
-                                Paiement comptant sécurisé via Stripe · Carte bancaire, Apple Pay, Google Pay
+                            <p className="text-center text-xs text-naaya-cream/50 mt-2.5">
+                                Ce mode de paiement ne sera possible qu&apos;à partir d&apos;avril 2027. Privilégiez la réservation avec acompte (30 €).
                             </p>
                         </div>
                     </div>
