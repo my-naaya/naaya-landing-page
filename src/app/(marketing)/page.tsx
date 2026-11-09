@@ -25,7 +25,10 @@ export default function Home() {
   return (
     <>
       {/* ── ACTE 1 : L'ÉVEIL SENSORIEL (Hero) ── */}
-      <Hero />
+      <Hero 
+        secondaryCtaText="Je découvre naaya" 
+        secondaryCtaHref="/boutique/" 
+      />
 
       {/* ── PARTENAIRES & SOUTIENS INSTITUTIONNELS ── */}
       <Partners />

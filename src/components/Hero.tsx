@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Sparkles, Heart, ShieldCheck, Compass } from 'lucide-react';
 
 interface HeroProps {
@@ -9,13 +10,15 @@ interface HeroProps {
     ctaText?: string;
     secondaryCtaId?: string;
     secondaryCtaText?: string;
+    secondaryCtaHref?: string;
 }
 
 const Hero: React.FC<HeroProps> = ({ 
     ctaId = "reservation", 
     ctaText = "Réserver ma naaya",
     secondaryCtaId = "explorer",
-    secondaryCtaText = "Découvrir"
+    secondaryCtaText = "Découvrir",
+    secondaryCtaHref
 }) => {
     // Arguments marketing bienveillants avec leurs icônes dédiées
     const argumentsMarketing = [
@@ -92,14 +95,24 @@ const Hero: React.FC<HeroProps> = ({
                             <span>{ctaText}</span>
                             <Sparkles className="w-4 h-4 text-naaya-yellow group-hover:rotate-45 transition-transform duration-300" />
                         </a>
-                        <a
-                            href={`#${secondaryCtaId}`}
-                            onClick={(e) => handleScroll(e, secondaryCtaId)}
-                            className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-98"
-                            aria-label={secondaryCtaText}
-                        >
-                            {secondaryCtaText}
-                        </a>
+                        {secondaryCtaHref ? (
+                            <Link
+                                href={secondaryCtaHref}
+                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-98"
+                                aria-label={secondaryCtaText}
+                            >
+                                {secondaryCtaText}
+                            </Link>
+                        ) : (
+                            <a
+                                href={`#${secondaryCtaId}`}
+                                onClick={(e) => handleScroll(e, secondaryCtaId)}
+                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-98"
+                                aria-label={secondaryCtaText}
+                            >
+                                {secondaryCtaText}
+                            </a>
+                        )}
                     </div>
                 </div>
 
