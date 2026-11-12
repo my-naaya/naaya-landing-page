@@ -169,7 +169,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                     <IconSparkles className="w-12 h-12 text-naaya-terracotta mx-auto mb-4" />
                     <h2 className="text-3xl md:text-5xl font-bold mb-4">Générez une histoire magique</h2>
                     <p className="text-lg text-naaya-dark/70 max-w-2xl mx-auto">
-                        Découvrez en direct la magie de Naaya. Demandez à notre Intelligence Artificielle un court conte sur-mesure pour votre enfant, et recevez-le bientôt en version audio !
+                        Découvrez en direct la magie de naaya. Demandez à notre Intelligence Artificielle un court conte sur-mesure pour votre enfant, et recevez-le bientôt en version audio !
                     </p>
                 </div>
 
@@ -323,7 +323,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                         {leadStatus === 'loading' ? 'Enregistrement...' : 'Être averti du retour de la magie'}
                                     </button>
                                     <p className="text-[10px] text-stone-400 mt-2 text-center">
-                                        En vous inscrivant, vous acceptez de recevoir des nouvelles de Naaya. <br />
+                                        En vous inscrivant, vous acceptez de recevoir des nouvelles de naaya. <br />
                                         Vous pourrez vous désabonner à tout moment.
                                     </p>
                                 </form>

@@ -208,7 +208,7 @@ const ComparisonTable: React.FC = () => {
                             Un moment avec écran versus <br className="hidden sm:inline" />
                             <span className="text-naaya-terracotta">un voyage avec naaya</span>
                         </h2>
-                        <p className="text-base sm:text-lg text-naaya-dark/80 leading-relaxed">
+                        <p className="text-base sm:text-lg text-naaya-dark/80 leading-relaxed font-light sm:font-normal">
                             Pourquoi les parents engagés choisissent de remplacer l&apos;agitation des écrans par un éveil sensoriel, calme et réparable.
                         </p>
                     </div>
@@ -220,7 +220,7 @@ const ComparisonTable: React.FC = () => {
                                 <Leaf className="w-5 h-5" />
                             </div>
                             <div className="text-left">
-                                <span className="text-xs font-bold uppercase tracking-wider text-naaya-dark/60 block font-heading">Matières</span>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-naaya-dark/60 block font-heading">Matières</span>
                                 <p className="text-sm font-bold text-naaya-dark">100% biosourcé & recyclé</p>
                             </div>
                         </div>
@@ -230,7 +230,7 @@ const ComparisonTable: React.FC = () => {
                                 <Wrench className="w-5 h-5" />
                             </div>
                             <div className="text-left">
-                                <span className="text-xs font-bold uppercase tracking-wider text-naaya-dark/60 block font-heading">Réparabilité</span>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-naaya-dark/60 block font-heading">Réparabilité</span>
                                 <p className="text-sm font-bold text-naaya-dark">Démontable en 10 min</p>
                             </div>
                         </div>
@@ -240,7 +240,7 @@ const ComparisonTable: React.FC = () => {
                                 <WifiOff className="w-5 h-5" />
                             </div>
                             <div className="text-left">
-                                <span className="text-xs font-bold uppercase tracking-wider text-naaya-dark/60 block font-heading">Ondes</span>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-naaya-dark/60 block font-heading">Ondes</span>
                                 <p className="text-sm font-bold text-naaya-dark">0 onde & 0 écran</p>
                             </div>
                         </div>
@@ -281,7 +281,7 @@ const ComparisonTable: React.FC = () => {
                                                     <h4 className="text-base font-bold text-stone-700 mt-0.5">
                                                         {item.screenTitle}
                                                     </h4>
-                                                    <p className="text-sm text-stone-600 leading-relaxed mt-1">
+                                                    <p className="text-sm text-stone-600 leading-relaxed mt-1 font-light sm:font-normal">
                                                         {item.screenDesc}
                                                     </p>
                                                 </div>
@@ -291,7 +291,7 @@ const ComparisonTable: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div className="mt-8 pt-6 border-t border-stone-200 text-xs text-stone-500 text-center font-medium">
+                            <div className="mt-8 pt-6 border-t border-stone-200 text-xs text-stone-500 text-center font-light">
                                 Une consommation d&apos;images imposée et difficile à canaliser au quotidien.
                             </div>
                         </div>
@@ -407,7 +407,7 @@ const ComparisonTable: React.FC = () => {
                                             <tr key={idx} className="hover:bg-naaya-cream/20 transition-colors">
                                                 <td className="p-4 md:p-6">
                                                     <div className="font-bold text-sm md:text-base text-naaya-dark">{row.criterion}</div>
-                                                    <div className="text-xs text-naaya-dark/60 mt-1 max-w-xs">{row.description}</div>
+                                                    <div className="text-xs text-naaya-dark/60 mt-1 max-w-xs font-light">{row.description}</div>
                                                 </td>
                                                 
                                                 <td className="p-4 md:p-6 bg-naaya-terracotta/[0.02] text-center font-bold text-sm md:text-base border-x border-naaya-terracotta/10">
@@ -417,21 +417,21 @@ const ComparisonTable: React.FC = () => {
                                                     </div>
                                                 </td>
                                                 
-                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70">
+                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70 font-light sm:font-normal">
                                                     <div className="flex flex-col items-center justify-center gap-2">
                                                         {renderIcon(row.competitorAPass)}
                                                         <span>{row.competitorA}</span>
                                                     </div>
                                                 </td>
                                                 
-                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70">
+                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70 font-light sm:font-normal">
                                                     <div className="flex flex-col items-center justify-center gap-2">
                                                         {renderIcon(row.competitorBPass)}
                                                         <span>{row.competitorB}</span>
                                                     </div>
                                                 </td>
                                                 
-                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70">
+                                                <td className="p-4 md:p-6 text-center text-xs md:text-sm text-naaya-dark/70 font-light sm:font-normal">
                                                     <div className="flex flex-col items-center justify-center gap-2">
                                                         {renderIcon(row.competitorCPass)}
                                                         <span>{row.competitorC}</span>
@@ -444,7 +444,7 @@ const ComparisonTable: React.FC = () => {
                             </div>
 
                             {/* Légende et note d'éthique */}
-                            <div className="mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-naaya-dark/60 bg-naaya-cream/40 p-4 rounded-xl border border-naaya-dark/5">
+                            <div className="mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-naaya-dark/60 bg-naaya-cream/40 p-4 rounded-xl border border-naaya-dark/5 font-light">
                                 <div className="flex items-center gap-2">
                                     <ShieldAlert className="w-4 h-4 text-naaya-terracotta shrink-0" />
                                     <span>Ce tableau s&apos;appuie sur les fiches techniques publiques et les critères d&apos;éco-conception disponibles en 2026.</span>

@@ -20,9 +20,26 @@ function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
     switch (action.type) {
         // Ajouter un article (ou augmenter la quantité s'il existe déjà)
         case 'ADD_ITEM': {
-            const existingIndex = state.findIndex(item => item.id === action.payload.id);
+            // Helper pour vérifier si deux personnalisations sont identiques
+            const isSameCustomization = (a?: CartItem['customization'], b?: CartItem['customization']) => {
+                if (!a && !b) return true;
+                if (!a || !b) return false;
+                return (
+                    a.childName === b.childName &&
+                    a.storyTitle === b.storyTitle &&
+                    a.culture === b.culture &&
+                    a.theme === b.theme &&
+                    a.ageGroup === b.ageGroup
+                );
+            };
+
+            const existingIndex = state.findIndex(item =>
+                item.id === action.payload.id &&
+                isSameCustomization(item.customization, action.payload.customization)
+            );
+
             if (existingIndex >= 0) {
-                // L'article est déjà dans le panier → on augmente la quantité
+                // L'article identique avec la même personnalisation est déjà dans le panier → on augmente la quantité
                 const updated = [...state];
                 updated[existingIndex] = {
                     ...updated[existingIndex],
@@ -30,8 +47,15 @@ function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
                 };
                 return updated;
             }
-            // Nouvel article → on l'ajoute à la fin
-            return [...state, action.payload];
+
+            // Nouvel article ou personnalisation distincte
+            const newPayload = { ...action.payload };
+            if (newPayload.customization && state.some(item => item.id === newPayload.id)) {
+                // Si le même produit de base existe déjà avec une personnalisation différente, lui attribuer un id unique
+                newPayload.id = `${newPayload.id}-${Date.now()}`;
+            }
+
+            return [...state, newPayload];
         }
 
         // Supprimer un article par son id

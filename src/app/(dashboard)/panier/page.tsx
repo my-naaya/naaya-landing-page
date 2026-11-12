@@ -113,6 +113,7 @@ export default function PanierPage() {
                                 shippingCost={shippingCost}
                                 isFreeShipping={isFreeShipping}
                                 isDepositOnly={isDepositOnly}
+                                isMixedCart={isMixedCart}
                                 total={orderTotal}
                             />
                         </div>
@@ -128,12 +129,22 @@ export default function PanierPage() {
                         {orderTotal.toFixed(2).replace('.', ',')}€
                     </span>
                 </div>
-                <Link
-                    href="/checkout"
-                    className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2"
-                >
-                    <span>Passer Commande</span>
-                </Link>
+                {isMixedCart ? (
+                    <button
+                        disabled
+                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-quicksand flex items-center justify-center gap-2"
+                    >
+                        <AlertCircle className="w-4 h-4 text-naaya-terracotta" />
+                        <span>Commande mixte non autorisée</span>
+                    </button>
+                ) : (
+                    <Link
+                        href="/checkout"
+                        className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2"
+                    >
+                        <span>Passer Commande</span>
+                    </Link>
+                )}
             </div>
 
             {/* Espace pour ne pas que le contenu soit caché par le bouton sticky mobile */}
@@ -329,7 +340,7 @@ function OrderBumpCarousel({
 
     // Filtrer les histoires pas encore dans le panier
     const availableStories = stories.filter(
-        (s) => !cartItemIds.includes(`story-${s.id}`)
+        (s) => !cartItemIds.includes(s.slug) && !cartItemIds.includes(s.id) && !cartItemIds.includes(`story-${s.id}`)
     );
 
     // Pas d'histoires à suggérer
@@ -349,16 +360,16 @@ function OrderBumpCarousel({
         // Extraire le prix numérique depuis la chaîne "4,90€"
         const numericPrice = parseFloat(story.price.replace(',', '.').replace('€', ''));
         onAddItem({
-            id: `story-${story.id}`,
+            id: story.slug,
             name: story.title,
             price: numericPrice,
             quantity: 1,
             image: story.image,
         });
         // Animation de feedback
-        setAddedIds(prev => [...prev, story.id]);
+        setAddedIds(prev => [...prev, story.slug]);
         setTimeout(() => {
-            setAddedIds(prev => prev.filter(id => id !== story.id));
+            setAddedIds(prev => prev.filter(id => id !== story.slug));
         }, 1500);
     };
 
@@ -400,10 +411,10 @@ function OrderBumpCarousel({
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
                 {availableStories.slice(0, 8).map((story) => {
-                    const isJustAdded = addedIds.includes(story.id);
+                    const isJustAdded = addedIds.includes(story.slug);
                     return (
                         <div
-                            key={story.id}
+                            key={story.slug}
                             className="flex-shrink-0 w-56 md:w-64 snap-start"
                         >
                             <div className="bg-white rounded-2xl overflow-hidden border border-naaya-dark/5 shadow-sm hover:shadow-md transition-all group">
@@ -466,12 +477,14 @@ function OrderSummary({
     shippingCost,
     isFreeShipping,
     isDepositOnly = false,
+    isMixedCart = false,
     total,
 }: {
     subtotal: number;
     shippingCost: number;
     isFreeShipping: boolean;
     isDepositOnly?: boolean;
+    isMixedCart?: boolean;
     total: number;
 }) {
     return (
@@ -519,12 +532,27 @@ function OrderSummary({
             </div>
 
             {/* Bouton de validation (visible uniquement sur desktop) */}
-            <Link 
-                href="/checkout"
-                className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
-            >
-                Passer Commande
-            </Link>
+            {isMixedCart ? (
+                <div className="hidden lg:block w-full">
+                    <button 
+                        disabled
+                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-quicksand flex items-center justify-center gap-2"
+                    >
+                        <AlertCircle className="w-4 h-4 text-naaya-terracotta" />
+                        <span>Commande mixte non autorisée</span>
+                    </button>
+                    <p className="text-xs text-naaya-terracotta mt-2 text-center font-medium">
+                        L&apos;acompte de précommande doit être commandé séparément des autres articles.
+                    </p>
+                </div>
+            ) : (
+                <Link 
+                    href="/checkout"
+                    className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
+                >
+                    Passer Commande
+                </Link>
+            )}
 
             {/* ── Section réassurance ── */}
             <div className="mt-6 pt-6 border-t border-naaya-dark/10 space-y-4">
@@ -600,7 +628,7 @@ function EmptyCart() {
 
                 {/* Bouton CTA */}
                 <Link
-                    href="/produits/naaya"
+                    href="/boutique/"
                     className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
                 >
                     <BookOpen className="w-5 h-5" />

@@ -10,7 +10,7 @@
 // =============================================
 
 import { NextRequest, NextResponse } from "next/server";
-import { getFirebaseAdminApp } from "@/lib/firebase-admin";
+import { getFirebaseAdminApp, getAuthenticatedUser } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
 import { hashIdentifier } from "@/lib/anonymizer";
 
@@ -18,8 +18,18 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
     try {
+        // Sécurité : authentification Firebase Auth obligatoire pour éviter tout IDOR
+        const authenticatedUser = await getAuthenticatedUser(req);
+        if (!authenticatedUser) {
+            return NextResponse.json(
+                { error: "Non autorisé : authentification requise." },
+                { status: 401 }
+            );
+        }
+
         const body = await req.json().catch(() => ({}));
-        const { fileName, userEmail, voiceId } = body;
+        const { fileName, voiceId } = body;
+        const userEmail = authenticatedUser.email;
 
         if (!fileName && !voiceId) {
             return NextResponse.json(
@@ -54,13 +64,13 @@ export async function POST(req: NextRequest) {
 
                 const [exists] = await file.exists();
                 if (exists) {
-                    // Optionnel : vérification de concordance de hash si userEmail est fourni
+                    // Vérification de sécurité : le fichier doit correspondre au compte utilisateur connecté
+                    const [metadata] = await file.getMetadata();
                     if (userEmail) {
-                        const [metadata] = await file.getMetadata();
                         const expectedHash = hashIdentifier(userEmail);
-                        if (metadata.metadata?.recipientHash && metadata.metadata.recipientHash !== expectedHash) {
+                        if (metadata.metadata?.recipientHash && metadata.metadata.recipientHash !== expectedHash && !authenticatedUser.admin) {
                             return NextResponse.json(
-                                { error: "Non autorisé : le fichier ne correspond pas à cet utilisateur." },
+                                { error: "Non autorisé : ce fichier n'appartient pas à votre compte." },
                                 { status: 403 }
                             );
                         }

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
         index: false,
         follow: false,
     },
-    title: 'Paiement — naaya',
+    title: 'Paiement - naaya',
     description:
         'Finalisez votre commande naaya en toute sécurité.',
 };

@@ -3,12 +3,23 @@ import { getFirebaseAdminApp, getAdminFirestore } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
 import { generateText } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-gift
 // ─────────────────────────────────────────────
 export async function POST(req: NextRequest) {
     try {
+        // Protection anti-abus : limitation du nombre de générations par IP
+        const clientIp = getClientIp(req);
+        const rateLimit = checkRateLimit(`gift:${clientIp}`, 3, 10 * 60 * 1000);
+        if (!rateLimit.success) {
+            return NextResponse.json(
+                { error: "Trop de demandes d'échantillons audio. Veuillez réessayer dans quelques minutes." },
+                { status: 429 }
+            );
+        }
+
         const { firstName, email, culture, theme } = await req.json();
 
         if (!firstName || !email || !culture || !theme) {

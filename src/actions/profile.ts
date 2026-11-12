@@ -100,9 +100,18 @@ export async function updateEmailAction(idToken: string, email: string) {
             throw new Error("Format d'email invalide.");
         }
 
+        // Sécurité : l'email stocké doit correspondre à l'email vérifié issu du token Firebase Auth
+        const verifiedAuthEmail = decodedToken.email;
+        if (!verifiedAuthEmail) {
+            throw new Error("Aucun email associé à ce compte Firebase Auth.");
+        }
+        if (email.trim().toLowerCase() !== verifiedAuthEmail.toLowerCase()) {
+            throw new Error("L'email doit d'abord être modifié et validé via Firebase Auth.");
+        }
+
         const profileRef = db.collection("parents").doc(uid);
         await profileRef.set({
-            email: email.trim(),
+            email: verifiedAuthEmail.trim().toLowerCase(),
             updatedAt: FieldValue.serverTimestamp(),
         }, { merge: true });
 

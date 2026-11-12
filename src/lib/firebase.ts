@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
@@ -19,6 +19,7 @@ let app: any;
 let auth: any;
 let db: any;
 let storage: any;
+const googleProvider = new GoogleAuthProvider();
 
 if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
@@ -31,5 +32,5 @@ if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
     console.warn("Firebase non initialisé : NEXT_PUBLIC_FIREBASE_API_KEY manquant (comportement normal lors du build App Hosting sans secrets).");
 }
 
-export { app, auth, db, storage };
+export { app, auth, db, storage, googleProvider };
 

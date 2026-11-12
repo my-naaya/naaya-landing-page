@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
     return (
-        <main className="flex-grow flex flex-col items-center w-full bg-naaya-cream text-naaya-text min-h-screen">
+        <div className="flex-grow flex flex-col items-center w-full bg-naaya-cream text-naaya-text min-h-screen">
             {/* JSON-LD Schema */}
             <script
                 type="application/ld+json"
@@ -164,6 +164,6 @@ export default function ContactPage() {
                     </Link>
                 </div>
             </section>
-        </main>
+        </div>
     );
 }

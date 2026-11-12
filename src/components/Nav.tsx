@@ -128,7 +128,7 @@ const Nav: React.FC = () => {
                 <div className="flex items-center gap-1 sm:gap-3 font-heading">
                     {/* Bouton Accès Panier avec Badge dynamique (Cible tactile 48x48px) */}
                     <Link
-                        href="/panier"
+                        href="/panier/"
                         className="relative min-w-[48px] min-h-[48px] flex items-center justify-center text-naaya-dark hover:text-naaya-terracotta transition-colors rounded-full"
                         aria-label={`Accéder à votre panier (${totalItems} article${totalItems > 1 ? 's' : ''})`}
                     >

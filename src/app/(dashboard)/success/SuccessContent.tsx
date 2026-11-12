@@ -43,6 +43,7 @@ interface StripeSessionSummary {
     customerEmail: string | null; // Email du client
     paymentStatus: string;    // "paid" | "unpaid" | "no_payment_required"
     status: string;           // "complete" | "expired" | "open"
+    items?: PendingOrderItem[]; // Articles récupérés depuis la session Stripe
 }
 
 interface PendingOrderItem {
@@ -208,10 +209,15 @@ export default function SuccessContent() {
     // ── Numéro de commande ──
     const orderNumber = sessionData
         ? generateOrderNumber(sessionData.sessionId)
-        : '—';
+        : '-';
+
+    // Récupération des articles (depuis le localStorage ou depuis la session Stripe)
+    const displayItems: PendingOrderItem[] = (pendingOrder?.items && pendingOrder.items.length > 0)
+        ? pendingOrder.items
+        : (sessionData?.items || []);
 
     // Détection d'une personnalisation pour l'affichage
-    const customizedItem = pendingOrder?.items?.find(
+    const customizedItem = displayItems.find(
         (it) => it.customization && it.customization.childName
     );
     const customStory = customizedItem?.customization;
@@ -500,13 +506,13 @@ export default function SuccessContent() {
                         )}
 
                         {/* Liste des articles commandés s'ils sont disponibles */}
-                        {pendingOrder?.items && pendingOrder.items.length > 0 && (
+                        {displayItems.length > 0 && (
                             <div className="mb-6 border-b border-gray-100 pb-5">
                                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
                                     Articles commandés
                                 </h3>
                                 <div className="flex flex-col gap-3">
-                                    {pendingOrder.items.map((item, idx) => (
+                                    {displayItems.map((item, idx) => (
                                         <div key={idx} className="flex items-center justify-between text-sm">
                                             <div className="flex items-center gap-3">
                                                 {item.image && (
@@ -551,7 +557,7 @@ export default function SuccessContent() {
                                         ? formatCents(sessionData.amountTotal, sessionData.currency)
                                         : pendingOrder?.totalPrice
                                             ? `${pendingOrder.totalPrice.toFixed(2).replace('.', ',')} €`
-                                            : '—'
+                                            : '-'
                                     }
                                 </span>
                             </div>

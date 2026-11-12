@@ -63,7 +63,7 @@ const FaqAEO: React.FC = () => {
                     <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-dark mb-4 font-heading leading-tight">
                         Questions fréquentes (FAQ)
                     </h2>
-                    <p className="text-base md:text-lg text-naaya-dark/70">
+                    <p className="text-base md:text-lg text-naaya-dark/70 font-light sm:font-normal">
                         Tout ce que vous devez savoir sur l'alternative saine, durable et culturelle proposée par naaya.
                     </p>
                 </div>
@@ -99,7 +99,7 @@ const FaqAEO: React.FC = () => {
                                 <div 
                                     className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'max-h-[500px] border-t border-naaya-dark/5' : 'max-h-0'}`}
                                 >
-                                    <div className="p-5 md:p-6 text-sm md:text-base text-naaya-dark/80 leading-relaxed bg-naaya-cream/10">
+                                    <div className="p-5 md:p-6 text-sm md:text-base text-naaya-dark/85 leading-relaxed bg-naaya-cream/10 font-light sm:font-normal">
                                         {item.answer}
                                     </div>
                                 </div>

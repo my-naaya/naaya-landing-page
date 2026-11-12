@@ -15,7 +15,7 @@ export default function FeedbackSuccessPage() {
     }, []);
 
     return (
-        <main className="min-h-screen bg-[#FFFCE8] flex items-center justify-center p-6 font-quicksand">
+        <div className="min-h-screen bg-[#FFFCE8] flex items-center justify-center p-6 font-quicksand">
             <div 
                 id="success-message"
                 className="w-full max-w-md bg-white rounded-3xl shadow-xl p-10 text-center transform opacity-0 translate-y-4 transition-all duration-700 ease-out border border-[#f6deae]/30"
@@ -44,6 +44,6 @@ export default function FeedbackSuccessPage() {
                     À très vite pour de nouvelles histoires 💛
                 </p>
             </div>
-        </main>
+        </div>
     );
 }

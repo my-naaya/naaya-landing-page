@@ -327,11 +327,11 @@ export default function StudioGuestPage() {
             </header>
 
             {/* Contenu protégé par le garde */}
-            <main className="flex-1 relative z-10 flex flex-col">
+            <div className="flex-1 relative z-10 flex flex-col">
                 <GuestGuard>
                     <GuestStudioContent />
                 </GuestGuard>
-            </main>
+            </div>
         </div>
     );
 }

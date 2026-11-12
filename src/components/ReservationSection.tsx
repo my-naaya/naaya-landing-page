@@ -97,7 +97,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                         Réservez votre <span className="text-naaya-terracotta">naaya</span> dès aujourd&apos;hui
                     </h2>
 
-                    <p className="text-base sm:text-lg md:text-xl text-naaya-cream/80 leading-relaxed font-sans">
+                    <p className="text-base sm:text-lg md:text-xl text-naaya-cream/80 leading-relaxed font-light sm:font-normal">
                         Sécurisez votre boîte à histoires sans écran et sans ondes. Choisissez le parcours qui vous correspond : avec acompte en toute sérénité ou comptant en un seul règlement.
                     </p>
                 </div>
@@ -120,7 +120,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                 <h3 className="text-xl sm:text-2xl font-bold text-white font-heading">
                                     Réservation avec acompte
                                 </h3>
-                                <p className="text-sm text-naaya-cream/70 mt-1">
+                                <p className="text-sm text-naaya-cream/70 mt-1 font-light">
                                     La formule souple pour engager la fabrication sans tout avancer.
                                 </p>
                             </div>
@@ -131,7 +131,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     <span className="text-3xl sm:text-4xl font-extrabold text-naaya-cream font-heading">
                                         30,00 €
                                     </span>
-                                    <span className="text-xs sm:text-sm text-naaya-cream/70 font-medium">
+                                    <span className="text-xs sm:text-sm text-naaya-cream/70 font-light">
                                         payés aujourd&apos;hui
                                     </span>
                                 </div>
@@ -140,13 +140,13 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     <span>puis 39,99 € avant expédition</span>
                                 </div>
                                 <div className="mt-2 pt-2 border-t border-white/10 text-xs text-naaya-cream/60 flex justify-between items-center">
-                                    <span>Total de la boîte :</span>
+                                    <span className="font-light">Total de la boîte :</span>
                                     <span className="font-bold text-naaya-cream">69,99 € TTC</span>
                                 </div>
                             </div>
 
                             {/* Liste des engagements et étapes */}
-                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/90 mb-8 font-sans">
+                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/90 mb-8 font-light sm:font-normal">
                                 <li className="flex items-start gap-3">
                                     <div className="w-5 h-5 rounded-full bg-naaya-terracotta/20 text-naaya-terracotta flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -219,7 +219,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                 <h3 className="text-xl sm:text-2xl font-bold text-white/80 font-heading">
                                     Paiement intégral
                                 </h3>
-                                <p className="text-sm text-naaya-cream/60 mt-1">
+                                <p className="text-sm text-naaya-cream/60 mt-1 font-light">
                                     Ce mode de paiement ne sera possible qu&apos;à partir d&apos;avril 2027.
                                 </p>
                             </div>
@@ -230,7 +230,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     <span className="text-3xl sm:text-4xl font-extrabold text-naaya-cream/50 font-heading">
                                         69,99 €
                                     </span>
-                                    <span className="text-xs sm:text-sm text-naaya-cream/50 font-medium">
+                                    <span className="text-xs sm:text-sm text-naaya-cream/50 font-light">
                                         tarif intégral
                                     </span>
                                 </div>
@@ -239,13 +239,13 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     <span>Ouverture des commandes en avril 2027</span>
                                 </div>
                                 <div className="mt-2 pt-2 border-t border-white/10 text-xs text-naaya-cream/50 flex justify-between items-center">
-                                    <span>Total de la boîte :</span>
+                                    <span className="font-light">Total de la boîte :</span>
                                     <span className="font-bold text-naaya-cream/60">69,99 € TTC</span>
                                 </div>
                             </div>
 
                             {/* Liste des engagements et avantages */}
-                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/70 mb-8 font-sans">
+                            <ul className="space-y-3 sm:space-y-3.5 text-sm sm:text-base text-naaya-cream/70 mb-8 font-light sm:font-normal">
                                 <li className="flex items-start gap-3">
                                     <div className="w-5 h-5 rounded-full bg-white/10 text-naaya-cream/40 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <Check className="w-3.5 h-3.5 stroke-[3]" />

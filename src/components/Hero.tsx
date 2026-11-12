@@ -60,8 +60,8 @@ const Hero: React.FC<HeroProps> = ({
                         pour vos enfants ❤️
                     </h1>
 
-                    <p className="text-base sm:text-lg md:text-2xl text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-medium">
-                        naaya est une <strong>conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
+                    <p className="text-base sm:text-lg md:text-2xl text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-light sm:font-normal">
+                        naaya est une <strong className="font-bold text-naaya-dark">conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
                     </p>
 
                     {/* Grille des 4 atouts phares avec micro-animations au survol */}
@@ -76,7 +76,7 @@ const Hero: React.FC<HeroProps> = ({
                                     <div className="w-10 h-10 rounded-full bg-naaya-terracotta/10 group-hover:bg-naaya-terracotta text-naaya-terracotta group-hover:text-white flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-xs group-hover:scale-110">
                                         <IconComponent size={20} className="transition-transform duration-300 group-hover:rotate-12" />
                                     </div>
-                                    <span className="text-sm md:text-base font-bold text-naaya-dark group-hover:text-naaya-terracotta leading-tight transition-colors duration-200">
+                                    <span className="text-sm md:text-base font-semibold text-naaya-dark group-hover:text-naaya-terracotta leading-tight transition-colors duration-200">
                                         {arg.label}
                                     </span>
                                 </div>
@@ -89,7 +89,7 @@ const Hero: React.FC<HeroProps> = ({
                         <a
                             href={`#${ctaId}`}
                             onClick={(e) => handleScroll(e, ctaId)}
-                            className="group relative px-7 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-full shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_18px_28px_-8px_rgba(233,78,22,0.65)] transition-all transform hover:-translate-y-1 active:scale-98 text-center whitespace-nowrap inline-flex items-center justify-center gap-2 overflow-hidden"
+                            className="group relative px-7 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-full shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_18px_28px_-8px_rgba(233,78,22,0.65)] transition-all transform hover:-translate-y-1 active:scale-[0.98] text-center whitespace-nowrap inline-flex items-center justify-center gap-2 overflow-hidden"
                             aria-label={ctaText}
                         >
                             <span>{ctaText}</span>
@@ -98,7 +98,7 @@ const Hero: React.FC<HeroProps> = ({
                         {secondaryCtaHref ? (
                             <Link
                                 href={secondaryCtaHref}
-                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-98"
+                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-[0.98]"
                                 aria-label={secondaryCtaText}
                             >
                                 {secondaryCtaText}
@@ -107,7 +107,7 @@ const Hero: React.FC<HeroProps> = ({
                             <a
                                 href={`#${secondaryCtaId}`}
                                 onClick={(e) => handleScroll(e, secondaryCtaId)}
-                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-98"
+                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-[0.98]"
                                 aria-label={secondaryCtaText}
                             >
                                 {secondaryCtaText}
@@ -156,7 +156,7 @@ const Hero: React.FC<HeroProps> = ({
                                     <p className="text-naaya-dark font-extrabold text-xs md:text-sm leading-tight">
                                         La boîte naaya
                                     </p>
-                                    <p className="text-[11px] text-naaya-dark/70 font-medium leading-tight mt-0.5 flex items-center gap-1">
+                                    <p className="text-[11px] text-naaya-dark/70 font-light leading-tight mt-0.5 flex items-center gap-1">
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                         <span>0 onde · 0 écran</span>
                                     </p>
@@ -170,7 +170,7 @@ const Hero: React.FC<HeroProps> = ({
                                 ∞
                             </div>
                             <div className="text-left">
-                                <p className="text-xs text-naaya-dark/70 font-bold uppercase tracking-wider mb-0.5">Garantie</p>
+                                <p className="text-xs text-naaya-dark/70 font-semibold uppercase tracking-wider mb-0.5">Garantie</p>
                                 <p className="text-naaya-dark font-extrabold text-sm md:text-base leading-none">100% réparable</p>
                             </div>
                         </div>

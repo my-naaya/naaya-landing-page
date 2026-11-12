@@ -15,6 +15,7 @@ import { getFirebaseAdminApp } from "@/lib/firebase-admin";
 import { getStorage } from "firebase-admin/storage";
 import { getAudioThemeByCulture } from "@/config/audioThemes";
 import { sanitizeTextForTTS, generateAnonymousVoiceSessionId, hashIdentifier } from "@/lib/anonymizer";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 // ─────────────────────────────────────────────
 // 2. HANDLER PRINCIPAL — POST /api/generate-audio
@@ -23,6 +24,16 @@ import { sanitizeTextForTTS, generateAnonymousVoiceSessionId, hashIdentifier } f
 // ─────────────────────────────────────────────
 export async function POST(req: NextRequest) {
     try {
+        // Protection anti-abus : limitation du nombre de générations par IP
+        const clientIp = getClientIp(req);
+        const rateLimit = checkRateLimit(`audio:${clientIp}`, 5, 10 * 60 * 1000);
+        if (!rateLimit.success) {
+            return NextResponse.json(
+                { error: "Limite de génération audio atteinte. Veuillez patienter avant de réessayer." },
+                { status: 429 }
+            );
+        }
+
         // Extraire les paramètres du corps de la requête
         const { storyText, recipientEmail, recipientName, storyTitle, culture } = await req.json();
 

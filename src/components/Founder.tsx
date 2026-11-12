@@ -43,22 +43,22 @@ const Founder: React.FC = () => {
                         <div className="flex flex-col h-full justify-center text-left">
                             <div className="mb-4 md:mb-6">
                                 <h3 className="text-xl md:text-2xl font-bold text-naaya-dark font-heading">Christopher Nsiangani</h3>
-                                <p className="text-naaya-terracotta font-bold text-xs md:text-sm uppercase tracking-wider font-heading">Fondateur de naaya & papa engagé</p>
+                                <p className="text-naaya-terracotta font-semibold text-xs md:text-sm uppercase tracking-wider font-heading">Fondateur de naaya & papa engagé</p>
                             </div>
 
                             <blockquote className="text-[clamp(1.35rem,4vw,2.25rem)] font-extrabold text-naaya-dark mb-4 md:mb-6 leading-tight font-heading">
                                 &ldquo;Je voulais laisser un héritage à mes enfants.&rdquo;
                             </blockquote>
 
-                            <div className="text-naaya-dark/80 mb-6 space-y-4 text-base md:text-lg leading-relaxed font-normal">
+                            <div className="text-naaya-dark/80 mb-6 space-y-4 text-base md:text-lg leading-relaxed font-light sm:font-normal">
                                 <p>
                                     Suite à des épreuves de santé, j’ai ressenti l&apos;urgence de laisser une trace durable à mes enfants.
                                 </p>
                                 <p>
-                                    C’est en les observant écouter leurs conteuses que le manque est apparu comme une évidence : <strong className="text-naaya-dark font-semibold">presque aucun récit ne reflétait leurs origines, ni la merveilleuse richesse culturelle du monde d&apos;aujourd&apos;hui.</strong>
+                                    C’est en les observant écouter leurs conteuses que le manque est apparu comme une évidence : <strong className="text-naaya-dark font-bold">presque aucun récit ne reflétait leurs origines, ni la merveilleuse richesse culturelle du monde d&apos;aujourd&apos;hui.</strong>
                                 </p>
                                 <p>
-                                    Avec naaya, nous créons un compagnon d&apos;enfance bienveillant pour <strong>apprendre en rêvant</strong>, sans écran, et en transmettant avec fierté la mémoire de nos racines.
+                                    Avec naaya, nous créons un compagnon d&apos;enfance bienveillant pour <strong className="text-naaya-dark font-bold">apprendre en rêvant</strong>, sans écran, et en transmettant avec fierté la mémoire de nos racines.
                                 </p>
                             </div>
                         </div>

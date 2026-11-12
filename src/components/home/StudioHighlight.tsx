@@ -29,7 +29,7 @@ export default function StudioHighlight() {
                         <span className="text-naaya-terracotta">personnalisez son premier conte</span>
                     </h2>
 
-                    <p className="mt-4 text-base sm:text-lg text-stone-700 leading-relaxed max-w-2xl mx-auto">
+                    <p className="mt-4 text-base sm:text-lg text-stone-700 leading-relaxed max-w-2xl mx-auto font-light sm:font-normal">
                         Le prénom de votre enfant, son univers favori, ses héros... Notre atelier interactif donne vie à une aventure sur-mesure, prête à être écoutée dans sa boîte naaya.
                     </p>
                 </div>
@@ -46,7 +46,7 @@ export default function StudioHighlight() {
                                 <BookOpen className="w-5 h-5 text-naaya-terracotta" />
                                 <span>Imaginez le héros</span>
                             </h3>
-                            <p className="text-sm text-stone-600 leading-relaxed">
+                            <p className="text-sm text-stone-600 leading-relaxed font-light sm:font-normal">
                                 Choisissez le prénom, la tranche d&apos;âge et un univers culturel (Afrique, Caraïbes, Asie, Europe, Océanie...).
                             </p>
                         </div>
@@ -62,7 +62,7 @@ export default function StudioHighlight() {
                                 <Wand2 className="w-5 h-5 text-naaya-green" />
                                 <span>La plume magique écrit</span>
                             </h3>
-                            <p className="text-sm text-stone-600 leading-relaxed">
+                            <p className="text-sm text-stone-600 leading-relaxed font-light sm:font-normal">
                                 Un conte bienveillant et poétique se rédige sous vos yeux. Vous pouvez le retoucher et écouter un extrait audio.
                             </p>
                         </div>
@@ -78,7 +78,7 @@ export default function StudioHighlight() {
                                 <PackageCheck className="w-5 h-5 text-amber-600" />
                                 <span>Recevez la boîte prête</span>
                             </h3>
-                            <p className="text-sm text-stone-600 leading-relaxed">
+                            <p className="text-sm text-stone-600 leading-relaxed font-light sm:font-normal">
                                 Commandez la conteuse naaya : son histoire personnalisée est directement intégrée dans la boîte, sans aucun surcoût !
                             </p>
                         </div>
@@ -95,7 +95,7 @@ export default function StudioHighlight() {
                             <h4 className="font-quicksand font-bold text-lg md:text-xl text-naaya-dark">
                                 Testez la création d&apos;histoire gratuitement
                             </h4>
-                            <p className="text-sm text-stone-600 mt-0.5">
+                            <p className="text-sm text-stone-600 mt-0.5 font-light">
                                 Sans inscription préalable : découvrez la magie en moins de 30 secondes.
                             </p>
                         </div>

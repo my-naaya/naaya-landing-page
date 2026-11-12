@@ -85,7 +85,7 @@ L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si
 6. Journaliser dans Obsidian : Créer obligatoirement une note de synthèse dans Obsidian après chaque mission finalisée.
 
 ## 6.1 Automatisation Obsidian (Obligatoire après chaque mission)
-- **Emplacement cible** : `/Users/swen/Library/Mobile Documents/iCloud~md~obsidian/Documents/Big/H. Notes Antigravity`
+- **Emplacement cible** : `/Users/swen/Library/Mobile Documents/iCloud~md~obsidian/Documents/_Hermes/Journal`
 - **Format du nom de fichier** : `YYYY-MM-DD - Journal Antigravity.md` (1 seule note par jour).
 - **Règle multi-missions** : S'il y a plusieurs missions dans la même journée, **ne pas créer de nouveau fichier** mais **ajouter une nouvelle section** à la suite dans le fichier du jour.
 - **Règle de rédaction** : Style ultra-concis (bullet points directs, sans verbiage). Pas d'heure dans les titres.

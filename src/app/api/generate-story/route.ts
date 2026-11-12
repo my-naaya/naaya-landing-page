@@ -184,18 +184,13 @@ export async function POST(req: NextRequest) {
         // 7. Initialisation du client Google Gemini
         const google = createGoogleGenerativeAI({ apiKey });
 
-        // 8. Génération en streaming avec Gemini 3.8 Flash (réflexion rapide calibrée sur 'low')
+        // 8. Génération en streaming avec Gemini 2.0 Flash
         const result = streamText({
-            model: google("gemini-3.8-flash"),
+            model: google("gemini-2.0-flash"),
             system: systemPrompt.trim(),
             messages: modelMessages,
             temperature: 0.7,
             maxOutputTokens: maxTokens,
-            providerOptions: {
-                google: {
-                    thinkingConfig: { thinkingLevel: "low" },
-                },
-            },
         });
 
         // 9. Retour de la réponse en flux continu (stream compatible avec useChat)

@@ -31,7 +31,7 @@ export default function ContestPage() {
         }}
       />
 
-      <main className="relative z-10 pt-10 md:pt-0 pb-0">
+      <div className="relative z-10 pt-10 md:pt-0 pb-0">
         {/* Hero Section */}
         <section className="min-h-[85vh] relative flex flex-col lg:flex-row px-6 md:px-20 max-w-[1440px] mx-auto border-x border-[#1a281f]/10 gap-10">
           <div className="w-full lg:w-[60%] flex flex-col justify-center pt-0 pb-6 lg:pb-12 relative z-20">
@@ -245,7 +245,7 @@ export default function ContestPage() {
           </div>
         </section>
 
-      </main>
+      </div>
     </div>
   );
 }

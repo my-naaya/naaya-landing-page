@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 // Remplacement des Material Icons par Lucide React
 import { Infinity as InfinityIcon, Users, Accessibility, Recycle, Handshake, ArrowRight } from 'lucide-react';
 
@@ -153,10 +154,13 @@ export default function NotreMissionPage() {
                                 Nous collaborons fièrement avec un ESAT (Établissement et Service d'Aide par le Travail) en région Hauts-de-France. Chaque boîte à histoire naaya est assemblée manuellement, favorisant l'insertion professionnelle et garantissant un soin méticuleux à chaque détail.
                             </p>
                             <div className="pt-4">
-                                <button className="flex items-center gap-2 bg-text-main text-white px-8 py-3 rounded-full font-bold hover:bg-naaya-terracotta transition-colors">
-                                    Découvrir l'atelier
-                                     <ArrowRight className="w-4 h-4" />
-                                </button>
+                                <Link
+                                    href="/boutique/"
+                                    className="inline-flex items-center gap-2 bg-text-main text-white px-8 py-3 rounded-full font-bold hover:bg-naaya-terracotta transition-colors"
+                                >
+                                    Découvrir la boîte naaya
+                                    <ArrowRight className="w-4 h-4" />
+                                </Link>
                             </div>
                         </div>
 

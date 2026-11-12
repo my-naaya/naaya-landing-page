@@ -169,7 +169,7 @@ export default function WorldExplorer() {
                         <span className="text-naaya-terracotta">aux quatre coins du monde</span>
                     </h2>
 
-                    <p className="text-base sm:text-lg text-naaya-dark/80 leading-relaxed max-w-2xl mx-auto">
+                    <p className="text-base sm:text-lg text-naaya-dark/80 leading-relaxed max-w-2xl mx-auto font-light sm:font-normal">
                         Chaque culture possède ses trésors, ses instruments et ses sagesses. Choisissez une escale et écoutez un extrait de son atmosphère sonore immersive.
                     </p>
                 </div>
@@ -256,12 +256,12 @@ export default function WorldExplorer() {
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-naaya-dark/60 font-heading">
                                     Ambiance sonore
                                 </h4>
-                                <p className="text-base sm:text-lg font-bold text-naaya-dark mt-0.5">
+                                <p className="text-base sm:text-lg font-semibold text-naaya-dark mt-0.5">
                                     {activeRegion.ambiance}
                                 </p>
                             </div>
 
-                            <blockquote className="p-5 rounded-2xl bg-naaya-cream/60 border border-naaya-dark/10 shadow-xs text-sm sm:text-base italic text-naaya-dark/80 leading-relaxed font-serif">
+                            <blockquote className="p-5 rounded-2xl bg-naaya-cream/60 border border-naaya-dark/10 shadow-xs text-sm sm:text-base italic font-light text-naaya-dark/85 leading-relaxed">
                                 {activeRegion.quote}
                             </blockquote>
                         </div>
@@ -270,7 +270,7 @@ export default function WorldExplorer() {
 
                     {/* Pied de carte avec lien doux vers le Studio */}
                     <div className="pt-6 border-t border-naaya-dark/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="flex items-center gap-2 text-xs text-naaya-dark/70">
+                        <div className="flex items-center gap-2 text-xs text-naaya-dark/70 font-light">
                             <Sparkles className="w-4 h-4 text-naaya-terracotta shrink-0" />
                             <span>Contes enregistrés avec des comédiens professionnels et des instruments traditionnels.</span>
                         </div>

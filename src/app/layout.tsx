@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Quicksand, Spline_Sans, Geist } from "next/font/google";
+import { Quicksand, Spline_Sans } from "next/font/google";
 import Script from "next/script";
 import { GoogleTagManager } from '@next/third-parties/google';
 import "./globals.css";
@@ -77,21 +77,19 @@ import MainWrapper from "@/components/layout/MainWrapper";
 import { cn } from "@/lib/utils";
 import RouteTracker from "@/components/analytics/RouteTracker";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={cn("scroll-smooth", "font-sans", geist.variable)} suppressHydrationWarning>
-      <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID || 'GTM-5MPD84SJ'} />
+    <html lang="fr" className="scroll-smooth" suppressHydrationWarning>
       <head>
-        {/* Axeptio - Gestion Consentement RGPD */}
-        <Script id="axeptio-setup" strategy="afterInteractive">
-          {`window.axeptioSettings = {
+        {/* Axeptio & Google Consent Mode v2 (exécuté AVANT GTM pour conformité stricte) */}
+        <script
+          id="axeptio-setup"
+          dangerouslySetInnerHTML={{
+            __html: `window.axeptioSettings = {
             clientId: "686febc6fe5ee7d8fb06fce5",
             cookiesVersion: "naaya-fr-EU",
             googleConsentMode: {
@@ -105,7 +103,6 @@ export default function RootLayout({
             }
           };
           
-          // Liaison Axeptio -> GTM
           window._axcb = window._axcb || [];
           window._axcb.push(function(axeptio) {
             axeptio.on("cookies:complete", function(choices) {
@@ -115,8 +112,9 @@ export default function RootLayout({
                 axeptio_choices: choices
               });
             });
-          });`}
-        </Script>
+          });`
+          }}
+        />
         <Script src="https://static.axept.io/sdk.js" strategy="afterInteractive" />
 
         {/* Google reCAPTCHA v3 */}
@@ -150,7 +148,7 @@ export default function RootLayout({
                   "@id": "https://my-naaya.com/#organization",
                   "name": "naaya",
                   "url": "https://my-naaya.com",
-                  "logo": "https://my-naaya.com/logo.png",
+                  "logo": "https://my-naaya.com/assets/logo-naaya.webp",
                   "description": "naaya est la première boîte à histoires éco-conçue, réparable et multiculturelle pour enfants. Un jouet éducatif sans onde ni écran pour favoriser la diversité culturelle.",
                   "sameAs": [
                     "https://www.instagram.com/my_naaya/",
@@ -224,6 +222,14 @@ export default function RootLayout({
       <body
         className={`${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
+        {/* Lien d'évitement accessible WCAG 2.4.1 */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-naaya-terracotta focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none font-bold text-sm"
+        >
+          Aller au contenu principal
+        </a>
+
         <RouteTracker />
         <Toaster position="bottom-right" richColors closeButton />
 

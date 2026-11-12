@@ -15,7 +15,7 @@ import { useEffect, useState, useMemo, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
-import { auth, googleProvider } from '@/services/firebase';
+import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError, onAuthStateChanged, signOut } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
 import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail, Sparkles, AlertCircle } from 'lucide-react';
@@ -27,8 +27,10 @@ export default function CheckoutContent() {
     const [user, setUser] = useState<any>(null);
     const [email, setEmail] = useState('');
 
-    // ── Case newsletter ──
+    // ── Case newsletter & CGV ──
     const [newsletter, setNewsletter] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [promoCode, setPromoCode] = useState('');
 
     // ── État du paiement (React 19) ──
     // isPending : Géré automatiquement par React 19 pour les transitions asynchrones.
@@ -171,6 +173,12 @@ export default function CheckoutContent() {
             return;
         }
 
+        // ── Validation des CGV obligatoires (Art. L. 221-14 Code de la consommation) ──
+        if (!acceptedTerms) {
+            setError("Veuillez accepter les Conditions Générales de Vente pour pouvoir passer commande.");
+            return;
+        }
+
         startTransition(async () => {
             try {
                 // Sauvegarde locale des articles et personnalisations pour la page /success
@@ -296,10 +304,11 @@ export default function CheckoutContent() {
                                     <div className="flex flex-col gap-5">
                                         {/* E-mail invité */}
                                         <div className="flex flex-col gap-1.5">
-                                            <label className="text-xs font-semibold text-text-muted">Adresse e-mail (pour le suivi de votre commande)</label>
+                                            <label htmlFor="checkout-email" className="text-xs font-semibold text-text-muted">Adresse e-mail (pour le suivi de votre commande)</label>
                                             <div className="relative">
                                                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-naaya-dark/30" />
                                                 <input
+                                                    id="checkout-email"
                                                     className="w-full rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 h-12 pl-10 pr-4 text-naaya-dark outline-none transition-all text-sm"
                                                     placeholder="votre@email.com"
                                                     type="email"
@@ -463,16 +472,31 @@ export default function CheckoutContent() {
 
                                 {/* Code promo */}
                                 <div className="py-4">
-                                    <div className="flex gap-2">
+                                    <form 
+                                        onSubmit={(e) => {
+                                            e.preventDefault();
+                                            if (promoCode.trim()) {
+                                                setError("Les codes promotionnels sont pris en compte directement sur la page sécurisée Stripe.");
+                                            }
+                                        }}
+                                        className="flex gap-2"
+                                    >
+                                        <label htmlFor="checkout-promo" className="sr-only">Code promo</label>
                                         <input
+                                            id="checkout-promo"
                                             className="flex-grow rounded-xl border border-naaya-dark/10 bg-naaya-cream/30 text-sm focus:border-naaya-terracotta focus:ring-naaya-terracotta/30 focus:ring-2 px-4 py-2.5 text-naaya-dark outline-none transition-all"
                                             placeholder="Code promo"
                                             type="text"
+                                            value={promoCode}
+                                            onChange={(e) => setPromoCode(e.target.value)}
                                         />
-                                        <button className="px-5 py-2.5 bg-naaya-dark text-naaya-cream text-sm font-semibold rounded-xl hover:bg-naaya-dark/90 transition-colors font-quicksand">
+                                        <button 
+                                            type="submit"
+                                            className="px-5 py-2.5 bg-naaya-dark text-naaya-cream text-sm font-semibold rounded-xl hover:bg-naaya-dark/90 transition-colors font-quicksand cursor-pointer"
+                                        >
                                             Appliquer
                                         </button>
-                                    </div>
+                                    </form>
                                 </div>
 
                                 <div className="border-t border-naaya-dark/10 my-2"></div>
@@ -548,12 +572,43 @@ export default function CheckoutContent() {
                                     </span>
                                 </label>
 
+                                {/* ── Case CGV obligatoire (Art. L. 221-14 Code de la consommation) ── */}
+                                <label className="flex items-start gap-3 mt-3 cursor-pointer group">
+                                    <div className="relative flex-shrink-0 mt-0.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={acceptedTerms}
+                                            onChange={(e) => {
+                                                setAcceptedTerms(e.target.checked);
+                                                if (e.target.checked && error?.includes("Conditions Générales")) {
+                                                    setError(null);
+                                                }
+                                            }}
+                                            className="sr-only peer"
+                                        />
+                                        <div className="w-5 h-5 rounded-md border-2 border-naaya-dark/20 peer-checked:border-naaya-terracotta peer-checked:bg-naaya-terracotta transition-all flex items-center justify-center group-hover:border-naaya-terracotta/50">
+                                            {acceptedTerms && (
+                                                <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <span className="text-xs text-text-muted leading-relaxed group-hover:text-naaya-dark transition-colors">
+                                        J&apos;ai lu et j&apos;accepte sans réserve les{' '}
+                                        <Link href="/cgv/" target="_blank" className="font-semibold text-naaya-terracotta underline hover:text-naaya-terracotta/80">
+                                            Conditions Générales de Vente
+                                        </Link>{' '}
+                                        (obligatoire).
+                                    </span>
+                                </label>
+
                                 {/* ── Bouton principal (CTA) ── */}
                                 <button
                                     onClick={handlePayment}
-                                    disabled={isPending}
-                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isPending
-                                        ? 'opacity-70 cursor-not-allowed'
+                                    disabled={isPending || !acceptedTerms || isMixedCart}
+                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isPending || !acceptedTerms || isMixedCart
+                                        ? 'opacity-60 cursor-not-allowed'
                                         : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
                                         }`}
                                 >

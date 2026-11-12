@@ -1,6 +1,7 @@
 
 
 import React from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 // Remplacement des Material Icons par Lucide React
 import { Quote, Leaf, Radio, BookOpen, Sprout } from 'lucide-react';
@@ -178,9 +179,12 @@ export default function NotreHistoirePage() {
                             <p className="text-xl mb-12 opacity-90 max-w-2xl mx-auto font-light">
                                 Rejoignez des milliers de parents qui choisissent de transmettre bien plus qu&apos;un simple cadeau.
                             </p>
-                            <button className="bg-white text-[#e94e16] px-10 py-5 rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-lg cursor-pointer">
+                            <Link
+                                href="/boutique/"
+                                className="inline-block bg-white text-[#e94e16] px-10 py-5 rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-lg cursor-pointer"
+                            >
                                 Offrir une histoire à mon enfant
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>

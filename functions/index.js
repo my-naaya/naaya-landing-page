@@ -310,6 +310,14 @@ exports.createCheckoutSession = onRequest(
                         });
                     }
 
+                    // Contrôle de disponibilité des stocks (si le stock est géré numériquement)
+                    if (typeof productData.stock === "number" && productData.stock < item.quantity) {
+                        return res.status(409).json({
+                            success: false,
+                            error: `Stock insuffisant pour "${productData.name || item.id}" (quantité restante : ${productData.stock}).`,
+                        });
+                    }
+
                     lineItems.push({
                         price_data: {
                             currency: "eur",
@@ -327,29 +335,55 @@ exports.createCheckoutSession = onRequest(
                     subtotal += realPrice * item.quantity;
                 }
 
-                // Calculer les frais de livraison
-                // Règle CGV Art. 5 : Pour une réservation avec acompte seule, les frais de livraison ne sont
-                // pas facturés à la commande initiale mais seront ajoutés au lien de paiement du solde de 39,99 €.
+                // Configuration dynamique des frais de livraison selon les CGV (Art. 4 et 7)
+                // Grille officielle : FR métropolitaine & MC (4,90 €), UE (12,60 €), International (14,90 €)
+                // Offerte en France métropolitaine dès 80 € d'achats. Acompte reporté au solde (0 € immédiat).
                 const isDepositOnly = hasDepositItem && !hasOtherItems;
-                const FREE_SHIPPING_THRESHOLD = 80;
-                const SHIPPING_COST = 4.9;
-                const shippingCost = isDepositOnly
-                    ? 0
-                    : (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST);
+                const isFreeShippingFR = subtotal >= 80;
 
-                // Ajouter les frais de port si nécessaire
-                if (shippingCost > 0) {
-                    lineItems.push({
-                        price_data: {
-                            currency: "eur",
-                            product_data: {
-                                name: "Frais de livraison",
-                            },
-                            unit_amount: Math.round(shippingCost * 100),
+                const shippingOptions = isDepositOnly ? [
+                    {
+                        shipping_rate_data: {
+                            type: 'fixed_amount',
+                            fixed_amount: { amount: 0, currency: 'eur' },
+                            display_name: 'Livraison précommande (reportée au solde de 39,99 €)',
                         },
-                        quantity: 1,
-                    });
-                }
+                    }
+                ] : [
+                    {
+                        shipping_rate_data: {
+                            type: 'fixed_amount',
+                            fixed_amount: { amount: isFreeShippingFR ? 0 : 490, currency: 'eur' },
+                            display_name: isFreeShippingFR ? 'Livraison standard offerte (France & Monaco)' : 'Livraison standard France & Monaco',
+                            delivery_estimate: {
+                                minimum: { unit: 'business_day', value: 3 },
+                                maximum: { unit: 'business_day', value: 5 },
+                            },
+                        },
+                    },
+                    {
+                        shipping_rate_data: {
+                            type: 'fixed_amount',
+                            fixed_amount: { amount: 1260, currency: 'eur' },
+                            display_name: 'Livraison standard Union Européenne (BE, LU, DE, ES...)',
+                            delivery_estimate: {
+                                minimum: { unit: 'business_day', value: 4 },
+                                maximum: { unit: 'business_day', value: 7 },
+                            },
+                        },
+                    },
+                    {
+                        shipping_rate_data: {
+                            type: 'fixed_amount',
+                            fixed_amount: { amount: 1490, currency: 'eur' },
+                            display_name: 'Livraison internationale (Suisse, Canada...)',
+                            delivery_estimate: {
+                                minimum: { unit: 'business_day', value: 5 },
+                                maximum: { unit: 'business_day', value: 10 },
+                            },
+                        },
+                    },
+                ];
 
                 // Créer la session Stripe Checkout
                 // Les URLs de redirection utilisent une variable d'environnement
@@ -359,6 +393,7 @@ exports.createCheckoutSession = onRequest(
                     // payment_method_types est supprimé pour laisser Stripe gérer
                     // dynamiquement les moyens de paiement activés depuis le Dashboard.
                     line_items: lineItems,
+                    shipping_options: shippingOptions,
                     mode: "payment",
                     // ✅ URL configurable via variable SITE_BASE_URL
                     success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -366,7 +401,7 @@ exports.createCheckoutSession = onRequest(
                     cancel_url: `${siteBaseUrl}/checkout`,
                     locale: "fr",
                     shipping_address_collection: {
-                        allowed_countries: ["FR", "BE", "CH", "LU", "CA"],
+                        allowed_countries: ["FR", "MC", "BE", "LU", "DE", "ES", "IT", "NL", "PT", "CH", "CA"],
                     },
                     phone_number_collection: {
                         enabled: true,
@@ -750,10 +785,17 @@ exports.getCheckoutSession = onRequest(
             try {
                 const stripe = getStripe();
 
-                // Récupère la session Stripe (avec les détails du client)
+                // Récupère la session Stripe (avec les détails du client et les articles commandés)
                 const session = await stripe.checkout.sessions.retrieve(sessionId, {
-                    expand: ["customer_details"],
+                    expand: ["customer_details", "line_items"],
                 });
+
+                const formattedItems = (session.line_items?.data || []).map(li => ({
+                    id: li.id,
+                    name: li.description || "Article naaya",
+                    price: (li.price?.unit_amount || 0) / 100,
+                    quantity: li.quantity || 1,
+                }));
 
                 // Ne renvoie que les informations utiles pour l'affichage
                 // Jamais les informations de carte bancaire
@@ -766,6 +808,7 @@ exports.getCheckoutSession = onRequest(
                         customerEmail: session.customer_details?.email || session.customer_email,
                         paymentStatus: session.payment_status,   // "paid" | "unpaid"
                         status: session.status,                  // "complete" | "expired" | "open"
+                        items: formattedItems,
                     },
                 });
             } catch (error) {
@@ -1232,6 +1275,32 @@ async function handleStripeWebhookLogic({
 
             await batch.commit();
             console.log(`Webhook (Session): Commande ${session.id} enregistrée avec succès (${orderStatus}).`);
+
+            // Décrémentation atomique des stocks pour les produits physiques commandés
+            if (session.payment_status === "paid") {
+                try {
+                    const pendingDoc = await db.collection("pending_checkouts").doc(session.id).get();
+                    if (pendingDoc.exists) {
+                        const pendingItems = pendingDoc.data().items || [];
+                        for (const pItem of pendingItems) {
+                            if (pItem.id && pItem.quantity) {
+                                const lookupId = pItem.id.startsWith("boite-naaya") ? "boite-histoire-naaya" : pItem.id;
+                                const prodRef = db.collection("products").doc(lookupId);
+                                const prodSnap = await prodRef.get();
+                                if (prodSnap.exists && typeof prodSnap.data().stock === "number") {
+                                    await prodRef.update({
+                                        stock: admin.firestore.FieldValue.increment(-Math.abs(pItem.quantity)),
+                                        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                                    });
+                                    console.log(`[Stock] Décrémenté de ${pItem.quantity} pour le produit ${lookupId}`);
+                                }
+                            }
+                        }
+                    }
+                } catch (stockErr) {
+                    console.warn(`[Webhook] Décrémentation de stock omise pour ${session.id}:`, stockErr.message);
+                }
+            }
         } catch (err) {
             console.error(`[Firestore Webhook Error] Échec de l'écriture de la commande ${session.id}:`, err.message);
             throw err;
@@ -1462,24 +1531,50 @@ exports.sendContactEmail = onRequest({ region: "europe-west1", invoker: "public"
                 return res.status(400).json({ success: false, error: "Tous les champs sont requis." });
             }
 
-            const brevo = getBrevoClient();
+            // Échappement des caractères HTML pour éviter les injections
+            const escapeHtml = (str) => String(str || "")
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
 
-            await brevo.transactionalEmails.sendTransacEmail({
-                subject: `[naaya] Nouveau message de ${name}`,
-                htmlContent: `
-                    <div style="font-family: sans-serif; color: #333;">
-                        <h2>Nouveau message depuis le formulaire de contact naaya</h2>
-                        <p>Vous avez reçu un message de : <strong>${name}</strong> (${email})</p>
-                        <p><strong>Sujet :</strong> ${subject}</p>
-                        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-                        <p><strong>Message :</strong></p>
-                        <p style="white-space: pre-wrap;">${message.replace(/\n/g, '<br/>')}</p>
-                    </div>
-                `,
-                sender: { name: "Formulaire naaya", email: "contact@my-naaya.com" },
-                to: [{ email: "contact@my-naaya.com", name: "Équipe naaya" }],
-                replyTo: { email: email, name: name }
+            const safeName = escapeHtml(name);
+            const safeEmail = escapeHtml(email);
+            const safeSubject = escapeHtml(subject);
+            const safeMessage = escapeHtml(message).replace(/\n/g, '<br/>');
+
+            // Envoi direct via l'API transactionnelle Brevo (évite la dépendance getBrevoClient non définie)
+            const brevoResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+                method: "POST",
+                headers: {
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                    "api-key": brevoApiKey.value()
+                },
+                body: JSON.stringify({
+                    subject: `[naaya] Nouveau message de ${safeName}`,
+                    htmlContent: `
+                        <div style="font-family: sans-serif; color: #333;">
+                            <h2>Nouveau message depuis le formulaire de contact naaya</h2>
+                            <p>Vous avez reçu un message de : <strong>${safeName}</strong> (${safeEmail})</p>
+                            <p><strong>Sujet :</strong> ${safeSubject}</p>
+                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
+                            <p><strong>Message :</strong></p>
+                            <p style="white-space: pre-wrap;">${safeMessage}</p>
+                        </div>
+                    `,
+                    sender: { name: "Formulaire naaya", email: "contact@my-naaya.com" },
+                    to: [{ email: "contact@my-naaya.com", name: "Équipe naaya" }],
+                    replyTo: { email: email, name: name }
+                })
             });
+
+            if (!brevoResponse.ok) {
+                const errText = await brevoResponse.text();
+                console.error(`[Contact] ❌ Erreur API Brevo (${brevoResponse.status}):`, errText);
+                return res.status(500).json({ success: false, error: "L'envoi de l'email a échoué." });
+            }
 
             return res.status(200).json({ success: true, message: "Email envoyé avec succès" });
         } catch (error) {
