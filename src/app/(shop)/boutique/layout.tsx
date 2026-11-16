@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import React from "react";
 
-export const metadata: Metadata = {
-    title: "Boutique naaya - La boîte à histoires et ses aventures",
-    description: "Commandez votre conteuse naaya et découvrez notre collection d'histoires audio immersives. Éveil, calme, et découverte du monde pour les 3-8 ans.",
-    alternates: {
-        canonical: 'https://my-naaya.com/boutique/',
-    },
-    robots: {
-        index: true,
-        follow: true,
-    },
-};
+// =============================================
+// Layout pour le segment /boutique/
+// Les métadonnées fines (title, canonical, OG) sont déléguées à chaque page
+// afin de permettre un référencement sur mesure des filtres statiques d'âge.
+// =============================================
 
 export default function BoutiqueLayout({
     children,
