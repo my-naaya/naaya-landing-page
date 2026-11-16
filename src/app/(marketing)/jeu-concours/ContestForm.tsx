@@ -76,8 +76,9 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
 
       setIsSuccess(true);
       toast.success(result.message || "Inscription réussie !");
-    } catch (error: any) {
-      toast.error(error.message || "Une erreur est survenue lors de l'inscription.");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Une erreur est survenue lors de l'inscription.";
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -86,8 +87,8 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
   if (isSuccess) {
     return (
       <div className="bg-[#1a281f]/5 p-8 text-center" style={{ borderRadius: "10px" }}>
-        <h3 className="text-2xl font-bold text-[#1a281f] mb-4 font-['Quicksand']">Merci pour votre participation !</h3>
-        <p className="text-on-surface-variant font-['Spline_Sans']">
+        <h3 className="text-2xl font-bold text-[#1a281f] mb-4 font-quicksand">Merci pour votre participation !</h3>
+        <p className="text-on-surface-variant font-quicksand">
           Votre inscription au jeu concours a bien été prise en compte. Surveillez votre boîte mail (et vos spams) !
         </p>
       </div>
@@ -95,7 +96,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 font-quicksand">
       {/* Honeypot field - hidden from screen readers and visual flow */}
       <div className="absolute opacity-0 -z-50 h-0 w-0 overflow-hidden" aria-hidden="true">
         <label htmlFor="website">Ne pas remplir ce champ si vous êtes humain</label>
@@ -107,11 +108,11 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="space-y-2">
-          <label className="block font-['Quicksand'] font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="firstName">
+          <label className="block font-quicksand font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="firstName">
             Prénom *
           </label>
           <input 
-            className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-['Spline_Sans'] text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
+            className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-quicksand text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
             style={{ borderRadius: "10px" }}
             id="firstName" 
             placeholder="Votre prénom" 
@@ -122,11 +123,11 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
         </div>
         
         <div className="space-y-2">
-          <label className="block font-['Quicksand'] font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="lastName">
+          <label className="block font-quicksand font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="lastName">
             Nom *
           </label>
           <input 
-            className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-['Spline_Sans'] text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
+            className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-quicksand text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
             style={{ borderRadius: "10px" }}
             id="lastName" 
             placeholder="Votre nom" 
@@ -138,11 +139,11 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
       </div>
       
       <div className="space-y-2">
-        <label className="block font-['Quicksand'] font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="email">
+        <label className="block font-quicksand font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="email">
           Email *
         </label>
         <input 
-          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-['Spline_Sans'] text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
+          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-quicksand text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
           style={{ borderRadius: "10px" }}
           id="email" 
           placeholder="votre@email.com" 
@@ -153,11 +154,11 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
       </div>
       
       <div className="space-y-2">
-        <label className="block font-['Quicksand'] font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="instagram">
+        <label className="block font-quicksand font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="instagram">
           Instagram
         </label>
         <input 
-          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-['Spline_Sans'] text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
+          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-quicksand text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors" 
           style={{ borderRadius: "10px" }}
           id="instagram" 
           placeholder="@votrecompte" 
@@ -168,11 +169,11 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
       </div>
       
       <div className="space-y-2 pt-4">
-        <label className="block font-['Quicksand'] font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="favoriteHero">
+        <label className="block font-quicksand font-semibold text-xs text-[#1a281f] uppercase tracking-widest" htmlFor="favoriteHero">
           Quel est ton héros de conte préféré ?
         </label>
         <textarea 
-          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-['Spline_Sans'] text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors resize-none" 
+          className="w-full border border-[#1a281f]/20 focus:border-accent-primary focus:ring-0 px-4 py-4 font-quicksand text-[#1a281f] bg-[var(--color-naaya-cream)] outline-none transition-colors resize-none" 
           style={{ borderRadius: "10px" }}
           id="favoriteHero" 
           placeholder="Nom de ton héros ou de ton héroïne" 
@@ -191,7 +192,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
             className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#1a281f]/20 text-[var(--color-naaya-terracotta)] focus:ring-[var(--color-naaya-terracotta)] bg-[var(--color-naaya-cream)] cursor-pointer"
             {...register("rulesAccepted")}
           />
-          <span className="font-['Spline_Sans'] text-sm text-[#1a281f] leading-snug">
+          <span className="font-quicksand text-sm text-[#1a281f] leading-snug">
             J’ai lu et j’accepte le règlement du jeu-concours{" "}
             <span className="text-[var(--color-naaya-terracotta)]">*</span>
           </span>
@@ -206,7 +207,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
             className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#1a281f]/20 text-[var(--color-naaya-terracotta)] focus:ring-[var(--color-naaya-terracotta)] bg-[var(--color-naaya-cream)] cursor-pointer"
             {...register("privacyAccepted")}
           />
-          <span className="font-['Spline_Sans'] text-sm text-[#1a281f] leading-snug">
+          <span className="font-quicksand text-sm text-[#1a281f] leading-snug">
             J’ai lu les informations relatives à la protection de mes données personnelles{" "}
             <span className="text-[var(--color-naaya-terracotta)]">*</span>
           </span>
@@ -221,7 +222,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
             className="mt-0.5 h-6 w-6 shrink-0 rounded border-[#1a281f]/20 text-[var(--color-naaya-terracotta)] focus:ring-[var(--color-naaya-terracotta)] bg-[var(--color-naaya-cream)] cursor-pointer"
             {...register("newsletterAccepted")}
           />
-          <span className="font-['Spline_Sans'] text-sm text-[#1a281f] leading-snug">
+          <span className="font-quicksand text-sm text-[#1a281f] leading-snug">
             Je souhaite m&apos;inscrire à la newsletter de naaya pour recevoir les actualités et offres{" "}
             <span className="text-[#1a281f] text-xs">(facultatif)</span>
           </span>
@@ -230,7 +231,7 @@ export default function ContestForm({ campaignKey }: ContestFormProps) {
 
       <div className="pt-4">
         <button 
-          className="w-full block bg-[#1a281f] text-white py-6 px-10 font-['Quicksand'] font-bold text-base hover:bg-accent-primary transition-colors duration-300 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed" 
+          className="w-full block bg-[#1a281f] text-white py-6 px-10 font-quicksand font-bold text-base hover:bg-accent-primary transition-colors duration-300 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed" 
           style={{ borderRadius: "10px" }}
           type="submit"
           disabled={isSubmitting}

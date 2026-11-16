@@ -27,16 +27,14 @@ export default function GuestGuard({ children }: { children: React.ReactNode }) 
     const searchParams = useSearchParams();
     const token = searchParams.get("token") || "";
 
-    const [status, setStatus] = useState<"loading" | "valid" | "error" | "consumed">("loading");
-    const [errorMessage, setErrorMessage] = useState("");
+    const [status, setStatus] = useState<"loading" | "valid" | "error" | "consumed">(() => !token ? "error" : "loading");
+    const [errorMessage, setErrorMessage] = useState(() => !token ? "Lien d'invitation manquant. Veuillez utiliser le lien fourni dans votre email." : "");
     const [storyId, setStoryId] = useState("");
     const [guestName, setGuestName] = useState("");
     const [currentUser, setCurrentUser] = useState<User | null>(null);
 
     useEffect(() => {
         if (!token) {
-            setStatus("error");
-            setErrorMessage("Lien d'invitation manquant. Veuillez utiliser le lien fourni dans votre email.");
             return;
         }
 
@@ -138,7 +136,7 @@ export default function GuestGuard({ children }: { children: React.ReactNode }) 
 
     if (status === "error") {
         return (
-            <div className="flex flex-col h-screen w-full items-center justify-center bg-[#1a281f] p-6 text-center font-display">
+            <div className="flex flex-col h-screen w-full items-center justify-center bg-[#1a281f] p-6 text-center font-quicksand">
                 <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center text-red-400 mb-6 border border-red-500/20">
                     <svg className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -152,7 +150,7 @@ export default function GuestGuard({ children }: { children: React.ReactNode }) 
 
     if (status === "consumed") {
         return (
-            <div className="flex flex-col h-screen w-full items-center justify-center bg-[#1a281f] p-6 text-center font-display">
+            <div className="flex flex-col h-screen w-full items-center justify-center bg-[#1a281f] p-6 text-center font-quicksand">
                 <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center text-green-400 mb-6 border border-green-500/20">
                     <svg className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -161,7 +159,7 @@ export default function GuestGuard({ children }: { children: React.ReactNode }) 
                 <h1 className="text-3xl font-bold text-white mb-4">Histoire déjà finalisée</h1>
                 <p className="text-white/60 text-lg max-w-md mb-8">
                     {guestName ? `Merci ${guestName} ! ` : "Merci ! "}
-                    Cet enregistrement a déjà été envoyé avec succès. L'enfant va adorer l'entendre.
+                    Cet enregistrement a déjà été envoyé avec succès. L&apos;enfant va adorer l&apos;entendre.
                 </p>
                 <div className="text-white/40 text-sm">Vous pouvez fermer cette page en toute sécurité.</div>
             </div>

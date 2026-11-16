@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Quicksand, Spline_Sans } from "next/font/google";
+import { Quicksand } from "next/font/google";
 import Script from "next/script";
-import { GoogleTagManager } from '@next/third-parties/google';
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -12,12 +11,7 @@ const quicksand = Quicksand({
   variable: "--font-quicksand",
   subsets: ["latin"],
   display: "swap",
-});
-
-const splineSans = Spline_Sans({
-  variable: "--font-spline-sans",
-  subsets: ["latin"],
-  display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const viewport: Viewport = {
@@ -74,7 +68,6 @@ export const metadata: Metadata = {
 
 import { Toaster } from "sonner";
 import MainWrapper from "@/components/layout/MainWrapper";
-import { cn } from "@/lib/utils";
 import RouteTracker from "@/components/analytics/RouteTracker";
 
 export default function RootLayout({
@@ -220,7 +213,7 @@ export default function RootLayout({
 
       </head>
       <body
-        className={`${quicksand.variable} ${splineSans.variable} antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
+        className={`${quicksand.variable} font-quicksand antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
         {/* Lien d'évitement accessible WCAG 2.4.1 */}
         <a

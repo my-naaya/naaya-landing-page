@@ -32,7 +32,7 @@ const Footer: React.FC = () => {
     // =========================================================================
     if (isUluleCampaign) {
         return (
-            <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-sans">
+            <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-quicksand">
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 mb-14">
                         {/* Colonne 1 : Identité & Confiance Ulule */}
@@ -152,7 +152,7 @@ const Footer: React.FC = () => {
     // RENDU 2 : FOOTER STANDARD DU SITE NAAYA
     // =========================================================================
     return (
-        <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-sans">
+        <footer className="bg-naaya-cream pt-16 pb-8 border-t border-naaya-dark/10 mt-auto font-quicksand">
             <div className="max-w-7xl mx-auto px-6">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16">
                     {/* Colonne 1 : Logo & Description */}
