@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import { getAllBlogPostSlugs } from '@/data/blogArticles';
 
 // ==========================================================
 // Générateur Sitemap XML dynamique de Production — naaya
@@ -47,12 +48,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${baseUrl}/partenaires/`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     ];
 
-    // 2. Articles de Blog (vide pour le moment)
-    const blogArticles: string[] = [];
+    // 2. Articles de Blog dynamiques (Le carnet des veillées naaya)
+    const blogArticles: string[] = getAllBlogPostSlugs();
     const blogPages: MetadataRoute.Sitemap = blogArticles.map(slug => ({
         url: `${baseUrl}/blog/${slug}/`,
         lastModified: now,
-        changeFrequency: 'monthly',
+        changeFrequency: 'weekly',
         priority: 0.7,
     }));
 
@@ -66,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     // 4. Produits dynamiques issus de Firestore
-    let productPages: MetadataRoute.Sitemap = [
+    const productPages: MetadataRoute.Sitemap = [
         {
             url: `${baseUrl}/produits/boite-histoire-naaya/`,
             lastModified: now,
@@ -76,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     // 5. Histoires audio dynamiques du catalogue public
-    let audioPages: MetadataRoute.Sitemap = [];
+    const audioPages: MetadataRoute.Sitemap = [];
 
     try {
         const db = getFirestoreForBuild();
