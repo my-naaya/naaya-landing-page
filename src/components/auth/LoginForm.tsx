@@ -160,11 +160,20 @@ function LoginFormContent() {
     const searchParams = useSearchParams();
 
     // ── Redirection sécurisée ──
-    // On n'accepte que les URL relatives (commence par /) pour bloquer
-    // les redirections ouvertes vers des domaines externes (sécurité).
+    // On n'accepte que les URL relatives internes commençant par un seul "/"
+    // pour empêcher les attaques par redirection ouverte (Open Redirect / hameçonnage).
     const rawRedirect = searchParams.get("redirect");
-    const redirectTo =
-        rawRedirect && rawRedirect.startsWith("/") ? rawRedirect : "/dashboard";
+    const isSafeRelativeUrl = (url: string | null): url is string => {
+        if (!url) return false;
+        // Doit commencer par "/" mais pas "//" ni "/\" pour interdire les chemins externes
+        return (
+            url.startsWith("/") &&
+            !url.startsWith("//") &&
+            !url.startsWith("/\\") &&
+            !url.includes("://")
+        );
+    };
+    const redirectTo = isSafeRelativeUrl(rawRedirect) ? rawRedirect : "/dashboard";
 
     // ── Paramètres du mode invitation ──
     // Lecture du token et du mode depuis l'URL (?mode=invite&token=abc123)
