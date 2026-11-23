@@ -66,38 +66,354 @@ function getBrevoContactsApi() {
     return brevoContactsApiInstance;
 }
 
-// ── Catalogue certifié serveur (Produits officiels naaya & réservations) ──
-// Garantit la reconnaissance immédiate et la certification stricte du prix serveur
-// même si la réplication Firestore n'a pas encore été synchronisée.
-const CERTIFIED_SERVER_PRODUCTS = {
-    "acompte-boite-naaya": {
-        name: "Acompte réservation - La boîte à histoires naaya (30 €)",
-        price: 30.00,
-        main_image: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Boutique%2Fnaaya-boutique.webp?alt=media&token=3b8869b3-ffef-4c5d-80d4-79d376e83d54",
-        slug: "acompte-boite-naaya",
-    },
-};
-
-// ── Grille tarifaire de livraison par pays (CGV Art. 4 et 7) ──
-const EU_COUNTRY_CODES = [
-    "BE", "LU", "DE", "ES", "IT", "NL", "PT", "AT", "IE", "GR",
-    "FI", "SE", "DK", "PL", "CZ", "SK", "HU", "RO", "BG", "HR",
-    "SI", "EE", "LV", "LT", "CY", "MT"
-];
-
-function calculateShippingFeeForCountry(countryCode) {
-    const raw = (countryCode || "FR").toUpperCase().trim();
-    if (raw === "FR" || raw === "MC") {
-        return { countryCode: raw, fee: 4.90, feeCents: 490, label: "France métropolitaine (4,90 €)" };
-    }
-    if (EU_COUNTRY_CODES.includes(raw)) {
-        return { countryCode: raw, fee: 12.60, feeCents: 1260, label: `Union Européenne - ${raw} (12,60 €)` };
-    }
-    return { countryCode: raw, fee: 14.90, feeCents: 1490, label: `International - ${raw} (14,90 €)` };
-}
+// ── Utilitaires certifiés serveur de panier, produits et livraison naaya ──
+const {
+    CERTIFIED_SERVER_PRODUCTS,
+    EU_COUNTRY_CODES,
+    FREE_SHIPPING_THRESHOLD,
+    calculateShippingFeeForCountry,
+    resolveProducts,
+    handleValidateCartLogic,
+    handleGetProductsLogic,
+} = require("./utils/cartValidator");
 
 // =============================================
-// Cloud Function — Création de session Stripe
+// Cloud Function : Récupération des produits (R1)
+// =============================================
+// Fournit la liste officielle des produits disponibles,
+// prix, descriptions, images et stocks depuis Firestore
+// avec repli certifié serveur en mémoire et Cache-Control.
+// =============================================
+exports.getProducts = onRequest(
+    { region: "europe-west1", invoker: "public" },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method !== "GET") {
+                return res.status(405).json({
+                    success: false,
+                    error: "Méthode non autorisée",
+                });
+            }
+
+            try {
+                res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+                const db = admin.firestore();
+                const result = await handleGetProductsLogic({ db });
+                return res.status(result.statusCode).json(result.body);
+            } catch (error) {
+                console.error("Erreur getProducts:", error);
+                return res.status(500).json({
+                    success: false,
+                    error: "Impossible de récupérer les produits.",
+                });
+            }
+        });
+    }
+);
+exports.handleGetProductsLogic = handleGetProductsLogic;
+
+// =============================================
+// Cloud Function : Validation du panier d'achat (R3)
+// =============================================
+// Valide les articles soumis, certifie les prix réels en base,
+// contrôle les stocks, vérifie la règle d'acompte
+// et calcule les frais de livraison.
+// =============================================
+exports.validateCart = onRequest(
+    { region: "europe-west1", invoker: "public" },
+    (req, res) => {
+        strictCors(req, res, async () => {
+            if (req.method !== "POST") {
+                return res.status(405).json({
+                    success: false,
+                    error: "Méthode non autorisée",
+                });
+            }
+
+            try {
+                const { items, shippingCountry } = req.body || {};
+                const db = admin.firestore();
+                const result = await handleValidateCartLogic({
+                    items,
+                    shippingCountry,
+                    db,
+                });
+                return res.status(result.statusCode).json(result.body);
+            } catch (error) {
+                console.error("Erreur validateCart:", error);
+                return res.status(500).json({
+                    success: false,
+                    error: "Erreur lors de la validation du panier.",
+                });
+            }
+        });
+    }
+);
+exports.handleValidateCartLogic = handleValidateCartLogic;
+
+// =============================================
+// Logique métier pure de création de session Stripe Checkout (R2)
+// Permet la testabilité unitaire et l'exécution robuste dans la Cloud Function
+// =============================================
+async function handleCreateCheckoutSessionLogic({
+    items,
+    newsletter,
+    firebaseUID,
+    email,
+    shippingCountry,
+    db,
+    stripe,
+    siteBaseUrl = "https://my-naaya.com",
+}) {
+    const validItems = Array.isArray(items)
+        ? items.filter(it => it && typeof it === "object" && typeof it.id === "string" && it.id.trim().length > 0)
+        : [];
+
+    if (validItems.length === 0) {
+        return {
+            statusCode: 400,
+            body: {
+                success: false,
+                error: "Le panier est vide ou ne contient aucun article valide.",
+            },
+        };
+    }
+
+    if (validItems.length > 50) {
+        return {
+            statusCode: 400,
+            body: {
+                success: false,
+                error: "Le panier ne peut pas contenir plus de 50 articles.",
+            },
+        };
+    }
+
+    // ── Validation Panier Mixte (Acompte Réservation) ──
+    const hasDepositItem = validItems.some(it => it.id === "acompte-boite-naaya");
+    const hasOtherItems = validItems.some(it => it.id !== "acompte-boite-naaya");
+
+    if (hasDepositItem && hasOtherItems) {
+        return {
+            statusCode: 400,
+            body: {
+                success: false,
+                error: "La réservation avec acompte (30 €) ne peut pas être combinée avec d'autres articles. Veuillez finaliser votre réservation séparément.",
+            },
+        };
+    }
+
+    if (!stripe) {
+        throw new Error("Instance Stripe manquante.");
+    }
+
+    const productDataMap = await resolveProducts({ items: validItems, db });
+    const lineItems = [];
+    let subtotal = 0;
+
+    for (const item of validItems) {
+        const productData = productDataMap.get(item.id);
+        if (!productData) {
+            return {
+                statusCode: 404,
+                body: {
+                    success: false,
+                    error: `Le produit "${item.name || item.id}" n'existe pas dans le catalogue.`,
+                },
+            };
+        }
+
+        if (productData.status === "archived") {
+            return {
+                statusCode: 400,
+                body: {
+                    success: false,
+                    error: `Le produit "${productData.name || item.id}" n'est plus disponible.`,
+                },
+            };
+        }
+
+        const realPrice = typeof productData.price === "number" ? productData.price : undefined;
+        if (typeof realPrice !== "number" || realPrice <= 0) {
+            return {
+                statusCode: 400,
+                body: {
+                    success: false,
+                    error: `Le prix du produit "${productData.name || item.id}" est invalide dans la base de données.`,
+                },
+            };
+        }
+
+        // Harmonisation de la détection du stock (stock_quantity ?? stock)
+        const availableStock = typeof productData.stock_quantity === "number"
+            ? productData.stock_quantity
+            : (typeof productData.stock === "number" ? productData.stock : undefined);
+
+        const rawQuantity = Math.max(1, parseInt(item.quantity, 10) || 1);
+        const quantity = item.id === "acompte-boite-naaya" ? 1 : rawQuantity;
+
+        if (typeof availableStock === "number" && availableStock < quantity) {
+            return {
+                statusCode: 409,
+                body: {
+                    success: false,
+                    error: `Stock insuffisant pour "${productData.name || item.id}" (quantité restante : ${availableStock}).`,
+                },
+            };
+        }
+
+        lineItems.push({
+            price_data: {
+                currency: "eur",
+                product_data: {
+                    name: productData.name || "Produit naaya",
+                    ...((productData.main_image || productData.image) && { images: [productData.main_image || productData.image] }),
+                },
+                unit_amount: Math.round(realPrice * 100),
+            },
+            quantity,
+        });
+
+        subtotal += realPrice * quantity;
+    }
+
+    const isDepositOnly = hasDepositItem && !hasOtherItems;
+    const isFreeShippingFR = subtotal >= FREE_SHIPPING_THRESHOLD;
+
+    const shippingOptions = isDepositOnly ? [
+        {
+            shipping_rate_data: {
+                type: "fixed_amount",
+                fixed_amount: { amount: 0, currency: "eur" },
+                display_name: "Livraison précommande (reportée au solde de 39,99 €)",
+            },
+        }
+    ] : [
+        {
+            shipping_rate_data: {
+                type: "fixed_amount",
+                fixed_amount: { amount: isFreeShippingFR ? 0 : 490, currency: "eur" },
+                display_name: isFreeShippingFR ? "Livraison standard offerte (France & Monaco)" : "Livraison standard France & Monaco",
+                delivery_estimate: {
+                    minimum: { unit: "business_day", value: 3 },
+                    maximum: { unit: "business_day", value: 5 },
+                },
+            },
+        },
+        {
+            shipping_rate_data: {
+                type: "fixed_amount",
+                fixed_amount: { amount: 1260, currency: "eur" },
+                display_name: "Livraison standard Union Européenne (BE, LU, DE, ES...)",
+                delivery_estimate: {
+                    minimum: { unit: "business_day", value: 4 },
+                    maximum: { unit: "business_day", value: 7 },
+                },
+            },
+        },
+        {
+            shipping_rate_data: {
+                type: "fixed_amount",
+                fixed_amount: { amount: 1490, currency: "eur" },
+                display_name: "Livraison internationale (Suisse, Canada...)",
+                delivery_estimate: {
+                    minimum: { unit: "business_day", value: 5 },
+                    maximum: { unit: "business_day", value: 10 },
+                },
+            },
+        },
+    ];
+
+    const sessionParams = {
+        line_items: lineItems,
+        shipping_options: shippingOptions,
+        mode: "payment",
+        success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteBaseUrl}/checkout`,
+        locale: "fr",
+        shipping_address_collection: {
+            allowed_countries: ["FR", "MC", "BE", "LU", "DE", "ES", "IT", "NL", "PT", "CH", "CA"],
+        },
+        phone_number_collection: {
+            enabled: true,
+        },
+        ...(email && { customer_email: email }),
+        metadata: {
+            newsletter: newsletter ? "true" : "false",
+            ...(isDepositOnly && {
+                isReservation: "true",
+                reservationType: "deposit",
+                depositAmount: "30.00",
+                balanceDue: "39.99",
+                shippingFeeDue: "4.90",
+                totalBalanceDue: "44.89",
+            }),
+        },
+    };
+
+    const customizedItem = validItems.find(it => it.customization && it.customization.childName);
+    const customStory = customizedItem ? customizedItem.customization : null;
+    if (customStory) {
+        sessionParams.metadata.hasCustomStory = "true";
+        if (customStory.childName) sessionParams.metadata.childName = String(customStory.childName).slice(0, 50);
+        if (customStory.storyTitle) sessionParams.metadata.storyTitle = String(customStory.storyTitle).slice(0, 100);
+        if (customStory.culture) sessionParams.metadata.culture = String(customStory.culture).slice(0, 50);
+        if (customStory.theme) sessionParams.metadata.theme = String(customStory.theme).slice(0, 50);
+    }
+
+    if (firebaseUID) {
+        sessionParams.client_reference_id = firebaseUID;
+        sessionParams.metadata.firebaseUID = firebaseUID;
+    }
+
+    const session = await stripe.checkout.sessions.create(sessionParams);
+
+    if (db) {
+        try {
+            await db.collection("pending_checkouts").doc(session.id).set({
+                sessionId: session.id,
+                customerEmail: email || null,
+                firebaseUID: firebaseUID || null,
+                items: validItems.map(it => {
+                    const rawQty = Math.max(1, parseInt(it.quantity, 10) || 1);
+                    const safeQty = it.id === "acompte-boite-naaya" ? 1 : rawQty;
+                    return {
+                        id: it.id,
+                        name: productDataMap.get(it.id)?.name || it.name || "Article",
+                        price: productDataMap.get(it.id)?.price || it.price || 0,
+                        quantity: safeQty,
+                        customization: it.customization || null,
+                    };
+                }),
+                customStory: customStory || null,
+                isReservation: isDepositOnly,
+                ...(isDepositOnly && {
+                    reservationType: "deposit",
+                    depositAmount: 30.00,
+                    balanceDue: 39.99,
+                    shippingFeeDue: 4.90,
+                    totalBalanceDue: 44.89,
+                }),
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            });
+        } catch (pendingErr) {
+            console.warn("[createCheckoutSession] Sauvegarde pending_checkouts omise:", pendingErr.message);
+        }
+    }
+
+    return {
+        statusCode: 200,
+        body: {
+            success: true,
+            url: session.url,
+            sessionId: session.id,
+        },
+    };
+}
+exports.handleCreateCheckoutSessionLogic = handleCreateCheckoutSessionLogic;
+
+// =============================================
+// Cloud Function : Création de session Stripe (R2)
 // =============================================
 // Reçoit les articles du panier en POST et crée
 // une session Stripe Checkout hébergée. Redirige
@@ -118,361 +434,23 @@ exports.createCheckoutSession = onRequest(
             }
 
             try {
-                const { items, newsletter, firebaseUID, email } = req.body;
-
-                // Validation des articles reçus
-                if (!items || !Array.isArray(items) || items.length === 0) {
-                    return res.status(400).json({
-                        success: false,
-                        error: "Le panier est vide.",
-                    });
-                }
-
-                // ── Validation Panier Mixte (Acompte Réservation) ──
-                // Selon le document de cadrage et les CGV (Art. 5), la réservation industrielle avec acompte (30 €)
-                // engage un cycle de fabrication et un solde manuel différé. Elle ne peut être combinée dans le même
-                // panier avec d'autres articles à expédition immédiate.
-                const hasDepositItem = items.some(it => it.id === "acompte-boite-naaya");
-                const hasOtherItems = items.some(it => it.id !== "acompte-boite-naaya");
-
-                if (hasDepositItem && hasOtherItems) {
-                    return res.status(400).json({
-                        success: false,
-                        error: "La réservation avec acompte (30 €) ne peut pas être combinée avec d'autres articles. Veuillez finaliser votre réservation séparément.",
-                    });
-                }
-
-                // Utiliser l'instance globale de Stripe (cached)
+                const { items, newsletter, firebaseUID, email, shippingCountry } = req.body || {};
                 const stripe = getStripe();
-
-                // Convertir les articles du panier en "line_items" Stripe sécurisés
-                // Pour éviter les fraudes, nous récupérons les prix réels depuis Firestore
-                // en utilisant l'ID (ou le slug) de l'article fourni par le client.
-                const lineItems = [];
-                let subtotal = 0;
                 const db = admin.firestore();
-
-                // 1. Validate items and prepare references
-                const docRefs = [];
-                for (const item of items) {
-                    if (!item.id) {
-                        return res.status(400).json({
-                            success: false,
-                            error: "Identifiant de produit manquant dans le panier.",
-                        });
-                    }
-                    const lookupId = item.id.startsWith("boite-naaya") ? "boite-histoire-naaya" : item.id;
-                    docRefs.push(db.collection("products").doc(lookupId));
-                }
-
-                const productDataMap = new Map();
-                const missingSlugs = [];
-
-                // 2. Fetch all products by document ID in one batch (only if we have items)
-                if (docRefs.length > 0) {
-                    const docSnapshots = await db.getAll(...docRefs);
-
-                    docSnapshots.forEach((snap, index) => {
-                        const itemId = items[index].id;
-                        if (snap.exists) {
-                            productDataMap.set(itemId, snap.data());
-                        } else if (CERTIFIED_SERVER_PRODUCTS[itemId]) {
-                            productDataMap.set(itemId, CERTIFIED_SERVER_PRODUCTS[itemId]);
-                        } else {
-                            missingSlugs.push(itemId);
-                        }
-                    });
-                }
-
-                // 3. Fallback: fetch missing products or stories by slug or ID in chunks of 30
-                if (missingSlugs.length > 0) {
-                    const uniqueMissingSlugs = [...new Set(missingSlugs)];
-                    const chunks = [];
-                    for (let i = 0; i < uniqueMissingSlugs.length; i += 30) {
-                        chunks.push(uniqueMissingSlugs.slice(i, i + 30));
-                    }
-
-                    await Promise.all(chunks.map(async (chunk) => {
-                        // 3.1 Chercher dans products par slug
-                        const productsQuery = await db.collection("products")
-                            .where("slug", "in", chunk)
-                            .get();
-
-                        productsQuery.forEach(doc => {
-                            const data = doc.data();
-                            if (data.slug) {
-                                productDataMap.set(data.slug, data);
-                            }
-                            productDataMap.set(doc.id, data);
-                        });
-
-                        // 3.2 Chercher dans storyTemplates (modèles d'histoires audio)
-                        const templatesQuery = await db.collection("storyTemplates")
-                            .where("slug", "in", chunk)
-                            .get();
-
-                        templatesQuery.forEach(doc => {
-                            const data = doc.data();
-                            const normalized = {
-                                name: data.title || data.titre || data.name,
-                                price: data.price ?? data.prix,
-                                main_image: data.coverImage || data.cover_image || data.image_url,
-                                slug: data.slug || doc.id,
-                            };
-                            if (data.slug) productDataMap.set(data.slug, normalized);
-                            productDataMap.set(doc.id, normalized);
-                        });
-
-                        // 3.3 Chercher dans audios (catalogue audio)
-                        const audiosQuery = await db.collection("audios")
-                            .where("slug", "in", chunk)
-                            .get();
-
-                        audiosQuery.forEach(doc => {
-                            const data = doc.data();
-                            const normalized = {
-                                name: data.title || data.titre || data.name,
-                                price: data.price ?? data.prix,
-                                main_image: data.cover_image || data.image_url || data.coverImage,
-                                slug: data.slug || doc.id,
-                            };
-                            if (data.slug) productDataMap.set(data.slug, normalized);
-                            productDataMap.set(doc.id, normalized);
-                        });
-                    }));
-
-                    // 3.4 Récupération directe par Document ID dans storyTemplates et audios
-                    const stillMissing = uniqueMissingSlugs.filter(id => !productDataMap.has(id));
-                    if (stillMissing.length > 0) {
-                        const templateRefs = stillMissing.map(id => db.collection("storyTemplates").doc(id));
-                        const templateSnaps = await db.getAll(...templateRefs);
-                        templateSnaps.forEach((snap, idx) => {
-                            if (snap.exists) {
-                                const data = snap.data();
-                                const id = stillMissing[idx];
-                                const normalized = {
-                                    name: data.title || data.titre || data.name,
-                                    price: data.price ?? data.prix,
-                                    main_image: data.coverImage || data.cover_image || data.image_url,
-                                    slug: data.slug || snap.id,
-                                };
-                                productDataMap.set(id, normalized);
-                                if (data.slug) productDataMap.set(data.slug, normalized);
-                            }
-                        });
-
-                        const audioMissing = stillMissing.filter(id => !productDataMap.has(id));
-                        if (audioMissing.length > 0) {
-                            const audioRefs = audioMissing.map(id => db.collection("audios").doc(id));
-                            const audioSnaps = await db.getAll(...audioRefs);
-                            audioSnaps.forEach((snap, idx) => {
-                                if (snap.exists) {
-                                    const data = snap.data();
-                                    const id = audioMissing[idx];
-                                    const normalized = {
-                                        name: data.title || data.titre || data.name,
-                                        price: data.price ?? data.prix,
-                                        main_image: data.cover_image || data.image_url || data.coverImage,
-                                        slug: data.slug || snap.id,
-                                    };
-                                    productDataMap.set(id, normalized);
-                                    if (data.slug) productDataMap.set(data.slug, normalized);
-                                }
-                            });
-                        }
-                    }
-                }
-
-                // 3.5 Catalogue certifié serveur de secours
-                // Sécurise la reconnaissance immédiate des produits de réservation officiels
-                for (const item of items) {
-                    if (!productDataMap.has(item.id) && CERTIFIED_SERVER_PRODUCTS[item.id]) {
-                        productDataMap.set(item.id, CERTIFIED_SERVER_PRODUCTS[item.id]);
-                    }
-                }
-
-                // 4. Build line items with fetched product data
-                for (const item of items) {
-                    const productData = productDataMap.get(item.id);
-
-                    if (!productData) {
-                        return res.status(404).json({
-                            success: false,
-                            error: `Le produit "${item.name || item.id}" n'existe pas dans le catalogue.`,
-                        });
-                    }
-
-                    const realPrice = productData.price;
-                    if (typeof realPrice !== "number" || realPrice <= 0) {
-                        return res.status(400).json({
-                            success: false,
-                            error: `Le prix du produit "${productData.name || item.id}" est invalide dans la base de données.`,
-                        });
-                    }
-
-                    // Contrôle de disponibilité des stocks (si le stock est géré numériquement)
-                    if (typeof productData.stock === "number" && productData.stock < item.quantity) {
-                        return res.status(409).json({
-                            success: false,
-                            error: `Stock insuffisant pour "${productData.name || item.id}" (quantité restante : ${productData.stock}).`,
-                        });
-                    }
-
-                    lineItems.push({
-                        price_data: {
-                            currency: "eur",
-                            product_data: {
-                                name: productData.name || "Produit naaya",
-                                // Image certifiée du produit en base
-                                ...(productData.main_image && { images: [productData.main_image] }),
-                            },
-                            // Stripe attend le prix en centimes (ex: 69.99€ → 6999)
-                            unit_amount: Math.round(realPrice * 100),
-                        },
-                        quantity: item.quantity,
-                    });
-
-                    subtotal += realPrice * item.quantity;
-                }
-
-                // Configuration dynamique des frais de livraison selon les CGV (Art. 4 et 7)
-                // Grille officielle : FR métropolitaine & MC (4,90 €), UE (12,60 €), International (14,90 €)
-                // Offerte en France métropolitaine dès 80 € d'achats. Acompte reporté au solde (0 € immédiat).
-                const isDepositOnly = hasDepositItem && !hasOtherItems;
-                const isFreeShippingFR = subtotal >= 80;
-
-                const shippingOptions = isDepositOnly ? [
-                    {
-                        shipping_rate_data: {
-                            type: 'fixed_amount',
-                            fixed_amount: { amount: 0, currency: 'eur' },
-                            display_name: 'Livraison précommande (reportée au solde de 39,99 €)',
-                        },
-                    }
-                ] : [
-                    {
-                        shipping_rate_data: {
-                            type: 'fixed_amount',
-                            fixed_amount: { amount: isFreeShippingFR ? 0 : 490, currency: 'eur' },
-                            display_name: isFreeShippingFR ? 'Livraison standard offerte (France & Monaco)' : 'Livraison standard France & Monaco',
-                            delivery_estimate: {
-                                minimum: { unit: 'business_day', value: 3 },
-                                maximum: { unit: 'business_day', value: 5 },
-                            },
-                        },
-                    },
-                    {
-                        shipping_rate_data: {
-                            type: 'fixed_amount',
-                            fixed_amount: { amount: 1260, currency: 'eur' },
-                            display_name: 'Livraison standard Union Européenne (BE, LU, DE, ES...)',
-                            delivery_estimate: {
-                                minimum: { unit: 'business_day', value: 4 },
-                                maximum: { unit: 'business_day', value: 7 },
-                            },
-                        },
-                    },
-                    {
-                        shipping_rate_data: {
-                            type: 'fixed_amount',
-                            fixed_amount: { amount: 1490, currency: 'eur' },
-                            display_name: 'Livraison internationale (Suisse, Canada...)',
-                            delivery_estimate: {
-                                minimum: { unit: 'business_day', value: 5 },
-                                maximum: { unit: 'business_day', value: 10 },
-                            },
-                        },
-                    },
-                ];
-
-                // Créer la session Stripe Checkout
-                // Les URLs de redirection utilisent une variable d'environnement
-                // pour éviter les URLs hardcodées et faciliter les tests/déploiements.
                 const siteBaseUrl = SITE_BASE_URL.value();
-                const sessionParams = {
-                    // payment_method_types est supprimé pour laisser Stripe gérer
-                    // dynamiquement les moyens de paiement activés depuis le Dashboard.
-                    line_items: lineItems,
-                    shipping_options: shippingOptions,
-                    mode: "payment",
-                    // ✅ URL configurable via variable SITE_BASE_URL
-                    success_url: `${siteBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-                    // URL en cas d'annulation (retour au checkout)
-                    cancel_url: `${siteBaseUrl}/checkout`,
-                    locale: "fr",
-                    shipping_address_collection: {
-                        allowed_countries: ["FR", "MC", "BE", "LU", "DE", "ES", "IT", "NL", "PT", "CH", "CA"],
-                    },
-                    phone_number_collection: {
-                        enabled: true,
-                    },
-                    // Pré-remplir l'adresse e-mail si connectée ou saisie
-                    ...(email && { customer_email: email }),
-                    metadata: {
-                        newsletter: newsletter ? 'true' : 'false',
-                        ...(isDepositOnly && {
-                            isReservation: 'true',
-                            reservationType: 'deposit',
-                            depositAmount: '30.00',
-                            balanceDue: '39.99',
-                            shippingFeeDue: '4.90',
-                            totalBalanceDue: '44.89',
-                        }),
-                    }
-                };
 
-                // Ajout de la personnalisation dans les métadonnées Stripe si présente
-                const customizedItem = items.find(it => it.customization && it.customization.childName);
-                const customStory = customizedItem ? customizedItem.customization : null;
-                if (customStory) {
-                    sessionParams.metadata.hasCustomStory = 'true';
-                    if (customStory.childName) sessionParams.metadata.childName = String(customStory.childName).slice(0, 50);
-                    if (customStory.storyTitle) sessionParams.metadata.storyTitle = String(customStory.storyTitle).slice(0, 100);
-                    if (customStory.culture) sessionParams.metadata.culture = String(customStory.culture).slice(0, 50);
-                    if (customStory.theme) sessionParams.metadata.theme = String(customStory.theme).slice(0, 50);
-                }
-
-                // Ajout du lien déterministe Firebase <-> Stripe
-                if (firebaseUID) {
-                    sessionParams.client_reference_id = firebaseUID;
-                    sessionParams.metadata.firebaseUID = firebaseUID;
-                }
-
-                const session = await stripe.checkout.sessions.create(sessionParams);
-
-                // Sauvegarde sécurisée côté serveur pour que le webhook dispose des détails vérifiés
-                try {
-                    await db.collection("pending_checkouts").doc(session.id).set({
-                        sessionId: session.id,
-                        customerEmail: email || null,
-                        firebaseUID: firebaseUID || null,
-                        items: items.map(it => ({
-                            id: it.id,
-                            name: productDataMap.get(it.id)?.name || it.name || "Article",
-                            price: productDataMap.get(it.id)?.price || it.price || 0,
-                            quantity: it.quantity || 1,
-                            customization: it.customization || null,
-                        })),
-                        customStory: customStory || null,
-                        isReservation: isDepositOnly,
-                        ...(isDepositOnly && {
-                            reservationType: 'deposit',
-                            depositAmount: 30.00,
-                            balanceDue: 39.99,
-                            shippingFeeDue: 4.90,
-                            totalBalanceDue: 44.89,
-                        }),
-                        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                    });
-                } catch (pendingErr) {
-                    console.warn("[createCheckoutSession] Sauvegarde pending_checkouts omise:", pendingErr.message);
-                }
-
-                // Renvoyer l'URL de la page Stripe Checkout
-                return res.status(200).json({
-                    success: true,
-                    url: session.url,
+                const result = await handleCreateCheckoutSessionLogic({
+                    items,
+                    newsletter,
+                    firebaseUID,
+                    email,
+                    shippingCountry,
+                    db,
+                    stripe,
+                    siteBaseUrl,
                 });
+
+                return res.status(result.statusCode).json(result.body);
             } catch (error) {
                 console.error("Erreur Stripe:", error);
                 return res.status(500).json({
@@ -1287,12 +1265,21 @@ async function handleStripeWebhookLogic({
                                 const lookupId = pItem.id.startsWith("boite-naaya") ? "boite-histoire-naaya" : pItem.id;
                                 const prodRef = db.collection("products").doc(lookupId);
                                 const prodSnap = await prodRef.get();
-                                if (prodSnap.exists && typeof prodSnap.data().stock === "number") {
-                                    await prodRef.update({
-                                        stock: admin.firestore.FieldValue.increment(-Math.abs(pItem.quantity)),
-                                        updatedAt: admin.firestore.FieldValue.serverTimestamp()
-                                    });
-                                    console.log(`[Stock] Décrémenté de ${pItem.quantity} pour le produit ${lookupId}`);
+                                if (prodSnap.exists) {
+                                    const pData = prodSnap.data() || {};
+                                    const decrementQty = Math.max(1, parseInt(pItem.quantity, 10) || 1);
+                                    const updates = {};
+                                    if (typeof pData.stock_quantity === "number") {
+                                        updates.stock_quantity = admin.firestore.FieldValue.increment(-decrementQty);
+                                    }
+                                    if (typeof pData.stock === "number") {
+                                        updates.stock = admin.firestore.FieldValue.increment(-decrementQty);
+                                    }
+                                    if (Object.keys(updates).length > 0) {
+                                        updates.updatedAt = admin.firestore.FieldValue.serverTimestamp();
+                                        await prodRef.update(updates);
+                                        console.log(`[Stock] Décrémenté de ${decrementQty} pour le produit ${lookupId}`);
+                                    }
                                 }
                             }
                         }
