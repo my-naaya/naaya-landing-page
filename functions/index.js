@@ -111,6 +111,7 @@ exports.getProducts = onRequest(
     }
 );
 exports.handleGetProductsLogic = handleGetProductsLogic;
+exports.admin = admin;
 
 // =============================================
 // Cloud Function : Validation du panier d'achat (R3)

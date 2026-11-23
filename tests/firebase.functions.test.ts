@@ -13,13 +13,14 @@ const {
     handleCreateCheckoutSessionLogic,
     handleStripeWebhook,
     handleStripeWebhookLogic,
+    admin: functionsAdmin,
 } = require("../functions/index.js");
 
 const {
     calculateShippingFeeForCountry,
 } = require("../functions/utils/cartValidator");
 
-const admin = require("firebase-admin");
+const admin = functionsAdmin || require("firebase-admin");
 
 /**
  * ══════════════════════════════════════════════════════════════════════
@@ -179,9 +180,20 @@ describe("Firebase Functions Backend API (naaya)", () => {
         return dbInstance;
     };
 
+    const origFieldValue = admin.firestore.FieldValue;
+    const origTimestamp = admin.firestore.Timestamp;
+
     beforeEach(() => {
         vi.clearAllMocks();
         mockStore = {};
+        const mockDb = createMockDb();
+        const firestoreMock: any = vi.fn(() => mockDb);
+        firestoreMock.FieldValue = origFieldValue;
+        firestoreMock.Timestamp = origTimestamp;
+        Object.defineProperty(admin, "firestore", {
+            get: () => firestoreMock,
+            configurable: true,
+        });
     });
 
     // ──────────────────────────────────────────────────────────────────
@@ -291,9 +303,6 @@ describe("Firebase Functions Backend API (naaya)", () => {
         });
 
         it("retourne l'en-tête Cache-Control pour les requêtes GET valides", async () => {
-            const mockDb = createMockDb();
-            vi.spyOn(admin, "firestore").mockReturnValue(mockDb as any);
-
             const req: any = {
                 method: "GET",
                 headers: { origin: "https://my-naaya.com" },
