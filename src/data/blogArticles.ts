@@ -369,7 +369,7 @@ export const BLOG_POSTS: BlogPost[] = [
         excerpt: "Pourquoi avons-nous refusé le plastique traditionnel et le bois pour créer naaya ? Immersion dans nos choix de matériaux éco-responsables et notre fabrication française.",
         category: "Coulisses naaya",
         categorySlug: "coulisses-naaya",
-        image: "/images/esat-atelier.jpg",
+        image: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Blog%2FDans-coulisses-naaya.webp?alt=media&token=41463c61-f40a-4102-a68c-08ac6de327f4",
         date: "20 octobre 2026",
         readTime: "6 min",
         featured: false,
