@@ -200,7 +200,7 @@ export const BLOG_POSTS: BlogPost[] = [
         excerpt: "Un coucher sans tension ni négociation : comment la voix et l'imaginaire audio aident l'enfant à relâcher la pression de la journée et à s'endormir sereinement.",
         category: "Rituel du coucher",
         categorySlug: "rituel-du-coucher",
-        image: "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&q=80&w=1200",
+        image: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Blog%2FRituel-du-coucher-calme-naaya.webp?alt=media&token=93241da2-aa58-4b0b-85fc-5d19270b64c1",
         date: "10 novembre 2026",
         readTime: "5 min",
         featured: false,
