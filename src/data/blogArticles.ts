@@ -106,7 +106,7 @@ export const BLOG_POSTS: BlogPost[] = [
         excerpt: "Découvrez des méthodes bienveillantes pour réduire le temps d'écran des petits sans crise de larmes, en redonnant vie à leur créativité autonome.",
         category: "Vie sans écran",
         categorySlug: "vie-sans-ecran",
-        image: "/assets/header-child.webp",
+        image: "https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Blog%2F5-alternatives-concretes-naaya.webp?alt=media&token=e8979bbf-e779-42a8-858a-a262dfec5de1",
         date: "14 novembre 2026",
         readTime: "6 min",
         featured: true,

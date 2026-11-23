@@ -1,0 +1,29 @@
+# Exclusions globales Antigravity - Token Shield
+
+# Dépendances volumineuses
+node_modules/
+.npm/
+.yarn/
+
+# Builds et caches
+.next/
+dist/
+build/
+out/
+.turbo/
+.cache/
+
+# Fichiers lock volumineux
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Logs et traces temporaires
+*.log
+*.tsbuildinfo
+*.map
+.DS_Store
+
+# Rapports de test
+coverage/
+.nyc_output/
