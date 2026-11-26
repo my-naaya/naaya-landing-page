@@ -60,11 +60,12 @@ export default function NotreHistoirePage() {
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full">
                     <div className="grid grid-cols-12 gap-8 items-center">
                         <div className="col-span-12 lg:col-span-5 mb-12 lg:mb-0">
-                            <div className="aspect-[4/5] rounded-xl bg-[#e94e16]/5 flex items-center justify-center overflow-hidden relative">
+                            {/* Cadre de l'image : ratio 4:5 vertical, angles adoucis et légère ombre douce */}
+                            <div className="aspect-[4/5] rounded-2xl bg-[#e94e16]/5 flex items-center justify-center overflow-hidden relative shadow-lg shadow-black/5">
                                 <Image
-                                    alt="Poetic illustration of diverse cultural heritage"
-                                    className="object-cover mix-blend-multiply opacity-80"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8nlc86E1Si0yDM-9A9owk1jClzDQ8-YVAs0mQPI3DKWm_hKEbUnz1h1F0IqbJ1AdRt5Cx9gs5L-NQDpL1tP7ZxYesHmskyrmciezcUTcoYDmGvkOsjz51IS5YyUCj9R9wWW4kZF4vbjQORs5GJwW9w5W358VEIz5RyJ48qkKbopqxs9fzfoKdvNapWG2bPw0GnVAYxpnAOsOUMyMVz15Y9ouvRADVW2SMULPjBvegyu5yeDp5N5AbAQmHPLLRgzKJ91DedAxxO84T"
+                                    alt="Illustration poétique d'un enfant en quête de récits et de représentation culturelle"
+                                    className="w-full h-full object-cover"
+                                    src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Notre%20histoire%2Fenfant-quete-naaya.webp?alt=media&token=9e4deadf-4733-4d3c-8e56-0191f3285d19"
                                     width={600}
                                     height={750}
                                 />
