@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import ShopWaitlistSection from '@/components/shop/ShopWaitlistSection';
 import ShopFaqSection from '@/components/shop/ShopFaqSection';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 
 export interface AudioStory {
     id: string;
@@ -123,10 +124,12 @@ function formatTitle(title?: string): string {
 
 interface ShopContentProps {
     h1Title?: string;
+    breadcrumbLabel?: string;
 }
 
 export default function ShopContent({ 
     h1Title = "La boîte à histoires audio pensée pour l'imaginaire des enfants",
+    breadcrumbLabel,
 }: ShopContentProps) {
     const [stories, setStories] = useState<AudioStory[]>(DEFAULT_STORIES);
     const [loading, setLoading] = useState(false);
@@ -303,6 +306,17 @@ export default function ShopContent({
                 aria-labelledby="titre-hero"
                 className="px-4 lg:px-20 pt-8 md:pt-12 pb-10"
             >
+                {breadcrumbLabel && (
+                    <div className="max-w-7xl mx-auto mb-4 px-1">
+                        <Breadcrumb
+                            items={[
+                                { label: 'Accueil', href: '/' },
+                                { label: 'Boutique', href: '/boutique/' },
+                                { label: breadcrumbLabel },
+                            ]}
+                        />
+                    </div>
+                )}
                 <div className="max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] bg-[#f6deae] p-6 sm:p-10 md:p-14 border border-naaya-yellow/40 shadow-sm relative overflow-hidden">
                     
                     <div className="flex flex-col md:flex-row items-center justify-between gap-8 z-10 relative">

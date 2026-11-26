@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Search, HelpCircle, Wrench, Package, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
+import { Search, HelpCircle, Wrench, Package, ChevronDown, ChevronUp, MessageCircle, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -90,10 +90,14 @@ export default function FAQClient() {
                     </div>
                     <CardTitle className="text-xl md:text-2xl font-heading font-bold text-naaya-dark">{cat.title}</CardTitle>
                   </CardHeader>
-                  <CardContent className="px-0">
+                  <CardContent className="px-0 flex flex-col justify-between gap-4">
                     <CardDescription className="text-naaya-dark/70 font-medium text-base leading-relaxed">
                       {cat.description}
                     </CardDescription>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-naaya-terracotta group-hover:translate-x-1 transition-transform">
+                      <span>Explorer cette rubrique</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
                   </CardContent>
                 </Card>
               );

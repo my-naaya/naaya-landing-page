@@ -389,7 +389,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     )}
                 </div>
 
-                {/* Bloc d'action vers la boutique naaya (Money Page Link) */}
+                {/* Bloc d'action contextuel vers la boutique naaya (Money Page Link) */}
                 <div className="mt-16 p-8 sm:p-12 bg-naaya-green rounded-3xl text-naaya-cream text-center relative overflow-hidden shadow-xl">
                     <div className="relative z-10 space-y-4 max-w-xl mx-auto">
                         <BookOpen className="w-12 h-12 text-naaya-yellow mx-auto" />
@@ -399,13 +399,37 @@ export default async function BlogPostPage({ params }: PageProps) {
                         <p className="text-naaya-cream/80 text-sm sm:text-base leading-relaxed">
                             Découvrez notre boîte à histoires audio éco-conçue, sans ondes et sans écran, pensée pour célébrer la diversité culturelle et apaiser le rituel du coucher.
                         </p>
-                        <div className="pt-2">
+                        <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                             <Link
                                 href="/boutique/"
-                                className="inline-block px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl font-quicksand text-sm uppercase tracking-wider"
+                                className="inline-block px-7 py-3.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl font-quicksand text-sm uppercase tracking-wider"
                             >
                                 Découvrir la boutique naaya
                             </Link>
+                            {(article.categorySlug === 'rituel-du-coucher' || article.categorySlug === 'vie-sans-ecran') && (
+                                <Link
+                                    href="/boutique/age-3-5-ans/"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                >
+                                    Sélection 3-5 ans
+                                </Link>
+                            )}
+                            {(article.categorySlug === 'imagination-developpement' || article.categorySlug === 'histoires-contes-du-monde') && (
+                                <Link
+                                    href="/boutique/age-6-8-ans/"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                >
+                                    Sélection 6-8 ans
+                                </Link>
+                            )}
+                            {article.categorySlug === 'coulisses-naaya' && (
+                                <Link
+                                    href="/produits/boite-histoire-naaya/"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                >
+                                    Voir la fiche conteuse
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>

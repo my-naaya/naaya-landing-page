@@ -19,6 +19,7 @@ import {
     type LucideProps,
 } from 'lucide-react';
 import { trackStudioCtaClicked } from '@/lib/analytics';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 
 // ── Helper : mapping des noms Material Icons → composants Lucide ──
 // Utilisé pour les icônes stockées dynamiquement dans Firestore
@@ -247,6 +248,14 @@ export default function ProductContent({ slug }: ProductContentProps) {
             {/* ════════════════════════════════════════ */}
             <section className="relative bg-naaya-cream overflow-hidden pt-8 md:pt-12 pb-16 lg:pb-24 transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <Breadcrumb
+                        items={[
+                            { label: 'Accueil', href: '/' },
+                            { label: 'Boutique', href: '/boutique/' },
+                            { label: product.name },
+                        ]}
+                        className="mb-6"
+                    />
                     <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
 
                         {/* Image produit — priorité haute */}

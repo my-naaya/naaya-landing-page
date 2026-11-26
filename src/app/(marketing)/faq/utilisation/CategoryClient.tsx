@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, MessageCircle, ChevronLeft } from 'lucide-react
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 
 // Données extraites de Stitch pour la catégorie Utilisation
 const faqData = [
@@ -30,12 +31,19 @@ export default function CategoryClient() {
       
       <div className="flex-grow pt-8 md:pt-12 pb-16">
         {/* Fil d'Ariane */}
-        <nav className="px-6 mb-8 max-w-3xl mx-auto">
+        <nav className="px-6 mb-8 max-w-3xl mx-auto space-y-3">
+          <Breadcrumb
+            items={[
+              { label: 'Accueil', href: '/' },
+              { label: 'FAQ & Aide', href: '/faq/' },
+              { label: 'Vivre avec naaya' },
+            ]}
+          />
           <Link 
             href="/faq" 
-            className="inline-flex items-center text-naaya-terracotta font-bold hover:underline gap-1 group"
+            className="inline-flex items-center text-naaya-terracotta font-bold hover:underline gap-1 group text-sm"
           >
-            <ChevronLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+            <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             Retour à l'aide
           </Link>
         </nav>
