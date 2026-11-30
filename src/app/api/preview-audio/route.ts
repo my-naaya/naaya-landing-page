@@ -28,10 +28,10 @@ export async function POST(req: NextRequest) {
         }
 
         const apiKey = process.env.ELEVENLABS_API_KEY;
-        const voiceId = process.env.ELEVENLABS_VOICE_ID || "pFZP5JQG7iQjIQuC4Bku"; // Voix Lily par défaut
+        const voiceId = process.env.ELEVENLABS_VOICE_ID;
 
-        if (!apiKey) {
-            console.error("[preview-audio] ❌ ELEVENLABS_API_KEY manquante dans .env.local");
+        if (!apiKey || !voiceId) {
+            console.error("[preview-audio] ❌ Configuration ElevenLabs manquante dans .env.local");
             return NextResponse.json(
                 { error: "Configuration audio incomplète côté serveur (clé manquante)." },
                 { status: 500 }

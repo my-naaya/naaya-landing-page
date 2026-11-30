@@ -36,9 +36,19 @@ export function sanitizeTextForTTS(text: string): string {
  * Crée un hash non réversible (SHA-256) d'un identifiant pour la traçabilité interne
  * sans jamais exposer l'identifiant réel (email ou userId) aux tiers.
  */
-export function hashIdentifier(identifier: string, salt: string = "naaya_rgpd_salt"): string {
+export function hashIdentifier(identifier: string, salt?: string): string {
+    // On récupère le sel depuis le paramètre, la variable d'environnement, ou un sel réservé aux tests
+    const resolvedSalt =
+        salt ??
+        process.env.RGPD_HASH_SALT ??
+        (process.env.NODE_ENV === "test" ? "naaya_test_salt_only" : undefined);
+
+    if (!resolvedSalt) {
+        throw new Error("[anonymizer] Variable d'environnement RGPD_HASH_SALT manquante.");
+    }
+
     return createHash("sha256")
-        .update(`${salt}:${identifier.toLowerCase().trim()}`)
+        .update(`${resolvedSalt}:${identifier.toLowerCase().trim()}`)
         .digest("hex")
         .slice(0, 32);
 }

@@ -47,10 +47,10 @@ export async function POST(req: NextRequest) {
 
         // Vérifier les clés API
         const elevenLabsKey = process.env.ELEVENLABS_API_KEY;
-        const elevenLabsVoiceId = process.env.ELEVENLABS_VOICE_ID || "pFZP5JQG7iQjIQuC4Bku"; // Voix Lily par défaut
+        const elevenLabsVoiceId = process.env.ELEVENLABS_VOICE_ID;
         const brevoKey = process.env.BREVO_API_KEY;
 
-        if (!elevenLabsKey) {
+        if (!elevenLabsKey || !elevenLabsVoiceId) {
             return NextResponse.json(
                 { error: "Clés ElevenLabs manquantes dans .env.local" },
                 { status: 500 }

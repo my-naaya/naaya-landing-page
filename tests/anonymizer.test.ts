@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { generateAnonymousVoiceSessionId, sanitizeTextForTTS, hashIdentifier } from "@/lib/anonymizer";
 
 describe("Module de Pseudonymisation & Sécurité Vocale (src/lib/anonymizer.ts)", () => {
@@ -33,5 +33,18 @@ describe("Module de Pseudonymisation & Sécurité Vocale (src/lib/anonymizer.ts)
         // Déterminisme du hash pour un même salt
         const hash2 = hashIdentifier("  PARENT.TEST@example.com ");
         expect(hash2).toBe(hash);
+    });
+
+    it("lève une erreur explicite hors environnement de test si RGPD_HASH_SALT est absent", () => {
+        const prevSalt = process.env.RGPD_HASH_SALT;
+        vi.stubEnv("NODE_ENV", "production");
+        delete process.env.RGPD_HASH_SALT;
+
+        try {
+            expect(() => hashIdentifier("parent@example.com")).toThrow("RGPD_HASH_SALT");
+        } finally {
+            vi.unstubAllEnvs();
+            if (prevSalt !== undefined) process.env.RGPD_HASH_SALT = prevSalt;
+        }
     });
 });
