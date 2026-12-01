@@ -36,6 +36,64 @@ const Hero: React.FC<HeroProps> = ({
         }
     };
 
+    // Met uniquement le mot "naaya" (toujours en minuscules) en gras dans le libellé du bouton
+    const renderButtonLabel = (text: string) => {
+        const parts = text.split(/(naaya)/gi);
+        return parts.map((part, idx) =>
+            part.toLowerCase() === 'naaya' ? (
+                <strong key={idx} className="font-bold">
+                    naaya
+                </strong>
+            ) : (
+                <React.Fragment key={idx}>{part}</React.Fragment>
+            )
+        );
+    };
+
+    // Contour SVG façon trait dessiné à la main (plus épais à gauche, en haut et en bas, plus fin à droite)
+    const HandDrawnPillOutline = () => (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 260 58"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        >
+            {/* Contour complet fin et net (donne le trait léger sur l'arc droit) */}
+            <path
+                d="M 29 1.6 C 85 1.1, 175 2.1, 231 1.7 C 248.5 1.7, 258.5 13.5, 258.6 29 C 258.7 44.5, 248.2 56.3, 231 56.3 C 175 56.8, 85 55.9, 29 56.4 C 11.5 56.4, 1.4 44.8, 1.4 29 C 1.4 13.2, 11.5 1.6, 29 1.6 Z"
+                fill="none"
+                stroke="#141414"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+            />
+            {/* Trait d'encre plus appuyé à gauche, en haut et en bas, qui s'affine avant l'arc droit */}
+            <path
+                d="M 235 2.0 C 178 2.4, 88 1.2, 29 1.8 C 11.2 1.8, 1.6 13.4, 1.5 29 C 1.5 44.6, 11.4 56.2, 29 56.2 C 88 55.7, 178 56.6, 235 55.9"
+                fill="none"
+                stroke="#141414"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+            />
+            {/* Légère passe d'encre secondaire sur l'arc gauche pour l'effet dessiné à la main */}
+            <path
+                d="M 42 1.9 C 22 1.9, 2.2 12.8, 2.1 29 C 2.1 45.2, 22 56.0, 44 56.1"
+                fill="none"
+                stroke="#141414"
+                strokeWidth="1.5"
+                strokeOpacity="0.75"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
+    );
+
+    const handDrawnButtonBaseClasses =
+        "group relative inline-flex items-center justify-center min-h-[52px] sm:min-h-[56px] sm:min-w-[230px] md:min-w-[248px] px-7 py-3.5 rounded-full text-[#141414] font-body font-normal text-base md:text-lg tracking-normal text-center whitespace-nowrap transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(20,20,20,0.12)] active:translate-y-0 active:scale-[0.98] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]";
+
     return (
         <section className="relative w-full overflow-hidden pt-[50px] pb-16 md:pt-[50px] md:pb-32 px-4 md:px-6 bg-gradient-to-b from-naaya-cream via-[#fff9e6] to-[#fff5d6]">
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
@@ -84,33 +142,35 @@ const Hero: React.FC<HeroProps> = ({
                         })}
                     </div>
 
-                    {/* Boutons d'action vivants */}
-                    <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full sm:w-auto font-heading">
+                    {/* Boutons d'action illustrés façon trait dessiné à la main */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 md:gap-4 w-full sm:w-auto font-body">
                         <a
                             href={`#${ctaId}`}
                             onClick={(e) => handleScroll(e, ctaId)}
-                            className="group relative px-7 py-3.5 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base md:text-lg rounded-full shadow-[0_10px_20px_-10px_rgba(233,78,22,0.5)] hover:shadow-[0_18px_28px_-8px_rgba(233,78,22,0.65)] transition-all transform hover:-translate-y-1 active:scale-[0.98] text-center whitespace-nowrap inline-flex items-center justify-center gap-2 overflow-hidden"
+                            className={`${handDrawnButtonBaseClasses} bg-[#F4C860] hover:bg-[#f6cf70]`}
                             aria-label={ctaText}
                         >
-                            <span>{ctaText}</span>
-                            <Sparkles className="w-4 h-4 text-naaya-yellow group-hover:rotate-45 transition-transform duration-300" />
+                            <HandDrawnPillOutline />
+                            <span className="relative z-10">{renderButtonLabel(ctaText)}</span>
                         </a>
                         {secondaryCtaHref ? (
                             <Link
                                 href={secondaryCtaHref}
-                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-[0.98]"
+                                className={`${handDrawnButtonBaseClasses} bg-[#AAD3E3] hover:bg-[#b5dae8]`}
                                 aria-label={secondaryCtaText}
                             >
-                                {secondaryCtaText}
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">{renderButtonLabel(secondaryCtaText)}</span>
                             </Link>
                         ) : (
                             <a
                                 href={`#${secondaryCtaId}`}
                                 onClick={(e) => handleScroll(e, secondaryCtaId)}
-                                className="px-6 py-3.5 md:px-8 md:py-4 bg-naaya-cream border-2 border-naaya-sage text-naaya-dark font-bold text-base md:text-lg rounded-full hover:bg-white hover:border-naaya-terracotta/60 transition-all text-center shadow-xs hover:shadow-sm whitespace-nowrap transform hover:-translate-y-0.5 active:scale-[0.98]"
+                                className={`${handDrawnButtonBaseClasses} bg-[#AAD3E3] hover:bg-[#b5dae8]`}
                                 aria-label={secondaryCtaText}
                             >
-                                {secondaryCtaText}
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">{renderButtonLabel(secondaryCtaText)}</span>
                             </a>
                         )}
                     </div>
