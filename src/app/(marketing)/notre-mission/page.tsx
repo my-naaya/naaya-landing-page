@@ -27,7 +27,7 @@ export default function NotreMissionPage() {
 
                 <div className="max-w-[1200px] mx-auto px-6 text-left md:text-center relative z-10">
                     <span className="inline-block py-1 px-3 rounded-full bg-naaya-yellow/30 text-naaya-terracotta text-xs font-bold uppercase tracking-wider mb-6">Manifeste éco-responsable</span>
-                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold leading-[1.1] tracking-tight text-text-main mb-8 max-w-4xl mx-auto font-quicksand">
+                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold leading-[1.1] tracking-tight text-text-main mb-8 max-w-4xl mx-auto font-heading">
                         Une boîte avec du sens,<br className="hidden md:block" /> de l'idée à l'oreille
                     </h1>
                     <p className="text-lg md:text-xl text-text-muted max-w-2xl mx-auto leading-relaxed">
@@ -41,7 +41,7 @@ export default function NotreMissionPage() {
                 <div className="max-w-[1200px] mx-auto px-6">
                     <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
                         <div>
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 font-quicksand">Les 4 piliers de notre engagement</h2>
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 font-heading">Les 4 piliers de notre engagement</h2>
                             <p className="text-text-muted max-w-lg">Notre boussole pour créer des produits qui durent et qui respectent ceux qui les fabriquent comme ceux qui les utilisent.</p>
                         </div>
                         {/* Link removed as per clean implementation, can be added if needed */}
@@ -53,7 +53,7 @@ export default function NotreMissionPage() {
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
                                  <InfinityIcon className="w-6 h-6" />
                             </div>
-                            <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Transmission</h3>
+                            <h3 className="text-xl font-bold mb-3 text-text-main font-heading">Transmission</h3>
                             <p className="text-text-muted leading-relaxed">Une qualité sonore pensée pour durer et se transmettre entre générations. Nous combattons l'obsolescence programmée par une ingénierie robuste.</p>
                         </div>
 
@@ -62,7 +62,7 @@ export default function NotreMissionPage() {
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
                                  <Users className="w-6 h-6" />
                             </div>
-                            <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Diversité</h3>
+                            <h3 className="text-xl font-bold mb-3 text-text-main font-heading">Diversité</h3>
                             <p className="text-text-muted leading-relaxed">Des produits modulaires adaptés à tous les styles de vie et d'écoute. Personnalisables pour s'intégrer harmonieusement dans chaque foyer.</p>
                         </div>
 
@@ -71,7 +71,7 @@ export default function NotreMissionPage() {
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
                                  <Accessibility className="w-6 h-6" />
                             </div>
-                            <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Inclusion</h3>
+                            <h3 className="text-xl font-bold mb-3 text-text-main font-heading">Inclusion</h3>
                             <p className="text-text-muted leading-relaxed">Une conception accessible favorisant l'autonomie de tous. Interface simplifiée et retours haptiques pour une utilisation universelle.</p>
                         </div>
 
@@ -80,7 +80,7 @@ export default function NotreMissionPage() {
                             <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-naaya-terracotta mb-6 shadow-sm group-hover:bg-naaya-terracotta group-hover:text-white transition-colors">
                                  <Recycle className="w-6 h-6" />
                             </div>
-                            <h3 className="text-xl font-bold mb-3 text-text-main font-quicksand">Économie circulaire</h3>
+                            <h3 className="text-xl font-bold mb-3 text-text-main font-heading">Économie circulaire</h3>
                             <p className="text-text-muted leading-relaxed">Matériaux bio-sourcés et réparabilité totale. Chaque composant peut être remplacé, et en fin de vie, recyclé à 98%.</p>
                         </div>
                     </div>
@@ -91,7 +91,7 @@ export default function NotreMissionPage() {
             <section className="py-24 bg-background-light overflow-hidden">
                 <div className="max-w-[1200px] mx-auto px-6">
                     <div className="text-center mb-20">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 font-quicksand">Le cycle de vie naaya</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-main mb-4 font-heading">Le cycle de vie naaya</h2>
                         <p className="text-text-muted">La transparence débute par savoir d'où l'on vient.</p>
                     </div>
 
@@ -102,9 +102,9 @@ export default function NotreMissionPage() {
                         {/* Step 1 */}
                         <div className="relative flex flex-col items-center text-center group">
                             <div className="relative z-10 w-24 h-24 rounded-full bg-naaya-yellow flex items-center justify-center mb-8 shadow-inner shadow-orange-900/10">
-                                <span className="text-4xl font-black text-naaya-terracotta/80 font-quicksand">01</span>
+                                <span className="text-4xl font-black text-naaya-terracotta/80 font-body">01</span>
                             </div>
-                            <h3 className="text-xl font-bold mb-2 font-quicksand">Conception</h3>
+                            <h3 className="text-xl font-bold mb-2 font-heading">Conception</h3>
                             <div className="bg-white rounded-lg p-4 shadow-sm w-full max-w-[300px] border border-naaya-yellow/20">
                                 <p className="text-sm font-semibold text-naaya-terracotta mb-1">Partenaire ICAM</p>
                                 <p className="text-sm text-text-muted">Recherche fondamentale sur l'acoustique durable et l'optimisation des volumes.</p>
@@ -114,9 +114,9 @@ export default function NotreMissionPage() {
                         {/* Step 2 */}
                         <div className="relative flex flex-col items-center text-center group">
                             <div className="relative z-10 w-24 h-24 rounded-full bg-naaya-yellow flex items-center justify-center mb-8 shadow-inner shadow-orange-900/10">
-                                <span className="text-4xl font-black text-naaya-terracotta/80 font-quicksand">02</span>
+                                <span className="text-4xl font-black text-naaya-terracotta/80 font-body">02</span>
                             </div>
-                            <h3 className="text-xl font-bold mb-2 font-quicksand">Ingénierie</h3>
+                            <h3 className="text-xl font-bold mb-2 font-heading">Ingénierie</h3>
                             <div className="bg-white rounded-lg p-4 shadow-sm w-full max-w-[300px] border border-naaya-yellow/20">
                                 <p className="text-sm font-semibold text-naaya-terracotta mb-1">Architecture Tweener</p>
                                 <p className="text-sm text-text-muted">Développement mécanique pour une démontabilité sans outils spécifiques.</p>
@@ -126,9 +126,9 @@ export default function NotreMissionPage() {
                         {/* Step 3 */}
                         <div className="relative flex flex-col items-center text-center group">
                             <div className="relative z-10 w-24 h-24 rounded-full bg-naaya-yellow flex items-center justify-center mb-8 shadow-inner shadow-orange-900/10">
-                                <span className="text-4xl font-black text-naaya-terracotta/80 font-quicksand">03</span>
+                                <span className="text-4xl font-black text-naaya-terracotta/80 font-body">03</span>
                             </div>
-                            <h3 className="text-xl font-bold mb-2 font-quicksand">Matière</h3>
+                            <h3 className="text-xl font-bold mb-2 font-heading">Matière</h3>
                             <div className="bg-white rounded-lg p-4 shadow-sm w-full max-w-[300px] border border-naaya-yellow/20">
                                 <p className="text-sm font-semibold text-naaya-terracotta mb-1">Bio-sourcé 100%</p>
                                 <p className="text-sm text-text-muted">Utilisation de polymères végétaux et de lin normand pour le chassis.</p>
@@ -147,7 +147,7 @@ export default function NotreMissionPage() {
                                  <Handshake className="w-4 h-4" />
                                 Partenariat social
                             </div>
-                            <h2 className="text-3xl md:text-5xl font-bold text-text-main leading-tight font-quicksand">
+                            <h2 className="text-3xl md:text-5xl font-bold text-text-main leading-tight font-heading">
                                 Fabriqué en France,<br />par des mains expertes.
                             </h2>
                             <p className="text-lg text-text-muted leading-relaxed">
@@ -174,7 +174,7 @@ export default function NotreMissionPage() {
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
                                 <div className="absolute bottom-6 left-6 text-white pointer-events-none">
-                                    <p className="font-bold text-lg font-quicksand">Atelier ESAT</p>
+                                    <p className="font-bold text-lg font-body">Atelier ESAT</p>
                                     <p className="text-sm opacity-80">Hauts-de-France</p>
                                 </div>
                             </div>

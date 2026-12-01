@@ -88,12 +88,12 @@ export default function ProfessionnelsPage() {
             
             {/* ── 1. Hero Section Pro ── */}
             <section className="max-w-7xl mx-auto px-6 pt-8 md:pt-12 pb-12 md:pb-16 text-center flex flex-col items-center">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-6 font-quicksand">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-6 font-body">
                     <Sparkles className="w-4 h-4" />
                     <span>Espace collectivités &amp; structures d&apos;accueil</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-quicksand max-w-4xl leading-tight text-naaya-dark">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-heading max-w-4xl leading-tight text-naaya-dark">
                     L&apos;éveil culturel et l&apos;autonomie par le son dans vos établissements
                 </h1>
 
@@ -105,14 +105,14 @@ export default function ProfessionnelsPage() {
                 <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center w-full max-w-md">
                     <a
                         href="#devis"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
                     >
                         <span>Demander un devis en direct</span>
                         <ArrowDown className="w-4 h-4" />
                     </a>
                     <a
                         href="#piliers"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white hover:bg-stone-50 text-naaya-dark border border-stone-200 font-quicksand font-semibold rounded-full transition-all text-base"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white hover:bg-stone-50 text-naaya-dark border border-stone-200 font-body font-semibold rounded-full transition-all text-base"
                     >
                         <span>Découvrir les garanties</span>
                     </a>
@@ -121,19 +121,19 @@ export default function ProfessionnelsPage() {
                 {/* Chiffres & Badges de réassurance */}
                 <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-4xl pt-8 border-t border-stone-200/60 text-left">
                     <div className="bg-white/60 p-4 rounded-2xl border border-stone-200/50">
-                        <p className="font-quicksand font-bold text-2xl text-naaya-terracotta">0 écran</p>
+                        <p className="font-body font-bold text-2xl text-naaya-terracotta">0 écran</p>
                         <p className="text-xs text-stone-600 mt-1">Zéro lumière bleue, respect du développement cognitif</p>
                     </div>
                     <div className="bg-white/60 p-4 rounded-2xl border border-stone-200/50">
-                        <p className="font-quicksand font-bold text-2xl text-naaya-green">0 onde</p>
+                        <p className="font-body font-bold text-2xl text-naaya-green">0 onde</p>
                         <p className="text-xs text-stone-600 mt-1">Aucune onde Wi-Fi ou Bluetooth en diffusion audio</p>
                     </div>
                     <div className="bg-white/60 p-4 rounded-2xl border border-stone-200/50">
-                        <p className="font-quicksand font-bold text-2xl text-stone-800">Norme CE</p>
+                        <p className="font-body font-bold text-2xl text-stone-800">Norme CE</p>
                         <p className="text-xs text-stone-600 mt-1">Conforme EN 71 (sécurité des jouets petite enfance)</p>
                     </div>
                     <div className="bg-white/60 p-4 rounded-2xl border border-stone-200/50">
-                        <p className="font-quicksand font-bold text-2xl text-naaya-terracotta">Devis 24h</p>
+                        <p className="font-body font-bold text-2xl text-naaya-terracotta">Devis 24h</p>
                         <p className="text-xs text-stone-600 mt-1">Tarifs dégressifs et accompagnement sur-mesure</p>
                     </div>
                 </div>
@@ -142,7 +142,7 @@ export default function ProfessionnelsPage() {
             {/* ── 2. Les 4 Piliers Collectivités ── */}
             <section id="piliers" className="max-w-7xl mx-auto px-6 py-16">
                 <div className="text-center mb-14">
-                    <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark">
+                    <h2 className="text-2xl sm:text-4xl font-bold font-heading text-naaya-dark">
                         Pourquoi équiper votre structure avec naaya ?
                     </h2>
                     <p className="text-stone-600 mt-3 max-w-xl mx-auto text-base">
@@ -162,7 +162,7 @@ export default function ProfessionnelsPage() {
                                     <div className="w-12 h-12 rounded-2xl bg-naaya-terracotta/10 text-naaya-terracotta flex items-center justify-center mb-6">
                                         <Icon className="w-6 h-6" />
                                     </div>
-                                    <h3 className="font-quicksand font-bold text-lg text-naaya-dark mb-3">
+                                    <h3 className="font-heading font-bold text-lg text-naaya-dark mb-3">
                                         {pilier.title}
                                     </h3>
                                     <p className="text-sm text-stone-600 leading-relaxed">
@@ -180,7 +180,7 @@ export default function ProfessionnelsPage() {
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-12">
                         <span className="text-xs uppercase font-bold tracking-widest text-naaya-terracotta">Cas pratiques</span>
-                        <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark mt-2">
+                        <h2 className="text-2xl sm:text-4xl font-bold font-heading text-naaya-dark mt-2">
                             Adaptée à chaque environnement professionnel
                         </h2>
                     </div>
@@ -198,7 +198,7 @@ export default function ProfessionnelsPage() {
                                     </div>
                                     <div>
                                         <span className="text-xs font-bold text-naaya-terracotta uppercase">{cas.subtitle}</span>
-                                        <h3 className="font-quicksand font-bold text-xl text-naaya-dark mt-0.5 mb-2">
+                                        <h3 className="font-heading font-bold text-xl text-naaya-dark mt-0.5 mb-2">
                                             {cas.title}
                                         </h3>
                                         <p className="text-sm text-stone-600 leading-relaxed">
@@ -220,7 +220,7 @@ export default function ProfessionnelsPage() {
                             <FileText className="w-4 h-4" />
                             <span>Devis express gratuit</span>
                         </div>
-                        <h2 className="text-2xl sm:text-4xl font-bold font-quicksand text-naaya-dark">
+                        <h2 className="text-2xl sm:text-4xl font-bold font-heading text-naaya-dark">
                             Demandez votre devis sur-mesure
                         </h2>
                         <p className="text-sm sm:text-base text-stone-600 mt-2">
@@ -235,12 +235,12 @@ export default function ProfessionnelsPage() {
 
             {/* ── 5. FAQ B2B ── */}
             <section className="max-w-4xl mx-auto px-6 py-12">
-                <h3 className="text-2xl font-bold font-quicksand text-center text-naaya-dark mb-8">
+                <h3 className="text-2xl font-bold font-heading text-center text-naaya-dark mb-8">
                     Questions fréquentes des collectivités
                 </h3>
                 <div className="space-y-4">
                     <div className="bg-white p-6 rounded-2xl border border-stone-200/60">
-                        <h4 className="font-quicksand font-bold text-base text-naaya-dark flex items-center gap-2">
+                        <h4 className="font-heading font-bold text-base text-naaya-dark flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-naaya-green" />
                             Comment fonctionne la facturation pour les commandes professionnelles ?
                         </h4>
@@ -249,7 +249,7 @@ export default function ProfessionnelsPage() {
                         </p>
                     </div>
                     <div className="bg-white p-6 rounded-2xl border border-stone-200/60">
-                        <h4 className="font-quicksand font-bold text-base text-naaya-dark flex items-center gap-2">
+                        <h4 className="font-heading font-bold text-base text-naaya-dark flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-naaya-green" />
                             Proposez-vous des tarifs dégressifs pour les commandes en volume ?
                         </h4>
@@ -258,7 +258,7 @@ export default function ProfessionnelsPage() {
                         </p>
                     </div>
                     <div className="bg-white p-6 rounded-2xl border border-stone-200/60">
-                        <h4 className="font-quicksand font-bold text-base text-naaya-dark flex items-center gap-2">
+                        <h4 className="font-heading font-bold text-base text-naaya-dark flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-naaya-green" />
                             Les histoires sont-elles adaptées aux programmes scolaires ?
                         </h4>

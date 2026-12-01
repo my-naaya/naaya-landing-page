@@ -89,7 +89,7 @@ function GuestStudioContent() {
                     <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 mx-auto mb-4 border border-green-500/30">
                         <CheckCircle className="w-8 h-8" />
                     </div>
-                    <h1 className="text-3xl font-quicksand font-bold text-white mb-2 tracking-tight">
+                    <h1 className="text-3xl font-heading font-bold text-white mb-2 tracking-tight">
                         {guestName ? `Merci ${guestName} ! 🎉` : "Histoire bien reçue ! 🎉"}
                     </h1>
                     <p className="text-white/80 text-base leading-relaxed">
@@ -103,7 +103,7 @@ function GuestStudioContent() {
                         <Sparkles className="w-5 h-5" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                        <h2 className="text-lg font-heading font-bold text-white mb-1">
                             Et ensuite ?
                         </h2>
                         <p className="text-white/70 text-sm leading-relaxed">
@@ -118,7 +118,7 @@ function GuestStudioContent() {
                         <Clock className="w-5 h-5" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                        <h2 className="text-lg font-heading font-bold text-white mb-1">
                             En toute sécurité
                         </h2>
                         <p className="text-white/70 text-sm leading-relaxed">
@@ -133,7 +133,7 @@ function GuestStudioContent() {
                         <Heart className="w-5 h-5 fill-current" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-quicksand font-bold text-white mb-1">
+                        <h2 className="text-lg font-heading font-bold text-white mb-1">
                             Merci pour ce cadeau
                         </h2>
                         <p className="text-white/70 text-sm leading-relaxed">
@@ -157,7 +157,7 @@ function GuestStudioContent() {
             <div className="w-full bg-[#0F0F23]/80 backdrop-blur-md rounded-3xl p-6 md:p-8 mb-10 border border-white/10 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-naaya-terracotta to-naaya-yellow"></div>
                 <div className="text-center mb-8 relative z-10">
-                    <h1 className="font-quicksand text-3xl md:text-4xl font-bold text-white mb-3">
+                    <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
                         {guestName ? `Bonjour ${guestName} ! 👋` : "Bonjour ! 👋"}
                     </h1>
                     <p className="text-white/70 text-lg">
@@ -283,7 +283,7 @@ function GuestStudioContent() {
                             <div className="absolute inset-0 border-4 border-naaya-terracotta border-t-transparent rounded-full animate-spin"></div>
                             <Send className="w-8 h-8 text-naaya-terracotta animate-pulse" />
                         </div>
-                        <h2 className="text-2xl font-quicksand font-bold text-white mb-2">Transmission en cours...</h2>
+                        <h2 className="text-2xl font-heading font-bold text-white mb-2">Transmission en cours...</h2>
                         <p className="text-white/50">Veuillez patienter quelques instants</p>
                     </div>
                 )}
@@ -321,7 +321,7 @@ export default function StudioGuestPage() {
                         <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" />
                     </svg>
                 </div>
-                <span className="font-quicksand font-bold text-xl tracking-tight">naaya</span>
+                <span className="font-body font-bold text-xl tracking-tight">naaya</span>
                 <span className="w-1 h-1 rounded-full bg-white/30"></span>
                 <span className="text-white/50 text-sm font-medium tracking-wide">Studio Invité</span>
             </header>

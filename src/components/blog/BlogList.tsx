@@ -41,7 +41,7 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
             {/* En-tête de section avec titre et séparateur */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-naaya-dark font-quicksand">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-naaya-dark font-heading">
                         {selectedCategory ? `Dossiers : ${selectedCategory}` : 'À la une du carnet'}
                     </h2>
                     {currentCategoryInfo && (
@@ -95,7 +95,7 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
                                     </span>
                                 </div>
 
-                                <h3 className="text-2xl sm:text-3xl font-extrabold text-naaya-dark group-hover:text-naaya-terracotta transition-colors font-quicksand leading-tight">
+                                <h3 className="text-2xl sm:text-3xl font-extrabold text-naaya-dark group-hover:text-naaya-terracotta transition-colors font-heading leading-tight">
                                     <Link href={`/blog/${featuredPost.slug}/`}>
                                         {featuredPost.title}
                                     </Link>
@@ -131,7 +131,7 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
 
                                 <Link
                                     href={`/blog/${featuredPost.slug}/`}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs sm:text-sm shadow-md transition-all font-quicksand"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs sm:text-sm shadow-md transition-all font-body"
                                 >
                                     <span>Lire le dossier</span>
                                     <ArrowRight className="w-4 h-4" />
@@ -145,7 +145,7 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
             {/* 2. Titre intermédiaire si nous avons d'autres articles */}
             {!selectedCategory && regularPosts.length > 0 && (
                 <div className="flex items-center justify-between gap-4 mb-8">
-                    <h3 className="text-xl sm:text-2xl font-bold text-naaya-dark font-quicksand">
+                    <h3 className="text-xl sm:text-2xl font-bold text-naaya-dark font-heading">
                         Tous les récits et conseils
                     </h3>
                     <div className="h-px flex-1 bg-naaya-terracotta/20" />
@@ -162,7 +162,7 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
             ) : (
                 <div className="text-center py-16 px-6 bg-white/70 backdrop-blur-sm rounded-3xl border border-naaya-dark/5 shadow-sm max-w-xl mx-auto">
                     <span className="text-4xl mb-4 block">✨</span>
-                    <h3 className="text-xl font-bold text-naaya-dark font-quicksand mb-2">
+                    <h3 className="text-xl font-bold text-naaya-dark font-heading mb-2">
                         Aucun article dans cette thématique pour le moment
                     </h3>
                     <p className="text-naaya-dark/70 text-sm leading-relaxed font-normal">

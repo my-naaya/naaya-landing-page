@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="font-quicksand">
+    <div className="font-body">
       {/* ── ACTE 1 : L'ÉVEIL SENSORIEL (Hero) ── */}
       <Hero 
         secondaryCtaText="Je découvre naaya" 

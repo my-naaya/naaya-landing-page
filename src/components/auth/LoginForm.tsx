@@ -291,7 +291,7 @@ function LoginFormContent() {
                                     <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" />
                                 </svg>
                             </div>
-                            <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">
+                            <h2 className="text-naaya-dark text-2xl font-bold font-heading tracking-tight leading-none">
                                 naaya
                             </h2>
                         </div>
@@ -308,21 +308,21 @@ function LoginFormContent() {
                     <div className="bg-accent-sand rounded-full p-1 flex mb-8">
                         <button
                             onClick={() => switchMode("login")}
-                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand text-naaya-dark hover:bg-white/20"
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-body text-naaya-dark hover:bg-white/20"
                             type="button"
                         >
                             Se connecter
                         </button>
                         <button
                             onClick={() => switchMode("register")}
-                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand text-naaya-dark hover:bg-white/20"
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-body text-naaya-dark hover:bg-white/20"
                             type="button"
                         >
                             S&apos;inscrire
                         </button>
                         {/* Onglet Invitation — visible uniquement en mode invite */}
                         <button
-                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand bg-naaya-dark text-white whitespace-nowrap"
+                            className="flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-body bg-naaya-dark text-white whitespace-nowrap"
                             type="button"
                             aria-current="page"
                             disabled
@@ -360,14 +360,14 @@ function LoginFormContent() {
                                 <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" />
                             </svg>
                         </div>
-                        <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">
+                        <h2 className="text-naaya-dark text-2xl font-bold font-heading tracking-tight leading-none">
                             naaya
                         </h2>
                     </header>
 
                     {/* Titre */}
                     <div className="text-center mb-8">
-                        <h1 className="font-quicksand text-3xl font-bold text-naaya-dark mb-3">
+                        <h1 className="font-heading text-3xl font-bold text-naaya-dark mb-3">
                             Mot de passe oublié
                         </h1>
                         <p className="text-naaya-dark/70 leading-relaxed">
@@ -404,7 +404,7 @@ function LoginFormContent() {
                             variant="default"
                             size="lg"
                             disabled={isLoadingEmail}
-                            className="w-full mt-4 font-quicksand"
+                            className="w-full mt-4 font-body"
                         >
                             {isLoadingEmail ? (
                                 <span className="flex items-center justify-center gap-2">
@@ -449,7 +449,7 @@ function LoginFormContent() {
                                 <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" />
                             </svg>
                         </div>
-                        <h2 className="text-naaya-dark text-2xl font-bold font-quicksand tracking-tight leading-none">
+                        <h2 className="text-naaya-dark text-2xl font-bold font-heading tracking-tight leading-none">
                             naaya
                         </h2>
                     </div>
@@ -466,7 +466,7 @@ function LoginFormContent() {
                 <div className="bg-accent-sand rounded-full p-1 flex mb-8">
                     <button
                         onClick={() => switchMode("login")}
-                        className={`flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand ${
+                        className={`flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-body ${
                             isLogin ? "bg-naaya-dark text-white" : "text-naaya-dark hover:bg-white/20"
                         }`}
                         type="button"
@@ -475,7 +475,7 @@ function LoginFormContent() {
                     </button>
                     <button
                         onClick={() => switchMode("register")}
-                        className={`flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-quicksand ${
+                        className={`flex-1 py-2.5 px-4 rounded-full text-sm font-bold transition-all font-body ${
                             !isLogin ? "bg-naaya-dark text-white" : "text-naaya-dark hover:bg-white/20"
                         }`}
                         type="button"
@@ -486,7 +486,7 @@ function LoginFormContent() {
 
                 {/* Titres dynamiques */}
                 <div className="text-center mb-8">
-                    <h1 className="font-quicksand text-3xl font-bold text-naaya-dark mb-3">
+                    <h1 className="font-heading text-3xl font-bold text-naaya-dark mb-3">
                         {isLogin ? "Heureux de vous revoir !" : "Bienvenue chez naaya !"}
                     </h1>
                     <p className="text-naaya-dark/70 leading-relaxed">
@@ -502,7 +502,7 @@ function LoginFormContent() {
                     size="lg"
                     disabled={isAnyLoading}
                     onClick={handleGoogleLogin}
-                    className="w-full mb-6 font-quicksand"
+                    className="w-full mb-6 font-body"
                 >
                     {isLoadingGoogle ? (
                         <span className="flex items-center justify-center gap-2">
@@ -606,7 +606,7 @@ function LoginFormContent() {
                         variant="default"
                         size="lg"
                         disabled={isAnyLoading}
-                        className="w-full mt-4 font-quicksand"
+                        className="w-full mt-4 font-body"
                     >
                         {isLoadingEmail ? (
                             <span className="flex items-center justify-center gap-2">

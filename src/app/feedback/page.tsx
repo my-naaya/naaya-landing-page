@@ -70,7 +70,7 @@ export default function FeedbackPage() {
     const progress = Math.round((filledFields / 8) * 100);
 
     return (
-        <div className="min-h-screen bg-[#F6DEAE] font-quicksand pb-24">
+        <div className="min-h-screen bg-[#F6DEAE] font-body pb-24">
             {/* Header / Navigation bar */}
             <div className="bg-[#FFF8E7] sticky top-0 z-10 shadow-sm">
                 <div className="max-w-md mx-auto px-6 py-4 flex items-center justify-between">

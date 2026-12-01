@@ -176,7 +176,7 @@ export default function NotreHistoirePage() {
                         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full -ml-32 -mb-32 blur-3xl"></div>
                         <div className="relative z-10">
-                            <h2 className="text-4xl md:text-6xl font-quicksand font-bold mb-8">Prêt à commencer<br />leur épopée ?</h2>
+                            <h2 className="text-4xl md:text-6xl font-heading font-bold mb-8">Prêt à commencer<br />leur épopée ?</h2>
                             <p className="text-xl mb-12 opacity-90 max-w-2xl mx-auto font-light">
                                 Rejoignez des milliers de parents qui choisissent de transmettre bien plus qu&apos;un simple cadeau.
                             </p>

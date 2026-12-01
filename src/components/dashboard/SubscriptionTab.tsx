@@ -87,7 +87,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                 <div className="flex flex-col items-start md:items-center justify-center gap-3 mb-6 text-left md:text-center w-full">
                     <div className="flex flex-col items-start md:items-center gap-2">
                         <CreditCard className="w-10 h-10 text-primary" />
-                        <h2 className="text-2xl font-bold font-quicksand text-[#1a281f]">votre abonnement naaya</h2>
+                        <h2 className="text-2xl font-bold font-heading text-[#1a281f]">votre abonnement naaya</h2>
                     </div>
                     {hasActiveSubscription && (
                         <span className="inline-flex items-center justify-center gap-1.5 bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium border border-green-200 mt-2">
@@ -108,7 +108,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                     <div className="animate-fade-in">
                         <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6 flex flex-col items-start md:items-center text-left md:text-center w-full">
                             <div className="mb-4">
-                                <h3 className="text-xl font-bold text-[#1a281f] font-quicksand">{user.subscription.planName}</h3>
+                                <h3 className="text-xl font-bold text-[#1a281f] font-heading">{user.subscription.planName}</h3>
                                 <div className="flex items-baseline justify-center gap-1 mt-1">
                                     <span className="text-3xl font-bold text-primary">{user.subscription.price}{user.subscription.currency}</span>
                                     <span className="text-[#1a281f]/60 font-medium">/ {user.subscription.interval === 'month' ? 'mois' : 'an'}</span>
@@ -148,7 +148,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                         <div className="size-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Smile className="w-8 h-8 text-gray-400" />
                         </div>
-                        <h3 className="text-xl font-bold text-naaya-dark mb-2 font-quicksand">Aucun abonnement actif</h3>
+                        <h3 className="text-xl font-bold text-naaya-dark mb-2 font-heading">Aucun abonnement actif</h3>
                         <p className="text-naaya-dark/60 max-w-md mx-auto mb-8">
                             Débloquez la magie des contes illimités et accédez à toutes les histoires premium.
                         </p>

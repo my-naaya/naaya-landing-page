@@ -175,7 +175,7 @@ export default function ClientPage() {
                             <div className="bg-naaya-terracotta size-8 rounded-full flex items-center justify-center shadow-xs">
                                 <BookOpen className="w-4 h-4 text-white" />
                             </div>
-                            <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
+                            <span className="text-lg font-bold font-body text-naaya-dark">naaya</span>
                             <span className="text-xs text-naaya-dark/60 font-medium">Espace Famille</span>
                         </div>
                         <button 
@@ -191,7 +191,7 @@ export default function ClientPage() {
                     {/* En-tête de la page Bibliothèque & Action de Synchronisation */}
                     <div className="flex flex-col items-start md:items-center text-left md:text-center gap-4 mb-8 w-full">
                         <div className="flex flex-col gap-1 items-start md:items-center">
-                            <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">
+                            <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-heading">
                                 Ma bibliothèque
                             </h1>
                             <p className="text-naaya-dark/70 font-medium text-sm md:text-base">
@@ -216,7 +216,7 @@ export default function ClientPage() {
                     {/* Section interactive : Progression du transfert en cours */}
                     {isSyncing && (
                         <div className="mb-10 animate-fade-in">
-                            <h2 className="text-xl font-bold mb-4 text-naaya-dark/80 flex items-center gap-2 font-quicksand">
+                            <h2 className="text-xl font-bold mb-4 text-naaya-dark/80 flex items-center gap-2 font-heading">
                                 <span className="relative flex h-3 w-3">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-naaya-terracotta opacity-75"></span>
                                     <span className="relative inline-flex rounded-full h-3 w-3 bg-naaya-terracotta"></span>
@@ -230,7 +230,7 @@ export default function ClientPage() {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex justify-between items-start mb-2">
                                         <div className="truncate pr-4">
-                                            <h3 className="text-base font-bold font-quicksand text-naaya-dark truncate">
+                                            <h3 className="text-base font-bold font-heading text-naaya-dark truncate">
                                                 {currentSyncStory || "Préparation des fichiers audio..."}
                                             </h3>
                                             <p className="text-xs text-naaya-dark/50">
@@ -256,7 +256,7 @@ export default function ClientPage() {
                     {/* Grille des histoires avec badges et actions unitaires */}
                     <div className="mt-8">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-2xl font-bold font-quicksand text-naaya-dark">
+                            <h2 className="text-2xl font-bold font-heading text-naaya-dark">
                                 Mes contes ({stories.length})
                             </h2>
                             {boxState.lastSyncedAt && (

@@ -228,7 +228,7 @@ export default function SuccessContent() {
             <div className="bg-naaya-cream min-h-screen flex items-center justify-center">
                 <div className="text-center">
                     <Loader2 className="w-12 h-12 text-naaya-terracotta animate-spin mx-auto mb-4" />
-                    <p className="text-naaya-green font-quicksand font-semibold text-lg">
+                    <p className="text-naaya-green font-body font-semibold text-lg">
                         Vérification de votre paiement en cours...
                     </p>
                     <p className="text-sm text-gray-500 mt-2">
@@ -247,7 +247,7 @@ export default function SuccessContent() {
                     <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
                         <AlertCircle className="w-10 h-10 text-amber-600" />
                     </div>
-                    <h1 className="text-2xl font-quicksand font-bold text-naaya-green mb-3">
+                    <h1 className="text-2xl font-heading font-bold text-naaya-green mb-3">
                         Commande non trouvée
                     </h1>
                     <p className="text-gray-600 mb-8 leading-relaxed">{error}</p>
@@ -276,7 +276,7 @@ export default function SuccessContent() {
                             <AlertCircle className="w-10 h-10 text-amber-600" />
                         </div>
 
-                        <h1 className="text-3xl lg:text-4xl xl:text-5xl font-quicksand font-bold text-naaya-green leading-tight mb-4">
+                        <h1 className="text-3xl lg:text-4xl xl:text-5xl font-heading font-bold text-naaya-green leading-tight mb-4">
                             Nous ne pouvons pas confirmer votre paiement pour le moment
                         </h1>
 
@@ -293,7 +293,7 @@ export default function SuccessContent() {
                         <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-gray-100">
                             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
                                 <Receipt className="w-5 h-5 text-naaya-terracotta" />
-                                <h2 className="text-xl font-quicksand font-bold text-naaya-green">
+                                <h2 className="text-xl font-heading font-bold text-naaya-green">
                                     Récapitulatif de votre commande
                                 </h2>
                             </div>
@@ -412,7 +412,7 @@ export default function SuccessContent() {
                         <CheckCircle className="w-10 h-10 text-green-600" />
                     </div>
 
-                    <h1 className="text-3xl lg:text-4xl xl:text-5xl font-quicksand font-bold text-naaya-green leading-tight mb-4">
+                    <h1 className="text-3xl lg:text-4xl xl:text-5xl font-heading font-bold text-naaya-green leading-tight mb-4">
                         Merci pour votre confiance, l&apos;aventure commence.
                     </h1>
 
@@ -451,7 +451,7 @@ export default function SuccessContent() {
                                 </span>
                             </div>
 
-                            <h3 className="text-xl md:text-2xl font-bold font-quicksand text-naaya-green mb-2">
+                            <h3 className="text-xl md:text-2xl font-bold font-heading text-naaya-green mb-2">
                                 {customStory.storyTitle || `L'aventure de ${customStory.childName}`}
                             </h3>
 
@@ -484,7 +484,7 @@ export default function SuccessContent() {
                         {/* En-tête du bloc */}
                         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
                             <Receipt className="w-5 h-5 text-naaya-terracotta" />
-                            <h2 className="text-xl font-quicksand font-bold text-naaya-green">
+                            <h2 className="text-xl font-heading font-bold text-naaya-green">
                                 Résumé de votre commande
                             </h2>
                         </div>
@@ -580,7 +580,7 @@ export default function SuccessContent() {
 
                             {/* Texte */}
                             <div>
-                                <h3 className="text-lg font-quicksand font-bold text-naaya-green mb-2">
+                                <h3 className="text-lg font-heading font-bold text-naaya-green mb-2">
                                     Et maintenant ?
                                 </h3>
                                 <p className="text-base md:text-lg text-gray-600 leading-relaxed">

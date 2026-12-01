@@ -19,12 +19,12 @@ export default function StudioHighlight() {
             <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
                 {/* ── En-tête de section ── */}
                 <div className="text-center max-w-3xl mx-auto mb-14 md:mb-16">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-4 font-quicksand">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta/10 border border-naaya-terracotta/20 text-naaya-terracotta text-xs md:text-sm font-bold uppercase tracking-wider mb-4 font-body">
                         <Sparkles className="w-4 h-4" />
                         <span>Le studio naaya</span>
                     </div>
 
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-quicksand text-naaya-dark tracking-tight leading-tight">
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-naaya-dark tracking-tight leading-tight">
                         Offrez une conteuse unique au monde : <br />
                         <span className="text-naaya-terracotta">personnalisez son premier conte</span>
                     </h2>
@@ -39,10 +39,10 @@ export default function StudioHighlight() {
                     {/* Étape 1 */}
                     <div className="bg-white rounded-3xl p-8 border border-stone-200/70 shadow-xs flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all">
                         <div>
-                            <div className="w-12 h-12 rounded-2xl bg-naaya-terracotta/10 text-naaya-terracotta flex items-center justify-center mb-6 font-quicksand font-bold text-lg">
+                            <div className="w-12 h-12 rounded-2xl bg-naaya-terracotta/10 text-naaya-terracotta flex items-center justify-center mb-6 font-body font-bold text-lg">
                                 1
                             </div>
-                            <h3 className="font-quicksand font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
+                            <h3 className="font-heading font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
                                 <BookOpen className="w-5 h-5 text-naaya-terracotta" />
                                 <span>Imaginez le héros</span>
                             </h3>
@@ -55,10 +55,10 @@ export default function StudioHighlight() {
                     {/* Étape 2 */}
                     <div className="bg-white rounded-3xl p-8 border border-stone-200/70 shadow-xs flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all">
                         <div>
-                            <div className="w-12 h-12 rounded-2xl bg-naaya-green/10 text-naaya-green flex items-center justify-center mb-6 font-quicksand font-bold text-lg">
+                            <div className="w-12 h-12 rounded-2xl bg-naaya-green/10 text-naaya-green flex items-center justify-center mb-6 font-body font-bold text-lg">
                                 2
                             </div>
-                            <h3 className="font-quicksand font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
+                            <h3 className="font-heading font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
                                 <Wand2 className="w-5 h-5 text-naaya-green" />
                                 <span>La plume magique écrit</span>
                             </h3>
@@ -71,10 +71,10 @@ export default function StudioHighlight() {
                     {/* Étape 3 */}
                     <div className="bg-white rounded-3xl p-8 border border-stone-200/70 shadow-xs flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all">
                         <div>
-                            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-6 font-quicksand font-bold text-lg">
+                            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-6 font-body font-bold text-lg">
                                 3
                             </div>
-                            <h3 className="font-quicksand font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
+                            <h3 className="font-heading font-bold text-xl text-naaya-dark mb-2 flex items-center gap-2">
                                 <PackageCheck className="w-5 h-5 text-amber-600" />
                                 <span>Recevez la boîte prête</span>
                             </h3>
@@ -92,7 +92,7 @@ export default function StudioHighlight() {
                             <Sparkles className="w-7 h-7" />
                         </div>
                         <div>
-                            <h4 className="font-quicksand font-bold text-lg md:text-xl text-naaya-dark">
+                            <h4 className="font-heading font-bold text-lg md:text-xl text-naaya-dark">
                                 Testez la création d&apos;histoire gratuitement
                             </h4>
                             <p className="text-sm text-stone-600 mt-0.5 font-light">
@@ -104,7 +104,7 @@ export default function StudioHighlight() {
                     <Link
                         href="/studio"
                         onClick={handleCtaClick}
-                        className="w-full sm:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold rounded-full shadow-lg shadow-naaya-terracotta/25 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
+                        className="w-full sm:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold rounded-full shadow-lg shadow-naaya-terracotta/25 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
                     >
                         <span>Personnaliser une conteuse</span>
                         <ArrowRight className="w-5 h-5" />

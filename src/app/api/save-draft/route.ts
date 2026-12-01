@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
                         to: [{ email: cleanedEmail, name: cleanedChildName }],
                         subject: `✨ Votre conte magique pour ${cleanedChildName} est bien au chaud !`,
                         htmlContent: `
-                            <div style="font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif; color: #1a281f; background-color: #fffce8; padding: 32px 20px; text-align: center;">
+                            <div style="font-family: 'Josefin Sans', -apple-system, BlinkMacSystemFont, sans-serif; color: #1a281f; background-color: #fffce8; padding: 32px 20px; text-align: center;">
                                 <div style="max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: 32px; border: 1px solid #fae8c8; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
                                     <span style="font-size: 32px;">🌟</span>
                                     <h1 style="color: #e94e16; font-size: 24px; margin: 12px 0 8px;">Le conte de ${cleanedChildName} vous attend</h1>

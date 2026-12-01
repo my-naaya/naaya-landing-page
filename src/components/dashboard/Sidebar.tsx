@@ -56,7 +56,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             <BookOpen className="text-white w-5 h-5" />
                         </div>
                         <div className="flex flex-col">
-                            <h1 className="text-xl font-bold font-quicksand leading-none tracking-tight">naaya</h1>
+                            <h1 className="text-xl font-bold font-heading leading-none tracking-tight">naaya</h1>
                             <p className="text-xs text-white/70 font-medium mt-0.5">Espace Famille</p>
                         </div>
                     </div>
@@ -72,7 +72,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             }`}
                         >
                             <BookMarked className={`w-5 h-5 ${isActive('/dashboard') ? 'fill-current' : ''}`} />
-                            <span className="font-quicksand">Mes histoires & boîte</span>
+                            <span className="font-body">Mes histoires & boîte</span>
                         </Link>
 
                         <Link 
@@ -84,7 +84,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             }`}
                         >
                             <CreditCard className={`w-5 h-5 ${isActive('/dashboard/abonnement') ? 'fill-current' : ''}`} />
-                            <span className="font-quicksand">Mon abonnement</span>
+                            <span className="font-body">Mon abonnement</span>
                         </Link>
 
                         <Link 
@@ -96,7 +96,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             }`}
                         >
                             <HelpCircle className={`w-5 h-5 ${isActive('/dashboard/support') ? 'fill-current' : ''}`} />
-                            <span className="font-quicksand">Support & aide</span>
+                            <span className="font-body">Support & aide</span>
                         </Link>
 
                         <Link 
@@ -108,7 +108,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             }`}
                         >
                             <UserCircle className={`w-5 h-5 ${isActive('/dashboard/profile') ? 'fill-current' : ''}`} />
-                            <span className="font-quicksand">Mon profil</span>
+                            <span className="font-body">Mon profil</span>
                         </Link>
                     </nav>
                 </div>

@@ -216,7 +216,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     };
 
     return (
-        <article className="min-h-screen bg-naaya-cream text-naaya-dark font-quicksand pt-8 md:pt-12 pb-24">
+        <article className="min-h-screen bg-naaya-cream text-naaya-dark font-body pt-8 md:pt-12 pb-24">
             {/* Balisage JSON-LD Schema.org */}
             <script
                 type="application/ld+json"
@@ -267,7 +267,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-naaya-dark font-quicksand leading-tight mb-6">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-naaya-dark font-heading leading-tight mb-6">
                     {article.title}
                 </h1>
 
@@ -315,7 +315,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             {/* Contenu textuel de l'article */}
             <div className="max-w-3xl mx-auto px-6 sm:px-8">
-                <div className="space-y-8 text-naaya-dark/85 text-base sm:text-lg leading-relaxed font-quicksand font-normal">
+                <div className="space-y-8 text-naaya-dark/85 text-base sm:text-lg leading-relaxed font-body font-normal">
                     {/* Paragraphe d'introduction avec mise en valeur */}
                     <div className="text-lg sm:text-xl font-medium leading-relaxed text-naaya-dark border-l-4 border-naaya-terracotta pl-6 py-3 bg-white/60 rounded-r-2xl shadow-sm">
                         {renderRichText(article.content.intro)}
@@ -324,7 +324,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     {/* Sections de contenu */}
                     {article.content.sections.map((section, idx) => (
                         <section key={idx} className="space-y-4 pt-6">
-                            <h2 className="text-2xl sm:text-3xl font-extrabold font-quicksand text-naaya-dark">
+                            <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-naaya-dark">
                                 {section.title}
                             </h2>
                             {section.paragraphs.map((p, pIdx) => (
@@ -337,7 +337,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
                     {/* Bloc "Le mot de naaya" */}
                     <div className="bg-[#f6deae]/40 p-8 rounded-3xl border border-naaya-terracotta/20 mt-12 space-y-3 shadow-sm">
-                        <h3 className="font-quicksand font-bold text-xl text-naaya-dark flex items-center gap-2">
+                        <h3 className="font-heading font-bold text-xl text-naaya-dark flex items-center gap-2">
                             <Sparkles className="w-5 h-5 text-naaya-terracotta" />
                             Le mot de naaya
                         </h3>
@@ -351,7 +351,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                         <div className="mt-14 p-6 sm:p-8 bg-white/80 backdrop-blur-sm rounded-3xl border border-naaya-dark/10 shadow-sm space-y-4">
                             <div className="flex items-center gap-2.5 text-naaya-dark">
                                 <ShieldCheck className="w-5 h-5 text-naaya-terracotta flex-shrink-0" />
-                                <h3 className="text-lg sm:text-xl font-bold font-quicksand">
+                                <h3 className="text-lg sm:text-xl font-bold font-heading">
                                     Sources scientifiques et références officielles
                                 </h3>
                             </div>
@@ -393,7 +393,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <div className="mt-16 p-8 sm:p-12 bg-naaya-green rounded-3xl text-naaya-cream text-center relative overflow-hidden shadow-xl">
                     <div className="relative z-10 space-y-4 max-w-xl mx-auto">
                         <BookOpen className="w-12 h-12 text-naaya-yellow mx-auto" />
-                        <h3 className="text-2xl sm:text-3xl font-quicksand font-bold text-white leading-tight">
+                        <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white leading-tight">
                             {"Envie d'éloigner les écrans et de faire voyager vos enfants ?"}
                         </h3>
                         <p className="text-naaya-cream/80 text-sm sm:text-base leading-relaxed">
@@ -402,14 +402,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                         <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                             <Link
                                 href="/boutique/"
-                                className="inline-block px-7 py-3.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl font-quicksand text-sm uppercase tracking-wider"
+                                className="inline-block px-7 py-3.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl font-body text-sm uppercase tracking-wider"
                             >
                                 Découvrir la boutique naaya
                             </Link>
                             {(article.categorySlug === 'rituel-du-coucher' || article.categorySlug === 'vie-sans-ecran') && (
                                 <Link
                                     href="/boutique/age-3-5-ans/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
                                 >
                                     Sélection 3-5 ans
                                 </Link>
@@ -417,7 +417,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                             {(article.categorySlug === 'imagination-developpement' || article.categorySlug === 'histoires-contes-du-monde') && (
                                 <Link
                                     href="/boutique/age-6-8-ans/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
                                 >
                                     Sélection 6-8 ans
                                 </Link>
@@ -425,7 +425,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                             {article.categorySlug === 'coulisses-naaya' && (
                                 <Link
                                     href="/produits/boite-histoire-naaya/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-quicksand text-sm"
+                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
                                 >
                                     Voir la fiche conteuse
                                 </Link>
@@ -437,7 +437,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {/* Articles complémentaires (Maillage interne) */}
                 {relatedPosts.length > 0 && (
                     <div className="mt-20 pt-12 border-t border-naaya-dark/10">
-                        <h3 className="text-2xl font-bold font-quicksand text-naaya-dark mb-8 text-center sm:text-left">
+                        <h3 className="text-2xl font-bold font-heading text-naaya-dark mb-8 text-center sm:text-left">
                             Poursuivre la lecture dans le carnet
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

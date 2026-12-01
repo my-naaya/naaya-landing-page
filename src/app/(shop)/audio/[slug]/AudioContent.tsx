@@ -287,7 +287,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                     {/* Infos */}
                     <div className="md:col-span-7 space-y-6">
-                        <h1 className="text-[clamp(1.85rem,5.5vw,3rem)] font-bold font-quicksand leading-tight">
+                        <h1 className="text-[clamp(1.85rem,5.5vw,3rem)] font-bold font-heading leading-tight">
                             {formatSentenceCase(audio.title || audio.titre)}
                         </h1>
 
@@ -364,7 +364,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
             <section className="max-w-7xl mx-auto px-4 py-12">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                     <div className="lg:col-span-2 space-y-6">
-                        <h2 className="text-2xl font-bold font-quicksand flex items-center gap-2">
+                        <h2 className="text-2xl font-bold font-heading flex items-center gap-2">
                             <BookOpen className="text-primary" /> Résumé
                         </h2>
                         <div className="text-lg text-naaya-green/80 leading-relaxed space-y-4">
@@ -376,7 +376,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                     <div className="space-y-6">
                         <div className="bg-white/80 p-6 rounded-2xl border border-naaya-green/5 shadow-sm">
-                            <h3 className="text-xl font-bold font-quicksand mb-4 flex items-center gap-2">
+                            <h3 className="text-xl font-bold font-heading mb-4 flex items-center gap-2">
                                 <SlidersHorizontal className="w-5 h-5 text-primary" /> Caractéristiques
                             </h3>
                             <div className="space-y-3">
@@ -401,7 +401,7 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                         {(audio.author || audio.narrator) && (
                             <div className="bg-white/80 p-6 rounded-2xl border border-naaya-green/5 shadow-sm">
-                                <h3 className="text-xl font-bold font-quicksand mb-4 flex items-center gap-2">
+                                <h3 className="text-xl font-bold font-heading mb-4 flex items-center gap-2">
                                     <Users className="w-5 h-5 text-primary" /> Crédits
                                 </h3>
                                 <div className="space-y-4">

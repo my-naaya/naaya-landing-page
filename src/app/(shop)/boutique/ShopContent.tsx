@@ -5,10 +5,10 @@
 // Optimise pour le mot-cle principal : "boîte à histoires"
 // Pre-lancement : Conversion = Inscription Liste d'attente
 // Design des 5 filtres avec catalogue des contes audio de test
-// Typographie Quicksand stricte :
-// - H1 : font-quicksand font-extrabold
-// - Titres (H2, H3) : font-quicksand font-bold
-// - Paragraphes : font-quicksand font-normal
+// Typographie stricte (Amatic SC pour les titres, Josefin Sans pour le corps) :
+// - H1 : font-heading font-extrabold
+// - Titres (H2, H3) : font-heading font-bold
+// - Paragraphes : font-body font-normal
 // =============================================
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -297,7 +297,7 @@ export default function ShopContent({
     });
 
     return (
-        <main className="bg-naaya-cream text-naaya-dark min-h-screen font-quicksand">
+        <main className="bg-naaya-cream text-naaya-dark min-h-screen font-body">
             
             {/* =================================================== */}
             {/* 1. HERO - Introduction & H1 Semantique              */}
@@ -324,26 +324,26 @@ export default function ShopContent({
                         {/* Texte & Actions de conversion (Liste d'attente) */}
                         <div className="flex-1 space-y-6 w-full">
                             
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta text-white text-xs font-quicksand font-bold uppercase tracking-wider shadow-sm">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-naaya-terracotta text-white text-xs font-body font-bold uppercase tracking-wider shadow-sm">
                                 <Sparkles className="w-3.5 h-3.5" />
                                 <span>Pré-lancement officiel</span>
                             </div>
 
-                            {/* H1 unique et obligatoire sur la page : Quicksand Extra-Bold */}
+                            {/* H1 unique et obligatoire sur la page */}
                             <h1 
                                 id="titre-hero"
-                                className="font-quicksand text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.15] text-naaya-dark"
+                                className="font-heading text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.15] text-naaya-dark"
                             >
                                 {h1Title}
                             </h1>
 
-                            {/* Texte d'introduction : Quicksand Normal */}
-                            <p className="font-quicksand font-normal text-base sm:text-lg text-naaya-dark/85 max-w-xl leading-relaxed">
-                                Le soir, la bataille contre les écrans se joue souvent au moment du coucher. <strong className="font-quicksand font-bold text-naaya-dark">naaya</strong> propose une autre issue : une boîte à histoires audio que l&apos;enfant écoute, manipule et fait vivre, sans aucune sollicitation visuelle.
+                            {/* Texte d'introduction */}
+                            <p className="font-body font-normal text-base sm:text-lg text-naaya-dark/85 max-w-xl leading-relaxed">
+                                Le soir, la bataille contre les écrans se joue souvent au moment du coucher. <strong className="font-body font-bold text-naaya-dark">naaya</strong> propose une autre issue : une boîte à histoires audio que l&apos;enfant écoute, manipule et fait vivre, sans aucune sollicitation visuelle.
                             </p>
 
                             {/* Badges de reassurance factuels */}
-                            <div className="flex flex-wrap gap-2 text-xs font-quicksand font-medium text-naaya-green">
+                            <div className="flex flex-wrap gap-2 text-xs font-body font-medium text-naaya-green">
                                 <span className="inline-flex items-center gap-1.5 bg-white/90 px-3.5 py-1.5 rounded-full border border-naaya-dark/5 shadow-2xs">
                                     <Radio className="w-3.5 h-3.5 text-naaya-terracotta" /> Sans onde en écoute
                                 </span>
@@ -359,7 +359,7 @@ export default function ShopContent({
                             <div className="flex flex-row items-center gap-2.5 sm:gap-4 pt-2 flex-nowrap">
                                 <a
                                     href="#liste-attente"
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 md:px-7 py-3 sm:py-3.5 rounded-full font-quicksand font-bold text-xs sm:text-sm md:text-base shadow-lg transition-all transform hover:-translate-y-0.5 bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 min-h-[46px] sm:min-h-[50px] cursor-pointer whitespace-nowrap shrink-0"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 md:px-7 py-3 sm:py-3.5 rounded-full font-body font-bold text-xs sm:text-sm md:text-base shadow-lg transition-all transform hover:-translate-y-0.5 bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 min-h-[46px] sm:min-h-[50px] cursor-pointer whitespace-nowrap shrink-0"
                                 >
                                     <span>Rejoindre la liste d&apos;attente</span>
                                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
@@ -367,7 +367,7 @@ export default function ShopContent({
 
                                 <Link 
                                     href="/produits/boite-histoire-naaya/" 
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-naaya-dark font-quicksand font-bold px-3.5 sm:px-5 md:px-6 py-3 sm:py-3.5 rounded-full hover:bg-naaya-green hover:text-naaya-cream transition-all border border-naaya-dark/10 shadow-sm min-h-[46px] sm:min-h-[50px] text-center whitespace-nowrap text-xs sm:text-sm md:text-base shrink-0"
+                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-naaya-dark font-body font-bold px-3.5 sm:px-5 md:px-6 py-3 sm:py-3.5 rounded-full hover:bg-naaya-green hover:text-naaya-cream transition-all border border-naaya-dark/10 shadow-sm min-h-[46px] sm:min-h-[50px] text-center whitespace-nowrap text-xs sm:text-sm md:text-base shrink-0"
                                 >
                                     <span>Découvrir la conteuse naaya</span>
                                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
@@ -387,7 +387,7 @@ export default function ShopContent({
                                     height={480}
                                     priority
                                 />
-                                <div className="absolute -bottom-3 -right-3 z-20 bg-naaya-green text-naaya-cream px-4 py-2 rounded-2xl font-quicksand font-bold text-xs sm:text-sm shadow-lg border-2 border-white">
+                                <div className="absolute -bottom-3 -right-3 z-20 bg-naaya-green text-naaya-cream px-4 py-2 rounded-2xl font-body font-bold text-xs sm:text-sm shadow-lg border-2 border-white">
                                     Conteuse audio sans écran
                                 </div>
                             </div>
@@ -412,11 +412,11 @@ export default function ShopContent({
                         <div>
                             <h2 
                                 id="titre-filtres" 
-                                className="font-quicksand text-lg sm:text-xl font-bold text-naaya-dark"
+                                className="font-heading text-lg sm:text-xl font-bold text-naaya-dark"
                             >
                                 Trouver l&apos;histoire ou l&apos;écoute idéale pour votre enfant
                             </h2>
-                            <p className="font-quicksand font-normal text-xs sm:text-sm text-naaya-dark/70">
+                            <p className="font-body font-normal text-xs sm:text-sm text-naaya-dark/70">
                                 Explorez nos critères pour adapter chaque moment d&apos;écoute selon les besoins de votre famille.
                             </p>
                         </div>
@@ -425,14 +425,14 @@ export default function ShopContent({
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-2">
                         {/* 1. Filtre Âge */}
                         <div className="space-y-1.5">
-                            <label htmlFor="filter-age" className="text-xs font-quicksand font-bold text-naaya-dark/80 flex items-center gap-1.5">
+                            <label htmlFor="filter-age" className="text-xs font-body font-bold text-naaya-dark/80 flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-naaya-terracotta" /> Âge
                             </label>
                             <select 
                                 id="filter-age"
                                 value={selectedAge} 
                                 onChange={(e) => setSelectedAge(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-quicksand font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-body font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
                             >
                                 <option value="all">Tous les âges (3-10 ans)</option>
                                 <option value="3-5">Tout-petits (3 à 5 ans)</option>
@@ -443,14 +443,14 @@ export default function ShopContent({
 
                         {/* 2. Filtre Type de produit */}
                         <div className="space-y-1.5">
-                            <label htmlFor="filter-type" className="text-xs font-quicksand font-bold text-naaya-dark/80 flex items-center gap-1.5">
+                            <label htmlFor="filter-type" className="text-xs font-body font-bold text-naaya-dark/80 flex items-center gap-1.5">
                                 <Headphones className="w-3.5 h-3.5 text-naaya-terracotta" /> Type de produit
                             </label>
                             <select 
                                 id="filter-type"
                                 value={selectedType} 
                                 onChange={(e) => setSelectedType(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-quicksand font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-body font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
                             >
                                 <option value="all">Tous les produits</option>
                                 <option value="box">Conteuse boîte à histoires</option>
@@ -460,14 +460,14 @@ export default function ShopContent({
 
                         {/* 3. Filtre Thème */}
                         <div className="space-y-1.5">
-                            <label htmlFor="filter-theme" className="text-xs font-quicksand font-bold text-naaya-dark/80 flex items-center gap-1.5">
+                            <label htmlFor="filter-theme" className="text-xs font-body font-bold text-naaya-dark/80 flex items-center gap-1.5">
                                 <Compass className="w-3.5 h-3.5 text-naaya-terracotta" /> Thème
                             </label>
                             <select 
                                 id="filter-theme"
                                 value={selectedTheme} 
                                 onChange={(e) => setSelectedTheme(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-quicksand font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-body font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
                             >
                                 <option value="all">Tous les thèmes</option>
                                 <option value="Espace">Espace</option>
@@ -479,14 +479,14 @@ export default function ShopContent({
 
                         {/* 4. Filtre Moment */}
                         <div className="space-y-1.5">
-                            <label htmlFor="filter-moment" className="text-xs font-quicksand font-bold text-naaya-dark/80 flex items-center gap-1.5">
+                            <label htmlFor="filter-moment" className="text-xs font-body font-bold text-naaya-dark/80 flex items-center gap-1.5">
                                 <SunMedium className="w-3.5 h-3.5 text-naaya-terracotta" /> Moment
                             </label>
                             <select 
                                 id="filter-moment"
                                 value={selectedMoment} 
                                 onChange={(e) => setSelectedMoment(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-quicksand font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-body font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
                             >
                                 <option value="all">Tous les moments</option>
                                 <option value="coucher">Rituel du coucher</option>
@@ -497,14 +497,14 @@ export default function ShopContent({
 
                         {/* 5. Filtre Durée */}
                         <div className="space-y-1.5">
-                            <label htmlFor="filter-duration" className="text-xs font-quicksand font-bold text-naaya-dark/80 flex items-center gap-1.5">
+                            <label htmlFor="filter-duration" className="text-xs font-body font-bold text-naaya-dark/80 flex items-center gap-1.5">
                                 <Clock className="w-3.5 h-3.5 text-naaya-terracotta" /> Durée
                             </label>
                             <select 
                                 id="filter-duration"
                                 value={selectedDuration} 
                                 onChange={(e) => setSelectedDuration(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-quicksand font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-naaya-dark/15 text-xs sm:text-sm font-body font-normal text-naaya-dark bg-white focus:outline-none focus:border-naaya-terracotta cursor-pointer"
                             >
                                 <option value="all">Toutes les durées</option>
                                 <option value="courte">Courte (15 min et moins)</option>
@@ -530,15 +530,15 @@ export default function ShopContent({
                         <div>
                             <h2 
                                 id="titre-catalogue-audio" 
-                                className="font-quicksand font-bold text-2xl sm:text-3xl text-naaya-dark"
+                                className="font-heading font-bold text-2xl sm:text-3xl text-naaya-dark"
                             >
                                 Les contes audio naaya
                             </h2>
-                            <p className="font-quicksand font-normal text-xs sm:text-sm text-naaya-dark/70 mt-1">
+                            <p className="font-body font-normal text-xs sm:text-sm text-naaya-dark/70 mt-1">
                                 Écoutez un extrait et découvrez les récits imaginés pour enrichir votre boîte à histoires.
                             </p>
                         </div>
-                        <p className="text-sm font-quicksand font-medium text-naaya-dark/60 hidden sm:block">
+                        <p className="text-sm font-body font-medium text-naaya-dark/60 hidden sm:block">
                             {filteredStories.length} {filteredStories.length > 1 ? 'contes disponibles' : 'conte disponible'}
                         </p>
                     </div>
@@ -577,7 +577,7 @@ export default function ShopContent({
                                                 
                                                 {/* Badge Univers */}
                                                 <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-naaya-terracotta z-10 shadow-xs">
-                                                    <span className="font-quicksand font-bold text-[11px] uppercase tracking-wider">
+                                                    <span className="font-body font-bold text-[11px] uppercase tracking-wider">
                                                         {story.univers}
                                                     </span>
                                                 </div>
@@ -609,12 +609,12 @@ export default function ShopContent({
                                             {/* Infos texte */}
                                             <div className="space-y-2 px-1 mb-4">
                                                 <Link href={`/audio/${story.slug}/`} className="block group-hover:text-naaya-terracotta transition-colors">
-                                                    <h3 className="font-quicksand font-bold text-lg leading-tight text-naaya-dark line-clamp-1">
+                                                    <h3 className="font-heading font-bold text-lg leading-tight text-naaya-dark line-clamp-1">
                                                         {formatTitle(story.title)}
                                                     </h3>
                                                 </Link>
 
-                                                <p className="text-xs text-naaya-dark/70 font-quicksand font-normal line-clamp-2">
+                                                <p className="text-xs text-naaya-dark/70 font-body font-normal line-clamp-2">
                                                     {story.description}
                                                 </p>
 
@@ -631,7 +631,7 @@ export default function ShopContent({
 
                                         {/* Prix & Bouton Ajout Panier */}
                                         <div className="pt-3 border-t border-naaya-dark/5 flex items-center justify-between gap-2 px-1">
-                                            <span className="font-quicksand font-bold text-xl text-naaya-green">
+                                            <span className="font-body font-bold text-xl text-naaya-green">
                                                 {formatPrice(story.price)}
                                             </span>
 
@@ -644,7 +644,7 @@ export default function ShopContent({
                                                     image: story.cover_image,
                                                 })}
                                                 aria-label={`Ajouter ${story.title} au panier`}
-                                                className={`px-4 py-2.5 rounded-full text-xs font-quicksand font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ${
+                                                className={`px-4 py-2.5 rounded-full text-xs font-body font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ${
                                                     isAdded
                                                         ? 'bg-green-600 text-white'
                                                         : 'bg-naaya-green text-naaya-cream hover:bg-naaya-terracotta hover:text-white active:scale-95'
@@ -670,10 +670,10 @@ export default function ShopContent({
                     ) : (
                         <div className="py-16 px-6 max-w-xl mx-auto text-center bg-white/80 rounded-[32px] border border-naaya-dark/5 shadow-sm space-y-4 my-8">
                             <Headphones className="w-12 h-12 text-naaya-terracotta mx-auto" />
-                            <h3 className="text-xl font-quicksand font-bold text-naaya-dark">
+                            <h3 className="text-xl font-heading font-bold text-naaya-dark">
                                 Aucun conte ne correspond à ces critères
                             </h3>
-                            <p className="text-sm text-naaya-dark/70 font-quicksand font-normal">
+                            <p className="text-sm text-naaya-dark/70 font-body font-normal">
                                 Essayez de modifier vos critères de filtrage pour explorer d&apos;autres contes audio.
                             </p>
                             <button
@@ -685,7 +685,7 @@ export default function ShopContent({
                                     setSelectedMoment('all');
                                     setSelectedDuration('all');
                                 }}
-                                className="px-6 py-2.5 rounded-full bg-naaya-dark text-naaya-cream text-xs font-bold font-quicksand cursor-pointer"
+                                className="px-6 py-2.5 rounded-full bg-naaya-dark text-naaya-cream text-xs font-bold font-body cursor-pointer"
                             >
                                 Réinitialiser les filtres
                             </button>
@@ -706,19 +706,19 @@ export default function ShopContent({
                     
                     {/* Bloc 1 : Comment choisir la meilleure conteuse */}
                     <div className="space-y-6 max-w-5xl">
-                        <div className="inline-flex items-center gap-2 text-naaya-terracotta text-xs font-quicksand font-bold uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-2 text-naaya-terracotta text-xs font-body font-bold uppercase tracking-wider">
                             <BookOpen className="w-4 h-4" />
                             <span>Guide pour les parents</span>
                         </div>
                         
                         <h2 
                             id="titre-guide-choix"
-                            className="font-quicksand text-xl sm:text-2xl md:text-3xl lg:text-[2.15rem] font-bold text-naaya-dark leading-snug md:whitespace-nowrap"
+                            className="font-heading text-xl sm:text-2xl md:text-3xl lg:text-[2.15rem] font-bold text-naaya-dark leading-snug md:whitespace-nowrap"
                         >
                             Comment choisir la meilleure conteuse enfant 3-8&nbsp;ans&nbsp;?
                         </h2>
                         
-                        <p className="font-quicksand font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed">
+                        <p className="font-body font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed">
                             Choisir une boîte à histoires adaptée à son enfant ressemble souvent à un véritable dilemme pour les parents. Entre l&apos;omniprésence des écrans dans notre quotidien et le désir de préserver des temps calmes, une conteuse sans écran apporte une alternative saine et bienveillante. Elle permet d&apos;éveiller la curiosité sans surcharger l&apos;attention des plus jeunes, en replaçant la voix au cœur de l&apos;expérience d&apos;écoute.
                         </p>
                     </div>
@@ -728,22 +728,22 @@ export default function ShopContent({
                         
                         {/* H3 : Age de l'enfant */}
                         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-naaya-dark/5 shadow-xs space-y-4">
-                            <h3 className="font-quicksand text-xl font-bold text-naaya-dark flex items-center gap-2.5">
+                            <h3 className="font-heading text-xl font-bold text-naaya-dark flex items-center gap-2.5">
                                 <Sparkles className="w-5 h-5 text-naaya-terracotta" />
                                 <span>Choisir selon l&apos;âge de votre enfant</span>
                             </h3>
-                            <p className="font-quicksand font-normal text-sm sm:text-base text-naaya-dark/80 leading-relaxed">
+                            <p className="font-body font-normal text-sm sm:text-base text-naaya-dark/80 leading-relaxed">
                                 Pour identifier la meilleure conteuse enfant 3-8 ans, l&apos;âge constitue le premier repère fondamental. Entre 3 et 5 ans, les tout-petits ont besoin d&apos;histoires courtes, rassurantes et rythmées par des mélodies douces qui soutiennent l&apos;apprentissage du langage et la reconnaissance des émotions. À partir de 6 à 8 ans, les enfants recherchent des récits plus élaborés, des quêtes captivantes et des intrigues qui stimulent leur réflexion personnelle, leur vocabulaire ainsi que leur ouverture sur le monde.
                             </p>
                         </div>
 
                         {/* H3 : Moments de la journee et rituel du coucher */}
                         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-naaya-dark/5 shadow-xs space-y-4">
-                            <h3 className="font-quicksand text-xl font-bold text-naaya-dark flex items-center gap-2.5">
+                            <h3 className="font-heading text-xl font-bold text-naaya-dark flex items-center gap-2.5">
                                 <Moon className="w-5 h-5 text-naaya-terracotta" />
                                 <span>Adapter les récits aux moments de la journée</span>
                             </h3>
-                            <p className="font-quicksand font-normal text-sm sm:text-base text-naaya-dark/80 leading-relaxed">
+                            <p className="font-body font-normal text-sm sm:text-base text-naaya-dark/80 leading-relaxed">
                                 Le moment de l&apos;écoute influence directement le choix du conte et l&apos;attention de l&apos;enfant. En journée ou pendant les trajets en voyage, les contes d&apos;aventure dynamiques stimulent la concentration et accompagnent les temps de jeu calme. En fin de journée, les histoires du soir audio enfant jouent un rôle essentiel de décompression. En éteignant les lumières vives et en s&apos;installant confortablement, l&apos;écoute partagée instaure un rituel du coucher calme enfant, où le timbre bienveillant de la voix apaise les tensions et guide naturellement vers l&apos;endormissement.
                             </p>
                         </div>
@@ -752,27 +752,27 @@ export default function ShopContent({
 
                     {/* Bloc 2 : Jouet sans onde et conteuse audio ecologique */}
                     <div className="bg-white rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 md:p-12 border border-naaya-dark/5 shadow-xs space-y-6">
-                        <div className="inline-flex items-center gap-2 text-naaya-green text-xs font-quicksand font-bold uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-2 text-naaya-green text-xs font-body font-bold uppercase tracking-wider">
                             <Leaf className="w-4 h-4" />
                             <span>Santé &amp; écologie</span>
                         </div>
 
-                        <h2 className="font-quicksand text-2xl sm:text-3xl font-bold text-naaya-dark leading-snug">
+                        <h2 className="font-heading text-2xl sm:text-3xl font-bold text-naaya-dark leading-snug">
                             Une conteuse audio écologique pensée comme un jouet sans onde enfant
                         </h2>
 
-                        <p className="font-quicksand font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed max-w-4xl">
+                        <p className="font-body font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed max-w-4xl">
                             La boîte à histoire enfant développée par naaya répond aux exigences éthiques des familles attentives à la santé de leur foyer. D&apos;un côté, il s&apos;agit d&apos;un jouet sans onde enfant lors de chaque phase d&apos;écoute : la boîte diffuse ses contenus de manière autonome, évitant toute émission d&apos;ondes continues dans la chambre de votre enfant. De l&apos;autre côté, notre démarche s&apos;appuie sur une conteuse audio écologique conçue en matériaux biosourcés. Nous avons fait le choix délibéré d&apos;une fabrication sans bois pour préserver les ressources forestières, tout en garantissant un objet robuste, léger et facile à prendre en main.
                         </p>
                     </div>
 
                     {/* Bloc 3 : Valeur ajoutee naaya & contes du monde */}
                     <div className="space-y-6 max-w-4xl">
-                        <h2 className="font-quicksand text-2xl sm:text-3xl font-bold text-naaya-dark leading-snug">
+                        <h2 className="font-heading text-2xl sm:text-3xl font-bold text-naaya-dark leading-snug">
                             Éveiller les esprits grâce aux contes du monde pour enfants
                         </h2>
 
-                        <p className="font-quicksand font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed">
+                        <p className="font-body font-normal text-base sm:text-lg text-naaya-dark/85 leading-relaxed">
                             Au-delà de ses qualités techniques, la singularité de naaya s&apos;exprime dans la richesse de son catalogue narratif. En faisant la part belle aux contes du monde pour enfants, nous proposons une immersion poétique dans la diversité des cultures et des traditions orales du globe. Cette approche constitue une solution pratique pour tout parent cherchant comment éloigner son enfant des écrans de façon positive : la conteuse redonne toute sa liberté à l&apos;imagination active, laissant chaque enfant imaginer librement le visage des héros et les paysages traversés.
                         </p>
                     </div>
@@ -781,15 +781,15 @@ export default function ShopContent({
                     {/* 5. MAILLAGE INTERNE & GUIDES A PARAITRE             */}
                     {/* =================================================== */}
                     <div className="bg-[#fffce8] rounded-3xl p-6 sm:p-8 border border-naaya-dark/10 space-y-4">
-                        <h3 className="font-quicksand text-lg sm:text-xl font-bold text-naaya-dark flex items-center gap-2">
+                        <h3 className="font-heading text-lg sm:text-xl font-bold text-naaya-dark flex items-center gap-2">
                             <BookOpen className="w-5 h-5 text-naaya-terracotta" />
                             <span>Guides et conseils pour les parents</span>
                         </h3>
-                        <p className="font-quicksand font-normal text-xs sm:text-sm text-naaya-dark/80 leading-relaxed">
+                        <p className="font-body font-normal text-xs sm:text-sm text-naaya-dark/80 leading-relaxed">
                             Retrouvez prochainement sur notre carnet de bord nos dossiers complets pour accompagner le quotidien des familles :
                         </p>
                         
-                        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm font-quicksand font-medium text-naaya-dark">
+                        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm font-body font-medium text-naaya-dark">
                             <li className="bg-white px-4 py-3 rounded-2xl border border-naaya-dark/10 shadow-2xs">
                                 <strong>Guide parental :</strong> comment éloigner son enfant des écrans
                             </li>
@@ -804,7 +804,7 @@ export default function ShopContent({
                         <div className="pt-2">
                             <Link
                                 href="/produits/boite-histoire-naaya/"
-                                className="inline-flex items-center gap-2 text-naaya-terracotta font-quicksand font-bold text-sm hover:underline"
+                                className="inline-flex items-center gap-2 text-naaya-terracotta font-body font-bold text-sm hover:underline"
                             >
                                 <span>Consulter la présentation détaillée de la conteuse naaya</span>
                                 <ArrowRight className="w-4 h-4" />

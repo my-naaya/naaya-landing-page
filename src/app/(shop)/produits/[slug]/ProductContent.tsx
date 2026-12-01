@@ -287,7 +287,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 </div>
 
                                 {/* Titre H1 principal */}
-                                <h1 className="text-[clamp(1.75rem,5vw,3rem)] font-bold font-quicksand text-naaya-green leading-[1.15] tracking-tight">
+                                <h1 className="text-[clamp(1.75rem,5vw,3rem)] font-bold font-heading text-naaya-green leading-[1.15] tracking-tight">
                                     La boîte à histoires qui fait grandir l&apos;imaginaire.
                                 </h1>
 
@@ -378,12 +378,12 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     </div>
                                     <div className="flex-grow">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[11px] font-bold uppercase tracking-wider text-naaya-terracotta font-quicksand bg-naaya-terracotta/10 px-2.5 py-0.5 rounded-full">
+                                            <span className="text-[11px] font-bold uppercase tracking-wider text-naaya-terracotta font-body bg-naaya-terracotta/10 px-2.5 py-0.5 rounded-full">
                                                 Atelier magique
                                             </span>
                                             <span className="text-xs text-stone-500 font-medium">Offert avec la boîte</span>
                                         </div>
-                                        <h4 className="font-quicksand font-bold text-base text-naaya-dark mt-1">
+                                        <h4 className="font-heading font-bold text-base text-naaya-dark mt-1">
                                             Personnalisez cette conteuse avec le prénom de votre enfant
                                         </h4>
                                         <p className="text-xs text-stone-600 mt-1 leading-relaxed">
@@ -393,7 +393,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                             <Link
                                                 href="/studio"
                                                 onClick={() => trackStudioCtaClicked('product_page')}
-                                                className="inline-flex items-center gap-2 text-xs font-bold text-naaya-terracotta hover:text-naaya-dark font-quicksand group transition-colors"
+                                                className="inline-flex items-center gap-2 text-xs font-bold text-naaya-terracotta hover:text-naaya-dark font-body group transition-colors"
                                             >
                                                 <span>Personnaliser dans le Studio</span>
                                                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -442,7 +442,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 <Headphones className="w-5 h-5" />
                                 Découvrez nos histoires
                             </span>
-                            <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                            <h2 className="text-3xl md:text-4xl font-heading font-bold text-naaya-green">
                                 Écoutez la magie naaya
                             </h2>
                         </div>
@@ -455,7 +455,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                             <Play className="w-6 h-6" />
                                         </button>
                                         <div className="min-w-0 flex-1">
-                                            <h3 className="font-quicksand font-bold text-sm lg:text-[15px] text-naaya-green leading-snug" title={sample.title}>
+                                            <h3 className="font-heading font-bold text-sm lg:text-[15px] text-naaya-green leading-snug" title={sample.title}>
                                                 {sample.title}
                                             </h3>
                                             <span className="text-xs text-gray-500 uppercase tracking-wide block mt-1">{sample.genre} · {sample.duration}</span>
@@ -478,7 +478,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                 <section className="py-20 lg:py-28 bg-background-light">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-12 lg:mb-16">
-                            <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                            <h2 className="text-3xl md:text-4xl font-heading font-bold text-naaya-green">
                                 Pourquoi choisir {product.name?.toLowerCase() ?? 'naaya'} ?
                             </h2>
                         </div>
@@ -489,7 +489,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     <div className="w-16 h-16 mx-auto bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-300">
                                         <DynIcon name={benefit.icon} className="w-8 h-8" />
                                     </div>
-                                    <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-3">{benefit.title}</h3>
+                                    <h3 className="text-xl font-heading font-bold text-naaya-green mb-3">{benefit.title}</h3>
                                     <p className="text-base md:text-lg text-gray-600 leading-relaxed">{benefit.text}</p>
                                 </div>
                             ))}
@@ -508,7 +508,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
             <section className="py-20 lg:py-28 bg-white">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12 lg:mb-16">
-                        <h2 className="text-3xl md:text-4xl font-quicksand font-bold text-naaya-green">
+                        <h2 className="text-3xl md:text-4xl font-heading font-bold text-naaya-green">
                             Trois étapes pour s&apos;évader
                         </h2>
                     </div>
@@ -526,7 +526,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     <DynIcon name={icon} className="w-10 h-10 text-primary" />
                                 </div>
                                 <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-4">{step}</div>
-                                <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
+                                <h3 className="text-xl font-heading font-bold text-naaya-green mb-2">{title}</h3>
                                 <p className="text-base md:text-lg text-gray-600 leading-relaxed">{text}</p>
                             </div>
                         ))}
@@ -542,7 +542,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                     <div className="bg-naaya-cream rounded-lg lg:rounded-xl p-8 lg:p-12 shadow-sm relative overflow-hidden text-center">
                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-naaya-yellow/30 rounded-full blur-3xl pointer-events-none" />
                         <div className="relative z-10 max-w-4xl mx-auto">
-                            <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-8 lg:mb-12">
+                            <h2 className="text-3xl lg:text-4xl font-heading font-bold text-naaya-green mb-8 lg:mb-12">
                                 La promesse naaya
                             </h2>
                             <div className="grid md:grid-cols-3 gap-8 lg:gap-12 text-left md:text-center">
@@ -555,13 +555,13 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                         <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm text-primary">
                                             <DynIcon name={icon} className="w-8 h-8 text-primary" />
                                         </div>
-                                        <h3 className="text-xl font-quicksand font-bold text-naaya-green mb-2">{title}</h3>
+                                        <h3 className="text-xl font-heading font-bold text-naaya-green mb-2">{title}</h3>
                                         <p className="text-naaya-green/80 text-base md:text-lg leading-relaxed">{text}</p>
                                     </div>
                                 ))}
                             </div>
                             <div className="mt-10 pt-8 border-t border-naaya-green/10">
-                                <p className="font-quicksand italic text-naaya-green text-base md:text-lg leading-relaxed">
+                                <p className="font-body italic text-naaya-green text-base md:text-lg leading-relaxed">
                                     &quot;Parce que l&apos;avenir de nos enfants s&apos;écrit aujourd&apos;hui, dans le respect de leur rythme et de leur planète.&quot;
                                 </p>
                             </div>
@@ -579,7 +579,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         <BadgeCheck className="w-5 h-5" />
                         Notre engagement
                     </div>
-                    <h2 className="text-3xl lg:text-4xl font-quicksand font-bold text-naaya-green mb-6">Un engagement unique</h2>
+                    <h2 className="text-3xl lg:text-4xl font-heading font-bold text-naaya-green mb-6">Un engagement unique</h2>
                     <div className="bg-white rounded-2xl p-8 lg:p-12 shadow-sm border border-naaya-cream/60 relative overflow-hidden">
                         <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-primary via-naaya-yellow to-primary rounded-full" />
                         <p className="text-base md:text-lg lg:text-xl text-naaya-green font-medium leading-relaxed pl-6">
@@ -613,7 +613,7 @@ export default function ProductContent({ slug }: ProductContentProps) {
                             <div className="w-14 h-14 mx-auto bg-naaya-green rounded-full flex items-center justify-center text-naaya-yellow mb-6">
                                 <Star className="w-6 h-6" />
                             </div>
-                            <h3 className="text-2xl lg:text-3xl font-quicksand font-bold text-naaya-green mb-3">Abonnement découverte</h3>
+                            <h3 className="text-2xl lg:text-3xl font-heading font-bold text-naaya-green mb-3">Abonnement découverte</h3>
                             <p className="text-naaya-green/80 mb-8 leading-relaxed max-w-lg mx-auto text-base md:text-lg">
                                 Recevez de nouvelles histoires chaque mois directement sur votre compte naaya. Renouvelez l&apos;imaginaire à l&apos;infini.
                             </p>

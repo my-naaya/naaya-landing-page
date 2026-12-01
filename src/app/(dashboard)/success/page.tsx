@@ -20,7 +20,7 @@ function SuccessLoading() {
         <div className="bg-naaya-cream min-h-screen flex items-center justify-center">
             <div className="text-center">
                 <Loader2 className="w-12 h-12 text-naaya-terracotta animate-spin mx-auto mb-4" />
-                <p className="text-naaya-green font-quicksand font-semibold text-lg">
+                <p className="text-naaya-green font-body font-semibold text-lg">
                     Confirmation de votre commande...
                 </p>
             </div>

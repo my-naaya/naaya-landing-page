@@ -93,7 +93,7 @@ export default function DevisForm() {
                 <div className="w-16 h-16 bg-naaya-green/10 text-naaya-green rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="font-quicksand font-bold text-2xl text-naaya-dark mb-2">
+                <h3 className="font-heading font-bold text-2xl text-naaya-dark mb-2">
                     Demande de devis transmise avec succès !
                 </h3>
                 <p className="text-stone-600 max-w-lg mx-auto text-sm sm:text-base leading-relaxed mb-6">
@@ -122,7 +122,7 @@ export default function DevisForm() {
 
             {/* 1. Type d'établissement */}
             <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 font-quicksand">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 font-body">
                     1. Votre type d&apos;établissement <span className="text-naaya-terracotta">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -145,7 +145,7 @@ export default function DevisForm() {
 
             {/* 2. Volume de boîtes souhaité */}
             <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 font-quicksand flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 font-body flex items-center justify-between">
                     <span>2. Volume de conteuses estimé <span className="text-naaya-terracotta">*</span></span>
                     <span className="text-naaya-terracotta font-normal lowercase text-[11px]">Remises dégressives</span>
                 </label>
@@ -161,7 +161,7 @@ export default function DevisForm() {
                                     : "bg-stone-50 hover:bg-stone-100 text-stone-800 border-stone-200"
                             }`}
                         >
-                            <span className="font-quicksand font-bold text-sm">{q.label}</span>
+                            <span className="font-body font-bold text-sm">{q.label}</span>
                             <span className={`text-[11px] mt-1 font-semibold ${quantityRange === q.id ? "text-naaya-yellow" : "text-naaya-terracotta"}`}>
                                 {q.badge}
                             </span>
@@ -172,7 +172,7 @@ export default function DevisForm() {
 
             {/* 3. Coordonnées de l'établissement */}
             <div className="pt-4 border-t border-stone-100">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-4 font-quicksand">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-4 font-body">
                     3. Informations sur votre structure
                 </label>
                 
@@ -301,7 +301,7 @@ export default function DevisForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-base rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-base rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isLoading ? (
                         <>

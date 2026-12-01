@@ -66,7 +66,7 @@ export default function PanierPage() {
 
             {/* ── Contenu principal : 2 colonnes desktop ── */}
             <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10">
-                <h1 className="text-3xl md:text-4xl font-bold text-naaya-dark font-quicksand mb-6 md:mb-8">
+                <h1 className="text-3xl md:text-4xl font-bold text-naaya-dark font-heading mb-6 md:mb-8">
                     Mon Panier
                     <span className="text-lg md:text-xl font-normal text-text-muted ml-2">
                         ({totalItems} article{totalItems > 1 ? 's' : ''})
@@ -81,7 +81,7 @@ export default function PanierPage() {
                             <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 md:p-5 text-sm flex items-start gap-3 mb-6 shadow-sm">
                                 <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                                 <div>
-                                    <p className="font-bold text-base font-quicksand">Panier mixte non autorisé</p>
+                                    <p className="font-bold text-base font-body">Panier mixte non autorisé</p>
                                     <p className="text-xs md:text-sm text-amber-800 mt-1 leading-relaxed">
                                         La réservation avec acompte (30 €) doit être commandée seule afin de garantir le suivi de la file de fabrication. Veuillez finaliser votre réservation séparément des autres articles.
                                     </p>
@@ -125,14 +125,14 @@ export default function PanierPage() {
             <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-naaya-cream/95 backdrop-blur-md border-t border-naaya-dark/10 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-text-muted">Total</span>
-                    <span className="text-xl font-bold text-naaya-dark font-quicksand">
+                    <span className="text-xl font-bold text-naaya-dark font-body">
                         {orderTotal.toFixed(2).replace('.', ',')}€
                     </span>
                 </div>
                 {isMixedCart ? (
                     <button
                         disabled
-                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-quicksand flex items-center justify-center gap-2"
+                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-body flex items-center justify-center gap-2"
                     >
                         <AlertCircle className="w-4 h-4 text-naaya-terracotta" />
                         <span>Commande mixte non autorisée</span>
@@ -140,7 +140,7 @@ export default function PanierPage() {
                 ) : (
                     <Link
                         href="/checkout"
-                        className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2"
+                        className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-body tracking-wide flex items-center justify-center gap-2"
                     >
                         <span>Passer Commande</span>
                     </Link>
@@ -236,7 +236,7 @@ function CartItemCard({
                 {/* Titre & suppression sur mobile */}
                 <div className="flex-1 min-w-0 sm:hidden">
                     <div className="flex justify-between items-start gap-1">
-                        <h3 className="font-quicksand font-bold text-base text-naaya-dark leading-tight line-clamp-2">
+                        <h3 className="font-heading font-bold text-base text-naaya-dark leading-tight line-clamp-2">
                             {item.name}
                         </h3>
                         {/* Bouton supprimer (Zone tactile 44x44px minimum) */}
@@ -257,7 +257,7 @@ function CartItemCard({
             {/* Infos du produit */}
             <div className="flex-1 min-w-0 w-full">
                 <div className="hidden sm:flex justify-between items-start gap-2">
-                    <h3 className="font-quicksand font-bold text-base md:text-lg text-naaya-dark leading-tight line-clamp-2">
+                    <h3 className="font-heading font-bold text-base md:text-lg text-naaya-dark leading-tight line-clamp-2">
                         {item.name}
                     </h3>
                     {/* Bouton supprimer desktop */}
@@ -275,7 +275,7 @@ function CartItemCard({
                     <div className="mt-2.5 p-3 rounded-xl bg-naaya-cream/80 border border-naaya-dark/10 text-xs text-naaya-dark flex items-start gap-2.5">
                         <Sparkles className="w-4 h-4 text-naaya-terracotta flex-shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0 leading-relaxed">
-                            <p className="font-bold text-naaya-dark font-quicksand text-sm">
+                            <p className="font-bold text-naaya-dark font-body text-sm">
                                 Conte personnalisé pour {item.customization.childName}
                             </p>
                             <p className="text-stone-600 mt-0.5">
@@ -302,7 +302,7 @@ function CartItemCard({
                         >
                             <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-10 text-center font-bold text-naaya-dark font-quicksand text-base select-none">
+                        <span className="w-10 text-center font-bold text-naaya-dark font-body text-base select-none">
                             {item.quantity}
                         </span>
                         <button
@@ -315,7 +315,7 @@ function CartItemCard({
                     </div>
 
                     {/* Prix total de la ligne */}
-                    <span className="font-quicksand font-bold text-lg md:text-xl text-naaya-dark">
+                    <span className="font-body font-bold text-lg md:text-xl text-naaya-dark">
                         {(item.price * item.quantity).toFixed(2).replace('.', ',')}€
                     </span>
                 </div>
@@ -378,7 +378,7 @@ function OrderBumpCarousel({
             {/* Titre de la section */}
             <div className="flex items-center justify-between mb-4 md:mb-6">
                 <div>
-                    <h2 className="text-xl md:text-2xl font-bold text-naaya-dark font-quicksand">
+                    <h2 className="text-xl md:text-2xl font-bold text-naaya-dark font-heading">
                         ✨ Enrichissez sa bibliothèque d&apos;histoires
                     </h2>
                     <p className="text-sm text-text-muted mt-1">
@@ -429,24 +429,24 @@ function OrderBumpCarousel({
                                     />
                                     {/* Badge catégorie */}
                                     <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark font-quicksand">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-naaya-dark font-body">
                                             {story.category}
                                         </span>
                                     </div>
                                 </div>
                                 {/* Infos de la carte */}
                                 <div className="p-3 md:p-4">
-                                    <h4 className="font-quicksand font-bold text-sm md:text-base text-naaya-dark leading-tight line-clamp-1">
+                                    <h4 className="font-heading font-bold text-sm md:text-base text-naaya-dark leading-tight line-clamp-1">
                                         {story.title}
                                     </h4>
                                     <div className="flex items-center justify-between mt-2 md:mt-3">
-                                        <span className="font-quicksand font-bold text-naaya-terracotta text-base">
+                                        <span className="font-body font-bold text-naaya-terracotta text-base">
                                             {story.price}
                                         </span>
                                         <button
                                             onClick={() => handleAdd(story)}
                                             disabled={isJustAdded}
-                                            className={`flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full text-xs font-bold transition-all font-quicksand cursor-pointer ${isJustAdded
+                                            className={`flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full text-xs font-bold transition-all font-body cursor-pointer ${isJustAdded
                                                     ? 'bg-naaya-green text-naaya-cream scale-95'
                                                     : 'bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 hover:scale-105 active:scale-95 shadow-sm'
                                                 }`}
@@ -489,7 +489,7 @@ function OrderSummary({
 }) {
     return (
         <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-naaya-dark/5">
-            <h2 className="text-xl font-bold text-naaya-dark font-quicksand mb-6">
+            <h2 className="text-xl font-bold text-naaya-dark font-heading mb-6">
                 Résumé de commande
             </h2>
 
@@ -525,8 +525,8 @@ function OrderSummary({
 
             {/* Total */}
             <div className="flex justify-between items-center mb-6">
-                <span className="text-lg font-bold text-naaya-dark font-quicksand">Total</span>
-                <span className="text-2xl font-bold text-naaya-dark font-quicksand">
+                <span className="text-lg font-bold text-naaya-dark font-body">Total</span>
+                <span className="text-2xl font-bold text-naaya-dark font-body">
                     {total.toFixed(2).replace('.', ',')}€
                 </span>
             </div>
@@ -536,7 +536,7 @@ function OrderSummary({
                 <div className="hidden lg:block w-full">
                     <button 
                         disabled
-                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-quicksand flex items-center justify-center gap-2"
+                        className="w-full bg-gray-200 text-gray-500 font-bold py-4 min-h-[48px] rounded-full text-sm cursor-not-allowed font-body flex items-center justify-center gap-2"
                     >
                         <AlertCircle className="w-4 h-4 text-naaya-terracotta" />
                         <span>Commande mixte non autorisée</span>
@@ -548,7 +548,7 @@ function OrderSummary({
             ) : (
                 <Link 
                     href="/checkout"
-                    className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
+                    className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
                 >
                     Passer Commande
                 </Link>
@@ -619,7 +619,7 @@ function EmptyCart() {
                 </div>
 
                 {/* Message */}
-                <h1 className="text-2xl md:text-3xl font-bold text-naaya-dark font-quicksand mb-3">
+                <h1 className="text-2xl md:text-3xl font-bold text-naaya-dark font-heading mb-3">
                     Votre panier est vide
                 </h1>
                 <p className="text-text-muted text-base md:text-lg mb-8 leading-relaxed">
@@ -629,7 +629,7 @@ function EmptyCart() {
                 {/* Bouton CTA */}
                 <Link
                     href="/boutique/"
-                    className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
+                    className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
                 >
                     <BookOpen className="w-5 h-5" />
                     Découvrir la boîte naaya

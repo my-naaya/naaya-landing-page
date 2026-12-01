@@ -108,7 +108,7 @@ export default function BlogPage() {
     };
 
     return (
-        <div className="min-h-screen bg-naaya-cream pb-12 font-quicksand">
+        <div className="min-h-screen bg-naaya-cream pb-12 font-body">
             {/* Balisage sémantique JSON-LD */}
             <script
                 type="application/ld+json"

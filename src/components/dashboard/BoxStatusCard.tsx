@@ -95,7 +95,7 @@ export default function BoxStatusCard({
                                     autoFocus
                                     maxLength={35}
                                     placeholder="Nom de la boîte (ex: Boîte de Léa)"
-                                    className="px-3 py-1 text-base font-bold font-quicksand text-naaya-dark border border-naaya-terracotta/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-naaya-terracotta/20 bg-naaya-cream/40"
+                                    className="px-3 py-1 text-base font-bold font-body text-naaya-dark border border-naaya-terracotta/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-naaya-terracotta/20 bg-naaya-cream/40"
                                 />
                                 <button
                                     type="button"
@@ -121,7 +121,7 @@ export default function BoxStatusCard({
                             </div>
                         ) : (
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h2 className="text-xl font-bold font-quicksand text-naaya-dark">
+                                <h2 className="text-xl font-bold font-heading text-naaya-dark">
                                     {boxState.boxName}
                                 </h2>
                                 {onUpdateBoxName && (

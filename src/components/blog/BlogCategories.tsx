@@ -75,7 +75,7 @@ const BlogCategories: React.FC<BlogCategoriesProps> = ({
                                 >
                                     {cat.icon}
                                 </div>
-                                <h3 className="text-base font-bold text-naaya-dark mb-1 font-quicksand leading-snug">
+                                <h3 className="text-base font-bold text-naaya-dark mb-1 font-heading leading-snug">
                                     {cat.name}
                                 </h3>
                                 <p className="text-xs text-naaya-dark/70 font-normal leading-relaxed line-clamp-3">

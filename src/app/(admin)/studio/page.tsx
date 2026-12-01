@@ -449,7 +449,7 @@ export default function StudioPage() {
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>L&apos;atelier des histoires</span>
                     </div>
-                    <h1 className="font-quicksand font-bold text-2xl md:text-3xl text-naaya-dark tracking-tight">
+                    <h1 className="font-heading font-bold text-2xl md:text-3xl text-naaya-dark tracking-tight">
                         Le Studio <span className="text-naaya-terracotta">naaya</span>
                     </h1>
                     <p className="text-sm text-stone-600 mt-1 max-w-xl">
@@ -505,7 +505,7 @@ export default function StudioPage() {
                                 <Smile className="w-6 h-6" />
                             </div>
                             <div>
-                                <h2 className="font-quicksand font-bold text-lg text-naaya-dark">1. Personnalisez le héros</h2>
+                                <h2 className="font-heading font-bold text-lg text-naaya-dark">1. Personnalisez le héros</h2>
                                 <p className="text-xs text-stone-500">Quelques clics suffisent pour éveiller la magie</p>
                             </div>
                         </div>
@@ -619,7 +619,7 @@ export default function StudioPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading || !childName.trim()}
-                                className="w-full flex items-center justify-center gap-2 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-orange-200"
+                                className="w-full flex items-center justify-center gap-2 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold py-3.5 px-6 rounded-2xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-orange-200"
                             >
                                 <Sparkles className="w-5 h-5 animate-pulse" />
                                 <span>{isLoading ? "La plume magique écrit..." : (childName.trim() ? `Générer l'histoire de ${childName.trim()}` : "Générer l'histoire")}</span>
@@ -646,7 +646,7 @@ export default function StudioPage() {
                                     <BookOpen className="w-4 h-4 text-naaya-terracotta" />
                                 </div>
                                 <div>
-                                    <h3 className="font-quicksand font-bold text-base text-naaya-dark">
+                                    <h3 className="font-heading font-bold text-base text-naaya-dark">
                                         {childName.trim() ? `L'histoire de ${childName.trim()}` : "Le conte naaya"}
                                     </h3>
                                     <span className="text-[11px] text-stone-500 font-medium">
@@ -741,18 +741,18 @@ export default function StudioPage() {
 
                         {/* Zone de texte du conte */}
                         <div 
-                            className="p-8 md:p-10 flex-grow overflow-y-auto bg-white font-quicksand text-lg leading-relaxed text-stone-800"
+                            className="p-8 md:p-10 flex-grow overflow-y-auto bg-white font-body text-lg leading-relaxed text-stone-800"
                             aria-live="polite"
                         >
                             {isEditing ? (
                                 <textarea
                                     value={editedStory}
                                     onChange={(e) => setEditedStory(e.target.value)}
-                                    className="w-full h-full min-h-[350px] border-none focus:ring-0 resize-none font-quicksand text-lg leading-relaxed text-stone-800 bg-transparent"
+                                    className="w-full h-full min-h-[350px] border-none focus:ring-0 resize-none font-body text-lg leading-relaxed text-stone-800 bg-transparent"
                                     placeholder="Apportez vos touches personnelles ici..."
                                 />
                             ) : (
-                                <article className="prose max-w-none font-quicksand text-lg leading-loose text-stone-800">
+                                <article className="prose max-w-none font-body text-lg leading-loose text-stone-800">
                                     {hasStory ? (
                                         <ReactMarkdown
                                             components={{
@@ -790,7 +790,7 @@ export default function StudioPage() {
                                         type="button"
                                         onClick={handleSaveAndContinue}
                                         disabled={!hasStory || isLoading}
-                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-body font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
                                     >
                                         <Mic className="w-4 h-4 text-naaya-terracotta shrink-0" />
                                         <span>Enregistrer ma voix</span>
@@ -798,7 +798,7 @@ export default function StudioPage() {
                                 ) : (
                                     <Link
                                         href="/abonnement/"
-                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-600 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all shadow-xs text-center"
+                                        className="flex-1 inline-flex items-center justify-center gap-2 text-stone-600 hover:text-naaya-dark font-body font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all shadow-xs text-center"
                                         title="L'enregistrement audio est réservé aux abonnés"
                                     >
                                         <Lock className="w-3.5 h-3.5 text-stone-400 shrink-0" />
@@ -817,7 +817,7 @@ export default function StudioPage() {
                                         setIsDraftModalOpen(true);
                                     }}
                                     disabled={!hasStory || isLoading}
-                                    className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-quicksand font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
+                                    className="flex-1 inline-flex items-center justify-center gap-2 text-stone-700 hover:text-naaya-dark font-body font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer text-center"
                                     title="Recevoir un lien magique par email pour reprendre ce conte plus tard"
                                 >
                                     <Mail className="w-4 h-4 text-amber-600 shrink-0" />
@@ -830,7 +830,7 @@ export default function StudioPage() {
                                 type="button"
                                 onClick={handleOrderBoxWithStory}
                                 disabled={!hasStory || isLoading}
-                                className="w-full inline-flex items-center justify-center gap-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md shadow-naaya-terracotta/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-center"
+                                className="w-full inline-flex items-center justify-center gap-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md shadow-naaya-terracotta/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-center"
                             >
                                 <ShoppingBag className="w-5 h-5 shrink-0" />
                                 <span>Commander la boîte naaya avec cette histoire (69,99€)</span>
@@ -860,7 +860,7 @@ export default function StudioPage() {
                             <Mail className="w-6 h-6" />
                         </div>
 
-                        <h3 className="font-quicksand font-bold text-xl text-naaya-dark mb-2">
+                        <h3 className="font-heading font-bold text-xl text-naaya-dark mb-2">
                             Sauvegarder mon histoire
                         </h3>
                         <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6">
@@ -869,7 +869,7 @@ export default function StudioPage() {
 
                         <form onSubmit={handleSaveDraft} className="space-y-4">
                             <div>
-                                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5 font-quicksand">
+                                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5 font-body">
                                     Votre adresse e-mail
                                 </label>
                                 <input
@@ -886,14 +886,14 @@ export default function StudioPage() {
                                 <button
                                     type="button"
                                     onClick={() => setIsDraftModalOpen(false)}
-                                    className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-600 font-quicksand font-semibold text-sm hover:bg-stone-50 transition-colors cursor-pointer"
+                                    className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-600 font-body font-semibold text-sm hover:bg-stone-50 transition-colors cursor-pointer"
                                 >
                                     Annuler
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSavingDraft}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-quicksand font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                                 >
                                     {isSavingDraft ? (
                                         <>

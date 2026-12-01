@@ -352,7 +352,7 @@ function AudioPageContent() {
                     <div className="md:col-span-7 lg:col-span-8 flex flex-col justify-center text-center md:text-left space-y-5">
 
                         {/* Titre de l'histoire */}
-                        <h1 className="text-3xl md:text-4xl font-bold font-quicksand text-naaya-green leading-tight">
+                        <h1 className="text-3xl md:text-4xl font-bold font-heading text-naaya-green leading-tight">
                             {formatSentenceCase(audio.titre || (audio as any).title)}
                         </h1>
 
@@ -490,7 +490,7 @@ function AudioPageContent() {
 
                     {/* ── Colonne principale : description de l'histoire ── */}
                     <div className="lg:col-span-2 space-y-6">
-                        <h2 className="text-2xl font-bold font-quicksand text-naaya-green flex items-center gap-2">
+                        <h2 className="text-2xl font-bold font-heading text-naaya-green flex items-center gap-2">
                         <BookOpen className="w-5 h-5 text-primary" />
                             L&apos;histoire
                         </h2>
@@ -523,7 +523,7 @@ function AudioPageContent() {
 
                         {/* Carte détails */}
                         <div className="bg-white/70 border border-naaya-green/10 rounded-xl p-6 shadow-sm">
-                            <h3 className="text-lg font-bold font-quicksand text-naaya-green mb-4 flex items-center gap-2">
+                            <h3 className="text-lg font-bold font-heading text-naaya-green mb-4 flex items-center gap-2">
                                 <SlidersHorizontal className="w-5 h-5 text-primary" />
                                 Détails
                             </h3>
@@ -562,7 +562,7 @@ function AudioPageContent() {
                         {/* Carte crédits (auteur / narrateur) */}
                         {(audio.author || audio.narrator) && (
                             <div className="bg-white/70 border border-naaya-green/10 rounded-xl p-6 shadow-sm">
-                                <h3 className="text-lg font-bold font-quicksand text-naaya-green mb-4 flex items-center gap-2">
+                                <h3 className="text-lg font-bold font-heading text-naaya-green mb-4 flex items-center gap-2">
                                     <Users className="w-5 h-5 text-primary" />
                                     Crédits
                                 </h3>
@@ -610,7 +610,7 @@ function AudioPageContent() {
             {recommendedAudios.length > 0 && (
                 <section className="bg-white/70 py-12 md:py-16 border-t border-naaya-green/10">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <h2 className="text-2xl font-bold font-quicksand text-naaya-green text-center mb-8">
+                        <h2 className="text-2xl font-bold font-heading text-naaya-green text-center mb-8">
                             Ces histoires audio pourraient vous plaire
                         </h2>
 
@@ -637,7 +637,7 @@ function AudioPageContent() {
                                                 {formatSentenceCase(`thème : ${rec.univers}`)}
                                             </span>
                                         )}
-                                        <h3 className="text-base md:text-lg font-bold text-naaya-green font-quicksand leading-tight mb-2 group-hover:text-primary transition-colors">
+                                        <h3 className="text-base md:text-lg font-bold text-naaya-green font-heading leading-tight mb-2 group-hover:text-primary transition-colors">
                                             {formatSentenceCase(rec.titre || (rec as any).title)}
                                         </h3>
                                         <div className="mt-auto flex items-center justify-between">

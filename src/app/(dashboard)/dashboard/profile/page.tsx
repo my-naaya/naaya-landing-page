@@ -23,7 +23,7 @@ export default function ProfilePage() {
                             <div className="bg-primary size-8 rounded-full flex items-center justify-center">
                                 <BookOpen className="text-white w-4 h-4" />
                             </div>
-                            <span className="text-lg font-bold font-quicksand text-naaya-dark">naaya</span>
+                            <span className="text-lg font-bold font-body text-naaya-dark">naaya</span>
                         </div>
                         <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-naaya-dark">
                             <Menu className="w-8 h-8" />
@@ -32,7 +32,7 @@ export default function ProfilePage() {
 
                     {/* Header Section */}
                     <div className="flex flex-col items-start md:items-center text-left md:text-center mb-10 w-full">
-                        <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-quicksand">Mon compte</h1>
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-naaya-dark tracking-tight font-heading">Mon compte</h1>
                         <p className="text-naaya-dark/70 font-medium mt-2">
                             Gérez vos informations personnelles et vos préférences.
                         </p>

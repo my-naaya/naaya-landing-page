@@ -22,7 +22,7 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
     return (
         <nav
             aria-label="Fil d'Ariane"
-            className={`font-quicksand text-xs sm:text-sm text-naaya-dark/60 ${className}`}
+            className={`font-body text-xs sm:text-sm text-naaya-dark/60 ${className}`}
         >
             <ol className="flex flex-wrap items-center gap-1.5">
                 {items.map((item, index) => {

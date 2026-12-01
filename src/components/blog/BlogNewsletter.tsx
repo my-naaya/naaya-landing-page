@@ -109,12 +109,12 @@ const BlogNewsletter: React.FC = () => {
                     {/* Colonne gauche : Promesse & réassurance */}
                     <div className="lg:col-span-6 space-y-4 text-left">
                         <div className="inline-flex items-center gap-2 bg-white/70 rounded-full px-4 py-1 backdrop-blur-sm shadow-sm">
-                            <span className="text-xs font-bold uppercase tracking-wider text-naaya-dark font-quicksand">
+                            <span className="text-xs font-bold uppercase tracking-wider text-naaya-dark font-body">
                                 🚀 Bientôt sur Ulule
                             </span>
                         </div>
 
-                        <h2 className="text-3xl sm:text-4xl font-extrabold text-naaya-dark font-quicksand leading-tight">
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-naaya-dark font-heading leading-tight">
                             Offrez à votre enfant un voyage sans écran
                         </h2>
 
@@ -145,7 +145,7 @@ const BlogNewsletter: React.FC = () => {
                                 <div className="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
                                     ✓
                                 </div>
-                                <h3 className="text-2xl font-bold text-naaya-dark font-quicksand">
+                                <h3 className="text-2xl font-bold text-naaya-dark font-heading">
                                     Merci {firstName} !
                                 </h3>
                                 <p className="text-sm text-naaya-dark/80 leading-relaxed font-normal">
@@ -154,7 +154,7 @@ const BlogNewsletter: React.FC = () => {
                                 <div className="pt-2">
                                     <Link
                                         href="/boutique/"
-                                        className="inline-block px-6 py-3 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all shadow-sm font-quicksand"
+                                        className="inline-block px-6 py-3 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all shadow-sm font-body"
                                     >
                                         Découvrir notre boutique
                                     </Link>
@@ -171,7 +171,7 @@ const BlogNewsletter: React.FC = () => {
                                     <div>
                                         <label
                                             htmlFor="waitlist-firstname"
-                                            className="block text-xs font-bold text-naaya-dark mb-1 font-quicksand"
+                                            className="block text-xs font-bold text-naaya-dark mb-1 font-body"
                                         >
                                             Votre prénom
                                         </label>
@@ -194,7 +194,7 @@ const BlogNewsletter: React.FC = () => {
                                     <div>
                                         <label
                                             htmlFor="waitlist-email"
-                                            className="block text-xs font-bold text-naaya-dark mb-1 font-quicksand"
+                                            className="block text-xs font-bold text-naaya-dark mb-1 font-body"
                                         >
                                             Votre adresse email de parent
                                         </label>
@@ -250,7 +250,7 @@ const BlogNewsletter: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={status === 'loading'}
-                                    className="w-full py-3.5 px-6 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 font-quicksand cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="w-full py-3.5 px-6 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 font-body cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
                                     {status === 'loading' ? (
                                         <span>Inscription en cours...</span>

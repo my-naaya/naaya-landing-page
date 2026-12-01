@@ -55,7 +55,7 @@ L'agent doit s'assurer que les compétences agentiques Firebase sont à jour. Si
 - Cream: #fffce8 (Background doux)
 - Dark Green: #1a281f (Texte & Footer)
 - Naaya Yellow: #f6deae (Accents)
-- Typography: Headers: 'Quicksand' | Body: 'Spline Sans'
+- Typography: Headers: 'Amatic SC' | Body: 'Josefin Sans'
 - Spacing Buttons: sm (px-4 py-2), md (px-6 py-3), lg (px-8 py-4)
 
 ## 3. COMPONENT PATTERNS

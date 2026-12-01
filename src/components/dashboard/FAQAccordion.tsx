@@ -46,7 +46,7 @@ export default function FAQAccordion() {
                         onClick={() => toggleFAQ(index)}
                         className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
                     >
-                        <span className={`font-bold font-quicksand text-lg transition-colors ${openIndex === index ? 'text-primary' : 'text-naaya-dark'}`}>
+                        <span className={`font-bold font-body text-lg transition-colors ${openIndex === index ? 'text-primary' : 'text-naaya-dark'}`}>
                             {faq.question}
                         </span>
                         <ChevronDown

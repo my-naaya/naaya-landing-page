@@ -29,18 +29,18 @@ const BlogHero: React.FC = () => {
 
             <div className="relative z-10 max-w-4xl mx-auto">
                 {/* Badge d'en-tête thématique */}
-                <div className="inline-flex items-center gap-2 mb-6 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta px-4 py-1.5 text-xs sm:text-sm font-bold font-quicksand">
+                <div className="inline-flex items-center gap-2 mb-6 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta px-4 py-1.5 text-xs sm:text-sm font-bold font-body">
                     <span>✨</span>
                     <span>Le carnet des veillées naaya</span>
                 </div>
 
                 {/* H1 unique et optimisé SEO */}
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-naaya-dark mb-6 tracking-tight font-quicksand leading-tight">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-naaya-dark mb-6 tracking-tight font-heading leading-tight">
                     {"Blog histoires du soir et vie sans écran : l'éveil par l'imaginaire"}
                 </h1>
 
                 {/* Introduction éditoriale en 3 phrases avec lien interne stratégique vers /boutique/ */}
-                <p className="text-base sm:text-lg md:text-xl text-naaya-dark/80 font-normal leading-relaxed max-w-3xl mx-auto font-quicksand">
+                <p className="text-base sm:text-lg md:text-xl text-naaya-dark/80 font-normal leading-relaxed max-w-3xl mx-auto font-body">
                     Ralentir le rythme, fermer les yeux et laisser les mots tisser des mondes imaginaires : voilà le secret des soirées apaisées. Retrouvez ici nos conseils pour éloigner doucement les enfants des écrans, créer un rituel du coucher serein et faire voyager leur curiosité à travers les cultures. Pour prolonger ces voyages sonores en famille, découvrez notre{' '}
                     <Link
                         href="/boutique/"

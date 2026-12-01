@@ -234,7 +234,7 @@ export default function CheckoutContent() {
                             <ShoppingCart className="w-16 h-16 text-naaya-green/30" />
                         </div>
                     </div>
-                    <h1 className="text-2xl md:text-3xl font-bold text-naaya-green font-quicksand mb-3">
+                    <h1 className="text-2xl md:text-3xl font-bold text-naaya-green font-heading mb-3">
                         Votre panier est vide
                     </h1>
                     <p className="text-text-muted text-base md:text-lg mb-8 leading-relaxed">
@@ -242,7 +242,7 @@ export default function CheckoutContent() {
                     </p>
                     <Link
                         href="/panier"
-                        className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-quicksand tracking-wide"
+                        className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide"
                     >
                         <ShoppingBag className="w-5 h-5" />
                         Voir mon panier
@@ -258,7 +258,7 @@ export default function CheckoutContent() {
 
                 {/* ── Titre de la page ── */}
                 <div className="pb-2 mb-6">
-                    <h1 className="text-3xl md:text-4xl font-bold text-naaya-green font-quicksand mb-2">
+                    <h1 className="text-3xl md:text-4xl font-bold text-naaya-green font-heading mb-2">
                         Finaliser ma commande
                     </h1>
                     <p className="text-text-muted text-base md:text-lg">
@@ -276,10 +276,10 @@ export default function CheckoutContent() {
                         {/* ── Étape 1 : Identification ── */}
                         <section className="flex flex-col gap-4">
                             <div className="flex items-center gap-3 mb-2">
-                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-naaya-terracotta text-white font-bold text-sm font-quicksand">
+                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-naaya-terracotta text-white font-bold text-sm font-body">
                                     1
                                 </span>
-                                <h2 className="text-xl font-bold text-naaya-green font-quicksand">
+                                <h2 className="text-xl font-bold text-naaya-green font-heading">
                                     Identification
                                 </h2>
                             </div>
@@ -295,7 +295,7 @@ export default function CheckoutContent() {
                                         </div>
                                         <button
                                             onClick={() => signOut(auth)}
-                                            className="text-xs font-bold text-naaya-terracotta hover:underline text-left font-quicksand"
+                                            className="text-xs font-bold text-naaya-terracotta hover:underline text-left font-body"
                                         >
                                             Changer de compte
                                         </button>
@@ -390,10 +390,10 @@ export default function CheckoutContent() {
                         {/* ── Étape 2 : Adresse de livraison ── */}
                         <section className="flex flex-col gap-4">
                             <div className="flex items-center gap-3 mb-2">
-                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-naaya-dark/10 text-naaya-dark font-bold text-sm font-quicksand">
+                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-naaya-dark/10 text-naaya-dark font-bold text-sm font-body">
                                     2
                                 </span>
-                                <h2 className="text-xl font-bold text-naaya-green font-quicksand">
+                                <h2 className="text-xl font-bold text-naaya-green font-heading">
                                     Adresse de livraison
                                 </h2>
                             </div>
@@ -422,7 +422,7 @@ export default function CheckoutContent() {
                         <div className="lg:sticky lg:top-28">
                             <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-naaya-dark/5 flex flex-col">
 
-                                <h3 className="text-xl font-bold text-naaya-green font-quicksand mb-6">
+                                <h3 className="text-xl font-bold text-naaya-green font-heading mb-6">
                                     Résumé de commande
                                 </h3>
 
@@ -445,7 +445,7 @@ export default function CheckoutContent() {
                                             {/* Détails */}
                                             <div className="flex flex-col justify-between flex-grow min-w-0">
                                                 <div>
-                                                    <h4 className="font-bold text-naaya-dark font-quicksand leading-tight text-sm line-clamp-2">
+                                                    <h4 className="font-bold text-naaya-dark font-heading leading-tight text-sm line-clamp-2">
                                                         {item.name}
                                                     </h4>
                                                     {item.customization && (
@@ -459,7 +459,7 @@ export default function CheckoutContent() {
                                                     <p className="text-sm text-text-muted">
                                                         Qté : {item.quantity}
                                                     </p>
-                                                    <p className="font-bold text-naaya-dark font-quicksand">
+                                                    <p className="font-bold text-naaya-dark font-body">
                                                         {formatPrice(item.price * item.quantity)}
                                                     </p>
                                                 </div>
@@ -492,7 +492,7 @@ export default function CheckoutContent() {
                                         />
                                         <button 
                                             type="submit"
-                                            className="px-5 py-2.5 bg-naaya-dark text-naaya-cream text-sm font-semibold rounded-xl hover:bg-naaya-dark/90 transition-colors font-quicksand cursor-pointer"
+                                            className="px-5 py-2.5 bg-naaya-dark text-naaya-cream text-sm font-semibold rounded-xl hover:bg-naaya-dark/90 transition-colors font-body cursor-pointer"
                                         >
                                             Appliquer
                                         </button>
@@ -543,8 +543,8 @@ export default function CheckoutContent() {
 
                                     {/* Total */}
                                     <div className="flex justify-between items-center mt-2 pt-4 border-t border-naaya-dark/10">
-                                        <span className="font-bold text-lg text-naaya-dark font-quicksand">Total</span>
-                                        <span className="font-extrabold text-2xl text-naaya-terracotta font-quicksand">
+                                        <span className="font-bold text-lg text-naaya-dark font-body">Total</span>
+                                        <span className="font-extrabold text-2xl text-naaya-terracotta font-body">
                                             {formatPrice(orderTotal)}
                                         </span>
                                     </div>
@@ -607,7 +607,7 @@ export default function CheckoutContent() {
                                 <button
                                     onClick={handlePayment}
                                     disabled={isPending || !acceptedTerms || isMixedCart}
-                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-quicksand tracking-wide text-base ${isPending || !acceptedTerms || isMixedCart
+                                    className={`w-full mt-6 bg-naaya-terracotta text-white font-bold py-4 px-6 rounded-full shadow-lg shadow-naaya-terracotta/20 transition-all transform flex items-center justify-center gap-2 font-body tracking-wide text-base ${isPending || !acceptedTerms || isMixedCart
                                         ? 'opacity-60 cursor-not-allowed'
                                         : 'hover:bg-naaya-terracotta/90 active:scale-[0.98] hover:shadow-xl hover:-translate-y-0.5'
                                         }`}
@@ -664,14 +664,14 @@ export default function CheckoutContent() {
             <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-naaya-cream/95 backdrop-blur-md border-t border-naaya-dark/10 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-text-muted">Total</span>
-                    <span className="text-xl font-bold text-naaya-dark font-quicksand">
+                    <span className="text-xl font-bold text-naaya-dark font-body">
                         {formatPrice(orderTotal)}
                     </span>
                 </div>
                 <button
                     onClick={handlePayment}
                     disabled={isPending}
-                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-quicksand tracking-wide flex items-center justify-center gap-2 ${isPending
+                    className={`w-full bg-naaya-terracotta text-white font-bold py-4 rounded-full text-base transition-all shadow-lg font-body tracking-wide flex items-center justify-center gap-2 ${isPending
                         ? 'opacity-70 cursor-not-allowed'
                         : 'hover:bg-naaya-terracotta/90'
                         }`}

@@ -133,7 +133,7 @@ function StateLoading() {
             <div className="flex justify-center mb-5">
                 <div className="animate-spin h-10 w-10 border-4 border-naaya-terracotta/20 border-t-naaya-terracotta rounded-full" />
             </div>
-            <p className="font-quicksand font-semibold text-naaya-dark text-lg">
+            <p className="font-body font-semibold text-naaya-dark text-lg">
                 Vérification de votre invitation…
             </p>
             <p className="text-naaya-dark/60 text-sm mt-1">
@@ -163,7 +163,7 @@ function StateValid({
             </div>
 
             {/* Titre de bienvenue */}
-            <h1 className="font-quicksand text-2xl font-bold text-naaya-dark mb-2">
+            <h1 className="font-heading text-2xl font-bold text-naaya-dark mb-2">
                 Bonjour{guestName ? `, ${guestName}` : ""} ! 👋
             </h1>
             <p className="text-naaya-dark/70 leading-relaxed mb-2 text-sm md:text-base">
@@ -180,7 +180,7 @@ function StateValid({
                 size="lg"
                 onClick={onAccess}
                 disabled={isLoading}
-                className="w-full font-quicksand whitespace-nowrap"
+                className="w-full font-body whitespace-nowrap"
                 id="btn-enregistrer-histoire"
             >
                 {isLoading ? (
@@ -213,7 +213,7 @@ function StateConsumed({ guestName }: { guestName?: string }) {
                     <IconCheck />
                 </div>
             </div>
-            <h1 className="font-quicksand text-2xl font-bold text-naaya-dark mb-2">
+            <h1 className="font-heading text-2xl font-bold text-naaya-dark mb-2">
                 Histoire enregistrée 🎉
             </h1>
             <p className="text-naaya-dark/70 leading-relaxed text-sm md:text-base mb-6">
@@ -246,7 +246,7 @@ function StateExpired({ guestName }: { guestName?: string }) {
                     <IconClock />
                 </div>
             </div>
-            <h1 className="font-quicksand text-2xl font-bold text-naaya-dark mb-2">
+            <h1 className="font-heading text-2xl font-bold text-naaya-dark mb-2">
                 Ce lien a expiré
             </h1>
             <p className="text-naaya-dark/70 leading-relaxed text-sm md:text-base mb-6">
@@ -279,7 +279,7 @@ function StateInvalid() {
                     <IconXCircle />
                 </div>
             </div>
-            <h1 className="font-quicksand text-2xl font-bold text-naaya-dark mb-2">
+            <h1 className="font-heading text-2xl font-bold text-naaya-dark mb-2">
                 Lien non reconnu
             </h1>
             <p className="text-naaya-dark/70 leading-relaxed text-sm md:text-base mb-6">
@@ -312,7 +312,7 @@ function StateError({ onRetry }: { onRetry: () => void }) {
                     <IconXCircle />
                 </div>
             </div>
-            <h1 className="font-quicksand text-2xl font-bold text-naaya-dark mb-2">
+            <h1 className="font-heading text-2xl font-bold text-naaya-dark mb-2">
                 Oups, une erreur s&apos;est produite
             </h1>
             <p className="text-naaya-dark/70 leading-relaxed text-sm md:text-base mb-6">
@@ -323,7 +323,7 @@ function StateError({ onRetry }: { onRetry: () => void }) {
                 variant="secondary"
                 size="default"
                 onClick={onRetry}
-                className="w-full font-quicksand"
+                className="w-full font-body"
                 id="btn-retry-invitation"
             >
                 Réessayer

@@ -454,7 +454,7 @@ function buildDepositOrderEmail({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>${emailSubject}</title>
         </head>
-        <body style="margin: 0; padding: 0; background-color: #fffce8; font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a281f;">
+        <body style="margin: 0; padding: 0; background-color: #fffce8; font-family: 'Josefin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a281f;">
             <div style="max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 24px; border: 1px solid #fae8c8; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.04);">
                 <div style="background-color: #1a281f; padding: 32px 24px; text-align: center;">
                     <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 1px;">NAAYA</h1>
@@ -619,7 +619,7 @@ function buildOrderEmail({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>${emailSubject}</title>
         </head>
-        <body style="margin: 0; padding: 0; background-color: #fffce8; font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a281f;">
+        <body style="margin: 0; padding: 0; background-color: #fffce8; font-family: 'Josefin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a281f;">
             <div style="max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 24px; border: 1px solid #fae8c8; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.04);">
                 <div style="background-color: #1a281f; padding: 32px 24px; text-align: center;">
                     <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 1px;">NAAYA</h1>

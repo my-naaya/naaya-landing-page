@@ -21,7 +21,7 @@ export default function AbonnementContent() {
                         <Star className="w-4 h-4" />
                         Nos formules
                     </span>
-                    <h1 className="text-4xl lg:text-5xl xl:text-6xl font-quicksand font-bold text-naaya-green leading-tight mb-6">
+                    <h1 className="text-4xl lg:text-5xl xl:text-6xl font-heading font-bold text-naaya-green leading-tight mb-6">
                         Choisissez la formule qui vous ressemble
                     </h1>
                     <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
@@ -64,7 +64,7 @@ export default function AbonnementContent() {
                                     {/* Icône catalogue d'histoires */}
                                     <BookOpen className="w-6 h-6" />
                                 </div>
-                                <h2 className="text-2xl font-quicksand font-bold text-naaya-green mb-2">Abonnement naaya+</h2>
+                                <h2 className="text-2xl font-heading font-bold text-naaya-green mb-2">Abonnement naaya+</h2>
                                 <p className="text-sm text-gray-500 leading-relaxed">L&apos;essentiel pour découvrir naaya</p>
                             </div>
                             <div className="mb-8">
@@ -100,7 +100,7 @@ export default function AbonnementContent() {
                                     {/* Icône premium */}
                                     <Crown className="w-6 h-6" />
                                 </div>
-                                <h2 className="text-2xl font-quicksand font-bold text-white mb-2">Abonnement naaya premium</h2>
+                                <h2 className="text-2xl font-heading font-bold text-white mb-2">Abonnement naaya premium</h2>
                                 <p className="text-sm text-white/70 leading-relaxed">L&apos;expérience complète pour toute la famille</p>
                             </div>
                             <div className="mb-8 relative z-10">
@@ -132,7 +132,7 @@ export default function AbonnementContent() {
                                     {/* Icône boutique à la carte */}
                                     <ShoppingBag className="w-6 h-6" />
                                 </div>
-                                <h2 className="text-2xl font-quicksand font-bold text-naaya-green mb-2">Histoire à la carte</h2>
+                                <h2 className="text-2xl font-heading font-bold text-naaya-green mb-2">Histoire à la carte</h2>
                                 <p className="text-sm text-gray-500 leading-relaxed">La liberté totale, sans abonnement</p>
                             </div>
                             <div className="mb-8">

@@ -250,7 +250,7 @@ export default function StoriesGrid({
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-bold font-quicksand text-naaya-dark">
+                                <h3 className="text-base font-bold font-heading text-naaya-dark">
                                     Pack Découverte offert
                                 </h3>
                                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-naaya-green/10 text-naaya-green">
@@ -348,7 +348,7 @@ export default function StoriesGrid({
                             {/* Titre et détails */}
                             <div className="flex flex-col gap-2.5 flex-1">
                                 <div>
-                                    <h4 className="text-base font-bold text-naaya-dark truncate font-quicksand">
+                                    <h4 className="text-base font-bold text-naaya-dark truncate font-heading">
                                         {audio.titre}
                                     </h4>
                                     <div className="flex items-center justify-between text-xs text-naaya-dark/60 mt-1">

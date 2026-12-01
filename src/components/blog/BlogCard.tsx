@@ -53,7 +53,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, priority = false }) => {
                     </div>
 
                     {/* Titre */}
-                    <h3 className="text-xl sm:text-2xl font-bold text-naaya-dark group-hover:text-naaya-terracotta transition-colors font-quicksand leading-snug">
+                    <h3 className="text-xl sm:text-2xl font-bold text-naaya-dark group-hover:text-naaya-terracotta transition-colors font-heading leading-snug">
                         <Link href={`/blog/${post.slug}/`}>
                             {post.title}
                         </Link>

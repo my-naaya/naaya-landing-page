@@ -34,7 +34,7 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
               className="w-full flex items-center justify-between p-7 text-left transition-colors cursor-pointer outline-none"
               aria-expanded={isOpen}
             >
-              <h3 className="font-quicksand font-bold text-xl md:text-2xl tracking-tight transition-all duration-300 text-[var(--color-naaya-terracotta)]">
+              <h3 className="font-heading font-bold text-xl md:text-2xl tracking-tight transition-all duration-300 text-[var(--color-naaya-terracotta)]">
                 {rule.title}
               </h3>
               <div className={`flex-shrink-0 ml-4 p-2.5 rounded-full transition-all duration-500 ${
@@ -54,7 +54,7 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
               <div className="px-7 pb-8">
                 <div className="h-px w-full bg-gradient-to-right from-transparent via-[#1a281f]/5 to-transparent mb-6" />
                 <div 
-                  className="font-quicksand text-base md:text-lg text-[#1a281f] leading-relaxed rules-content prose prose-sm max-w-none"
+                  className="font-body text-base md:text-lg text-[#1a281f] leading-relaxed rules-content prose prose-sm max-w-none"
                   dangerouslySetInnerHTML={{ __html: rule.content }} 
                 />
               </div>

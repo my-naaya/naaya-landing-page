@@ -37,7 +37,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-naaya-terracotta opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-4 w-4 bg-naaya-terracotta"></span>
                 </span>
-                <p className="text-naaya-dark/60 font-quicksand font-medium text-sm">Vérification de l'accès...</p>
+                <p className="text-naaya-dark/60 font-body font-medium text-sm">Vérification de l'accès...</p>
             </div>
         );
     }

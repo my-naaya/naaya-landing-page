@@ -293,7 +293,7 @@ export default function ProfileForm() {
 
             {/* ── Informations Personnelles ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-6 font-quicksand flex justify-start md:justify-center items-center gap-2">
+                <h3 className="text-xl font-bold text-naaya-dark mb-6 font-heading flex justify-start md:justify-center items-center gap-2">
                     <UserIcon className="w-5 h-5 text-primary" />
                     mes informations
                 </h3>
@@ -394,7 +394,7 @@ export default function ProfileForm() {
 
             {/* ── Sécurité ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
+                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-heading flex justify-start md:justify-center items-center gap-2">
                     <Shield className="w-5 h-5 text-primary" />
                     sécurité
                 </h3>
@@ -415,7 +415,7 @@ export default function ProfileForm() {
 
             {/* ── Préférences — connectées à Firestore ── */}
             <section className="bg-white p-6 rounded-xl border border-black/5 shadow-sm w-full flex flex-col items-start md:items-center">
-                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-quicksand flex justify-start md:justify-center items-center gap-2">
+                <h3 className="text-xl font-bold text-naaya-dark mb-4 font-heading flex justify-start md:justify-center items-center gap-2">
                     <Settings2 className="w-5 h-5 text-primary" />
                     préférences
                 </h3>
@@ -461,7 +461,7 @@ export default function ProfileForm() {
 
             {/* ── Zone de Danger ── */}
             <section className="p-6 rounded-xl border border-red-100 bg-red-50/50 w-full flex flex-col items-start md:items-center text-left md:text-center">
-                <h3 className="text-lg font-bold text-red-600 mb-2 font-quicksand flex justify-start md:justify-center items-center gap-2">
+                <h3 className="text-lg font-bold text-red-600 mb-2 font-heading flex justify-start md:justify-center items-center gap-2">
                     <AlertTriangle className="w-5 h-5" />
                     zone de danger
                 </h3>
