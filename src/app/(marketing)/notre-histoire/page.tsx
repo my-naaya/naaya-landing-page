@@ -112,6 +112,18 @@ export default function NotreHistoirePage() {
                             <p className="text-[#1a281f]/80 leading-relaxed max-w-sm mx-auto">
                                 « Je voulais laisser un héritage à mes enfants. naaya est né de ce désir de transmission. »
                             </p>
+                            <a
+                                href="https://www.linkedin.com/in/christopher-nsiangani/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Profil LinkedIn de Christopher Nsiangani"
+                                className="mt-4 inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full text-sm font-semibold text-[#1a281f] border border-[#1a281f]/15 hover:border-[#e94e16] hover:text-[#e94e16] transition-all duration-200"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                                </svg>
+                                LinkedIn
+                            </a>
                         </div>
                         <div className="flex flex-col items-center text-center">
                             <div className="w-[200px] h-[200px] rounded-full overflow-hidden border-4 border-white shadow-xl mb-6 relative">
@@ -128,6 +140,18 @@ export default function NotreHistoirePage() {
                             <p className="text-[#1a281f]/80 leading-relaxed max-w-sm mx-auto">
                                 « Deux amis, une même vision : célébrer la diversité par le récit. »
                             </p>
+                            <a
+                                href="https://www.linkedin.com/in/ravelontsalamaswen/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Profil LinkedIn de Swen Ravelontsalama"
+                                className="mt-4 inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full text-sm font-semibold text-[#1a281f] border border-[#1a281f]/15 hover:border-[#e94e16] hover:text-[#e94e16] transition-all duration-200"
+                            >
+                                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                                </svg>
+                                LinkedIn
+                            </a>
                         </div>
                     </div>
                 </div>
