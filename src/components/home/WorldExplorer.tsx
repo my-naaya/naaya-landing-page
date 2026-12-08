@@ -25,15 +25,6 @@ const regions: Region[] = [
         audioSrc: "/audio/ambiances/afrique.m4a"
     },
     {
-        id: "maghreb",
-        name: "Maghreb",
-        flag: "🏜️",
-        storyTitle: "Le Secret des Étoiles du Sahara",
-        ambiance: "Oud chaleureux, percussions douces et brise nocturne du désert",
-        quote: "« Les caravanes avancent au rythme des légendes transmises de grand-mère en enfant, sous la voûte étoilée. »",
-        audioSrc: "/audio/ambiances/maghreb.m4a"
-    },
-    {
         id: "caraibes",
         name: "Caraïbes",
         flag: "🏝️",
