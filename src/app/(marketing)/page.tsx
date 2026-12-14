@@ -28,6 +28,7 @@ export default function Home() {
       <Hero 
         secondaryCtaText="Je découvre naaya" 
         secondaryCtaHref="/boutique/" 
+        showBackgroundPictos={true}
       />
 
       {/* ── PARTENAIRES & SOUTIENS INSTITUTIONNELS ── */}
