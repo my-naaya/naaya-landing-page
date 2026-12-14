@@ -10,6 +10,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import { useCart } from '@/contexts/CartContext';
 import Link from 'next/link';
 import { 
@@ -350,12 +351,15 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
 
                         <button
                             onClick={handleAddToCart}
-                            className={`w-full md:max-w-md py-4 px-8 rounded-full text-lg font-bold shadow-lg transition-all transform hover:-translate-y-1 cursor-pointer flex items-center justify-center gap-3 whitespace-nowrap ${
+                            className={`w-full md:max-w-md py-4 px-8 text-lg font-bold cursor-pointer gap-3 whitespace-nowrap ${HAND_DRAWN_CTA_BASE} ${
                                 addedToCart ? 'bg-green-500 text-white' : 'bg-naaya-green text-naaya-cream'
                             }`}
                         >
-                            {addedToCart ? <Check /> : <ShoppingCart />}
-                            {addedToCart ? 'Ajouté au panier !' : 'Acheter cette histoire'}
+                            <HandDrawnPillOutline strokeColor={addedToCart ? '#3c3c3b' : '#fffce8'} />
+                            <span className="relative z-10 flex items-center justify-center gap-3">
+                                {addedToCart ? <Check /> : <ShoppingCart />}
+                                {addedToCart ? 'Ajouté au panier !' : 'Acheter cette histoire'}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -447,14 +451,17 @@ export default function AudioContent({ slug, initialAudio = null }: AudioContent
                     </div>
                     <button
                         onClick={handleAddToCart}
-                        className={`flex items-center gap-2 px-6 py-3 min-h-[48px] rounded-full font-semibold text-sm shadow-sm transition-all cursor-pointer ${
+                        className={`${HAND_DRAWN_CTA_BASE} gap-2 px-6 py-3 min-h-[48px] font-semibold text-sm cursor-pointer ${
                             addedToCart
                                 ? 'bg-green-500 text-white'
-                                : 'bg-naaya-green text-naaya-cream active:scale-95'
+                                : 'bg-naaya-green text-naaya-cream'
                         }`}
                     >
-                        {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
-                        <span>{addedToCart ? 'Ajouté !' : 'Ajouter au panier'}</span>
+                        <HandDrawnPillOutline strokeColor={addedToCart ? '#3c3c3b' : '#fffce8'} />
+                        <span className="relative z-10 flex items-center gap-2">
+                            {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
+                            <span>{addedToCart ? 'Ajouté !' : 'Ajouter au panier'}</span>
+                        </span>
                     </button>
                 </div>
             </div>

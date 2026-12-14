@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export default function FeedbackSuccessPage() {
     
@@ -35,9 +36,10 @@ export default function FeedbackSuccessPage() {
 
                 <Link
                     href="/"
-                    className="inline-block w-full py-4 bg-naaya-terracotta text-white font-heading font-bold text-lg rounded-full shadow-lg hover:bg-naaya-terracotta-dark active:scale-[0.98] transition-all duration-200"
+                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center w-full py-4 bg-naaya-terracotta text-white font-heading font-bold text-lg shadow-lg hover:bg-naaya-terracotta-dark`}
                 >
-                    Retour à l&apos;accueil
+                    <HandDrawnPillOutline />
+                    <span className="relative z-10">Retour à l&apos;accueil</span>
                 </Link>
                 
                 <p className="mt-8 text-sm text-naaya-muted italic">

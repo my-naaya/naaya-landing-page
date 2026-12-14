@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import DevisForm from "./DevisForm";
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from "@/components/ui/HandDrawnPillOutline";
 import {
     ShieldCheck,
     BookOpen,
@@ -105,16 +106,18 @@ export default function ProfessionnelsPage() {
                 <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center w-full max-w-md">
                     <a
                         href="#devis"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
+                        className={`w-full sm:w-auto ${HAND_DRAWN_CTA_BASE} gap-2 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-base`}
                     >
-                        <span>Demander un devis en direct</span>
-                        <ArrowDown className="w-4 h-4" />
+                        <HandDrawnPillOutline />
+                        <span className="relative z-10">Demander un devis en direct</span>
+                        <ArrowDown className="relative z-10 w-4 h-4" />
                     </a>
                     <a
                         href="#piliers"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white hover:bg-stone-50 text-naaya-dark border border-stone-200 font-body font-semibold rounded-full transition-all text-base"
+                        className={`w-full sm:w-auto ${HAND_DRAWN_CTA_BASE} gap-2 px-8 py-4 bg-white hover:bg-stone-50 text-naaya-dark font-body font-semibold text-base`}
                     >
-                        <span>Découvrir les garanties</span>
+                        <HandDrawnPillOutline />
+                        <span className="relative z-10">Découvrir les garanties</span>
                     </a>
                 </div>
 

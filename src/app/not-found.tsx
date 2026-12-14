@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Home, ArrowLeft, Ghost } from 'lucide-react';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export default function NotFound() {
   return (
@@ -31,18 +32,20 @@ export default function NotFound() {
       <div className="flex flex-col sm:flex-row gap-4">
         <Link 
           href="/"
-          className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-naaya-terracotta/90 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 active:scale-95 whitespace-nowrap"
+          className={`${HAND_DRAWN_CTA_BASE} gap-2 px-8 py-4 bg-naaya-terracotta text-white font-bold hover:bg-naaya-terracotta/90 whitespace-nowrap`}
         >
-          <Home className="w-5 h-5" />
-          Retour à l&apos;accueil
+          <HandDrawnPillOutline />
+          <Home className="relative z-10 w-5 h-5" />
+          <span className="relative z-10">Retour à l&apos;accueil</span>
         </Link>
         
         <button 
           onClick={() => window.history.back()}
-          className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-naaya-dark font-bold rounded-full border-2 border-naaya-dark/10 hover:border-naaya-dark/30 transition-all hover:bg-white/80 whitespace-nowrap cursor-pointer"
+          className={`${HAND_DRAWN_CTA_BASE} gap-2 px-8 py-4 bg-white text-naaya-dark font-bold hover:bg-white/80 whitespace-nowrap cursor-pointer`}
         >
-          <ArrowLeft className="w-5 h-5" />
-          Page précédente
+          <HandDrawnPillOutline />
+          <ArrowLeft className="relative z-10 w-5 h-5" />
+          <span className="relative z-10">Page précédente</span>
         </button>
       </div>
 

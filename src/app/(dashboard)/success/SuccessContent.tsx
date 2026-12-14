@@ -21,6 +21,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/contexts/CartContext';
 import type { StoryCustomization } from '@/types/cart';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import {
     CheckCircle,
     Receipt,
@@ -378,18 +379,20 @@ export default function SuccessContent() {
                         {sessionId && (
                             <button
                                 onClick={() => verifySession(sessionId)}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-naaya-terracotta text-white rounded-full text-base font-semibold shadow hover:bg-naaya-terracotta/90 transition-all duration-200"
+                                className={`w-full sm:w-auto ${HAND_DRAWN_CTA_BASE} gap-2 px-6 py-3.5 bg-naaya-terracotta text-white text-base font-semibold hover:bg-naaya-terracotta/90 cursor-pointer`}
                             >
-                                <Loader2 className="w-4 h-4" />
-                                Réessayer la vérification
+                                <HandDrawnPillOutline />
+                                <Loader2 className="relative z-10 w-4 h-4" />
+                                <span className="relative z-10">Réessayer la vérification</span>
                             </button>
                         )}
                         <Link
                             href="/"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-naaya-green text-white rounded-full text-base font-semibold shadow hover:bg-naaya-green/90 transition-all duration-200"
+                            className={`w-full sm:w-auto ${HAND_DRAWN_CTA_BASE} gap-2 px-6 py-3.5 bg-naaya-green text-white text-base font-semibold hover:bg-naaya-green/90`}
                         >
-                            <Home className="w-4 h-4" />
-                            Retourner à l&apos;accueil
+                            <HandDrawnPillOutline strokeColor="#fffce8" />
+                            <Home className="relative z-10 w-4 h-4" />
+                            <span className="relative z-10">Retourner à l&apos;accueil</span>
                         </Link>
                     </div>
                 </section>
@@ -602,10 +605,11 @@ export default function SuccessContent() {
                 <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <Link
                         href="/"
-                        className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-naaya-green text-white rounded-full text-lg font-semibold shadow-lg hover:bg-naaya-green/90 transition-all duration-300 hover:-translate-y-1"
+                        className={`${HAND_DRAWN_CTA_BASE} gap-3 px-8 py-4 bg-naaya-green text-white text-lg font-semibold hover:bg-naaya-green/90`}
                     >
-                        <Home className="w-5 h-5" />
-                        Retourner à l&apos;accueil
+                        <HandDrawnPillOutline strokeColor="#fffce8" />
+                        <Home className="relative z-10 w-5 h-5" />
+                        <span className="relative z-10">Retourner à l&apos;accueil</span>
                     </Link>
                 </div>
             </section>

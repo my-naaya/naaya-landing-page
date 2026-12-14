@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Search, HelpCircle, Wrench, Package, ChevronDown, ChevronUp, MessageCircle, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import Link from 'next/link';
 
 // Données extraites de Stitch
@@ -180,9 +181,10 @@ export default function FAQClient() {
               </p>
               <a 
                 href="mailto:contact@my-naaya.com"
-                className="inline-flex items-center justify-center bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white rounded-full px-8 py-4 text-lg font-bold shadow-lg transition-transform hover:scale-105 active:scale-95"
+                className={`${HAND_DRAWN_CTA_BASE} bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white px-8 py-4 text-lg font-bold`}
               >
-                Écrivez-nous un petit mot
+                <HandDrawnPillOutline strokeColor="#fffce8" />
+                <span className="relative z-10">Écrivez-nous un petit mot</span>
               </a>
             </div>
           </div>

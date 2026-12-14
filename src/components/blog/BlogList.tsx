@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import BlogCard from './BlogCard';
 import { BLOG_POSTS, BLOG_CATEGORIES, type BlogPost } from '@/data/blogArticles';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 // ==========================================================
 // BlogList - Grille et Récit à la une
@@ -131,10 +132,11 @@ const BlogList: React.FC<BlogListProps> = ({ selectedCategory }) => {
 
                                 <Link
                                     href={`/blog/${featuredPost.slug}/`}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs sm:text-sm shadow-md transition-all font-body"
+                                    className={`${HAND_DRAWN_CTA_BASE} gap-2 px-5 py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-xs sm:text-sm font-body`}
                                 >
-                                    <span>Lire le dossier</span>
-                                    <ArrowRight className="w-4 h-4" />
+                                    <HandDrawnPillOutline />
+                                    <span className="relative z-10">Lire le dossier</span>
+                                    <ArrowRight className="relative z-10 w-4 h-4" />
                                 </Link>
                             </div>
                         </div>

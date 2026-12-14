@@ -39,6 +39,7 @@ import {
 import ShopWaitlistSection from '@/components/shop/ShopWaitlistSection';
 import ShopFaqSection from '@/components/shop/ShopFaqSection';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export interface AudioStory {
     id: string;
@@ -359,18 +360,20 @@ export default function ShopContent({
                             <div className="flex flex-row items-center gap-2.5 sm:gap-4 pt-2 flex-nowrap">
                                 <a
                                     href="#liste-attente"
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 md:px-7 py-3 sm:py-3.5 rounded-full font-body font-bold text-xs sm:text-sm md:text-base shadow-lg transition-all transform hover:-translate-y-0.5 bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 min-h-[46px] sm:min-h-[50px] cursor-pointer whitespace-nowrap shrink-0"
+                                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 md:px-7 py-3 sm:py-3.5 font-body font-bold text-xs sm:text-sm md:text-base shadow-lg bg-naaya-terracotta text-white hover:bg-naaya-terracotta/90 min-h-[46px] sm:min-h-[50px] whitespace-nowrap shrink-0`}
                                 >
-                                    <span>Rejoindre la liste d&apos;attente</span>
-                                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+                                    <HandDrawnPillOutline />
+                                    <span className="relative z-10">Rejoindre la liste d&apos;attente</span>
+                                    <ArrowRight className="relative z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                                 </a>
 
                                 <Link 
                                     href="/produits/boite-histoire-naaya/" 
-                                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-naaya-dark font-body font-bold px-3.5 sm:px-5 md:px-6 py-3 sm:py-3.5 rounded-full hover:bg-naaya-green hover:text-naaya-cream transition-all border border-naaya-dark/10 shadow-sm min-h-[46px] sm:min-h-[50px] text-center whitespace-nowrap text-xs sm:text-sm md:text-base shrink-0"
+                                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-naaya-dark font-body font-bold px-3.5 sm:px-5 md:px-6 py-3 sm:py-3.5 hover:bg-naaya-green hover:text-naaya-cream shadow-sm min-h-[46px] sm:min-h-[50px] text-center whitespace-nowrap text-xs sm:text-sm md:text-base shrink-0`}
                                 >
-                                    <span>Découvrir la conteuse naaya</span>
-                                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+                                    <HandDrawnPillOutline />
+                                    <span className="relative z-10">Découvrir la conteuse naaya</span>
+                                    <ArrowRight className="relative z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                                 </Link>
                             </div>
 
@@ -644,21 +647,22 @@ export default function ShopContent({
                                                     image: story.cover_image,
                                                 })}
                                                 aria-label={`Ajouter ${story.title} au panier`}
-                                                className={`px-4 py-2.5 rounded-full text-xs font-body font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ${
+                                                className={`${HAND_DRAWN_CTA_BASE} px-4 py-2.5 text-xs font-body font-bold flex items-center gap-1.5 shadow-sm ${
                                                     isAdded
                                                         ? 'bg-green-600 text-white'
-                                                        : 'bg-naaya-green text-naaya-cream hover:bg-naaya-terracotta hover:text-white active:scale-95'
+                                                        : 'bg-naaya-green text-naaya-cream hover:bg-naaya-terracotta hover:text-white'
                                                 }`}
                                             >
+                                                <HandDrawnPillOutline strokeColor="#fffce8" />
                                                 {isAdded ? (
                                                     <>
-                                                        <Check className="w-4 h-4" />
-                                                        <span>Ajouté !</span>
+                                                        <Check className="relative z-10 w-4 h-4" />
+                                                        <span className="relative z-10">Ajouté !</span>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <ShoppingCart className="w-4 h-4" />
-                                                        <span>Ajouter</span>
+                                                        <ShoppingCart className="relative z-10 w-4 h-4" />
+                                                        <span className="relative z-10">Ajouter</span>
                                                     </>
                                                 )}
                                             </button>
@@ -685,9 +689,10 @@ export default function ShopContent({
                                     setSelectedMoment('all');
                                     setSelectedDuration('all');
                                 }}
-                                className="px-6 py-2.5 rounded-full bg-naaya-dark text-naaya-cream text-xs font-bold font-body cursor-pointer"
+                                className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center px-6 py-2.5 bg-naaya-dark text-naaya-cream text-xs font-bold font-body`}
                             >
-                                Réinitialiser les filtres
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <span className="relative z-10">Réinitialiser les filtres</span>
                             </button>
                         </div>
                     )}

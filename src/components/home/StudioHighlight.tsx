@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Sparkles, Wand2, BookOpen, ArrowRight, HeartHandshake, PackageCheck } from 'lucide-react';
 import { trackStudioCtaClicked } from '@/lib/analytics';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export default function StudioHighlight() {
     const handleCtaClick = () => {
@@ -104,10 +105,11 @@ export default function StudioHighlight() {
                     <Link
                         href="/studio"
                         onClick={handleCtaClick}
-                        className="w-full sm:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold rounded-full shadow-lg shadow-naaya-terracotta/25 hover:shadow-xl hover:-translate-y-0.5 transition-all text-base"
+                        className={`w-full sm:w-auto flex-shrink-0 ${HAND_DRAWN_CTA_BASE} gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-base`}
                     >
-                        <span>Personnaliser une conteuse</span>
-                        <ArrowRight className="w-5 h-5" />
+                        <HandDrawnPillOutline />
+                        <span className="relative z-10">Personnaliser une conteuse</span>
+                        <ArrowRight className="relative z-10 w-5 h-5" />
                     </Link>
                 </div>
             </div>

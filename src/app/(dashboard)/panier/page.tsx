@@ -18,6 +18,7 @@ import Image from 'next/image';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/contexts/CartContext';
 import type { CartItem } from '@/types/cart';
 import { stories } from '@/data/stories';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import {
     X,
     Minus,
@@ -140,9 +141,10 @@ export default function PanierPage() {
                 ) : (
                     <Link
                         href="/checkout"
-                        className="w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 active:scale-[0.98] transition-all shadow-lg font-body tracking-wide flex items-center justify-center gap-2"
+                        className={`w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] text-base hover:bg-naaya-green/90 font-body tracking-wide gap-2 ${HAND_DRAWN_CTA_BASE}`}
                     >
-                        <span>Passer Commande</span>
+                        <HandDrawnPillOutline strokeColor="#fffce8" />
+                        <span className="relative z-10">Passer Commande</span>
                     </Link>
                 )}
             </div>
@@ -548,9 +550,10 @@ function OrderSummary({
             ) : (
                 <Link 
                     href="/checkout"
-                    className="hidden lg:flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform items-center justify-center"
+                    className={`hidden lg:inline-flex w-full bg-naaya-green text-naaya-cream font-bold py-4 min-h-[48px] text-base hover:bg-naaya-green/90 font-body tracking-wide ${HAND_DRAWN_CTA_BASE}`}
                 >
-                    Passer Commande
+                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                    <span className="relative z-10">Passer Commande</span>
                 </Link>
             )}
 
@@ -629,10 +632,11 @@ function EmptyCart() {
                 {/* Bouton CTA */}
                 <Link
                     href="/boutique/"
-                    className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide hover:shadow-xl hover:-translate-y-0.5 transform"
+                    className={`${HAND_DRAWN_CTA_BASE} gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 text-base hover:bg-naaya-green/90 font-body tracking-wide`}
                 >
-                    <BookOpen className="w-5 h-5" />
-                    Découvrir la boîte naaya
+                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                    <BookOpen className="relative z-10 w-5 h-5" />
+                    <span className="relative z-10">Découvrir la boîte naaya</span>
                 </Link>
 
                 {/* Lien retour */}

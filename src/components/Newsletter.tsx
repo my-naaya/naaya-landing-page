@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { IconHeart } from './Icons';
 import { toast } from 'sonner';
 import { subscribeToNewsletter } from '@/services/newsletter';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 const Newsletter: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -126,16 +127,19 @@ const Newsletter: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={status === 'loading'}
-                                    className="px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-500 text-white font-bold rounded-full shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:transform-none disabled:cursor-wait whitespace-nowrap flex items-center justify-center gap-2 text-base md:text-lg font-heading"
+                                    className={`${HAND_DRAWN_CTA_BASE} px-6 py-3 md:px-8 md:py-4 bg-naaya-terracotta hover:bg-naaya-terracotta-dark disabled:bg-gray-500 text-white font-bold disabled:transform-none disabled:cursor-wait whitespace-nowrap gap-2 text-base md:text-lg font-heading`}
                                 >
-                                    {status === 'loading' ? (
-                                        <>
-                                            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                            <span>Envoi...</span>
-                                        </>
-                                    ) : (
-                                        "Je m'inscris"
-                                    )}
+                                    <HandDrawnPillOutline />
+                                    <span className="relative z-10 flex items-center justify-center gap-2">
+                                        {status === 'loading' ? (
+                                            <>
+                                                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                                <span>Envoi...</span>
+                                            </>
+                                        ) : (
+                                            "Je m'inscris"
+                                        )}
+                                    </span>
                                 </button>
                             </div>
                         </form>

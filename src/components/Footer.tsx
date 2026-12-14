@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import { usePathname } from 'next/navigation';
 
 const Footer: React.FC = () => {
@@ -130,9 +131,10 @@ const Footer: React.FC = () => {
                             <a
                                 href="#newsletter"
                                 onClick={(e) => handleScroll(e, 'newsletter')}
-                                className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-naaya-terracotta-dark transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm font-heading"
+                                className={`${HAND_DRAWN_CTA_BASE} px-6 py-3 bg-naaya-terracotta text-white font-bold hover:bg-naaya-terracotta-dark text-sm font-heading`}
                             >
-                                Soutenir le projet
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">Soutenir le projet</span>
                             </a>
                         </div>
                     </div>
@@ -264,9 +266,10 @@ const Footer: React.FC = () => {
                         </ul>
                         <Link
                             href="/blog#newsletter"
-                            className="inline-flex items-center px-6 py-3 bg-naaya-terracotta text-white font-bold rounded-full hover:bg-naaya-terracotta-dark transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 text-sm font-heading"
+                            className={`${HAND_DRAWN_CTA_BASE} px-6 py-3 bg-naaya-terracotta text-white font-bold hover:bg-naaya-terracotta-dark text-sm font-heading`}
                         >
-                            Newsletter
+                            <HandDrawnPillOutline />
+                            <span className="relative z-10">Newsletter</span>
                         </Link>
                     </div>
                 </div>

@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useCart } from '@/contexts/CartContext';
@@ -329,23 +330,26 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                 {isInStock ? (
                                     <button
                                         onClick={handleAddToCart}
-                                        className={`group flex items-center justify-center gap-3 px-8 py-4 rounded-full text-lg font-semibold shadow-sm transition-all transform hover:-translate-y-1 cursor-pointer whitespace-nowrap ${addedToCart
-                                            ? 'bg-green-500 text-white shadow-green-500/30'
+                                        className={`group ${HAND_DRAWN_CTA_BASE} gap-3 px-8 py-4 text-lg font-semibold cursor-pointer whitespace-nowrap ${addedToCart
+                                            ? 'bg-green-500 text-white'
                                             : 'bg-naaya-green hover:brightness-110 text-naaya-cream animate-soft-pulse'
                                             }`}
                                     >
-                                        {addedToCart ? (
-                                            <>
-                                                <Check className="w-5 h-5" />
-                                                Ajouté !
-                                            </>
-                                        ) : (
-                                            <>
-                                                <ShoppingCart className="w-5 h-5" />
-                                                Ajouter au panier
-                                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                                            </>
-                                        )}
+                                        <HandDrawnPillOutline strokeColor={addedToCart ? '#3c3c3b' : '#fffce8'} />
+                                        <span className="relative z-10 flex items-center justify-center gap-3">
+                                            {addedToCart ? (
+                                                <>
+                                                    <Check className="w-5 h-5" />
+                                                    Ajouté !
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ShoppingCart className="w-5 h-5" />
+                                                    Ajouter au panier
+                                                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                                </>
+                                            )}
+                                        </span>
                                     </button>
                                 ) : (
                                     <button
@@ -623,9 +627,12 @@ export default function ProductContent({ slug }: ProductContentProps) {
                                     <span className="text-naaya-green font-bold">à partir de 10,99€ / mois</span>
                                 </div>
                             </div>
-                            <button className="bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 px-10 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer mx-auto">
-                                En savoir plus
-                                <ArrowRight className="w-4 h-4" />
+                            <button className={`${HAND_DRAWN_CTA_BASE} bg-naaya-green hover:bg-naaya-green/90 text-white font-semibold py-4 px-10 gap-2 cursor-pointer mx-auto`}>
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <span className="relative z-10 flex items-center gap-2">
+                                    En savoir plus
+                                    <ArrowRight className="w-4 h-4" />
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -663,13 +670,16 @@ export default function ProductContent({ slug }: ProductContentProps) {
                         </div>
                         <button
                             onClick={handleAddToCart}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm shadow-sm transition-all cursor-pointer ${addedToCart
+                            className={`${HAND_DRAWN_CTA_BASE} gap-2 px-6 py-3 font-semibold text-sm cursor-pointer ${addedToCart
                                 ? 'bg-green-500 text-white'
                                 : 'bg-naaya-green text-naaya-cream hover:brightness-110'
                                 }`}
                         >
-                            {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
-                            {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
+                            <HandDrawnPillOutline strokeColor={addedToCart ? '#3c3c3b' : '#fffce8'} />
+                            <span className="relative z-10 flex items-center gap-2">
+                                {addedToCart ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
+                                {addedToCart ? 'Ajouté !' : 'Ajouter au panier'}
+                            </span>
                         </button>
                     </div>
                     {/* Badge Klarna mobile */}

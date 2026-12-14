@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from "@/components/ui/HandDrawnPillOutline";
 import {
     CheckCircle2,
     Send,
@@ -301,19 +302,22 @@ export default function DevisForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-base rounded-full shadow-lg shadow-naaya-terracotta/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className={`w-full sm:w-auto ${HAND_DRAWN_CTA_BASE} gap-2.5 px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-base disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer`}
                 >
-                    {isLoading ? (
-                        <>
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                            <span>Transmission de votre devis...</span>
-                        </>
-                    ) : (
-                        <>
-                            <span>Recevoir mon devis officiel (24h)</span>
-                            <Send className="w-4 h-4" />
-                        </>
-                    )}
+                    <HandDrawnPillOutline />
+                    <span className="relative z-10 flex items-center justify-center gap-2.5">
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <span>Transmission de votre devis...</span>
+                            </>
+                        ) : (
+                            <>
+                                <span>Recevoir mon devis officiel (24h)</span>
+                                <Send className="w-4 h-4" />
+                            </>
+                        )}
+                    </span>
                 </button>
             </div>
 

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ShoppingBag, Sparkles } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 const Nav: React.FC = () => {
     const pathname = usePathname();
@@ -70,11 +71,12 @@ const Nav: React.FC = () => {
                     <a
                         href="#newsletter"
                         onClick={(e) => handleScroll(e, 'newsletter')}
-                        className="inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 font-heading whitespace-nowrap"
+                        className={`${HAND_DRAWN_CTA_BASE} gap-2 px-4 py-2 sm:px-6 sm:py-2.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-xs sm:text-sm font-heading whitespace-nowrap`}
                         aria-label="Soutenir le projet sur Ulule"
                     >
-                        <span>Soutenir le projet</span>
-                        <Sparkles className="w-3.5 h-3.5 text-naaya-yellow hidden sm:inline-block" />
+                        <HandDrawnPillOutline />
+                        <span className="relative z-10">Soutenir le projet</span>
+                        <Sparkles className="relative z-10 w-3.5 h-3.5 text-naaya-yellow hidden sm:inline-block" />
                     </a>
                 </div>
             </nav>
@@ -144,9 +146,10 @@ const Nav: React.FC = () => {
                     <Link
                         href="/#reservation"
                         onClick={(e) => handleScroll(e, 'reservation')}
-                        className="hidden sm:inline-flex px-4 py-2 md:px-6 md:py-2.5 bg-naaya-terracotta text-white rounded-full font-bold text-xs md:text-sm hover:bg-naaya-terracotta-dark transition-all shadow-sm hover:shadow-md font-heading min-h-[40px] items-center justify-center"
+                        className={`hidden sm:inline-flex ${HAND_DRAWN_CTA_BASE} px-4 py-2 md:px-6 md:py-2.5 bg-naaya-terracotta text-white font-bold text-xs md:text-sm hover:bg-naaya-terracotta-dark font-heading min-h-[40px]`}
                     >
-                        Pré-commander
+                        <HandDrawnPillOutline />
+                        <span className="relative z-10">Pré-commander</span>
                     </Link>
 
                     {/* Bouton Menu Mobile (Cible tactile 48x48px) */}
@@ -193,9 +196,10 @@ const Nav: React.FC = () => {
                         <Link
                             href="/#reservation"
                             onClick={(e) => handleScroll(e, 'reservation')}
-                            className="mt-3 text-center py-4 bg-naaya-terracotta text-white rounded-full font-bold text-base shadow-md font-heading min-h-[48px] flex items-center justify-center"
+                            className={`mt-3 text-center py-4 bg-naaya-terracotta text-white font-bold text-base font-heading min-h-[48px] ${HAND_DRAWN_CTA_BASE}`}
                         >
-                            Pré-commander la boîte
+                            <HandDrawnPillOutline />
+                            <span className="relative z-10">Pré-commander la boîte</span>
                         </Link>
                     </div>
                 </div>

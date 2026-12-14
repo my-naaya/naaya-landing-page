@@ -6,6 +6,7 @@
 import { useState } from 'react';
 // Remplacement des Material Icons par Lucide React
 import { Star, BookOpen, Crown, ShoppingBag, CheckCircle } from 'lucide-react';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export default function AbonnementContent() {
     const [isAnnual, setIsAnnual] = useState(false);
@@ -84,8 +85,9 @@ export default function AbonnementContent() {
                                     </li>
                                 ))}
                             </ul>
-                            <button className="w-full py-4 rounded-full border-2 border-naaya-green text-naaya-green font-semibold text-lg hover:bg-naaya-green hover:text-white transition-colors duration-300 cursor-pointer">
-                                Je m&apos;abonne
+                            <button className={`w-full py-4 ${HAND_DRAWN_CTA_BASE} bg-white text-naaya-green font-semibold text-lg hover:bg-naaya-green hover:text-white cursor-pointer`}>
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">Je m&apos;abonne</span>
                             </button>
                         </div>
 
@@ -120,8 +122,9 @@ export default function AbonnementContent() {
                                     </li>
                                 ))}
                             </ul>
-                            <button className="w-full py-4 rounded-full bg-naaya-yellow text-naaya-green font-bold text-lg hover:bg-naaya-yellow/90 transition-colors duration-300 cursor-pointer shadow-lg relative z-10">
-                                Choisir premium
+                            <button className={`w-full py-4 ${HAND_DRAWN_CTA_BASE} bg-naaya-yellow text-naaya-green font-bold text-lg hover:bg-naaya-yellow/90 cursor-pointer z-10`}>
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <span className="relative z-10">Choisir premium</span>
                             </button>
                         </div>
 
@@ -150,8 +153,9 @@ export default function AbonnementContent() {
                                     </li>
                                 ))}
                             </ul>
-                            <button className="w-full py-4 rounded-full border-2 border-naaya-green text-naaya-green font-semibold text-lg hover:bg-naaya-green hover:text-white transition-colors duration-300 cursor-pointer">
-                                Découvrir le catalogue
+                            <button className={`w-full py-4 ${HAND_DRAWN_CTA_BASE} bg-white text-naaya-green font-semibold text-lg hover:bg-naaya-green hover:text-white cursor-pointer`}>
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">Découvrir le catalogue</span>
                             </button>
                         </div>
 

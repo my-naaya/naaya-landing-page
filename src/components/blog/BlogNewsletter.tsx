@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Sparkles, Check, Mail, User, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { subscribeToNewsletter } from '@/services/newsletter';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 // ==========================================================
 // BlogNewsletter - Point de capture liste d'attente (Crowdfunding)
@@ -154,9 +155,10 @@ const BlogNewsletter: React.FC = () => {
                                 <div className="pt-2">
                                     <Link
                                         href="/boutique/"
-                                        className="inline-block px-6 py-3 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all shadow-sm font-body"
+                                        className={`${HAND_DRAWN_CTA_BASE} px-6 py-3 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-xs uppercase tracking-wider font-body`}
                                     >
-                                        Découvrir notre boutique
+                                        <HandDrawnPillOutline />
+                                        <span className="relative z-10">Découvrir notre boutique</span>
                                     </Link>
                                 </div>
                             </div>
@@ -250,16 +252,19 @@ const BlogNewsletter: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={status === 'loading'}
-                                    className="w-full py-3.5 px-6 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 font-body cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className={`w-full py-3.5 px-6 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-sm gap-2 font-body cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${HAND_DRAWN_CTA_BASE}`}
                                 >
-                                    {status === 'loading' ? (
-                                        <span>Inscription en cours...</span>
-                                    ) : (
-                                        <>
-                                            <span>{"Rejoindre la liste d'attente"}</span>
-                                            <span>→</span>
-                                        </>
-                                    )}
+                                    <HandDrawnPillOutline />
+                                    <span className="relative z-10 flex items-center justify-center gap-2">
+                                        {status === 'loading' ? (
+                                            <span>Inscription en cours...</span>
+                                        ) : (
+                                            <>
+                                                <span>{"Rejoindre la liste d'attente"}</span>
+                                                <span>→</span>
+                                            </>
+                                        )}
+                                    </span>
                                 </button>
 
                                 <p className="text-[11px] text-center text-naaya-dark/60 font-medium">

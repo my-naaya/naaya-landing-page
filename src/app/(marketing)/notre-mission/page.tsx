@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 // Remplacement des Material Icons par Lucide React
 import { Infinity as InfinityIcon, Users, Accessibility, Recycle, Handshake, ArrowRight } from 'lucide-react';
 
@@ -156,10 +157,11 @@ export default function NotreMissionPage() {
                             <div className="pt-4">
                                 <Link
                                     href="/boutique/"
-                                    className="inline-flex items-center gap-2 bg-text-main text-white px-8 py-3 rounded-full font-bold hover:bg-naaya-terracotta transition-colors"
+                                    className={`${HAND_DRAWN_CTA_BASE} gap-2 bg-text-main text-white px-8 py-3 font-bold hover:bg-naaya-terracotta`}
                                 >
-                                    Découvrir la boîte naaya
-                                    <ArrowRight className="w-4 h-4" />
+                                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                                    <span className="relative z-10">Découvrir la boîte naaya</span>
+                                    <ArrowRight className="relative z-10 w-4 h-4" />
                                 </Link>
                             </div>
                         </div>

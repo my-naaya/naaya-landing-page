@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { Sparkles, Check, ShieldCheck, Mail, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { subscribeToNewsletter } from '@/services/newsletter';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 interface ShopWaitlistSectionProps {
     className?: string;
@@ -213,16 +214,19 @@ export default function ShopWaitlistSection({ className = '' }: ShopWaitlistSect
                             <button
                                 type="submit"
                                 disabled={status === 'loading'}
-                                className="px-8 py-4 rounded-full bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-sm sm:text-base shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+                                className={`${HAND_DRAWN_CTA_BASE} px-8 py-4 bg-naaya-terracotta hover:bg-naaya-terracotta/90 text-white font-body font-bold text-sm sm:text-base disabled:opacity-60 cursor-pointer gap-2`}
                             >
-                                {status === 'loading' ? (
-                                    <>
-                                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        <span>Inscription en cours...</span>
-                                    </>
-                                ) : (
-                                    <span>Rejoindre la liste d&apos;attente</span>
-                                )}
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <span className="relative z-10 flex items-center justify-center gap-2">
+                                    {status === 'loading' ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            <span>Inscription en cours...</span>
+                                        </>
+                                    ) : (
+                                        <span>Rejoindre la liste d&apos;attente</span>
+                                    )}
+                                </span>
                             </button>
 
                             <div className="flex items-center gap-2 text-xs font-body font-normal text-white/60">

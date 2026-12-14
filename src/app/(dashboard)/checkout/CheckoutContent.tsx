@@ -19,6 +19,7 @@ import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup, FacebookAuthProvider, type AuthError, onAuthStateChanged, signOut } from 'firebase/auth';
 import { createCheckoutSession, type StripeCheckoutItem } from '@/services/stripe';
 import { ShoppingCart, ShoppingBag, User, Home, Store, ArrowRight, Lock, CheckCircle, Mail, Sparkles, AlertCircle } from 'lucide-react';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 export default function CheckoutContent() {
     const { items, totalPrice, totalItems } = useCart();
@@ -242,10 +243,11 @@ export default function CheckoutContent() {
                     </p>
                     <Link
                         href="/panier"
-                        className="inline-flex items-center gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 rounded-full text-base hover:bg-naaya-green/90 transition-all shadow-lg font-body tracking-wide"
+                        className={`${HAND_DRAWN_CTA_BASE} gap-2 bg-naaya-green text-naaya-cream font-bold px-8 py-4 text-base hover:bg-naaya-green/90 font-body tracking-wide`}
                     >
-                        <ShoppingBag className="w-5 h-5" />
-                        Voir mon panier
+                        <HandDrawnPillOutline strokeColor="#fffce8" />
+                        <ShoppingBag className="relative z-10 w-5 h-5" />
+                        <span className="relative z-10">Voir mon panier</span>
                     </Link>
                 </div>
             </div>

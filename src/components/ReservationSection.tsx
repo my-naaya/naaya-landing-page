@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/contexts/CartContext';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import { 
     Sparkles, 
     Check, 
@@ -188,11 +189,12 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                 type="button"
                                 onClick={handleReserveDeposit}
                                 disabled={loadingOption !== null}
-                                className="w-full py-4 px-6 rounded-full bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base sm:text-lg shadow-[0_10px_20px_-10px_rgba(233,102,82,0.6)] hover:shadow-[0_16px_28px_-8px_rgba(233,102,82,0.7)] transition-all transform hover:-translate-y-0.5 active:scale-[0.98] font-heading flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                                className={`w-full py-4 px-6 ${HAND_DRAWN_CTA_BASE} bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base sm:text-lg font-heading gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed`}
                                 aria-label="Réserver ma naaya avec 30 € d'acompte aujourd'hui"
                             >
-                                <CreditCard className="w-5 h-5 text-naaya-yellow" />
-                                <span>{loadingOption === 'deposit' ? 'Préparation...' : 'Réserver pour 30 €'}</span>
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <CreditCard className="relative z-10 w-5 h-5 text-naaya-yellow" />
+                                <span className="relative z-10">{loadingOption === 'deposit' ? 'Préparation...' : 'Réserver pour 30 €'}</span>
                             </button>
                             <p className="text-center text-xs text-naaya-cream/60 mt-2.5">
                                 Solde de 39,99 € appelé ultérieurement · Délai 30 jours (CGV art. 5)

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import { 
     Moon, 
     Sparkles, 
@@ -370,11 +371,12 @@ const ComparisonTable: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setIsTableExpanded(!isTableExpanded)}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-naaya-border text-xs sm:text-sm font-bold text-naaya-dark hover:border-naaya-terracotta transition-colors shrink-0"
+                            className={`${HAND_DRAWN_CTA_BASE} gap-2 px-5 py-2.5 bg-white text-xs sm:text-sm font-bold text-naaya-dark shrink-0 cursor-pointer`}
                             aria-expanded={isTableExpanded}
                         >
-                            <span>{isTableExpanded ? "Masquer le tableau" : "Afficher les 7 critères"}</span>
-                            {isTableExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                            <HandDrawnPillOutline />
+                            <span className="relative z-10">{isTableExpanded ? "Masquer le tableau" : "Afficher les 7 critères"}</span>
+                            {isTableExpanded ? <ChevronUp className="relative z-10 w-4 h-4" /> : <ChevronDown className="relative z-10 w-4 h-4" />}
                         </button>
                     </div>
 

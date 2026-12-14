@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import Image from 'next/image';
 // Remplacement des Material Icons par Lucide React
 import { Quote, Leaf, Radio, BookOpen, Sprout } from 'lucide-react';
@@ -206,9 +207,10 @@ export default function NotreHistoirePage() {
                             </p>
                             <Link
                                 href="/boutique/"
-                                className="inline-block bg-white text-naaya-terracotta-dark px-10 py-5 rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-lg cursor-pointer"
+                                className={`${HAND_DRAWN_CTA_BASE} bg-white text-naaya-terracotta-dark px-10 py-5 font-bold text-xl cursor-pointer`}
                             >
-                                Offrir une histoire à mon enfant
+                                <HandDrawnPillOutline />
+                                <span className="relative z-10">Offrir une histoire à mon enfant</span>
                             </Link>
                         </div>
                     </div>

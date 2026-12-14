@@ -21,6 +21,7 @@ import {
     type BlogPost,
 } from '@/data/blogArticles';
 import BlogCard from '@/components/blog/BlogCard';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 // ==========================================================
 // Route dynamique d'article : /blog/[slug]/
@@ -402,32 +403,36 @@ export default async function BlogPostPage({ params }: PageProps) {
                         <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                             <Link
                                 href="/boutique/"
-                                className="inline-block px-7 py-3.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl font-body text-sm uppercase tracking-wider"
+                                className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center px-7 py-3.5 bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold shadow-lg hover:shadow-xl font-body text-sm uppercase tracking-wider`}
                             >
-                                Découvrir la boutique naaya
+                                <HandDrawnPillOutline strokeColor="#fffce8" />
+                                <span className="relative z-10">Découvrir la boutique naaya</span>
                             </Link>
                             {(article.categorySlug === 'rituel-du-coucher' || article.categorySlug === 'vie-sans-ecran') && (
                                 <Link
                                     href="/boutique/age-3-5-ans/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
+                                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold font-body text-sm`}
                                 >
-                                    Sélection 3-5 ans
+                                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                                    <span className="relative z-10">Sélection 3-5 ans</span>
                                 </Link>
                             )}
                             {(article.categorySlug === 'imagination-developpement' || article.categorySlug === 'histoires-contes-du-monde') && (
                                 <Link
                                     href="/boutique/age-6-8-ans/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
+                                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold font-body text-sm`}
                                 >
-                                    Sélection 6-8 ans
+                                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                                    <span className="relative z-10">Sélection 6-8 ans</span>
                                 </Link>
                             )}
                             {article.categorySlug === 'coulisses-naaya' && (
                                 <Link
                                     href="/produits/boite-histoire-naaya/"
-                                    className="inline-block px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full transition-all border border-white/25 font-body text-sm"
+                                    className={`${HAND_DRAWN_CTA_BASE} inline-flex items-center justify-center px-6 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold font-body text-sm`}
                                 >
-                                    Voir la fiche conteuse
+                                    <HandDrawnPillOutline strokeColor="#fffce8" />
+                                    <span className="relative z-10">Voir la fiche conteuse</span>
                                 </Link>
                             )}
                         </div>

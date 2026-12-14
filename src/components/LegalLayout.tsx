@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 
 interface LegalLayoutProps {
     title: string;
@@ -46,9 +47,10 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, children, lastUpdated 
                     <div className="mt-20 pt-12 border-t border-naaya-cream flex flex-col items-center gap-6">
                         <Link
                             href="/"
-                            className="px-8 py-3 bg-naaya-cream text-naaya-dark font-bold rounded-full hover:bg-naaya-terracotta hover:text-white transition-all shadow-sm font-heading"
+                            className={`${HAND_DRAWN_CTA_BASE} px-8 py-3 bg-naaya-cream text-naaya-dark font-bold hover:bg-naaya-terracotta hover:text-white font-heading`}
                         >
-                            Retour à l'accueil
+                            <HandDrawnPillOutline />
+                            <span className="relative z-10">Retour à l&apos;accueil</span>
                         </Link>
                         <p className="text-xs text-naaya-dark/40 font-sans">Document officiel de naaya SAS</p>
                     </div>
