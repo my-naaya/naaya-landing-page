@@ -165,21 +165,21 @@ export async function POST(req: NextRequest) {
 <body style="margin:0; padding:40px 20px; background-color:#fffce8; font-family: sans-serif;">
   <table width="600" align="center" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:20px; box-shadow: 0 4px 30px rgba(0,0,0,0.08); overflow:hidden;">
     <tr>
-      <td style="background-color:#e94e16; padding: 40px; text-align:center;">
+      <td style="background-color:#e96652; padding: 40px; text-align:center;">
         <h1 style="margin:0; color:#ffffff; font-size:24px;">✨ La surprise magique de ${firstName} !</h1>
       </td>
     </tr>
     <tr>
       <td style="padding: 40px;">
-        <p style="color:#1a281f; font-size:16px;">Bonjour,</p>
-        <p style="color:#1a281f; font-size:16px;">Voici le court conte généré spécialement pour vous sur le thème <strong>${theme}</strong> (Culture: ${culture}).</p>
-        <p style="color:#1a281f; font-size:16px; font-style:italic; padding:15px; background-color:#f9f9f9; border-left:4px solid #e94e16;">
+        <p style="color:#3c3c3b; font-size:16px;">Bonjour,</p>
+        <p style="color:#3c3c3b; font-size:16px;">Voici le court conte généré spécialement pour vous sur le thème <strong>${theme}</strong> (Culture: ${culture}).</p>
+        <p style="color:#3c3c3b; font-size:16px; font-style:italic; padding:15px; background-color:#fffce8; border-left:4px solid #e96652;">
           "${storyText}"
         </p>
         <div style="text-align:center; margin: 30px 0;">
-          <a href="${signedUrl}" style="background-color:#e94e16; color:#ffffff; text-decoration:none; padding:16px 40px; border-radius:50px; font-weight:bold;">🎧 Écouter l'audio</a>
+          <a href="${signedUrl}" style="background-color:#e96652; color:#ffffff; text-decoration:none; padding:16px 40px; border-radius:50px; font-weight:bold;">🎧 Écouter l'audio</a>
         </div>
-        <p style="color:#888; font-size:13px; text-align:center;">Le lien est valable 7 jours.</p>
+        <p style="color:#6f6f6e; font-size:13px; text-align:center;">Le lien est valable 7 jours.</p>
       </td>
     </tr>
   </table>

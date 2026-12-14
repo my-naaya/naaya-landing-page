@@ -4,20 +4,20 @@ import React from 'react';
 import { MicrophoneStageIcon, HeadphonesIcon, CloudArrowDownIcon } from './Icons';
 
 const IllusListen = () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
-        <HeadphonesIcon size={72} color="#e94e16" />
+    <div className="w-full h-full flex items-center justify-center bg-naaya-cyan-100 rounded-full">
+        <HeadphonesIcon size={72} color="#0d7396" />
     </div>
 );
 
 const IllusCreate = () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
-        <MicrophoneStageIcon size={72} color="#e94e16" />
+    <div className="w-full h-full flex items-center justify-center bg-naaya-coral-100 rounded-full">
+        <MicrophoneStageIcon size={72} color="#e96652" />
     </div>
 );
 
 const IllusRenew = () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#fffce8] rounded-full">
-        <CloudArrowDownIcon size={72} color="#e94e16" />
+    <div className="w-full h-full flex items-center justify-center bg-naaya-emerald-100 rounded-full">
+        <CloudArrowDownIcon size={72} color="#2d6831" />
     </div>
 );
 
@@ -45,8 +45,8 @@ const HowItWorks: React.FC = () => {
 
     return (
         <section id="how-it-works" className="scroll-mt-24 py-16 md:py-32 bg-naaya-cream relative overflow-hidden">
-            <div className="absolute top-20 right-0 w-64 h-64 bg-naaya-sage/30 rounded-full blur-[80px]"></div>
-            <div className="absolute bottom-20 left-0 w-96 h-96 bg-naaya-terracotta/10 rounded-full blur-[80px]"></div>
+            <div className="absolute top-20 right-0 w-64 h-64 bg-naaya-yellow/40 rounded-full blur-[80px]"></div>
+            <div className="absolute bottom-20 left-0 w-96 h-96 bg-naaya-coral-200/25 rounded-full blur-[80px]"></div>
 
             <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
                 <div className="text-left md:text-center mb-12 md:mb-20">
@@ -57,7 +57,7 @@ const HowItWorks: React.FC = () => {
                 <div className="relative grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
                     <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-24 z-0 pointer-events-none">
                         <svg className="w-full h-full" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0,40 C100,0 200,80 300,40 S 500,0 600,40" stroke="#f6deae" strokeWidth="4" strokeDasharray="12 8" fill="none" className="w-full" />
+                            <path d="M0,40 C100,0 200,80 300,40 S 500,0 600,40" stroke="#fbe09f" strokeWidth="4" strokeDasharray="12 8" fill="none" className="w-full" />
                         </svg>
                     </div>
 

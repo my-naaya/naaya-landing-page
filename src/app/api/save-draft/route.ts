@@ -76,25 +76,25 @@ export async function POST(req: NextRequest) {
                         to: [{ email: cleanedEmail, name: cleanedChildName }],
                         subject: `✨ Votre conte magique pour ${cleanedChildName} est bien au chaud !`,
                         htmlContent: `
-                            <div style="font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif; color: #1a281f; background-color: #fffce8; padding: 32px 20px; text-align: center;">
-                                <div style="max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: 32px; border: 1px solid #fae8c8; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+                            <div style="font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif; color: #3c3c3b; background-color: #fffce8; padding: 32px 20px; text-align: center;">
+                                <div style="max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: 32px; border: 1px solid #fcebbf; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
                                     <span style="font-size: 32px;">🌟</span>
-                                    <h1 style="color: #e94e16; font-size: 24px; margin: 12px 0 8px;">Le conte de ${cleanedChildName} vous attend</h1>
-                                    <p style="color: #555; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+                                    <h1 style="color: #e96652; font-size: 24px; margin: 12px 0 8px;">Le conte de ${cleanedChildName} vous attend</h1>
+                                    <p style="color: #6f6f6e; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
                                         Vous avez commencé à imaginer une merveilleuse histoire sur le thème <strong>« ${draftData.theme} »</strong> (${draftData.culture}). Nous l'avons soigneusement gardée en mémoire pour vous !
                                     </p>
                                     
-                                    <div style="background-color: #fffce8; border-radius: 16px; padding: 18px; text-align: left; margin-bottom: 28px; border-left: 4px solid #e94e16;">
-                                        <p style="margin: 0; font-size: 14px; font-style: italic; color: #444; line-height: 1.6;">
+                                    <div style="background-color: #fffce8; border-radius: 16px; padding: 18px; text-align: left; margin-bottom: 28px; border-left: 4px solid #e96652;">
+                                        <p style="margin: 0; font-size: 14px; font-style: italic; color: #3c3c3b; line-height: 1.6;">
                                             "${draftData.storyText.slice(0, 180)}..."
                                         </p>
                                     </div>
 
-                                    <a href="${magicLink}" style="display: inline-block; background-color: #e94e16; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 15px; padding: 16px 32px; border-radius: 50px; box-shadow: 0 4px 14px rgba(233,78,22,0.3);">
+                                    <a href="${magicLink}" style="display: inline-block; background-color: #e96652; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 15px; padding: 16px 32px; border-radius: 50px; box-shadow: 0 4px 14px rgba(233,102,82,0.3);">
                                         Continuer mon histoire &amp; Commander la boîte
                                     </a>
 
-                                    <p style="font-size: 12px; color: #888; margin-top: 24px;">
+                                    <p style="font-size: 12px; color: #6f6f6e; margin-top: 24px;">
                                         Vous pouvez rouvrir ce lien à tout moment depuis votre téléphone ou votre ordinateur.
                                     </p>
                                 </div>

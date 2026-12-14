@@ -15,7 +15,7 @@ import { useDashboardStats } from '@/lib/firebase/admin-stats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PieChart, Pie, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
 
-const COLORS = ['#e94e16', '#1a281f']; // Terracotta, Dark Green
+const COLORS = ['#e96652', '#3c3c3b', '#4476b3', '#469c4b', '#00a4d8', '#f8cc5f']; // Palette identitaire naaya
 
 export default function DashboardClient({ adminPasswordHash }: { adminPasswordHash: string }) {
     const [password, setPassword] = useState('');

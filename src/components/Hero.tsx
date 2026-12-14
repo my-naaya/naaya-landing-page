@@ -62,7 +62,7 @@ const Hero: React.FC<HeroProps> = ({
             <path
                 d="M 29 1.6 C 85 1.1, 175 2.1, 231 1.7 C 248.5 1.7, 258.5 13.5, 258.6 29 C 258.7 44.5, 248.2 56.3, 231 56.3 C 175 56.8, 85 55.9, 29 56.4 C 11.5 56.4, 1.4 44.8, 1.4 29 C 1.4 13.2, 11.5 1.6, 29 1.6 Z"
                 fill="none"
-                stroke="#141414"
+                stroke="#3c3c3b"
                 strokeWidth="1.35"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -72,7 +72,7 @@ const Hero: React.FC<HeroProps> = ({
             <path
                 d="M 235 2.0 C 178 2.4, 88 1.2, 29 1.8 C 11.2 1.8, 1.6 13.4, 1.5 29 C 1.5 44.6, 11.4 56.2, 29 56.2 C 88 55.7, 178 56.6, 235 55.9"
                 fill="none"
-                stroke="#141414"
+                stroke="#3c3c3b"
                 strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -82,7 +82,7 @@ const Hero: React.FC<HeroProps> = ({
             <path
                 d="M 42 1.9 C 22 1.9, 2.2 12.8, 2.1 29 C 2.1 45.2, 22 56.0, 44 56.1"
                 fill="none"
-                stroke="#141414"
+                stroke="#3c3c3b"
                 strokeWidth="1.5"
                 strokeOpacity="0.75"
                 strokeLinecap="round"
@@ -92,10 +92,10 @@ const Hero: React.FC<HeroProps> = ({
     );
 
     const handDrawnButtonBaseClasses =
-        "group relative inline-flex items-center justify-center min-h-[52px] sm:min-h-[56px] sm:min-w-[230px] md:min-w-[248px] px-7 py-3.5 rounded-full text-[#141414] font-body font-normal text-base md:text-lg tracking-normal text-center whitespace-nowrap transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(20,20,20,0.12)] active:translate-y-0 active:scale-[0.98] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]";
+        "group relative inline-flex items-center justify-center min-h-[52px] sm:min-h-[56px] sm:min-w-[230px] md:min-w-[248px] px-7 py-3.5 rounded-full text-naaya-dark font-body font-normal text-base md:text-lg tracking-normal text-center whitespace-nowrap transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(60,60,59,0.14)] active:translate-y-0 active:scale-[0.98] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-naaya-dark";
 
     return (
-        <section className="relative w-full overflow-hidden pt-[50px] pb-16 md:pt-[50px] md:pb-32 px-4 md:px-6 bg-gradient-to-b from-naaya-cream via-[#fff9e6] to-[#fff5d6]">
+        <section className="relative w-full overflow-hidden pt-[50px] pb-16 md:pt-[50px] md:pb-32 px-4 md:px-6 bg-naaya-cream">
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
 
                 {/* Contenu textuel à gauche */}
@@ -132,10 +132,10 @@ const Hero: React.FC<HeroProps> = ({
                                     key={index} 
                                     className="group flex items-center gap-3 text-left p-2.5 -mx-2 rounded-2xl hover:bg-white/80 transition-all duration-300 cursor-default"
                                 >
-                                    <div className="w-10 h-10 rounded-full bg-naaya-terracotta/10 group-hover:bg-naaya-terracotta text-naaya-terracotta group-hover:text-white flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-xs group-hover:scale-110">
+                                    <div className="w-10 h-10 rounded-full bg-naaya-coral-100 group-hover:bg-naaya-terracotta text-naaya-coral-900 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-xs group-hover:scale-110">
                                         <IconComponent size={20} className="transition-transform duration-300 group-hover:rotate-12" />
                                     </div>
-                                    <span className="text-sm md:text-base font-semibold text-naaya-dark group-hover:text-naaya-terracotta leading-tight transition-colors duration-200">
+                                    <span className="text-sm md:text-base font-semibold text-naaya-dark group-hover:text-naaya-terracotta-dark leading-tight transition-colors duration-200">
                                         {arg.label}
                                     </span>
                                 </div>
@@ -148,7 +148,7 @@ const Hero: React.FC<HeroProps> = ({
                         <a
                             href={`#${ctaId}`}
                             onClick={(e) => handleScroll(e, ctaId)}
-                            className={`${handDrawnButtonBaseClasses} bg-[#F4C860] hover:bg-[#f6cf70]`}
+                            className={`${handDrawnButtonBaseClasses} bg-naaya-yellow-500 hover:bg-naaya-yellow-400`}
                             aria-label={ctaText}
                         >
                             <HandDrawnPillOutline />
@@ -157,7 +157,7 @@ const Hero: React.FC<HeroProps> = ({
                         {secondaryCtaHref ? (
                             <Link
                                 href={secondaryCtaHref}
-                                className={`${handDrawnButtonBaseClasses} bg-[#AAD3E3] hover:bg-[#b5dae8]`}
+                                className={`${handDrawnButtonBaseClasses} bg-naaya-cyan-200 hover:bg-naaya-cyan-300`}
                                 aria-label={secondaryCtaText}
                             >
                                 <HandDrawnPillOutline />
@@ -167,7 +167,7 @@ const Hero: React.FC<HeroProps> = ({
                             <a
                                 href={`#${secondaryCtaId}`}
                                 onClick={(e) => handleScroll(e, secondaryCtaId)}
-                                className={`${handDrawnButtonBaseClasses} bg-[#AAD3E3] hover:bg-[#b5dae8]`}
+                                className={`${handDrawnButtonBaseClasses} bg-naaya-cyan-200 hover:bg-naaya-cyan-300`}
                                 aria-label={secondaryCtaText}
                             >
                                 <HandDrawnPillOutline />
@@ -211,14 +211,14 @@ const Hero: React.FC<HeroProps> = ({
                                     />
                                 </div>
                                 <div className="text-left">
-                                    <span className="inline-block px-1.5 py-0.5 rounded-full bg-naaya-terracotta/10 text-naaya-terracotta text-xs font-bold uppercase tracking-wider mb-0.5">
+                                    <span className="inline-block px-2 py-0.5 rounded-full bg-naaya-coral-100 text-naaya-coral-900 text-xs font-bold uppercase tracking-wider mb-0.5">
                                         Éco-conçue
                                     </span>
                                     <p className="text-naaya-dark font-extrabold text-xs md:text-sm leading-tight">
                                         La boîte naaya
                                     </p>
-                                    <p className="text-[11px] text-naaya-dark/70 font-light leading-tight mt-0.5 flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    <p className="text-[11px] text-naaya-muted font-normal leading-tight mt-0.5 flex items-center gap-1">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-naaya-emerald-500 animate-pulse" />
                                         <span>0 onde · 0 écran</span>
                                     </p>
                                 </div>

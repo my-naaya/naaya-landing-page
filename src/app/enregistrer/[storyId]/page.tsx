@@ -114,7 +114,7 @@ function GuestStudioContent() {
 
                 {/* Bloc 3 : Réassurance conservation */}
                 <div className="w-full bg-[#0F0F23]/60 backdrop-blur-md rounded-3xl p-6 mb-6 border border-white/5 shadow-xl flex gap-4 items-start text-left hover:border-white/10 transition-all duration-300">
-                    <div className="w-10 h-10 rounded-xl bg-[#f6deae]/20 flex items-center justify-center text-[#f6deae] flex-shrink-0 border border-[#f6deae]/30">
+                    <div className="w-10 h-10 rounded-xl bg-naaya-yellow/20 flex items-center justify-center text-naaya-yellow flex-shrink-0 border border-naaya-yellow/35">
                         <Clock className="w-5 h-5" />
                     </div>
                     <div>
@@ -310,7 +310,7 @@ function GuestStudioContent() {
 
 export default function StudioGuestPage() {
     return (
-        <div className="min-h-screen bg-[#1a281f] text-white font-sans selection:bg-naaya-terracotta/30 flex flex-col relative overflow-hidden">
+        <div className="min-h-screen bg-naaya-dark text-white font-sans selection:bg-naaya-terracotta/30 flex flex-col relative overflow-hidden">
             {/* Effet lumineux de fond */}
             <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] bg-naaya-terracotta/10 rounded-full blur-[120px] pointer-events-none"></div>
             

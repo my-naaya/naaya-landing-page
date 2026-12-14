@@ -25,7 +25,7 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
             className={`group border transition-all duration-500 ease-in-out bg-white ${
               isOpen 
                 ? 'border-[var(--color-naaya-terracotta)]/30 shadow-xl shadow-[var(--color-naaya-terracotta)]/5 -translate-y-1' 
-                : 'border-[#1a281f]/10 hover:border-[#1a281f]/20 hover:shadow-lg hover:shadow-[#1a281f]/5'
+                : 'border-naaya-border hover:border-naaya-dark/25 hover:shadow-lg hover:shadow-naaya-dark/5'
             }`}
             style={{ borderRadius: "16px" }}
           >
@@ -40,7 +40,7 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
               <div className={`flex-shrink-0 ml-4 p-2.5 rounded-full transition-all duration-500 ${
                 isOpen 
                   ? 'bg-[var(--color-naaya-terracotta)] text-white rotate-180 scale-110 shadow-lg shadow-[var(--color-naaya-terracotta)]/30' 
-                  : 'bg-[#1a281f]/5 text-[#1a281f] group-hover:bg-[#1a281f]/10'
+                  : 'bg-naaya-dark/5 text-naaya-dark group-hover:bg-naaya-dark/10'
               }`}>
                 <ChevronDown size={22} strokeWidth={2.5} />
               </div>
@@ -52,9 +52,9 @@ export default function ContestRulesAccordion({ rules }: ContestRulesAccordionPr
               }`}
             >
               <div className="px-7 pb-8">
-                <div className="h-px w-full bg-gradient-to-right from-transparent via-[#1a281f]/5 to-transparent mb-6" />
+                <div className="h-px w-full bg-gradient-to-r from-transparent via-naaya-border to-transparent mb-6" />
                 <div 
-                  className="font-body text-base md:text-lg text-[#1a281f] leading-relaxed rules-content prose prose-sm max-w-none"
+                  className="font-body text-base md:text-lg text-naaya-dark leading-relaxed rules-content prose prose-sm max-w-none"
                   dangerouslySetInnerHTML={{ __html: rule.content }} 
                 />
               </div>

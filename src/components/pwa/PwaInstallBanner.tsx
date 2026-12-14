@@ -101,10 +101,10 @@ export default function PwaInstallBanner() {
       aria-label="Installation de l&apos;application naaya"
       className="fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-6 md:max-w-md animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
-      <div className="bg-[#fffce8] border-2 border-[#e94e16]/20 rounded-2xl shadow-xl shadow-[#1a281f]/10 p-4 text-[#1a281f] backdrop-blur-md">
+      <div className="bg-naaya-cream border-2 border-naaya-coral-200 rounded-2xl shadow-xl shadow-naaya-dark/10 p-4 text-naaya-dark backdrop-blur-md">
         <div className="flex items-start gap-3">
           {/* Logo miniature naaya */}
-          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white p-1 shadow-sm flex-shrink-0 border border-[#e94e16]/10">
+          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white p-1 shadow-sm flex-shrink-0 border border-naaya-coral-200/70">
             <Image
               src="/icons/icon-192x192.png"
               alt="Logo naaya"
@@ -116,10 +116,10 @@ export default function PwaInstallBanner() {
 
           {/* Description */}
           <div className="flex-1 min-w-0 pr-1">
-            <h3 className="font-bold text-sm text-[#1a281f] font-sans">
+            <h3 className="font-bold text-sm text-naaya-dark font-sans">
               Installer l&apos;application naaya
             </h3>
-            <p className="text-xs text-[#1a281f]/80 mt-0.5 line-clamp-2">
+            <p className="text-xs text-naaya-dark/80 mt-0.5 line-clamp-2">
               Accédez à la boîte à histoires directement depuis votre écran d&apos;accueil, sans passer par le navigateur.
             </p>
           </div>
@@ -128,7 +128,7 @@ export default function PwaInstallBanner() {
           <button
             onClick={handleDismiss}
             aria-label="Fermer l&apos;invitation d&apos;installation"
-            className="text-[#1a281f]/50 hover:text-[#1a281f] p-1 rounded-lg transition-colors"
+            className="text-naaya-muted hover:text-naaya-dark p-1 rounded-lg transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -136,13 +136,13 @@ export default function PwaInstallBanner() {
 
         {/* Instructions spécifiques iOS */}
         {showIosGuide && (
-          <div className="mt-3 p-3 bg-white/80 rounded-xl text-xs text-[#1a281f] border border-[#e94e16]/15 space-y-1.5 animate-in fade-in duration-200">
+          <div className="mt-3 p-3 bg-white/80 rounded-xl text-xs text-naaya-dark border border-naaya-coral-200/80 space-y-1.5 animate-in fade-in duration-200">
             <p className="font-medium flex items-center gap-1.5">
               <span>Sur iPhone / iPad :</span>
             </p>
-            <ol className="list-decimal list-inside space-y-1 text-[#1a281f]/85">
+            <ol className="list-decimal list-inside space-y-1 text-naaya-dark/85">
               <li>
-                Touchez le bouton <Share className="w-3.5 h-3.5 inline text-[#e94e16] mx-0.5" /> <strong>Partager</strong> en bas de Safari.
+                Touchez le bouton <Share className="w-3.5 h-3.5 inline text-naaya-terracotta mx-0.5" /> <strong>Partager</strong> en bas de Safari.
               </li>
               <li>
                 Faites défiler et sélectionnez <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
@@ -158,13 +158,13 @@ export default function PwaInstallBanner() {
         <div className="mt-3 flex items-center justify-end gap-2">
           <button
             onClick={handleDismiss}
-            className="text-xs font-medium text-[#1a281f]/70 hover:text-[#1a281f] px-3 py-1.5 rounded-full transition-colors"
+            className="text-xs font-medium text-naaya-muted hover:text-naaya-dark px-3 py-1.5 rounded-full transition-colors"
           >
             Plus tard
           </button>
           <button
             onClick={handleInstallClick}
-            className="text-xs font-semibold bg-[#e94e16] hover:bg-[#d44312] text-white px-4 py-1.5 rounded-full shadow-sm hover:shadow transition-all duration-200 flex items-center gap-1.5 active:scale-95"
+            className="text-xs font-semibold bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white px-4 py-1.5 rounded-full shadow-sm hover:shadow transition-all duration-200 flex items-center gap-1.5 active:scale-95"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{isIos && showIosGuide ? "Compris" : "Installer l'app"}</span>

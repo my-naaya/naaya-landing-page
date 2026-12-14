@@ -14,7 +14,7 @@ const BlogHero: React.FC = () => {
             <div
                 className="absolute inset-0 opacity-10 pointer-events-none"
                 style={{
-                    backgroundImage: 'radial-gradient(#e94e16 1.2px, transparent 1.2px)',
+                    backgroundImage: 'radial-gradient(#e96652 1.2px, transparent 1.2px)',
                     backgroundSize: '28px 28px',
                 }}
             />

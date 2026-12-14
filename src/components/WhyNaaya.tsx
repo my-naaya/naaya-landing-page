@@ -9,21 +9,21 @@ const WhyNaaya: React.FC = () => {
             icon: <IconWifiOff className="w-8 h-8 text-white" aria-hidden="true" />,
             title: "100% déconnecté",
             desc: "Une conteuse sans onde et sans écran. Un cocon sécurisé où l'imagination de l'enfant est la seule limite.",
-            color: "bg-naaya-green",
+            color: "bg-naaya-coral-500",
             rotate: "-rotate-1"
         },
         {
             icon: <PipeWrenchIcon size={32} className="text-white" aria-hidden="true" />,
             title: "Durable & réparable",
             desc: "Conçue pour se transmettre entre frères et sœurs. Matériaux nobles, coque démontable et réparable à l'infini.",
-            color: "bg-naaya-green",
+            color: "bg-naaya-blue-500",
             rotate: "rotate-2"
         },
         {
             icon: <GlobeHemisphereWestIcon size={32} className="text-white" aria-hidden="true" />,
             title: "Ouverture au monde",
             desc: "Des histoires audio authentiques pour éveiller la curiosité et célébrer nos différences culturelles.",
-            color: "bg-naaya-sage",
+            color: "bg-naaya-emerald-500",
             rotate: "-rotate-1"
         }
     ];
@@ -33,7 +33,7 @@ const WhyNaaya: React.FC = () => {
             <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
                 <div className="text-left md:text-center mb-10 md:mb-16">
                     <h2 className="text-3xl md:text-5xl font-extrabold text-naaya-dark mb-4 md:mb-6">
-                        Pourquoi choisir <span className="text-naaya-terracotta underline decoration-naaya-sage/50 underline-offset-4 decoration-4">naaya</span> ?
+                        Pourquoi choisir <span className="text-naaya-terracotta underline decoration-naaya-yellow underline-offset-4 decoration-4">naaya</span> ?
                     </h2>
                     <p className="text-lg md:text-xl text-naaya-dark/80 max-w-2xl md:mx-auto font-medium leading-relaxed">
                         Plus qu'un simple jouet, naaya est un compagnon d'éveil intelligent conçu avec amour pour le bien-être des enfants.

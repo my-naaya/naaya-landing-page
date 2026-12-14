@@ -10,12 +10,12 @@ export default function SupportPage() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     return (
-        <div className="flex flex-1 bg-[#fdfdfd] text-[#1a281f] min-h-screen">
+        <div className="flex flex-1 bg-naaya-cream text-naaya-dark min-h-screen">
             {/* Sidebar Reused */}
             <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
             {/* Main Content Area */}
-            <main className="flex-1 transition-all duration-300 bg-[#fdfdfd] flex justify-center">
+            <main className="flex-1 transition-all duration-300 bg-naaya-cream flex justify-center">
                 <div className="w-full max-w-[72rem] mx-auto px-6 py-8">
 
                     {/* Mobile Header */}

@@ -78,7 +78,7 @@ export const GlobeHemisphereWestIcon: React.FC<{ size?: number | string; classNa
 
 export const MicrophoneStageIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({ 
     size = 32, 
-    color = "#e94e16", 
+    color = "#e96652", 
     className = "" 
 }) => (
     <svg 
@@ -213,7 +213,7 @@ export const IconClose: React.FC<{ className?: string }> = ({ className }) => (
 
 export const HeadphonesIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
     size = 32,
-    color = "#e94e16",
+    color = "#e96652",
     className = ""
 }) => (
     <svg
@@ -234,7 +234,7 @@ export const HeadphonesIcon: React.FC<{ size?: number | string; color?: string; 
 
 export const CloudArrowDownIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
     size = 32,
-    color = "#e94e16",
+    color = "#e96652",
     className = ""
 }) => (
     <svg
@@ -259,19 +259,19 @@ import { Recycle as RecycleLucide, WifiOff as WifiOffLucide, Baby as BabyLucide 
 
 export const RecycleIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
     size = 32,
-    color = "#e94e16",
+    color = "#e96652",
     className = ""
 }) => <RecycleLucide size={size} color={color} className={className} />;
 
 export const WifiSlashIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
     size = 32,
-    color = "#e94e16",
+    color = "#e96652",
     className = ""
 }) => <WifiOffLucide size={size} color={color} className={className} />;
 
 export const BabyIcon: React.FC<{ size?: number | string; color?: string; className?: string }> = ({
     size = 32,
-    color = "#e94e16",
+    color = "#e96652",
     className = ""
 }) => <BabyLucide size={size} color={color} className={className} />;
 

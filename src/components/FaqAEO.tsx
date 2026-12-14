@@ -46,7 +46,7 @@ const FaqAEO: React.FC = () => {
     };
 
     return (
-        <section className="py-16 md:py-24 bg-naaya-cream/40 border-b border-naaya-dark/5">
+        <section className="py-16 md:py-24 bg-naaya-cream border-b border-naaya-border">
             {/* Injection des données structurées pour les moteurs de recherche */}
             <script
                 type="application/ld+json"
@@ -57,13 +57,13 @@ const FaqAEO: React.FC = () => {
                 
                 {/* En-tête */}
                 <div className="text-left md:text-center mb-10 md:mb-16">
-                    <span className="text-naaya-terracotta font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-3 block">
+                    <span className="text-naaya-terracotta-dark font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-3 block">
                         Des questions ?
                     </span>
                     <h2 className="text-[clamp(1.75rem,5vw,3rem)] font-extrabold text-naaya-dark mb-4 font-heading leading-tight">
                         Questions fréquentes (FAQ)
                     </h2>
-                    <p className="text-base md:text-lg text-naaya-dark/70 font-light sm:font-normal">
+                    <p className="text-base md:text-lg text-naaya-muted font-normal">
                         Tout ce que vous devez savoir sur l'alternative saine, durable et culturelle proposée par naaya.
                     </p>
                 </div>
@@ -75,7 +75,7 @@ const FaqAEO: React.FC = () => {
                         return (
                             <div 
                                 key={idx}
-                                className="bg-white rounded-2xl border border-naaya-dark/10 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md"
+                                className="bg-white rounded-2xl border border-naaya-border shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md"
                             >
                                 <button
                                     onClick={() => toggleAccordion(idx)}
@@ -88,7 +88,7 @@ const FaqAEO: React.FC = () => {
                                             {item.question}
                                         </span>
                                     </div>
-                                    <div className="shrink-0 p-1 bg-naaya-cream rounded-full text-naaya-dark/70 group-hover:bg-naaya-terracotta/10 group-hover:text-naaya-terracotta transition-colors">
+                                    <div className="shrink-0 p-1 bg-naaya-yellow-100 rounded-full text-naaya-dark group-hover:bg-naaya-coral-100 group-hover:text-naaya-coral-900 transition-colors">
                                         <ChevronDown 
                                             className={`w-5 h-5 transform transition-transform duration-300 ${isOpen ? 'rotate-180' : 'rotate-0'}`} 
                                         />

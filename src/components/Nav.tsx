@@ -144,7 +144,7 @@ const Nav: React.FC = () => {
                     <Link
                         href="/#reservation"
                         onClick={(e) => handleScroll(e, 'reservation')}
-                        className="hidden sm:inline-flex px-4 py-2 md:px-6 md:py-2.5 bg-naaya-green text-naaya-cream rounded-full font-bold text-xs md:text-sm hover:bg-naaya-green/90 transition-all shadow-sm hover:shadow-md font-heading min-h-[40px] items-center justify-center"
+                        className="hidden sm:inline-flex px-4 py-2 md:px-6 md:py-2.5 bg-naaya-terracotta text-white rounded-full font-bold text-xs md:text-sm hover:bg-naaya-terracotta-dark transition-all shadow-sm hover:shadow-md font-heading min-h-[40px] items-center justify-center"
                     >
                         Pré-commander
                     </Link>

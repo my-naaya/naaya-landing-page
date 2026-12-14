@@ -162,7 +162,7 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
     return (
         <section
             id={id}
-            className={`py-16 md:py-24 ${variant === 'accent' ? 'bg-[#f6deae]' : 'bg-naaya-cream'} text-naaya-dark px-4 md:px-6 relative overflow-hidden`}
+            className={`py-16 md:py-24 ${variant === 'accent' ? 'bg-naaya-yellow' : 'bg-naaya-cream'} text-naaya-dark px-4 md:px-6 relative overflow-hidden`}
         >
             <div className="max-w-4xl mx-auto relative z-10">
                 <div className="text-center mb-10">
@@ -174,21 +174,21 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                 </div>
 
                 <div className="flex justify-center py-12">
-                    <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-stone-100">
+                    <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-naaya-border">
                         {status === 'success' ? (
                             <div className="relative z-10 flex flex-col items-center justify-center py-12 text-center">
                                 <h3 className="text-2xl font-heading font-bold text-naaya-terracotta mb-4">
                                     C'est envoyé ! 🌟
                                 </h3>
-                                <p className="text-lg leading-relaxed text-stone-700">
+                                <p className="text-lg leading-relaxed text-naaya-dark">
                                     Surveillez la boîte de réception de <strong>{email}</strong> !
                                 </p>
-                                <p className="text-md text-stone-500 mt-2">
+                                <p className="text-md text-naaya-muted mt-2">
                                     L'histoire magique de {firstName} devrait arriver dans quelques instants.
                                 </p>
                                 <button
                                     onClick={() => setStatus('idle')}
-                                    className="mt-8 text-naaya-terracotta font-semibold hover:underline"
+                                    className="mt-8 text-naaya-terracotta-dark font-semibold hover:underline"
                                 >
                                     Générer une autre histoire
                                 </button>
@@ -196,13 +196,13 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                         ) : (
                             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                                 <div className="flex flex-col text-left">
-                                    <label htmlFor="firstName" className="font-semibold mb-1 text-sm text-stone-600">Prénom de l'enfant</label>
+                                    <label htmlFor="firstName" className="font-semibold mb-1 text-sm text-naaya-dark">Prénom de l'enfant</label>
                                     <input
                                         id="firstName"
                                         type="text"
                                         required
                                         placeholder="Ex: Léo"
-                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
+                                        className="w-full px-4 py-3 rounded-xl bg-naaya-cream/40 border border-naaya-border text-naaya-dark placeholder:text-naaya-muted focus:border-naaya-terracotta focus:outline-none transition-colors"
                                         value={firstName}
                                         onChange={(e) => setFirstName(e.target.value)}
                                         disabled={status === 'loading'}
@@ -210,13 +210,13 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                 </div>
 
                                 <div className="flex flex-col text-left">
-                                    <label htmlFor="email" className="font-semibold mb-1 text-sm text-stone-600">Votre email (pour recevoir l'audio)</label>
+                                    <label htmlFor="email" className="font-semibold mb-1 text-sm text-naaya-dark">Votre email (pour recevoir l'audio)</label>
                                     <input
                                         id="email"
                                         type="email"
                                         required
                                         placeholder="Ex: parent@exemple.com"
-                                        className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors"
+                                        className="w-full px-4 py-3 rounded-xl bg-naaya-cream/40 border border-naaya-border text-naaya-dark placeholder:text-naaya-muted focus:border-naaya-terracotta focus:outline-none transition-colors"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         disabled={status === 'loading'}
@@ -225,10 +225,10 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
 
                                 <div className="flex flex-col sm:flex-row gap-4">
                                     <div className="flex-1 flex flex-col text-left">
-                                        <label htmlFor="culture" className="font-semibold mb-1 text-sm text-stone-600">Culture</label>
+                                        <label htmlFor="culture" className="font-semibold mb-1 text-sm text-naaya-dark">Culture</label>
                                         <select
                                             id="culture"
-                                            className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
+                                            className="w-full px-4 py-3 rounded-xl bg-naaya-cream/40 border border-naaya-border text-naaya-dark focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
                                             value={culture}
                                             onChange={(e) => setCulture(e.target.value)}
                                             disabled={status === 'loading'}
@@ -237,10 +237,10 @@ const MagicSnippet: React.FC<MagicSnippetProps> = ({ id, variant = 'default', ma
                                         </select>
                                     </div>
                                     <div className="flex-1 flex flex-col text-left">
-                                        <label htmlFor="theme" className="font-semibold mb-1 text-sm text-stone-600">Thème</label>
+                                        <label htmlFor="theme" className="font-semibold mb-1 text-sm text-naaya-dark">Thème</label>
                                         <select
                                             id="theme"
-                                            className="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
+                                            className="w-full px-4 py-3 rounded-xl bg-naaya-cream/40 border border-naaya-border text-naaya-dark focus:border-naaya-terracotta focus:outline-none transition-colors appearance-none"
                                             value={theme}
                                             onChange={(e) => setTheme(e.target.value)}
                                             disabled={status === 'loading'}

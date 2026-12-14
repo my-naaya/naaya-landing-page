@@ -173,7 +173,7 @@ export async function POST(req: NextRequest) {
           
           <!-- En-tête colorée -->
           <tr>
-            <td style="background-color:#e94e16; padding: 40px 40px 30px; text-align:center;">
+            <td style="background-color:#e96652; padding: 40px 40px 30px; text-align:center;">
               <p style="margin:0; color:#fffce8; font-size:13px; letter-spacing:3px; text-transform:uppercase; font-weight:600;">naaya</p>
               <h1 style="margin: 12px 0 0; color:#ffffff; font-size:28px; font-weight:800; line-height:1.3;">
                 🎙️ Votre histoire est prête !
@@ -184,10 +184,10 @@ export async function POST(req: NextRequest) {
           <!-- Corps du message -->
           <tr>
             <td style="padding: 40px;">
-              <p style="margin:0 0 16px; color:#1a281f; font-size:16px; line-height:1.6;">
+              <p style="margin:0 0 16px; color:#3c3c3b; font-size:16px; line-height:1.6;">
                 Bonjour <strong>${recipientName}</strong>,
               </p>
-              <p style="margin:0 0 24px; color:#1a281f; font-size:16px; line-height:1.6;">
+              <p style="margin:0 0 24px; color:#3c3c3b; font-size:16px; line-height:1.6;">
                 La version audio de <strong>${emailTitle}</strong> vient d&apos;être créée avec la voix douce de Lily ✨<br>
                 ${audioTheme.emoji} <strong>Univers sonore :</strong> ${audioTheme.cultureName} · ${audioTheme.title}<br>
                 Elle est prête à être écoutée et partagée avec votre enfant !
@@ -198,28 +198,28 @@ export async function POST(req: NextRequest) {
                 <tr>
                   <td align="center" style="padding: 10px 0 30px;">
                     <a href="${signedUrl}"
-                       style="display:inline-block; background-color:#e94e16; color:#ffffff; text-decoration:none; font-size:17px; font-weight:700; padding:16px 40px; border-radius:50px; letter-spacing:0.3px;">
+                       style="display:inline-block; background-color:#e96652; color:#ffffff; text-decoration:none; font-size:17px; font-weight:700; padding:16px 40px; border-radius:50px; letter-spacing:0.3px;">
                       🎧 Écouter l'histoire
                     </a>
                   </td>
                 </tr>
               </table>
 
-              <p style="margin:0 0 8px; color:#888; font-size:13px; line-height:1.5;">
+              <p style="margin:0 0 8px; color:#6f6f6e; font-size:13px; line-height:1.5;">
                 Ce lien est valable pendant 7 jours. Vous pouvez le partager avec votre enfant ou le télécharger directement.
               </p>
-              <p style="margin:0; color:#aaa; font-size:12px; word-break:break-all;">
-                Lien direct : <a href="${signedUrl}" style="color:#e94e16;">${signedUrl.substring(0, 80)}...</a>
+              <p style="margin:0; color:#6f6f6e; font-size:12px; word-break:break-all;">
+                Lien direct : <a href="${signedUrl}" style="color:#bf5543;">${signedUrl.substring(0, 80)}...</a>
               </p>
             </td>
           </tr>
 
           <!-- Pied de page -->
           <tr>
-            <td style="background-color:#1a281f; padding: 24px 40px; text-align:center;">
-              <p style="margin:0; color:#fffce8; font-size:13px; line-height:1.6; opacity:0.8;">
+            <td style="background-color:#3c3c3b; padding: 24px 40px; text-align:center;">
+              <p style="margin:0; color:#fffce8; font-size:13px; line-height:1.6; opacity:0.85;">
                 naaya · La boîte à histoires qui fait voyager les enfants<br>
-                <a href="https://my-naaya.com" style="color:#f6deae; text-decoration:none;">my-naaya.com</a>
+                <a href="https://my-naaya.com" style="color:#fbe09f; text-decoration:none;">my-naaya.com</a>
               </p>
             </td>
           </tr>

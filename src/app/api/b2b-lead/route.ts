@@ -138,18 +138,18 @@ export async function POST(req: NextRequest) {
                         replyTo: { email: cleanedEmail, name: cleanedData.contactName },
                         subject: `🏛️ [Devis B2B] ${cleanedData.structureName} (${cleanedData.quantityRange} boîtes)`,
                         htmlContent: `
-                            <div style="font-family: sans-serif; color: #1a281f; padding: 24px; max-width: 600px; margin: auto; border: 1px solid #eaeaea; rounded: 16px;">
-                                <h2 style="color: #e94e16; margin-top: 0;">Nouvelle demande de devis Collectivités</h2>
+                            <div style="font-family: sans-serif; color: #3c3c3b; padding: 24px; max-width: 600px; margin: auto; border: 1px solid #d9d9d9; border-radius: 16px;">
+                                <h2 style="color: #e96652; margin-top: 0;">Nouvelle demande de devis Collectivités</h2>
                                 <p><strong>Structure :</strong> ${cleanedData.structureName} (${cleanedData.structureType})</p>
                                 <p><strong>Contact :</strong> ${cleanedData.contactName}</p>
                                 <p><strong>Email :</strong> <a href="mailto:${cleanedData.email}">${cleanedData.email}</a></p>
                                 <p><strong>Téléphone :</strong> ${cleanedData.phone}</p>
                                 <p><strong>Localisation :</strong> ${cleanedData.postalCode} ${cleanedData.city}</p>
-                                <p><strong>Volume estimé :</strong> <span style="background-color: #f6deae; padding: 3px 8px; border-radius: 6px; font-weight: bold;">${cleanedData.quantityRange} conteuses</span></p>
-                                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
+                                <p><strong>Volume estimé :</strong> <span style="background-color: #fbe09f; padding: 3px 8px; border-radius: 6px; font-weight: bold;">${cleanedData.quantityRange} conteuses</span></p>
+                                <hr style="border: 0; border-top: 1px solid #d9d9d9; margin: 20px 0;" />
                                 <p><strong>Besoin spécifique :</strong></p>
                                 <p style="white-space: pre-wrap; background: #fffce8; padding: 14px; border-radius: 8px;">${cleanedData.message || "Aucun message complémentaire."}</p>
-                                <p style="font-size: 12px; color: #888; margin-top: 24px;">ID Prospect : ${leadId}</p>
+                                <p style="font-size: 12px; color: #6f6f6e; margin-top: 24px;">ID Prospect : ${leadId}</p>
                             </div>
                         `,
                     }),

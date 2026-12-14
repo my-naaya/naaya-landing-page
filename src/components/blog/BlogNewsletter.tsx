@@ -99,7 +99,7 @@ const BlogNewsletter: React.FC = () => {
 
     return (
         <section id="liste-attente" className="max-w-5xl mx-auto px-6 sm:px-8 mb-20 scroll-mt-24">
-            <div className="bg-[#f6deae] rounded-3xl p-8 sm:p-12 md:p-14 relative overflow-hidden shadow-xl border-2 border-naaya-terracotta/20">
+            <div className="bg-naaya-yellow rounded-3xl p-8 sm:p-12 md:p-14 relative overflow-hidden shadow-xl border-2 border-naaya-terracotta/25">
                 {/* Icône décorative en arrière-plan */}
                 <div className="absolute -top-10 -right-10 text-white/30 transform rotate-12 pointer-events-none">
                     <Sparkles className="w-56 h-56" />

@@ -32,7 +32,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     // Afficher un écran de chargement (loader) tant qu'on ne connaît pas l'état auth
     if (loading) {
         return (
-            <div className="flex flex-col h-screen w-full items-center justify-center bg-[#fdfdfd] gap-4">
+            <div className="flex flex-col h-screen w-full items-center justify-center bg-naaya-cream gap-4">
                 <span className="relative flex h-4 w-4">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-naaya-terracotta opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-4 w-4 bg-naaya-terracotta"></span>

@@ -196,8 +196,8 @@ function FreeShippingBar({
                         style={{
                             width: `${progressPercent}%`,
                             background: isFreeShipping
-                                ? 'linear-gradient(90deg, #1a281f, #2d4a3a)'
-                                : 'linear-gradient(90deg, #e94e16, #f6deae)',
+                                ? 'linear-gradient(90deg, #2d6831, #469c4b)'
+                                : 'linear-gradient(90deg, #e96652, #fbe09f)',
                         }}
                     />
                 </div>

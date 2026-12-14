@@ -108,8 +108,8 @@ export async function POST(req: NextRequest) {
                         replyTo: { email, name },
                         subject: `[naaya Contact] ${subject} - ${name}`,
                         htmlContent: `
-                            <div style="font-family: sans-serif; color: #1a281f; padding: 20px;">
-                                <h2 style="color: #e94e16;">Nouveau message reçu depuis my-naaya.com</h2>
+                            <div style="font-family: sans-serif; color: #3c3c3b; padding: 20px;">
+                                <h2 style="color: #e96652;">Nouveau message reçu depuis my-naaya.com</h2>
                                 <p><strong>Expéditeur :</strong> ${name} (&lt;${email}&gt;)</p>
                                 <p><strong>Sujet :</strong> ${subject}</p>
                                 <hr style="border: 1px solid #eee; margin: 20px 0;" />

@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'standalone',
     background_color: '#fffce8', // Cream naaya
-    theme_color: '#e94e16', // Terracotta naaya
+    theme_color: '#e96652', // Couleur identitaire naaya
     orientation: 'portrait-primary',
     lang: 'fr',
     dir: 'ltr',

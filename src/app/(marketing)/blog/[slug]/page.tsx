@@ -336,7 +336,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     ))}
 
                     {/* Bloc "Le mot de naaya" */}
-                    <div className="bg-[#f6deae]/40 p-8 rounded-3xl border border-naaya-terracotta/20 mt-12 space-y-3 shadow-sm">
+                    <div className="bg-naaya-yellow/60 p-8 rounded-3xl border border-naaya-coral-200 mt-12 space-y-3 shadow-sm">
                         <h3 className="font-heading font-bold text-xl text-naaya-dark flex items-center gap-2">
                             <Sparkles className="w-5 h-5 text-naaya-terracotta" />
                             Le mot de naaya

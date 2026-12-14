@@ -283,7 +283,7 @@ export async function POST(request: Request) {
                         <p>Bonjour,</p>
                         <p>La fabrication de votre boîte à histoires naaya est confirmée dans notre atelier !</p>
                         <p>Vous pouvez régler le solde restant de <strong>${productBalance.toFixed(2)} €</strong> (+ <strong>${shippingFee.toFixed(2)} €</strong> de frais de livraison vers ${destinationCountry}) via ce lien sécurisé :</p>
-                        <p><a href="${balancePaymentUrl}" style="background-color: #e94e16; color: white; padding: 12px 24px; text-decoration: none; border-radius: 24px; font-weight: bold;">Régler mon solde (${totalBalance.toFixed(2)} €)</a></p>
+                        <p><a href="${balancePaymentUrl}" style="background-color: #e96652; color: white; padding: 12px 24px; text-decoration: none; border-radius: 24px; font-weight: bold;">Régler mon solde (${totalBalance.toFixed(2)} €)</a></p>
                         <p>Conformément à nos CGV (art. 5), vous disposez de 30 jours à compter de la réception de cette notification pour effectuer ce règlement.</p>
                         <p><em>Aucun prélèvement automatique n'a lieu.</em></p>
                     `,

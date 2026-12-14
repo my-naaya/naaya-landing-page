@@ -317,7 +317,7 @@ export default function ShopContent({
                         />
                     </div>
                 )}
-                <div className="max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] bg-[#f6deae] p-6 sm:p-10 md:p-14 border border-naaya-yellow/40 shadow-sm relative overflow-hidden">
+                <div className="max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] bg-naaya-yellow p-6 sm:p-10 md:p-14 border border-naaya-yellow-400/60 shadow-sm relative overflow-hidden">
                     
                     <div className="flex flex-col md:flex-row items-center justify-between gap-8 z-10 relative">
                         
@@ -780,7 +780,7 @@ export default function ShopContent({
                     {/* =================================================== */}
                     {/* 5. MAILLAGE INTERNE & GUIDES A PARAITRE             */}
                     {/* =================================================== */}
-                    <div className="bg-[#fffce8] rounded-3xl p-6 sm:p-8 border border-naaya-dark/10 space-y-4">
+                    <div className="bg-naaya-cream rounded-3xl p-6 sm:p-8 border border-naaya-border space-y-4">
                         <h3 className="font-heading text-lg sm:text-xl font-bold text-naaya-dark flex items-center gap-2">
                             <BookOpen className="w-5 h-5 text-naaya-terracotta" />
                             <span>Guides et conseils pour les parents</span>

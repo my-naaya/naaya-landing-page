@@ -4,22 +4,92 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* === Palette principale Naaya === */
-  --color-naaya-terracotta:      #e94e16; /* Terracotta — couleur d'action principale */
-  --color-naaya-terracotta-dark: #d4410d; /* Terracotta sombre — hover des boutons */
-  --color-naaya-cream:           #fffce8; /* Cream — fond doux */
-  --color-naaya-green:           #1a281f; /* Vert foncé — couleur principale du texte */
-  --color-naaya-dark:            #1a281f; /* Alias de naaya-green (rétrocompatibilité) */
-  --color-naaya-sage:            #8ea38c; /* Sage — bordures et fonds subtils (vert végétal doux) */
-  --color-naaya-yellow:          #f6deae; /* Jaune — accents */
-  --color-naaya-text:            #181411; /* Texte principal */
+  /* === Palette identitaire & neutres naaya === */
+  --color-naaya-terracotta:      #e96652; /* Couleur identitaire — action principale */
+  --color-naaya-terracotta-dark: #bf5543; /* Corail soutenu — hover boutons & texte contrasté */
+  --color-naaya-terracotta-deep: #873d2e; /* Corail profond — ombres & texte haute lisibilité */
+  --color-naaya-cream:           #fffce8; /* Fond principal */
+  --color-naaya-green:           #3c3c3b; /* Neutre sombre principal — texte & fonds sombres */
+  --color-naaya-dark:            #3c3c3b; /* Alias du neutre sombre principal */
+  --color-naaya-sage:            #b1b1b1; /* Neutre moyen — bordures et séparateurs */
+  --color-naaya-yellow:          #fbe09f; /* Couleur de surlignement / fond d'accent principal */
+  --color-naaya-yellow-vivid:    #f8cc5f; /* Jaune secondaire vif */
+  --color-naaya-text:            #3c3c3b; /* Texte principal */
+  --color-naaya-muted:           #6f6f6e; /* Texte secondaire */
+  --color-naaya-border:          #d9d9d9; /* Bordure claire neutre */
+
+  /* === Couleurs secondaires & neutres nommés === */
+  --color-naaya-pink:        #e893a7;
+  --color-naaya-blue:        #4476b3;
+  --color-naaya-emerald:     #469c4b;
+  --color-naaya-cyan:        #00a4d8;
+  --color-naaya-gold:        #f8cc5f;
+  --color-naaya-neutral-100: #fffce8;
+  --color-naaya-neutral-200: #d9d9d9;
+  --color-naaya-neutral-400: #b1b1b1;
+  --color-naaya-neutral-600: #6f6f6e;
+  --color-naaya-neutral-900: #3c3c3b;
+
+  /* === Gamme 1 : Corail (Identitaire) === */
+  --color-naaya-coral-900: #873d2e;
+  --color-naaya-coral-700: #bf5543;
+  --color-naaya-coral-500: #e96652;
+  --color-naaya-coral-400: #ed8575;
+  --color-naaya-coral-300: #f2a397;
+  --color-naaya-coral-200: #f6c2ba;
+  --color-naaya-coral-100: #fbe0dc;
+
+  /* === Gamme 2 : Bleu === */
+  --color-naaya-blue-900: #2b4a70;
+  --color-naaya-blue-700: #3c6599;
+  --color-naaya-blue-500: #4476b3;
+  --color-naaya-blue-400: #699fc2;
+  --color-naaya-blue-300: #8fadd1;
+  --color-naaya-blue-200: #b4c8e1;
+  --color-naaya-blue-100: #dae4f0;
+
+  /* === Gamme 3 : Vert === */
+  --color-naaya-emerald-900: #2d6831;
+  --color-naaya-emerald-700: #3c853f;
+  --color-naaya-emerald-500: #469c4b;
+  --color-naaya-emerald-400: #39aa4d;
+  --color-naaya-emerald-300: #93b96b;
+  --color-naaya-emerald-200: #aecb90;
+  --color-naaya-emerald-100: #c9dcb5;
+
+  /* === Gamme 4 : Rose === */
+  --color-naaya-pink-900: #a66b79;
+  --color-naaya-pink-700: #ca8292;
+  --color-naaya-pink-500: #e893a7;
+  --color-naaya-pink-400: #edaac6;
+  --color-naaya-pink-300: #f1bfd4;
+  --color-naaya-pink-200: #f6d5e3;
+  --color-naaya-pink-100: #fae9ed;
+
+  /* === Gamme 5 : Jaune === */
+  --color-naaya-yellow-900: #c8a426;
+  --color-naaya-yellow-700: #d0ad52;
+  --color-naaya-yellow-500: #f8cc5f;
+  --color-naaya-yellow-400: #f9d67f;
+  --color-naaya-yellow-300: #fbe09f;
+  --color-naaya-yellow-200: #fcebbf;
+  --color-naaya-yellow-100: #fef5df;
+
+  /* === Gamme 6 : Cyan === */
+  --color-naaya-cyan-900: #0d7396;
+  --color-naaya-cyan-700: #0d91be;
+  --color-naaya-cyan-500: #00a4d8;
+  --color-naaya-cyan-400: #33b6e0;
+  --color-naaya-cyan-300: #66c8e8;
+  --color-naaya-cyan-200: #99dbef;
+  --color-naaya-cyan-100: #ccedf7;
 
   /* === Tokens legacy (rétrocompatibilité) === */
-  --color-primary:          #e94e16; /* = naaya-terracotta */
-  --color-accent-sand:      #f6deae; /* = naaya-yellow */
-  --color-background-light: #f8f6f6;
-  --color-text-main:        #181411;
-  --color-text-muted:       #897461;
+  --color-primary:          #e96652; /* = naaya-terracotta */
+  --color-accent-sand:      #fbe09f; /* = naaya-yellow */
+  --color-background-light: #fffce8; /* = naaya-cream */
+  --color-text-main:        #3c3c3b; /* = naaya-dark */
+  --color-text-muted:       #6f6f6e; /* = naaya-muted */
 
   /* === Typographie (Amatic SC pour les titres, Work Sans pour le corps) === */
   --font-display: var(--font-amatic), "Amatic SC", cursive, sans-serif;
@@ -239,11 +309,11 @@ h6 {
 
 @layer utilities {
   .magical-glow {
-    background: radial-gradient(circle, rgba(233, 78, 22, 0.15) 0%, rgba(255, 252, 232, 0) 70%);
+    background: radial-gradient(circle, rgba(233, 102, 82, 0.18) 0%, rgba(255, 252, 232, 0) 70%);
   }
 
   .referral-card-shadow {
-    box-shadow: 0 10px 30px -10px rgba(233, 78, 22, 0.2);
+    box-shadow: 0 10px 30px -10px rgba(233, 102, 82, 0.24);
   }
 
   /* Masquer la scrollbar du carrousel panier */
@@ -303,38 +373,38 @@ h6 {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #e94e16; /* Couleur terracotta officielle naaya (évite l'écrasement noir shadcn) */
+  --background: #fffce8;
+  --foreground: #3c3c3b;
+  --card: #ffffff;
+  --card-foreground: #3c3c3b;
+  --popover: #ffffff;
+  --popover-foreground: #3c3c3b;
+  --primary: #e96652; /* Couleur identitaire officielle naaya */
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --secondary: #fef5df;
+  --secondary-foreground: #3c3c3b;
+  --muted: #d9d9d9;
+  --muted-foreground: #6f6f6e;
+  --accent: #fbe09f;
+  --accent-foreground: #3c3c3b;
+  --destructive: #bf5543;
+  --border: #d9d9d9;
+  --input: #d9d9d9;
+  --ring: #e96652;
+  --chart-1: #e96652;
+  --chart-2: #4476b3;
+  --chart-3: #469c4b;
+  --chart-4: #00a4d8;
+  --chart-5: #f8cc5f;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #fffce8;
+  --sidebar-foreground: #3c3c3b;
+  --sidebar-primary: #e96652;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fbe09f;
+  --sidebar-accent-foreground: #3c3c3b;
+  --sidebar-border: #d9d9d9;
+  --sidebar-ring: #e96652;
 }
 
 .dark {

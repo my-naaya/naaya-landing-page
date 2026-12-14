@@ -275,7 +275,7 @@ export default function RecordingStudioPage() {
             {/* Éléments de fond décoratifs */}
             <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
                 <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-naaya-terracotta rounded-full blur-[128px]"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#1a281f] rounded-full blur-[128px]"></div>
+                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-naaya-dark rounded-full blur-[128px]"></div>
             </div>
 
             <div className="w-full max-w-5xl h-[calc(100vh-250px)] flex flex-col p-4 md:p-6 z-10 gap-4">
@@ -388,7 +388,7 @@ export default function RecordingStudioPage() {
                             <a
                                 href={previewWavUrl}
                                 download={`naaya_${childName.toLowerCase().replace(/\s+/g, '_')}_${activeTheme.id}.wav`}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1a281f] text-white text-xs font-bold hover:bg-[#1a281f]/90 transition-all shadow-xs active:scale-95"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-naaya-dark text-white text-xs font-bold hover:bg-naaya-dark/90 transition-all shadow-xs active:scale-95"
                                 title="Télécharger le fichier audio mixé pour la conteuse naaya"
                             >
                                 <Download className="w-3.5 h-3.5 text-naaya-yellow" />
@@ -400,7 +400,7 @@ export default function RecordingStudioPage() {
 
                 {/* Zone du Prompteur */}
                 <div className="flex-1 relative rounded-xl overflow-hidden shadow-2xl ring-1 ring-black/5">
-                    <div ref={prompteurRef} className="absolute inset-0 bg-[#1a281f] flex flex-col items-center py-16 px-6 md:px-12 overflow-y-auto custom-scrollbar scroll-smooth">
+                    <div ref={prompteurRef} className="absolute inset-0 bg-naaya-dark flex flex-col items-center py-16 px-6 md:px-12 overflow-y-auto custom-scrollbar scroll-smooth">
                         <div className="max-w-3xl text-center space-y-10 animate-fade-in-up">
                             {storyText.split('\n\n').filter(p => p.trim() !== '').map((paragraph, index) => (
                                 <p key={index} className="font-body text-2xl md:text-3xl lg:text-[36px] leading-relaxed text-[#fffce8] drop-shadow-sm font-medium">

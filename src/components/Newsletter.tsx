@@ -84,12 +84,12 @@ const Newsletter: React.FC = () => {
                 <IconHeart className="w-10 h-10 md:w-12 md:h-12 text-naaya-terracotta mx-0 md:mx-auto mb-4 md:mb-6 hover:scale-110 transition-transform duration-300" />
 
                 <h2 className="text-[clamp(1.2rem,4.2vw,2.75rem)] font-extrabold text-naaya-cream mb-4 md:mb-6 font-heading leading-tight whitespace-nowrap">Ne manquez pas le lancement !</h2>
-                <p className="text-base sm:text-lg md:text-xl text-naaya-cream/70 mb-8 leading-relaxed">
-                    Inscrivez-vous pour être alerté du lancement de la campagne de financement participatif et bénéficiez de <span className="text-white font-bold">-20% sur les premières boîtes ("Early Birds").</span>
+                <p className="text-base sm:text-lg md:text-xl text-naaya-cream/85 mb-8 leading-relaxed">
+                    Inscrivez-vous pour être alerté du lancement de la campagne de financement participatif et bénéficiez de <span className="bg-naaya-yellow text-naaya-dark px-2 py-0.5 rounded-md font-bold">-20% sur les premières boîtes (&quot;Early Birds&quot;).</span>
                 </p>
 
                 {status === 'success' ? (
-                    <div className="bg-green-500/10 border border-green-500 text-green-300 p-6 md:p-8 rounded-2xl animate-fade-in shadow-lg">
+                    <div className="bg-naaya-emerald-500/15 border border-naaya-emerald-300 text-naaya-emerald-100 p-6 md:p-8 rounded-2xl animate-fade-in shadow-lg">
                         <p className="font-bold text-xl md:text-2xl mb-2">🎉 Merci {firstName} !</p>
                         <p className="text-base md:text-lg">Vous êtes bien sur la liste. Surveillez votre boîte mail, l'aventure commence bientôt.</p>
                     </div>
@@ -140,12 +140,12 @@ const Newsletter: React.FC = () => {
                             </div>
                         </form>
                         {status === 'error' && (
-                            <p className="text-red-400 text-sm mt-2 text-left">{errorMessage}</p>
+                            <p className="text-naaya-coral-300 text-sm mt-2 text-left">{errorMessage}</p>
                         )}
                     </div>
                 )}
 
-                <p className="mt-6 md:mt-8 text-xs md:text-sm text-naaya-cream/50">
+                <p className="mt-6 md:mt-8 text-xs md:text-sm text-naaya-cream/70">
                     Nous respectons vos données. Zéro spam, promis.
                 </p>
             </div>

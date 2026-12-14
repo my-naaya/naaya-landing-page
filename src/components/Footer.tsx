@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
                                     height={50}
                                     className="h-10 md:h-12 w-auto object-contain"
                                 />
-                                <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 font-heading">
+                                <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta-dark font-bold mt-1.5 font-heading">
                                     des histoires qui te ressemblent
                                 </span>
                             </div>
@@ -138,9 +138,9 @@ const Footer: React.FC = () => {
                     </div>
 
                     {/* Bottom Bar */}
-                    <div className="pt-8 border-t border-naaya-dark/10 text-left md:text-center">
-                        <p className="text-sm text-naaya-dark/60 font-medium">
-                            © {currentYear} my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
+                    <div className="pt-8 border-t border-naaya-border text-left md:text-center">
+                        <p className="text-sm text-naaya-muted font-medium">
+                            © {currentYear} my-naaya. Tous droits réservés. Conçu avec <span className="text-naaya-terracotta mx-1">❤️</span> pour les enfants du monde.
                         </p>
                     </div>
                 </div>
@@ -165,7 +165,7 @@ const Footer: React.FC = () => {
                                 height={50}
                                 className="h-10 md:h-12 w-auto object-contain"
                             />
-                            <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta font-bold mt-1.5 font-heading">
+                            <span className="text-[0.65rem] uppercase tracking-[0.2em] text-naaya-terracotta-dark font-bold mt-1.5 font-heading">
                                 des histoires qui te ressemblent
                             </span>
                         </div>
@@ -272,9 +272,9 @@ const Footer: React.FC = () => {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-8 border-t border-naaya-dark/10 text-left md:text-center">
-                    <p className="text-sm text-naaya-dark/60 font-medium">
-                        © {currentYear} my-naaya. Tous droits réservés. Conçu avec <span className="text-red-500 mx-1">❤️</span> pour les enfants du monde.
+                <div className="pt-8 border-t border-naaya-border text-left md:text-center">
+                    <p className="text-sm text-naaya-muted font-medium">
+                        © {currentYear} my-naaya. Tous droits réservés. Conçu avec <span className="text-naaya-terracotta mx-1">❤️</span> pour les enfants du monde.
                     </p>
                 </div>
             </div>

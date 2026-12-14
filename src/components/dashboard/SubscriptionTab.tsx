@@ -87,11 +87,11 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                 <div className="flex flex-col items-start md:items-center justify-center gap-3 mb-6 text-left md:text-center w-full">
                     <div className="flex flex-col items-start md:items-center gap-2">
                         <CreditCard className="w-10 h-10 text-primary" />
-                        <h2 className="text-2xl font-bold font-heading text-[#1a281f]">votre abonnement naaya</h2>
+                        <h2 className="text-2xl font-bold font-heading text-naaya-dark">votre abonnement naaya</h2>
                     </div>
                     {hasActiveSubscription && (
-                        <span className="inline-flex items-center justify-center gap-1.5 bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium border border-green-200 mt-2">
-                            <span className="w-2 h-2 rounded-full bg-green-600"></span>
+                        <span className="inline-flex items-center justify-center gap-1.5 bg-naaya-emerald-100 text-naaya-emerald-900 px-3 py-1 rounded-full text-sm font-medium border border-naaya-emerald-200 mt-2">
+                            <span className="w-2 h-2 rounded-full bg-naaya-emerald-500"></span>
                             abonnement actif
                         </span>
                     )}
@@ -108,19 +108,19 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                     <div className="animate-fade-in">
                         <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mb-6 flex flex-col items-start md:items-center text-left md:text-center w-full">
                             <div className="mb-4">
-                                <h3 className="text-xl font-bold text-[#1a281f] font-heading">{user.subscription.planName}</h3>
+                                <h3 className="text-xl font-bold text-naaya-dark font-heading">{user.subscription.planName}</h3>
                                 <div className="flex items-baseline justify-center gap-1 mt-1">
                                     <span className="text-3xl font-bold text-primary">{user.subscription.price}{user.subscription.currency}</span>
-                                    <span className="text-[#1a281f]/60 font-medium">/ {user.subscription.interval === 'month' ? 'mois' : 'an'}</span>
+                                    <span className="text-naaya-muted font-medium">/ {user.subscription.interval === 'month' ? 'mois' : 'an'}</span>
                                 </div>
                             </div>
 
                             <div className="flex flex-col sm:flex-row justify-start md:justify-center gap-3 mt-4 w-full">
-                                <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f]/70 bg-white/50 p-3 rounded-lg border border-black/5">
+                                <div className="flex items-center justify-center gap-2 text-sm text-naaya-dark/80 bg-white/60 p-3 rounded-lg border border-naaya-border">
                                     <CalendarClock className="w-5 h-5" />
                                     <span>prochain prélèvement : <strong>{formatDate(user.subscription.currentPeriodEnd)}</strong></span>
                                 </div>
-                                <div className="flex items-center justify-center gap-2 text-sm text-[#1a281f] font-medium bg-[#1a281f]/5 p-3 rounded-lg border border-[#1a281f]/10">
+                                <div className="flex items-center justify-center gap-2 text-sm text-naaya-dark font-medium bg-naaya-yellow-100/70 p-3 rounded-lg border border-naaya-yellow-300">
                                     <CalendarDays className="w-5 h-5" />
                                     <span>fin de l'engagement : <strong>{formatDate(calculateEndDate(user.subscription.startDate))}</strong></span>
                                 </div>
@@ -130,7 +130,7 @@ export default function SubscriptionTab({ userData }: SubscriptionTabProps) {
                         <div className="flex flex-col items-start md:items-center justify-center gap-4 mt-6 w-full">
                             <Link
                                 href="/contact"
-                                className="border border-[#1a281f] text-[#1a281f] hover:bg-black/5 font-medium px-6 py-2 rounded-full transition-colors text-sm flex items-center justify-center gap-2 w-full sm:w-auto text-center"
+                                className="border border-naaya-dark text-naaya-dark hover:bg-naaya-dark/5 font-medium px-6 py-2 rounded-full transition-colors text-sm flex items-center justify-center gap-2 w-full sm:w-auto text-center"
                             >
                                 modifier mon abonnement
                             </Link>

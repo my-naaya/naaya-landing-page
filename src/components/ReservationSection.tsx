@@ -108,7 +108,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                     {/* ═══════════════════════════════════════════════ */}
                     {/* CARTE 1 : OPTION B - ACOMPTE (RECOMMANDÉE)     */}
                     {/* ═══════════════════════════════════════════════ */}
-                    <div className="relative bg-white/10 backdrop-blur-md rounded-3xl p-6 sm:p-8 border-2 border-naaya-terracotta shadow-[0_12px_36px_-10px_rgba(233,78,22,0.35)] flex flex-col justify-between transition-all hover:bg-white/[0.12]">
+                    <div className="relative bg-white/10 backdrop-blur-md rounded-3xl p-6 sm:p-8 border-2 border-naaya-terracotta shadow-[0_12px_36px_-10px_rgba(233,102,82,0.35)] flex flex-col justify-between transition-all hover:bg-white/[0.12]">
                         {/* Badge Recommandé */}
                         <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-naaya-terracotta text-white text-xs font-bold font-heading uppercase tracking-wider shadow-sm flex items-center gap-1.5 whitespace-nowrap">
                             <Sparkles className="w-3.5 h-3.5 text-naaya-yellow" />
@@ -135,7 +135,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                         payés aujourd&apos;hui
                                     </span>
                                 </div>
-                                <div className="text-sm text-naaya-terracotta-light font-bold flex items-center gap-1.5">
+                                <div className="text-sm text-naaya-coral-300 font-bold flex items-center gap-1.5">
                                     <ArrowRight className="w-3.5 h-3.5 flex-shrink-0" />
                                     <span>puis 39,99 € avant expédition</span>
                                 </div>
@@ -188,7 +188,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                 type="button"
                                 onClick={handleReserveDeposit}
                                 disabled={loadingOption !== null}
-                                className="w-full py-4 px-6 rounded-full bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base sm:text-lg shadow-[0_10px_20px_-10px_rgba(233,78,22,0.6)] hover:shadow-[0_16px_28px_-8px_rgba(233,78,22,0.7)] transition-all transform hover:-translate-y-0.5 active:scale-[0.98] font-heading flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                                className="w-full py-4 px-6 rounded-full bg-naaya-terracotta hover:bg-naaya-terracotta-dark text-white font-bold text-base sm:text-lg shadow-[0_10px_20px_-10px_rgba(233,102,82,0.6)] hover:shadow-[0_16px_28px_-8px_rgba(233,102,82,0.7)] transition-all transform hover:-translate-y-0.5 active:scale-[0.98] font-heading flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                                 aria-label="Réserver ma naaya avec 30 € d'acompte aujourd'hui"
                             >
                                 <CreditCard className="w-5 h-5 text-naaya-yellow" />
@@ -211,8 +211,8 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                     <span className="inline-block px-3 py-0.5 rounded-full bg-white/10 text-naaya-cream/60 text-xs font-bold font-heading uppercase tracking-wider">
                                         Paiement Comptant
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/30 text-xs font-semibold">
-                                        <Calendar className="w-3.5 h-3.5 text-amber-300" />
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-naaya-yellow-400/20 text-naaya-yellow-300 border border-naaya-yellow-400/30 text-xs font-semibold">
+                                        <Calendar className="w-3.5 h-3.5 text-naaya-yellow-400" />
                                         Disponible en avril 2027
                                     </span>
                                 </div>
@@ -234,8 +234,8 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                                         tarif intégral
                                     </span>
                                 </div>
-                                <div className="text-sm text-amber-200/90 font-medium flex items-center gap-1.5 mt-2">
-                                    <Calendar className="w-3.5 h-3.5 flex-shrink-0 text-amber-300" />
+                                <div className="text-sm text-naaya-yellow-200/90 font-medium flex items-center gap-1.5 mt-2">
+                                    <Calendar className="w-3.5 h-3.5 flex-shrink-0 text-naaya-yellow-400" />
                                     <span>Ouverture des commandes en avril 2027</span>
                                 </div>
                                 <div className="mt-2 pt-2 border-t border-white/10 text-xs text-naaya-cream/50 flex justify-between items-center">
@@ -312,7 +312,7 @@ export default function ReservationSection({ id = "reservation" }: ReservationSe
                             <span className="text-naaya-cream/90">Sans prélèvement automatique</span>
                         </div>
                         <div className="flex items-center gap-2.5">
-                            <Wrench className="w-5 h-5 text-green-300 flex-shrink-0" />
+                            <Wrench className="w-5 h-5 text-naaya-emerald-200 flex-shrink-0" />
                             <span className="text-naaya-cream/90">100% réparable · Garantie 2 ans</span>
                         </div>
                         <div className="flex items-center gap-2.5">

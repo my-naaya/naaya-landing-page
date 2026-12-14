@@ -104,7 +104,7 @@ export default function ShopWaitlistSection({ className = '' }: ShopWaitlistSect
         <section 
             id="liste-attente" 
             aria-labelledby="titre-liste-attente"
-            className={`bg-[#1a281f] text-[#fffce8] rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 md:p-14 relative overflow-hidden font-body ${className}`}
+            className={`bg-naaya-green text-naaya-cream rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 md:p-14 relative overflow-hidden font-body ${className}`}
         >
             <div className="max-w-3xl mx-auto relative z-10 space-y-6">
                 

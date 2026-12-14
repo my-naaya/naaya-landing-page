@@ -21,7 +21,7 @@ const workSans = Work_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#e94e16",
+  themeColor: "#e96652",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
