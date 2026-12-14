@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amatic_SC, Josefin_Sans } from "next/font/google";
+import { Amatic_SC, Work_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Nav from "@/components/Nav";
@@ -14,8 +14,8 @@ const amaticSc = Amatic_SC({
   weight: ["400", "700"],
 });
 
-const josefinSans = Josefin_Sans({
-  variable: "--font-josefin",
+const workSans = Work_Sans({
+  variable: "--font-work-sans",
   subsets: ["latin"],
   display: "swap",
 });
@@ -219,7 +219,7 @@ export default function RootLayout({
 
       </head>
       <body
-        className={`${amaticSc.variable} ${josefinSans.variable} font-body antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
+        className={`${amaticSc.variable} ${workSans.variable} font-body antialiased selection:bg-naaya-terracotta selection:text-white flex flex-col min-h-screen`}
       >
         {/* Lien d'évitement accessible WCAG 2.4.1 */}
         <a

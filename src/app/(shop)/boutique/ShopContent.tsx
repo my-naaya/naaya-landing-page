@@ -5,7 +5,7 @@
 // Optimise pour le mot-cle principal : "boîte à histoires"
 // Pre-lancement : Conversion = Inscription Liste d'attente
 // Design des 5 filtres avec catalogue des contes audio de test
-// Typographie stricte (Amatic SC pour les titres, Josefin Sans pour le corps) :
+// Typographie stricte (Amatic SC pour les titres, Work Sans pour le corps) :
 // - H1 : font-heading font-extrabold
 // - Titres (H2, H3) : font-heading font-bold
 // - Paragraphes : font-body font-normal

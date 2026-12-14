@@ -101,16 +101,17 @@ const Hero: React.FC<HeroProps> = ({
                 {/* Contenu textuel à gauche */}
                 <div className="order-1 flex flex-col items-start text-left">
                     {/* Badge Ulule interactif avec puce pulsante douce */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-naaya-cream/90 border border-naaya-sage/70 shadow-xs text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in backdrop-blur-sm font-heading hover:border-naaya-terracotta transition-colors">
+                    <div className="relative inline-flex items-center gap-2 px-4 py-1.5 md:px-5 md:py-2 rounded-full bg-naaya-cream/90 shadow-xs text-naaya-dark text-xs md:text-sm font-bold tracking-wide uppercase mb-6 animate-fade-in backdrop-blur-sm font-heading">
+                        <HandDrawnPillOutline />
                         <Image 
                             src="/assets/logo-ulule.webp" 
                             alt="Ulule" 
                             width={20} 
                             height={20} 
-                            className="w-4 h-4 md:w-5 md:h-5 object-contain" 
+                            className="relative z-10 w-4 h-4 md:w-5 md:h-5 object-contain" 
                         />
-                        <span>Bientôt sur Ulule</span>
-                        <span className="w-2 h-2 rounded-full bg-naaya-terracotta animate-pulse ml-0.5" />
+                        <span className="relative z-10">Bientôt sur Ulule</span>
+                        <span className="relative z-10 w-2 h-2 rounded-full bg-naaya-terracotta animate-pulse ml-0.5" />
                     </div>
 
                     <h1 className="text-[clamp(2.1rem,6vw,3.75rem)] font-extrabold text-naaya-dark leading-[1.12] mb-6 md:mb-8 tracking-tight font-heading">
@@ -118,7 +119,7 @@ const Hero: React.FC<HeroProps> = ({
                         pour vos enfants ❤️
                     </h1>
 
-                    <p className="text-base sm:text-lg md:text-2xl text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-light sm:font-normal">
+                    <p className="text-base sm:text-lg text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-normal">
                         naaya est une <strong className="font-bold text-naaya-dark">conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
                     </p>
 
@@ -181,7 +182,7 @@ const Hero: React.FC<HeroProps> = ({
                     {/* Halo doux d'ambiance respirant */}
                     <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[130%] h-[130%] bg-naaya-yellow/30 rounded-full blur-3xl -z-10 animate-soft-pulse"></div>
 
-                    <div className="relative w-full max-w-[280px] md:max-w-md animate-float">
+                    <div className="relative w-full max-w-[250px] md:max-w-[360px] animate-float">
                         {/* Photo principale de l'enfant émerveillé */}
                         <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border-4 md:border-8 border-white shadow-2xl transform rotate-2 hover:rotate-0 hover:scale-[1.02] transition-all duration-500 ease-out">
                             <Image
@@ -190,7 +191,7 @@ const Hero: React.FC<HeroProps> = ({
                                 fill
                                 priority
                                 className="object-cover"
-                                sizes="(max-width: 768px) 280px, 448px"
+                                sizes="(max-width: 768px) 250px, 360px"
                             />
                         </div>
 

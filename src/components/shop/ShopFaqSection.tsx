@@ -2,7 +2,7 @@
 
 // =============================================
 // ShopFaqSection - FAQ semantique et interactive
-// Typographie stricte (Amatic SC pour les titres, Josefin Sans pour le corps) :
+// Typographie stricte (Amatic SC pour les titres, Work Sans pour le corps) :
 // - H2 : font-heading font-bold
 // - Reponses / Paragraphes : font-body font-normal / fin
 // =============================================

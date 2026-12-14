@@ -114,7 +114,7 @@ const Nav: React.FC = () => {
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className={`transition-colors font-bold text-base hover:text-naaya-terracotta ${
+                                className={`transition-colors font-normal text-base hover:text-naaya-terracotta ${
                                     isActive ? 'text-naaya-terracotta' : 'text-naaya-dark'
                                 }`}
                             >
@@ -171,7 +171,7 @@ const Nav: React.FC = () => {
                                 key={link.href}
                                 href={link.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`text-lg font-bold py-3 border-b border-naaya-dark/5 hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center ${
+                                className={`text-lg font-normal py-3 border-b border-naaya-dark/5 hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center ${
                                     pathname === link.href ? 'text-naaya-terracotta' : 'text-naaya-dark'
                                 }`}
                             >
@@ -181,7 +181,7 @@ const Nav: React.FC = () => {
                         <Link
                             href="/panier"
                             onClick={() => setMobileMenuOpen(false)}
-                            className="text-lg font-bold py-3 border-b border-naaya-dark/5 text-naaya-dark hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center justify-between"
+                            className="text-lg font-normal py-3 border-b border-naaya-dark/5 text-naaya-dark hover:text-naaya-terracotta transition-colors min-h-[48px] flex items-center justify-between"
                         >
                             <span>Mon Panier</span>
                             {totalItems > 0 && (
