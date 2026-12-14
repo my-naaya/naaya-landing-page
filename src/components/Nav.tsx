@@ -109,7 +109,7 @@ const Nav: React.FC = () => {
                 </Link>
 
                 {/* Liens Desktop */}
-                <div className="hidden md:flex items-center gap-8 font-heading">
+                <div className="hidden md:flex items-center gap-10 lg:gap-14 xl:gap-20 font-heading">
                     {navLinks.map((link) => {
                         const isActive = pathname === link.href;
                         return (
