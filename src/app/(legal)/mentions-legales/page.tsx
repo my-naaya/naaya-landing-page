@@ -46,14 +46,21 @@ export default function LegalMentionsPage() {
             </section>
 
             <section>
-                <h2>3. Propriété intellectuelle</h2>
+                <h2>3. Conception, développement et maintenance</h2>
+                <p>
+                    Le site <strong>my-naaya.com</strong> a été conçu et développé par l&apos;agence <strong>The Hana Bloom Agency</strong>, qui en assure également la maintenance technique au quotidien.
+                </p>
+            </section>
+
+            <section>
+                <h2>4. Propriété intellectuelle</h2>
                 <p>
                     La structure générale du site my-naaya.com, ainsi que les textes, graphiques, images, sons et vidéos la composant, sont la propriété de l'éditeur ou de ses partenaires. Toute représentation et/ou reproduction et/ou exploitation partielle ou totale de ce site, par quelque procédé que ce soit, sans l'autorisation préalable et par écrit de la société naaya S.A.S est strictement interdite et serait susceptible de constituer une contrefaçon au sens des articles L 335-2 et suivants du Code de la propriété intellectuelle.
                 </p>
             </section>
 
             <section>
-                <h2>4. Données personnelles</h2>
+                <h2>5. Données personnelles</h2>
                 <p>
                     Conformément à la loi « Informatique et Libertés » du 6 janvier 1978 modifiée et au Règlement Général sur la Protection des Données (RGPD), vous disposez d’un droit d’accès, de rectification et de suppression des données vous concernant.
                 </p>
