@@ -84,7 +84,7 @@ const FaqAEO: React.FC = () => {
                                 >
                                     <div className="flex items-start gap-4 pr-4">
                                         <HelpCircle className="w-5 h-5 text-naaya-terracotta shrink-0 mt-0.5" />
-                                        <span className="text-base md:text-lg font-bold text-naaya-dark group-hover:text-naaya-terracotta transition-colors">
+                                        <span className="text-sm md:text-base font-bold text-naaya-dark group-hover:text-naaya-terracotta transition-colors">
                                             {item.question}
                                         </span>
                                     </div>
