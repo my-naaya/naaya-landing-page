@@ -61,14 +61,18 @@ export default function NotreHistoirePage() {
                 <div className="max-w-[1200px] mx-auto px-6 lg:px-16 w-full">
                     <div className="grid grid-cols-12 gap-8 items-center">
                         <div className="col-span-12 lg:col-span-5 mb-12 lg:mb-0">
-                            {/* Cadre de l'image : ratio 4:5 vertical, angles adoucis et légère ombre douce */}
+                            {/* Cadre de la vidéo : ratio 4:5 vertical, angles adoucis et légère ombre douce */}
                             <div className="aspect-[4/5] rounded-2xl bg-naaya-coral-100/50 flex items-center justify-center overflow-hidden relative shadow-lg shadow-black/5">
-                                <Image
-                                    alt="Illustration poétique d'un enfant en quête de récits et de représentation culturelle"
+                                <video
+                                    src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Notre%20histoire%2Fnaaya-enfant-histoire-culture.mp4?alt=media&token=63de865d-300b-41eb-b4b6-f26646babfe6"
+                                    poster="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Notre%20histoire%2Fenfant-quete-naaya.webp?alt=media&token=9e4deadf-4733-4d3c-8e56-0191f3285d19"
                                     className="w-full h-full object-cover"
-                                    src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Page%20Notre%20histoire%2Fenfant-quete-naaya.webp?alt=media&token=9e4deadf-4733-4d3c-8e56-0191f3285d19"
-                                    width={600}
-                                    height={750}
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    aria-label="Vidéo d'un enfant en quête de récits et de représentation culturelle"
                                 />
                             </div>
                         </div>
