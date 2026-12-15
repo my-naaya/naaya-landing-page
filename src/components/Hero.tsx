@@ -3,7 +3,6 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Sparkles, Heart, ShieldCheck, Compass } from 'lucide-react';
 import { HandDrawnPillOutline, HAND_DRAWN_CTA_BASE } from '@/components/ui/HandDrawnPillOutline';
 import HeroBackgroundPictos from '@/components/home/HeroBackgroundPictos';
 
@@ -24,14 +23,6 @@ const Hero: React.FC<HeroProps> = ({
     secondaryCtaHref,
     showBackgroundPictos = false
 }) => {
-    // Arguments marketing bienveillants avec leurs icônes dédiées
-    const argumentsMarketing = [
-        { label: "Stimule l’imaginaire", icon: Sparkles },
-        { label: "Crée des moments de partage", icon: Heart },
-        { label: "Sans écran, sans onde", icon: ShieldCheck },
-        { label: "Renforce l’identité culturelle", icon: Compass }
-    ];
-
     const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
         e.preventDefault();
         const element = document.getElementById(id);
@@ -78,34 +69,14 @@ const Hero: React.FC<HeroProps> = ({
                         <span className="relative z-10 w-2 h-2 rounded-full bg-naaya-terracotta animate-pulse ml-0.5" />
                     </div>
 
-                    <h1 className="text-[clamp(2.1rem,6vw,3.75rem)] font-extrabold text-naaya-dark leading-[1.12] mb-6 md:mb-8 tracking-tight font-heading">
+                    <h1 className="text-[clamp(2.25rem,6vw,60px)] font-extrabold text-naaya-dark leading-[1.12] mb-6 md:mb-8 tracking-tight font-heading">
                         La boîte à histoires <span className="text-naaya-terracotta">sans écran</span>,<br />
-                        pour vos enfants ❤️
+                        pour vos enfants <span className="text-[0.6em] align-middle">❤️</span>
                     </h1>
 
                     <p className="text-base sm:text-lg text-naaya-dark/80 mb-8 max-w-xl leading-relaxed font-normal">
                         naaya est une <strong className="font-bold text-naaya-dark">conteuse audio personnalisée</strong> qui invite chaque enfant à grandir avec des récits qui lui ressemblent. Une aventure éducative magique pour découvrir le monde, loin des écrans.
                     </p>
-
-                    {/* Grille des 4 atouts phares avec micro-animations au survol */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 mb-8 md:mb-12 w-full max-w-2xl bg-naaya-cream/80 p-5 md:p-7 rounded-3xl border border-white/80 shadow-xs backdrop-blur-md">
-                        {argumentsMarketing.map((arg, index) => {
-                            const IconComponent = arg.icon;
-                            return (
-                                <div 
-                                    key={index} 
-                                    className="group flex items-center gap-3 text-left p-2.5 -mx-2 rounded-2xl hover:bg-white/80 transition-all duration-300 cursor-default"
-                                >
-                                    <div className="w-10 h-10 rounded-full bg-naaya-coral-100 group-hover:bg-naaya-terracotta text-naaya-coral-900 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-xs group-hover:scale-110">
-                                        <IconComponent size={20} className="transition-transform duration-300 group-hover:rotate-12" />
-                                    </div>
-                                    <span className="text-sm md:text-base font-semibold text-naaya-dark group-hover:text-naaya-terracotta-dark leading-tight transition-colors duration-200">
-                                        {arg.label}
-                                    </span>
-                                </div>
-                            );
-                        })}
-                    </div>
 
                     {/* Boutons d'action illustrés façon trait dessiné à la main */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 md:gap-4 w-full sm:w-auto font-body">
@@ -201,6 +172,35 @@ const Hero: React.FC<HeroProps> = ({
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* 4 cards alignées sur toute la largeur de la section */}
+            <div className="max-w-7xl mx-auto mt-12 md:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 relative z-10">
+                {[
+                    { src: "/images/cards/Cards-01.png", alt: "Carte histoire naaya 1", label: "Stimule l'imaginaire" },
+                    { src: "/images/cards/Cards-02.png", alt: "Carte histoire naaya 2", label: "Sans écran, sans onde" },
+                    { src: "/images/cards/Cards-03.png", alt: "Carte histoire naaya 3", label: "Créée des moments de partage" },
+                    { src: "/images/cards/Cards-04.png", alt: "Carte histoire naaya 4", label: "Renforce l'identité culturelle" },
+                ].map((card, index) => (
+                    <div
+                        key={index}
+                        className="group flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1"
+                    >
+                        <div className="relative w-full overflow-hidden rounded-2xl">
+                            <Image
+                                src={card.src}
+                                alt={card.alt}
+                                width={300}
+                                height={400}
+                                className="w-full h-auto object-contain"
+                                sizes="(max-width: 768px) 45vw, 25vw"
+                            />
+                        </div>
+                        <p className="mt-3 text-sm md:text-base font-semibold text-naaya-dark leading-snug">
+                            {card.label}
+                        </p>
+                    </div>
+                ))}
             </div>
         </section>
     );
