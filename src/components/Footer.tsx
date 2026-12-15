@@ -161,7 +161,7 @@ const Footer: React.FC = () => {
                     <div className="col-span-1 flex flex-col items-start gap-4">
                         <div className="flex flex-col select-none items-start">
                             <Image
-                                src="/assets/logo-naaya.webp"
+                                src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Charte%20graphique%2Flogo-naaya-gris.webp?alt=media&token=900fcb84-b529-423e-bbf0-7ddc39681a02"
                                 alt="Logo naaya"
                                 width={160}
                                 height={50}

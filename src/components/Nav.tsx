@@ -99,7 +99,7 @@ const Nav: React.FC = () => {
                     }}
                 >
                     <Image
-                        src="/assets/logo-naaya.webp"
+                        src="https://firebasestorage.googleapis.com/v0/b/naaya-landing-page-v37b8.firebasestorage.app/o/Charte%20graphique%2Flogo-naaya-gris.webp?alt=media&token=900fcb84-b529-423e-bbf0-7ddc39681a02"
                         alt="Logo naaya"
                         width={130}
                         height={40}
