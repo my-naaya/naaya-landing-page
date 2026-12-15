@@ -186,7 +186,7 @@ const Hero: React.FC<HeroProps> = ({
                         key={index}
                         className="group flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1"
                     >
-                        <div className="relative w-full overflow-hidden rounded-2xl">
+                        <div className="relative w-[80%] overflow-hidden rounded-2xl">
                             <Image
                                 src={card.src}
                                 alt={card.alt}
